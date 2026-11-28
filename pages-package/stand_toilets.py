@@ -176,7 +176,12 @@ def add_stand_toilets(output):
             panel = panel.replace('/#stand-toilets">تواليتات أرضية', '/porcelain/">مغاسل بورسلان')
             panel = panel.replace(' data-toilet-chair', '')
         specs = size_and_options(p["size"], p.get("internal_bidet"))
-        if category != "porcelain":
+        if "specifications" in p:
+            specs += '<div class="toilet-specifications"><h2>المواصفات</h2><dl>' + "".join(
+                f'<dt>{escape(label)}</dt><dd>{escape(value)}</dd>'
+                for label, value in p["specifications"].items()
+            ) + '</dl></div>'
+        elif category != "porcelain":
             specs = features + specs
         else:
             specs += f'<p>اللون <bdi lang="en" dir="ltr">{escape(color)}</bdi></p>'

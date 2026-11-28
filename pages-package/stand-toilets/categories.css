@@ -140,3 +140,9 @@
 .wall-variant-models a::before {
   display: none;
 }
+
+.toilet-specifications { text-align: start; line-height: 1.65; }
+.toilet-specifications h2 { font-size: 1.1rem; }
+.toilet-specifications dl { margin: 0; }
+.toilet-specifications dt { margin-block-start: .75rem; font-weight: 700; }
+.toilet-specifications dd { margin: 0; }
