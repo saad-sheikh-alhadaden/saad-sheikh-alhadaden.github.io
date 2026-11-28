@@ -241,10 +241,8 @@ def add_stand_toilets(output):
     css_name = "toilet-categories-" + sha256(css).hexdigest()[:12] + ".css"
     (assets / css_name).write_bytes(css)
     choices = [
-        ("stand-toilets", "تواليتات أرضية", "Stand toilets",
-         ("/assets/floor-toilet-sofa-white-01.webp", image_url("floor-toilet-st-501"))),
-        ("wall-toilets", "تواليتات معلقة", "Wall toilets",
-         (image_url("wall-toilet-nero-7"), image_url("wall-toilet-nero-9"))),
+        ("stand-toilets", "تواليتات أرضية", "Stand toilets"),
+        ("wall-toilets", "تواليتات معلقة", "Wall toilets"),
     ]
 
     def labels(ar, en):
@@ -254,13 +252,12 @@ def add_stand_toilets(output):
         return f'<h2 data-screen-heading class="toilet-heading">{labels(ar, en)}</h2>'
 
     landing = heading("تواليت", "Toilet") + '<div class="toilet-choices">'
-    for section_id, ar, en, cover_photos in choices:
-        photos = "".join(
-            f'<img src="{photo}" alt="" width="790" height="988" loading="lazy" decoding="async">'
-            for photo in cover_photos
-        )
+    for section_id, ar, en in choices:
+        cover = f"{section_id}-cover.webp"
+        copyfile(source / cover, assets / cover)
         landing += (f'<a class="toilet-choice" href="#{section_id}">'
-                    f'<div class="toilet-choice-photo">{photos}</div>'
+                    f'<img class="toilet-choice-photo" src="/assets/{cover}" alt="" '
+                    'width="1536" height="961" loading="lazy" decoding="async">'
                     f'<div class="toilet-choice-label">{labels(ar, en)}</div></a>')
     landing += "</div>"
     landing_pattern = re.compile(r'(<section\b[^>]*\bid="toilets"[^>]*>).*?</section>', re.S)
@@ -318,7 +315,7 @@ def add_stand_toilets(output):
         html = re.sub(r'(<link rel="stylesheet" href="/assets/[^"]+"[^>]*>)',
                       lambda m: m[1] + f'<link rel="stylesheet" href="/assets/{css_name}">', html, count=1)
         html = landing_pattern.sub(lambda m: m[1] + landing + "</section>", html)
-        for _, ar, en, _ in choices:
+        for _, ar, en in choices:
             html = html.replace(f"<h2 data-screen-heading>{ar} <bdi>{en}</bdi></h2>", heading(ar, en))
         wall_heading = heading("تواليتات معلقة", "Wall toilets")
         html = html.replace(wall_heading, wall_heading + '<div class="cabinet-gallery" data-toilet-cards>'
