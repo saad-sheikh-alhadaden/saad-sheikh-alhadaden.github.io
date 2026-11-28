@@ -185,13 +185,24 @@ def add_stand_toilets(output):
             specs = features + specs
         else:
             specs += f'<p>اللون <bdi lang="en" dir="ltr">{escape(color)}</bdi></p>'
+        panel = panel.replace('<div class="qty">', specs + '<div class="qty">', 1)
         if "matching_product" in p:
             match = matching_products[p["matching_product"]]
-            specs += (
-                f'<p class="toilet-matching-product"><a href="/{escape(match["slug"])}/">'
-                f'{escape(match["ar"])} <bdi>{escape(match["en"].split()[-1])}</bdi> من نفس الطقم</a></p>'
+            match_slug = match["slug"]
+            match_card = (
+                f'<a class="toilet-matching-product" href="/{escape(match_slug)}/">'
+                f'<img src="{image_url(match_slug)}" alt="" width="790" height="988" loading="lazy" decoding="async">'
+                '<span class="toilet-matching-copy"><small>من نفس الطقم</small>'
+                f'<strong>{escape(match["ar"])} <bdi>{escape(match["en"].split()[-1])}</bdi></strong>'
+                '<span class="toilet-matching-view">شوف القطعة <span aria-hidden="true">‹</span></span></span></a>'
             )
-        panel = panel.replace('<div class="qty">', specs + '<div class="qty">', 1)
+            panel, count = re.subn(
+                r'<div class="qty">.*?<button\b[^>]*\bdata-add-cart\b[^>]*>.*?</button>',
+                lambda m: '<div class="toilet-paired-actions"><div class="toilet-order-actions">'
+                + m[0] + '</div>' + match_card + '</div>',
+                panel, count=1, flags=re.S,
+            )
+            assert count == 1, slug
         page = personalize(head) + '<div class="app">' + section_pattern.sub(lambda _: panel, body, count=1)
         dest = output / slug
         dest.mkdir(exist_ok=True)

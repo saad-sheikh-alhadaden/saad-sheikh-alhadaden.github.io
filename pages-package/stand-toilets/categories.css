@@ -83,7 +83,46 @@
 .wall-variant-colors [data-finish="GLOSSY BLACK"] { --swatch: linear-gradient(130deg, #131313 25%, #575757 48%, #171717 66%); }
 .wall-variant-colors [data-finish="MATT BLACK"] { --swatch: #262524; }
 .wall-variant-colors [data-finish="GRAY"] { --swatch: #85827f; }
-.toilet-matching-product a { text-decoration: underline; text-underline-offset: .2em; }
+.toilet-paired-actions {
+  display: grid;
+  direction: rtl;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(8px, 3vw, 24px);
+  margin-block-start: 12px;
+}
+.toilet-matching-product {
+  display: flex;
+  direction: ltr;
+  align-items: center;
+  justify-self: start;
+  gap: clamp(5px, 1.8vw, 12px);
+  max-width: 100%;
+  padding: 5px;
+  border: 1px solid #b29c7c;
+  border-radius: 12px;
+  background: #f9f3e7;
+  color: #282116;
+  text-decoration: none;
+}
+.toilet-matching-product:is(:hover, :focus-visible) { border-color: #7e5b2f; background: #fff9ec; }
+.toilet-matching-product img {
+  width: clamp(42px, 16vw, 82px);
+  height: auto;
+  aspect-ratio: 790 / 988;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.toilet-matching-copy {
+  display: grid;
+  direction: rtl;
+  text-align: start;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.35;
+  font-size: clamp(10px, 3vw, 14px);
+}
+.toilet-matching-copy small, .toilet-matching-view { color: #6d4d29; font-size: .9em; }
 .wall-variant-colors [data-finish="CHROME"] { --swatch: linear-gradient(130deg, #81858b, #fafafa 45%, #8d969e 75%); }
 .wall-variant-colors [data-finish="GOLD"] { --swatch: linear-gradient(130deg, #a46b23, #ffe39c 45%, #bd802d 75%); }
 .wall-variant-colors [data-finish="ROSE GOLD"] { --swatch: linear-gradient(130deg, #ac6c56, #f6c4b0 45%, #bd826c 75%); }
