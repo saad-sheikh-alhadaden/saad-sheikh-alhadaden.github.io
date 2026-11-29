@@ -273,8 +273,8 @@ def add_stand_toilets(output):
     css_name = "toilet-categories-" + sha256(css).hexdigest()[:12] + ".css"
     (assets / css_name).write_bytes(css)
     choices = [
-        ("stand-toilets", "تواليتات أرضية", "Stand toilets"),
-        ("wall-toilets", "تواليتات معلقة", "Wall toilets"),
+        ("stand-toilets", "تواليتات أرضية", "Stand toilets", "stand-toilets-cover.webp"),
+        ("wall-toilets", "تواليتات معلقة", "Wall toilets", "wall-toilets-cover.webp"),
     ]
 
     def labels(ar, en):
@@ -283,16 +283,26 @@ def add_stand_toilets(output):
     def heading(ar, en):
         return f'<h2 data-screen-heading class="toilet-heading">{labels(ar, en)}</h2>'
 
-    landing = heading("تواليت", "Toilet") + '<div class="toilet-choices">'
-    for section_id, ar, en in choices:
-        cover = f"{section_id}-cover.webp"
+    def category_tiles(tiles, image_width, image_height):
+        cards = []
+        for section_id, ar, en, cover in tiles:
+            cards.append(
+                f'<a class="toilet-choice" href="#{section_id}">'
+                f'<img class="toilet-choice-photo" src="/assets/{cover}" alt="" '
+                f'width="{image_width}" height="{image_height}" loading="lazy" decoding="async">'
+                f'<div class="toilet-choice-label">{labels(ar, en)}</div></a>'
+            )
+        return '<div class="toilet-choices">' + "".join(cards) + "</div>"
+
+    for _, _, _, cover in choices:
         copyfile(source / cover, assets / cover)
-        landing += (f'<a class="toilet-choice" href="#{section_id}">'
-                    f'<img class="toilet-choice-photo" src="/assets/{cover}" alt="" '
-                    'width="1536" height="961" loading="lazy" decoding="async">'
-                    f'<div class="toilet-choice-label">{labels(ar, en)}</div></a>')
-    landing += "</div>"
+    landing = heading("تواليت", "Toilet") + category_tiles(choices, 1536, 961)
     landing_pattern = re.compile(r'(<section\b[^>]*\bid="toilets"[^>]*>).*?</section>', re.S)
+    accessory_landing = heading("إكسسوار حمام", "Bathroom accessory") + category_tiles([
+        (BATHROOM_ACCESSORIES, "إكسسوار الحمام", "Bathroom Accessories", "tissue-holder.webp"),
+        ("bathroom-fittings", "ملحقات الحمام", "Bathroom Fittings", "roundoutlet-gold.webp"),
+    ], 790, 988)
+    accessory_landing_pattern = re.compile(r'(<section\b[^>]*\bid="accessories"[^>]*>).*?</section>', re.S)
     old_js = re.search(r'src="/assets/(storefront-[0-9a-f]+\.js)"', template)[1]
     script = (assets / old_js).read_text()
     anchor = '  "floor-toilet-sofa": {'
@@ -307,7 +317,47 @@ def add_stand_toilets(output):
 """ + option_end)
     sync_start = '    const pendingPrice = product.prices?.[orderColor()] === null;'
     assert updated.count(sync_start) == 1
-    updated = updated.replace(sync_start, '    if (bidet) unitPriceOutput.textContent = money(unitPrice(product, orderColor()));\n' + sync_start)
+    price_setup = '  const unitPriceOutput = screen.querySelector("[data-unit-price]");'
+    assert updated.count(price_setup) == 1
+    updated = updated.replace(price_setup, """  const unitPriceOutput = screen.querySelector("[data-unit-price], .price-tag");
+  const quantityControls = quantityOutput.closest(".qty");
+  const priceParent = unitPriceOutput.parentElement;
+  if (priceParent.matches(".family-summary")) {
+    priceParent.querySelector("strong").textContent = "الخيار المحدد";
+  }
+  if (priceParent.matches(".diameter-summary")) {
+    priceParent.firstElementChild.firstChild.textContent = "المقاس المحدد";
+  }
+  const purchaseRow = document.createElement("div");
+  purchaseRow.className = "product-purchase-row";
+  const priceBlock = document.createElement("div");
+  priceBlock.className = "product-purchase-price";
+  priceBlock.setAttribute("aria-live", "polite");
+  const priceLabel = document.createElement("span");
+  priceLabel.textContent = "سعر القطعة";
+  quantityControls.before(purchaseRow);
+  purchaseRow.append(priceBlock, quantityControls);
+  priceBlock.append(priceLabel, unitPriceOutput);
+  unitPriceOutput.classList.add("product-unit-price");""")
+    updated = updated.replace(sync_start, sync_start + """
+    const priceText = pendingPrice ? "السعر قيد التحديث" : money(unitPrice(product, orderColor()));
+    if (unitPriceOutput.textContent !== priceText) unitPriceOutput.textContent = priceText;
+    unitPriceOutput.dir = pendingPrice ? "rtl" : "ltr";
+    unitPriceOutput.classList.toggle("price-pending", pendingPrice);""")
+    remove_price_updates = (
+        '    unitPriceOutput.textContent = money(unitPrice(product, color));\n',
+        '      const price = unitPrice(product, diameter ? orderColor() : color);\n'
+        '      if (unitPriceOutput) unitPriceOutput.textContent = money(price);\n',
+        '      unitPriceOutput.textContent = money(unitPrice(product, orderColor()));\n',
+        '  const price = screen.querySelector("[data-unit-price]");\n',
+        '    price.textContent = product.prices[key] === null ? "السعر قيد التحديث" : money(product.prices[key]);\n',
+    )
+    for line in remove_price_updates:
+        assert updated.count(line) == 1
+        updated = updated.replace(line, "")
+    add_cart_start = '  addButton.addEventListener("click", () => {'
+    assert updated.count(add_cart_start) == 1
+    updated = updated.replace(add_cart_start, '  syncOrder();\n' + add_cart_start)
     updated = updated.replace('  box?.addEventListener("change", syncOrder);',
                               '  box?.addEventListener("change", syncOrder);\n  bidet?.addEventListener("change", syncOrder);')
     new_js = "storefront-" + sha256(updated.encode()).hexdigest()[:12] + ".js"
@@ -347,7 +397,8 @@ def add_stand_toilets(output):
         html = re.sub(r'(<link rel="stylesheet" href="/assets/[^"]+"[^>]*>)',
                       lambda m: m[1] + f'<link rel="stylesheet" href="/assets/{css_name}">', html, count=1)
         html = landing_pattern.sub(lambda m: m[1] + landing + "</section>", html)
-        for _, ar, en in choices:
+        html = accessory_landing_pattern.sub(lambda m: m[1] + accessory_landing + "</section>", html)
+        for _, ar, en, _ in choices:
             html = html.replace(f"<h2 data-screen-heading>{ar} <bdi>{en}</bdi></h2>", heading(ar, en))
         wall_heading = heading("تواليتات معلقة", "Wall toilets")
         html = html.replace(wall_heading, wall_heading + '<div class="cabinet-gallery" data-toilet-cards>'

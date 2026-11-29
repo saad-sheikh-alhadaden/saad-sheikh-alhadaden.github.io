@@ -183,3 +183,65 @@
   text-align: right;
   white-space: normal;
 }
+
+#accessories .toilet-choice {
+  background: radial-gradient(ellipse at 50% 30%, #25201a, #090807 75%);
+}
+#accessories .toilet-choice-photo {
+  object-fit: contain;
+  mask-image: linear-gradient(to right, transparent 25%, #000 31%, #000 69%, transparent 75%);
+}
+#accessories .toilet-choice-label {
+  flex-wrap: wrap;
+  background: #201d18;
+}
+
+.product-purchase-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  direction: rtl;
+  margin-block: 1rem .75rem;
+}
+.product-purchase-price {
+  display: grid;
+  gap: .15rem;
+  padding: .5rem .8rem;
+  border: 1px solid #b29c7c;
+  border-radius: 12px;
+  background: #f3e7d0;
+  color: #372614;
+}
+.product-purchase-price > span {
+  font-size: .78rem;
+  line-height: 1.2;
+}
+.product-purchase-row .product-unit-price {
+  display: block;
+  margin: 0 !important;
+  color: inherit;
+  font-size: clamp(1.45rem, 5vw, 2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: right;
+  white-space: nowrap;
+}
+.product-purchase-row .price-pending {
+  font-size: .9rem;
+  white-space: normal;
+}
+.product-purchase-row > .qty {
+  flex-wrap: wrap;
+  gap: clamp(6px, 2vw, 12px);
+  margin: 0;
+}
+.milano-price-row.with-origin > .origin { grid-area: origin; }
+.milano-price-row.with-origin > .milano-brand { grid-area: brand; }
+
+@media (max-width: 600px) {
+  .toilet-paired-actions:has(.product-purchase-row) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
