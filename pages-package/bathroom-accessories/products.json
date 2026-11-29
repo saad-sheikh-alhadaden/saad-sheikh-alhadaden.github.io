@@ -62,5 +62,100 @@
       "GRAY": "toothbrush-holder-gray.webp",
       "BLACK": "toothbrush-holder-black.webp"
     }
+  },
+  {
+    "slug": "towel-rack",
+    "en": "TOWEL RACK",
+    "ar": "رف مناشف حمام",
+    "color": "GOLD",
+    "price": 35,
+    "description": "رف مناشف جداري مصنوع من الكروم 304، بتصميم يُستخدم في حمّامات الفنادق. فيه رف علوي للمناشف المطويّة، وقضيب لتعليق المنشفة اليومية، وخطّافات لإكسسوارات الحمّام.",
+    "finishes": {
+      "GOLD": "towel-rack.webp",
+      "BRUSHED GOLD": "towel-rack-brushed-gold.webp",
+      "ROSE GOLD": "towel-rack-rose-gold.webp",
+      "CHROME": "towel-rack-chrome.webp",
+      "GRAY": "towel-rack-gray.webp",
+      "BLACK": "towel-rack-black.webp"
+    }
+  },
+  {
+    "slug": "shampoo-shelf",
+    "en": "SHAMPOO SHELF",
+    "ar": "رف شامبو جداري بطابقين",
+    "color": "GOLD",
+    "price": 40,
+    "description": "رف شامبو مصنوع من الكروم 304، بطابقين لترتيب عبوات الشامبو والصابون ومستلزمات الاستحمام. فتحات التصريف بتخفّف تجمّع المي، والخطّافين بالأسفل بيخلّوا الليفة وفرشاة الحمّام بمتناول الإيد.",
+    "finishes": {
+      "GOLD": "shampoo-shelf.webp",
+      "BRUSHED GOLD": "shampoo-shelf-brushed-gold.webp",
+      "ROSE GOLD": "shampoo-shelf-rose-gold.webp",
+      "CHROME": "shampoo-shelf-chrome.webp",
+      "GRAY": "shampoo-shelf-gray.webp",
+      "BLACK": "shampoo-shelf-black.webp"
+    }
+  },
+  {
+    "slug": "corner-shampoo-shelf",
+    "en": "CORNER SHELF FOR SHAMPOO",
+    "ar": "رف شامبو زاوية بطابقين",
+    "color": "GOLD",
+    "price": 35,
+    "description": "رف جداري مصنوع من الكروم 304، بيستغل زاوية الشاور وبيخلّي الشامبو والصابون ومستلزمات الاستحمام بمتناول الإيد. فيه طابقين لترتيب العبوات، بحواف أمامية بتساعد على تثبيتها وخطّافات لتعليق الليفة أو فرشاة الحمّام.",
+    "finishes": {
+      "GOLD": "corner-shampoo-shelf.webp",
+      "BRUSHED GOLD": "corner-shampoo-shelf-brushed-gold.webp",
+      "ROSE GOLD": "corner-shampoo-shelf-rose-gold.webp",
+      "CHROME": "corner-shampoo-shelf-chrome.webp",
+      "GRAY": "corner-shampoo-shelf-gray.webp",
+      "BLACK": "corner-shampoo-shelf-black.webp"
+    }
+  },
+  {
+    "slug": "wall-towel-rack",
+    "en": "TOWEL RACK",
+    "ar": "حامل مناشف",
+    "color": "GOLD",
+    "price": 30,
+    "description": "حامل مناشف جداري مصنوع من الكروم 304. تصميمه بيجمع إطار مستطيل لتعليق المنشفة مع علاقتين جانبيتين لليفة وفرشاة الحمّام، حتى تضلّ أغراضك اليومية مرتّبة وبمتناول الإيد.",
+    "finishes": {
+      "GOLD": "wall-towel-rack.webp",
+      "ROSE GOLD": "wall-towel-rack-rose-gold.webp",
+      "CHROME": "wall-towel-rack-chrome.webp",
+      "GRAY": "wall-towel-rack-gray.webp",
+      "BLACK": "wall-towel-rack-black.webp"
+    }
+  },
+  {
+    "slug": "towel-ring-holder",
+    "en": "TOWEL RING HOLDER",
+    "ar": "حامل مناشف حلقة",
+    "color": "GOLD",
+    "price": 20,
+    "description": "حامل مناشف جداري مصنوع من الكروم 304، بحلقة مفتوحة وقاعدة دائرية. تصميمه بيسهّل تعليق منشفة اليد وسحبها، وبيخلّيها بمتناول الإيد جنب المغسلة.",
+    "finishes": {
+      "GOLD": "towel-ring-holder.webp",
+      "BRUSHED GOLD": "towel-ring-holder-brushed-gold.webp",
+      "ROSE GOLD": "towel-ring-holder-rose-gold.webp",
+      "CHROME": "towel-ring-holder-chrome.webp",
+      "GRAY": "towel-ring-holder-gray.webp",
+      "BLACK": "towel-ring-holder-black.webp"
+    }
+  },
+  {
+    "slug": "robe-and-garment-rack",
+    "en": "ROBE AND GARMENT RACK",
+    "ar": "حامل برنص وملابس",
+    "color": "GOLD",
+    "price": 15,
+    "description": "حامل جداري مصنوع من الكروم 304، بقاعدة دائرية وخطّاف مزدوج لتعليق البرنص والملابس. طرفاه المرفوعان بيساعدوا على إبقاء القطع بمكانها، وتصميمه المدمج بيناسب المساحة جنب الشاور أو خلف باب الحمّام.",
+    "finishes": {
+      "GOLD": "robe-and-garment-rack.webp",
+      "BRUSHED GOLD": "robe-and-garment-rack-brushed-gold.webp",
+      "ROSE GOLD": "robe-and-garment-rack-rose-gold.webp",
+      "CHROME": "robe-and-garment-rack-chrome.webp",
+      "GRAY": "robe-and-garment-rack-gray.webp",
+      "BLACK": "robe-and-garment-rack-black.webp"
+    }
   }
 ]
