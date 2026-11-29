@@ -85,5 +85,53 @@
       }
     },
     "cover_finish": "ROSE GOLD"
+  },
+  {
+    "slug": "toilet-shattaf-cube",
+    "ar": "شطافة تواليت كيوب",
+    "en": "Toilet Shattaf Cube",
+    "color": "CHROME",
+    "price": 25,
+    "description": "شطافة تواليت بتصميم مربّع وجسم من النحاس، مع ذراع ضغط معدني للتحكّم بتدفّق المياه. تأتي مع خرطوم مرن وقاعدة تثبيت جدارية.",
+    "finishes": {
+      "GOLD": "toilet-shattaf-cube-gold.webp",
+      "BRUSHED GOLD": "toilet-shattaf-cube-brushed-gold.webp",
+      "ROSE GOLD": "toilet-shattaf-cube-rose-gold.webp",
+      "CHROME": "toilet-shattaf-cube-chrome.webp",
+      "GRAY": "toilet-shattaf-cube-gray.webp",
+      "BLACK": "toilet-shattaf-cube-black.webp"
+    },
+    "finish_prices": {
+      "GOLD": 25,
+      "BRUSHED GOLD": 35,
+      "ROSE GOLD": 25,
+      "CHROME": 25,
+      "GRAY": 35,
+      "BLACK": 25
+    }
+  },
+  {
+    "slug": "toilet-shattaf-round",
+    "ar": "شطافة تواليت راوند",
+    "en": "Toilet Shattaf Round",
+    "color": "CHROME",
+    "price": 25,
+    "description": "شطافة تواليت بتصميم دائري وجسم من النحاس، مع ذراع ضغط معدني للتحكّم بتدفّق المياه. تأتي مع خرطوم مرن وقاعدة تثبيت جدارية.",
+    "finishes": {
+      "GOLD": "toilet-shattaf-round-gold.webp",
+      "BRUSHED GOLD": "toilet-shattaf-round-brushed-gold.webp",
+      "ROSE GOLD": "toilet-shattaf-round-rose-gold.webp",
+      "CHROME": "toilet-shattaf-round-chrome.webp",
+      "GRAY": "toilet-shattaf-round-gray.webp",
+      "BLACK": "toilet-shattaf-round-black.webp"
+    },
+    "finish_prices": {
+      "GOLD": 25,
+      "BRUSHED GOLD": 35,
+      "ROSE GOLD": 25,
+      "CHROME": 25,
+      "GRAY": 35,
+      "BLACK": 25
+    }
   }
 ]
