@@ -31,9 +31,9 @@
     "price": 20,
     "description": "مصفاة مربّعة بغطاء قابل للتبليط، تُستخدم كغطاء ريكار يندمج مع بلاط الأرضية. يأتي مقاس 20 سم مع جوان إحكام يساعد على منع تسرّب الروائح من فتحة التصريف.",
     "finishes": {
-      "CHROME": "hidden-floor-drain-chrome.webp",
-      "GOLD": "hidden-floor-drain-gold.webp",
-      "BLACK": "hidden-floor-drain-black.webp"
+      "CHROME": "hidden-floor-drain-20cm-black-wood-chrome.webp",
+      "GOLD": "hidden-floor-drain-20cm-black-wood-gold.webp",
+      "BLACK": "hidden-floor-drain-20cm-black-wood-black.webp"
     },
     "finish_prices": {
       "CHROME": 20,
