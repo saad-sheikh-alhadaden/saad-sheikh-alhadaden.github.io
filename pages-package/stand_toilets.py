@@ -312,8 +312,8 @@ def add_stand_toilets(output):
     css_name = "toilet-categories-" + sha256(css).hexdigest()[:12] + ".css"
     (assets / css_name).write_bytes(css)
     choices = [
-        ("stand-toilets", "تواليتات أرضية", "Stand toilets", "stand-toilets-cover.webp"),
-        ("wall-toilets", "تواليتات معلقة", "Wall toilets", "wall-toilets-cover.webp"),
+        ("stand-toilets", "تواليتات أرضية", "Stand toilets", ("stand-toilets-cover.webp",)),
+        ("wall-toilets", "تواليتات معلقة", "Wall toilets", ("wall-toilets-cover.webp",)),
     ]
 
     def labels(ar, en):
@@ -324,22 +324,29 @@ def add_stand_toilets(output):
 
     def category_tiles(tiles, image_width, image_height):
         cards = []
-        for section_id, ar, en, cover in tiles:
-            cards.append(
-                f'<a class="toilet-choice" href="#{section_id}">'
+        for section_id, ar, en, covers in tiles:
+            photos = "".join(
                 f'<img class="toilet-choice-photo" src="/assets/{cover}" alt="" '
                 f'width="{image_width}" height="{image_height}" loading="lazy" decoding="async">'
+                for cover in covers
+            )
+            if len(covers) > 1:
+                photos = '<div class="category-cover-pair">' + photos + '</div>'
+            cards.append(
+                f'<a class="toilet-choice" href="#{section_id}">'
+                f'{photos}'
                 f'<div class="toilet-choice-label">{labels(ar, en)}</div></a>'
             )
         return '<div class="toilet-choices">' + "".join(cards) + "</div>"
 
-    for _, _, _, cover in choices:
+    for _, _, _, (cover,) in choices:
         copyfile(source / cover, assets / cover)
     landing = heading("تواليت", "Toilet") + category_tiles(choices, 1536, 961)
     landing_pattern = re.compile(r'(<section\b[^>]*\bid="toilets"[^>]*>).*?</section>', re.S)
+    accessory_covers = tuple(product["finishes"][product["color"]] for product in accessory_products[:2])
     accessory_landing = heading("إكسسوار حمام", "Bathroom accessory") + category_tiles([
-        (BATHROOM_ACCESSORIES, "إكسسوار الحمام", "Bathroom Accessories", "tissue-holder.webp"),
-        ("bathroom-fittings", "ملحقات الحمام", "Bathroom Fittings", "roundoutlet-gold.webp"),
+        ("bathroom-fittings", "ملحقات الحمام", "Bathroom Fittings", ("roundoutlet-gold.webp",)),
+        (BATHROOM_ACCESSORIES, "إكسسوار الحمام", "Bathroom Accessories", accessory_covers),
     ], 790, 988)
     accessory_landing_pattern = re.compile(r'(<section\b[^>]*\bid="accessories"[^>]*>).*?</section>', re.S)
     old_js = re.search(r'src="/assets/(storefront-[0-9a-f]+\.js)"', template)[1]

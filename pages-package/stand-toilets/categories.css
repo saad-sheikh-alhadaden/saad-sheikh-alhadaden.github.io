@@ -187,9 +187,23 @@
 #accessories .toilet-choice {
   background: radial-gradient(ellipse at 50% 30%, #25201a, #090807 75%);
 }
+#accessories .toilet-choices {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 48rem;
+  margin-inline: auto;
+}
 #accessories .toilet-choice-photo {
   object-fit: contain;
   mask-image: linear-gradient(to right, transparent 25%, #000 31%, #000 69%, transparent 75%);
+}
+#accessories .category-cover-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  direction: rtl;
+}
+#accessories .category-cover-pair .toilet-choice-photo {
+  aspect-ratio: 790 / 988;
+  mask-image: none;
 }
 #accessories .toilet-choice-label {
   flex-wrap: wrap;
