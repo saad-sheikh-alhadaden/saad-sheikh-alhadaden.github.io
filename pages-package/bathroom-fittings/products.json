@@ -22,7 +22,7 @@
       "GRAY": 30,
       "BLACK": 15
     },
-    "cover_finish": "ROSE GOLD"
+    "cover_finish": "BRUSHED GOLD"
   },
   {
     "slug": "hidden-floor-drain-20cm",
@@ -83,6 +83,7 @@
         "GRAY": 40,
         "BLACK": 30
       }
-    }
+    },
+    "cover_finish": "ROSE GOLD"
   }
 ]
