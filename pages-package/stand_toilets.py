@@ -10,7 +10,8 @@ from shutil import copyfile
 
 SOFA = "floor-toilet-sofa"
 HOST = "https://saad1910.com"
-COLORS = {"GOLD & GLOSSY BLACK": "دهبي وأسود لامع", "Granit Shiny": "غرانيت لامع", "MATT BLACK": "أسود مت", "IVORE": "بيج عاجي", "GLOSSY BLACK & GOLD": "أسود لامع ودهبي", "GLOSSY BLACK": "أسود لامع", "BLUE": "أزرق", "RED": "أحمر", "YELLOW": "أصفر", "ROSE GOLD": "روز غولد", "BLACK & GOLD": "أسود ودهبي", "GOLD & BLACK": "دهبي وأسود", "WHITE & GOLD": "أبيض ودهبي", "CHROME": "كروم", "PINK": "زهري", "WHITE": "أبيض", "GRAY": "رمادي", "BLACK": "أسود", "GOLD": "دهبي"}
+BATHROOM_ACCESSORIES = "bathroom-accessories"
+COLORS = {"GOLD & GLOSSY BLACK": "دهبي وأسود لامع", "Granit Shiny": "غرانيت لامع", "MATT BLACK": "أسود مت", "IVORE": "بيج عاجي", "GLOSSY BLACK & GOLD": "أسود لامع ودهبي", "GLOSSY BLACK": "أسود لامع", "BLUE": "أزرق", "RED": "أحمر", "YELLOW": "أصفر", "ROSE GOLD": "روز غولد", "BLACK & GOLD": "أسود ودهبي", "GOLD & BLACK": "دهبي وأسود", "WHITE & GOLD": "أبيض ودهبي", "CHROME": "كروم", "PINK": "زهري", "WHITE": "أبيض", "GRAY": "رمادي", "BLACK": "أسود", "GOLD": "دهبي", "BRUSHED GOLD": "دهبي براش"}
 
 
 def add_stand_toilets(output):
@@ -20,6 +21,8 @@ def add_stand_toilets(output):
     wall_products = json.loads((wall_source / "products.json").read_text())
     porcelain_source = source.parent / "porcelain"
     porcelain_products = json.loads((porcelain_source / "products.json").read_text())
+    accessory_source = source.parent / BATHROOM_ACCESSORIES
+    accessory_products = json.loads((accessory_source / "products.json").read_text())
     matching_products = {p["slug"]: p for p in [*wall_products, *porcelain_products]}
     color_trio = {"wall-toilet-blue", "wall-toilet-red", "wall-toilet-yellow"}
     bubbles = [item for item in wall_products if item["slug"].startswith("wall-toilet-bubbles-")]
@@ -57,6 +60,7 @@ def add_stand_toilets(output):
 
     wall_cards = []
     porcelain_cards = []
+    accessory_cards = []
     template = (output / SOFA / "index.html").read_text()
     section_pattern = re.compile(r'<section id="floor-toilet-sofa".*?</section>', re.S)
     detail = section_pattern.search(template)[0]
@@ -84,19 +88,25 @@ def add_stand_toilets(output):
     entries = [(p, "stand-toilets", source, cards) for p in products]
     entries.extend((p, "wall-toilets", wall_source, wall_cards) for p in wall_products)
     entries.extend((p, "porcelain", porcelain_source, porcelain_cards) for p in porcelain_products)
+    entries.extend((p, BATHROOM_ACCESSORIES, accessory_source, accessory_cards) for p in accessory_products)
     for p, category, image_dir, category_cards in entries:
         slug, ar, en, color, price = (p[key] for key in ("slug", "ar", "en", "color", "price"))
         title = f"{en} — {ar}"
         path = f"/{slug}/"
         image = image_url(slug)
         copyfile(image_dir / (slug + ".webp"), output / image.lstrip("/"))
+        finish_images = {finish: f"/assets/{filename}" for finish, filename in p.get("finishes", {}).items()}
+        for finish, photo in finish_images.items():
+            if finish != color:
+                copyfile(image_dir / p["finishes"][finish], output / photo.lstrip("/"))
         photos = [image]
         for filename in p.get("gallery", []):
             photo = f"/assets/{filename}"
             copyfile(image_dir / filename, output / photo.lstrip("/"))
             photos.append(photo)
         schema = dict(original_schema, name=title, description=p["description"],
-                      sku=slug, url=HOST + path, image=[HOST + photo for photo in photos], color=[color],
+                      sku=slug, url=HOST + path, image=[HOST + photo for photo in (finish_images.values() or photos)],
+                      color=list(finish_images) or [color],
                       offers=dict(original_schema["offers"], price=price, url=HOST + path))
         head = schema_pattern.sub(lambda m: m[1] + json.dumps(schema, ensure_ascii=False) + m[3], header, count=1)
 
@@ -110,7 +120,19 @@ def add_stand_toilets(output):
         panel = personalize(panel).replace("WHITE", color).replace("باللون أبيض", "باللون " + COLORS[color])
         panel = panel.replace('data-screen-heading>تواليت أرضي كنباية', 'data-screen-heading lang="ar" dir="rtl">' + escape(ar))
         panel = panel.replace('dir="auto">Floor toilet sofa', 'lang="en" dir="ltr">' + escape(en)).replace("$250", f"${price}")
-        if len(photos) > 1:
+        if finish_images:
+            panel = re.sub(r'<div class="product-gallery">.*?</div>', '', panel, count=1)
+            buttons = "".join(
+                f'<button class="option" type="button" data-color="{escape(finish)}" '
+                f'aria-pressed="{str(finish == color).lower()}"><bdi>{escape(finish)}</bdi></button>'
+                for finish in finish_images
+            )
+            panel = re.sub(
+                r'<div class="options"[^>]*>.*?</div>',
+                lambda _: '<div class="options" aria-label="الألوان المتوفرة">' + buttons + '</div>',
+                panel, count=1,
+            )
+        elif len(photos) > 1:
             buttons = []
             for index, photo in enumerate(photos, 1):
                 label = escape(f"{title} · {index}", quote=True)
@@ -175,16 +197,21 @@ def add_stand_toilets(output):
         if category == "porcelain":
             panel = panel.replace('/#stand-toilets">تواليتات أرضية', '/porcelain/">مغاسل بورسلان')
             panel = panel.replace(' data-toilet-chair', '')
-        specs = size_and_options(p["size"], p.get("internal_bidet"))
-        if "specifications" in p:
-            specs += '<div class="toilet-specifications"><h2>المواصفات</h2><dl>' + "".join(
-                f'<dt>{escape(label)}</dt><dd>{escape(value)}</dd>'
-                for label, value in p["specifications"].items()
-            ) + '</dl></div>'
-        elif category != "porcelain":
-            specs = features + specs
-        else:
-            specs += f'<p>اللون <bdi lang="en" dir="ltr">{escape(color)}</bdi></p>'
+        if category == BATHROOM_ACCESSORIES:
+            panel = panel.replace('/#stand-toilets">تواليتات أرضية', '/#bathroom-accessories">إكسسوار الحمام')
+            panel = panel.replace(' data-toilet-chair', '')
+        specs = ""
+        if category != BATHROOM_ACCESSORIES:
+            specs = size_and_options(p["size"], p.get("internal_bidet"))
+            if "specifications" in p:
+                specs += '<div class="toilet-specifications"><h2>المواصفات</h2><dl>' + "".join(
+                    f'<dt>{escape(label)}</dt><dd>{escape(value)}</dd>'
+                    for label, value in p["specifications"].items()
+                ) + '</dl></div>'
+            elif category == "porcelain":
+                specs += f'<p>اللون <bdi lang="en" dir="ltr">{escape(color)}</bdi></p>'
+            else:
+                specs = features + specs
         panel = panel.replace('<div class="qty">', specs + '<div class="qty">', 1)
         if "matching_product" in p:
             match = matching_products[p["matching_product"]]
@@ -223,8 +250,9 @@ def add_stand_toilets(output):
         share = {slug: {"path": path, "title": title + " | شركة سعد شيخ الحدادين", "label": "مشاركة المنتج"}}
         shares.append(escape(json.dumps(share, ensure_ascii=False, separators=(",", ":"))[1:-1]))
         product = dict(name=title, search=f"{title} {color} {COLORS[color]} {price}", price=price,
-                       category=category, defaultColor=color, colorLabels={color: COLORS[color]},
-                       images={color: image}, favoriteKey="saad-saved-" + slug)
+                       category=category, defaultColor=color,
+                       colorLabels={finish: COLORS[finish] for finish in (finish_images or {color: image})},
+                       images=finish_images or {color: image}, favoriteKey="saad-saved-" + slug)
         if p.get("internal_bidet"):
             option = color + "-BIDET"
             product["prices"] = {option: price + bidet_extra}
@@ -232,7 +260,11 @@ def add_stand_toilets(output):
             product["colorLabels"][option] = COLORS[color] + " · مع شطّاف داخلي"
         catalog.append(json.dumps(slug) + ": " + json.dumps(product, ensure_ascii=False))
         urls.append(f"<url><loc>{HOST}{path}</loc></url>")
-        images.append(f"<url><loc>{HOST}{path}</loc><image:image><image:loc>{HOST}{image}</image:loc></image:image></url>")
+        image_entries = "".join(
+            f"<image:image><image:loc>{HOST}{photo}</image:loc></image:image>"
+            for photo in (finish_images.values() or [image])
+        )
+        images.append(f"<url><loc>{HOST}{path}</loc>{image_entries}</url>")
 
     assets = output / "assets"
     copyfile(source / "internal-bidet.webp", assets / "internal-bidet.webp")
@@ -284,7 +316,7 @@ def add_stand_toilets(output):
     nav = (assets / nav_file).read_text()
     anchor_nav = '    const filtered = group === "cabinet-luxury" && bandButton;'
     assert nav.count(anchor_nav) == 1
-    nav = nav.replace(anchor_nav, """    if (group === "wall-toilets" || group === "stand-toilets") {
+    nav = nav.replace(anchor_nav, """    if (["wall-toilets", "stand-toilets", "bathroom-accessories"].includes(group)) {
       let origin = model;
       try {
         const saved = JSON.parse(sessionStorage.getItem(positionKey));
@@ -323,6 +355,11 @@ def add_stand_toilets(output):
         html = html.replace(
             '<a class="hero mixer-product" href="/st-d809-g-porcelain-basin/">',
             "".join(porcelain_cards) + '<a class="hero mixer-product" href="/st-d809-g-porcelain-basin/">',
+        )
+        html = html.replace(
+            '<h2 data-screen-heading>إكسسوار الحمام</h2>',
+            '<h2 data-screen-heading>إكسسوار الحمام</h2>'
+            + '<div class="cabinet-gallery">' + "".join(accessory_cards) + '</div>',
         )
         for attr, entries in (("data-saved", favorites), ("data-search-product", searches)):
             marker = f'<a href="/{SOFA}/" {attr}='

@@ -1,0 +1,66 @@
+[
+  {
+    "slug": "soap-dispenser",
+    "en": "SOAP DISPENSER",
+    "ar": "موزّع صابون سائل جداري",
+    "color": "GOLD",
+    "price": 25,
+    "description": "موزّع صابون سائل جداري مصنوع من الكروم 304، بمضخّة يدوية ونافذة أمامية لمتابعة مستوى الصابون.",
+    "finishes": {
+      "GOLD": "soap-dispenser.webp",
+      "BRUSHED GOLD": "soap-dispenser-brushed-gold.webp",
+      "ROSE GOLD": "soap-dispenser-rose-gold.webp",
+      "CHROME": "soap-dispenser-chrome.webp",
+      "GRAY": "soap-dispenser-gray.webp",
+      "BLACK": "soap-dispenser-black.webp"
+    }
+  },
+  {
+    "slug": "tissue-holder",
+    "en": "TISSUE HOLDER",
+    "ar": "ورّاقة محارم",
+    "color": "GOLD",
+    "price": 25,
+    "description": "حامل محارم جداري مصنوع من الكروم 304، مع رف علوي مدمج للموبايل أو معطّر الحمام.",
+    "finishes": {
+      "GOLD": "tissue-holder.webp",
+      "BRUSHED GOLD": "tissue-holder-brushed-gold.webp",
+      "ROSE GOLD": "tissue-holder-rose-gold.webp",
+      "CHROME": "tissue-holder-chrome.webp",
+      "GRAY": "tissue-holder-gray.webp",
+      "BLACK": "tissue-holder-black.webp"
+    }
+  },
+  {
+    "slug": "modern-toilet-brush",
+    "en": "MODERN TOILET BRUSH",
+    "ar": "فرشاية تواليت جدارية",
+    "color": "GOLD",
+    "price": 35,
+    "description": "فرشاية تواليت بتصميم عصري، مع حامل أسطواني جداري مصنوع من الكروم 304.",
+    "finishes": {
+      "GOLD": "modern-toilet-brush.webp",
+      "BRUSHED GOLD": "modern-toilet-brush-brushed-gold.webp",
+      "ROSE GOLD": "modern-toilet-brush-rose-gold.webp",
+      "CHROME": "modern-toilet-brush-chrome.webp",
+      "GRAY": "modern-toilet-brush-gray.webp",
+      "BLACK": "modern-toilet-brush-black.webp"
+    }
+  },
+  {
+    "slug": "toothbrush-holder",
+    "en": "TOOTHBRUSH HOLDER",
+    "ar": "قاعدة فراشي أسنان",
+    "color": "GOLD",
+    "price": 25,
+    "description": "قاعدة جدارية مصنوعة من الكروم 304، فيها مكان لتعليق فرشاتين، وحامل لمعجون الأسنان، وكوب للمضمضة. بتجمع أدواتك اليومية بمكان واحد وبتوفّر مساحة على المغسلة.",
+    "finishes": {
+      "GOLD": "toothbrush-holder.webp",
+      "BRUSHED GOLD": "toothbrush-holder-brushed-gold.webp",
+      "ROSE GOLD": "toothbrush-holder-rose-gold.webp",
+      "CHROME": "toothbrush-holder-chrome.webp",
+      "GRAY": "toothbrush-holder-gray.webp",
+      "BLACK": "toothbrush-holder-black.webp"
+    }
+  }
+]
