@@ -352,6 +352,15 @@ def add_stand_toilets(output):
         (BATHROOM_ACCESSORIES, "إكسسوار الحمام", "Bathroom Accessories", accessory_covers),
     ], 790, 988)
     accessory_landing_pattern = re.compile(r'(<section\b[^>]*\bid="accessories"[^>]*>).*?</section>', re.S)
+    fitting_cards = []
+    for model in ("grohe-flush-plate", "grohe-cistern"):
+        href = f'href="/{model}/"'
+        match = re.search(r'<a class="concealed-accessory-card[^"]*" ' + href + r'>.*?</a>', template, re.S)
+        if match is None:
+            raise ValueError(f"Missing catalog card for {model}")
+        fitting_cards.append(match[0].replace(href, f'href="/{model}/?from=bathroom-fittings"', 1))
+    fittings_heading = '<h2 data-screen-heading>ملحقات الحمام</h2>'
+    fittings_list = '<div class="concealed-accessory-list">' + "".join(fitting_cards) + '</div>'
     old_js = re.search(r'src="/assets/(storefront-[0-9a-f]+\.js)"', template)[1]
     script = (assets / old_js).read_text()
     anchor = '  "floor-toilet-sofa": {'
@@ -440,7 +449,14 @@ def add_stand_toilets(output):
     nav = (assets / nav_file).read_text()
     anchor_nav = '    const filtered = group === "cabinet-luxury" && bandButton;'
     assert nav.count(anchor_nav) == 1
-    nav = nav.replace(anchor_nav, """    if (["wall-toilets", "stand-toilets", "bathroom-accessories"].includes(group)) {
+    nav = nav.replace(anchor_nav, """    if (from === "bathroom-fittings" &&
+        Array.from(document.querySelectorAll("#bathroom-fittings a.concealed-accessory-card"))
+          .some(card => card.pathname === productPath(model))) {
+      returnLink.href = "/?model=" + encodeURIComponent(model) + "#bathroom-fittings";
+      returnLink.setAttribute("aria-label", "الرجوع إلى ملحقات الحمام");
+      return;
+    }
+    if (["wall-toilets", "stand-toilets", "bathroom-accessories"].includes(group)) {
       let origin = model;
       try {
         const saved = JSON.parse(sessionStorage.getItem(positionKey));
@@ -474,6 +490,7 @@ def add_stand_toilets(output):
                             f'<link rel="stylesheet" href="/assets/{card_css_name}">\n<div class="app">', 1)
         html = landing_pattern.sub(lambda m: m[1] + landing + "</section>", html)
         html = accessory_landing_pattern.sub(lambda m: m[1] + accessory_landing + "</section>", html)
+        html = html.replace(fittings_heading, fittings_heading + fittings_list, 1)
         for _, ar, en, _ in choices:
             html = html.replace(f"<h2 data-screen-heading>{ar} <bdi>{en}</bdi></h2>", heading(ar, en))
         wall_heading = heading("تواليتات معلقة", "Wall toilets")

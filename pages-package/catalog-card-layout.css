@@ -91,3 +91,8 @@
   min-width: 0;
   align-self: stretch;
 }
+#bathroom-fittings .concealed-accessory-list {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1rem;
+}
