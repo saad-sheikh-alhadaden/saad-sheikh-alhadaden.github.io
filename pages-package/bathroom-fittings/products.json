@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "hidden-floor-drain-15cm",
+    "ar": "مصفاة أرضية مخفية — 15 سم",
+    "en": "HIDDEN FLOOR DRAIN — 15cm",
+    "color": "CHROME",
+    "price": 10,
+    "description": "مصفاة مربّعة بغطاء قابل للتبليط، يندمج مع بلاط الأرضية ويترك إطارًا رفيعًا ظاهرًا. تتصرّف المياه من الفتحة المحيطة بالغطاء، ليبقى مظهر أرضية الشاور متناسقًا.",
+    "finishes": {
+      "GOLD": "hidden-floor-drain-gold.webp",
+      "BRUSHED GOLD": "hidden-floor-drain-brushed-gold.webp",
+      "ROSE GOLD": "hidden-floor-drain-rose-gold.webp",
+      "CHROME": "hidden-floor-drain-chrome.webp",
+      "GRAY": "hidden-floor-drain-gray.webp",
+      "BLACK": "hidden-floor-drain-black.webp"
+    },
+    "finish_prices": {
+      "GOLD": 15,
+      "BRUSHED GOLD": 30,
+      "ROSE GOLD": 15,
+      "CHROME": 10,
+      "GRAY": 30,
+      "BLACK": 15
+    }
+  },
+  {
+    "slug": "hidden-floor-drain-20cm",
+    "ar": "مصفاة أرضية مخفية — 20 سم",
+    "en": "HIDDEN FLOOR DRAIN — 20cm",
+    "color": "CHROME",
+    "price": 20,
+    "description": "مصفاة مربّعة بغطاء قابل للتبليط، تُستخدم كغطاء ريكار يندمج مع بلاط الأرضية. يأتي مقاس 20 سم مع جوان إحكام يساعد على منع تسرّب الروائح من فتحة التصريف.",
+    "finishes": {
+      "CHROME": "hidden-floor-drain-chrome.webp",
+      "GOLD": "hidden-floor-drain-gold.webp",
+      "BLACK": "hidden-floor-drain-black.webp"
+    },
+    "finish_prices": {
+      "CHROME": 20,
+      "GOLD": 25,
+      "BLACK": 25
+    }
+  }
+]
