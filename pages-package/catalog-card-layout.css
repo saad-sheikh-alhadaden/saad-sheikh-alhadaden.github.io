@@ -84,8 +84,31 @@
   overflow-wrap: anywhere;
 }
 
-:is(#bathroom-accessories, #bathroom-fittings) .cabinet-gallery > a.mixer-product > .mixer-product-copy > span:last-child {
+:is(#bathroom-accessories, #bathroom-fittings, #bathroom-mirrors) .cabinet-gallery > a.mixer-product > .mixer-product-copy > span:last-child {
   color: var(--gold);
+}
+.bathroom-fittings-layout {
+  display: grid;
+  gap: 10px;
+}
+#bathroom-fittings .bathroom-fittings-layout > .toilet-choices {
+  grid-template-columns: minmax(0, 1fr);
+}
+#bathroom-fittings .bathroom-fittings-layout .category-cover-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#bathroom-fittings .bathroom-fittings-layout .category-cover-pair img {
+  aspect-ratio: 790 / 988;
+}
+#bathroom-fittings .cabinet-gallery.drain-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#bathroom-fittings .drain-row .mixer-product-copy > strong {
+  font-size: clamp(.72rem, 2.8vw, 1rem);
+}
+#bathroom-fittings .drain-row .mixer-product-copy > small {
+  font-size: clamp(.68rem, 2.6vw, .9rem);
 }
 .concealed-accessory-list > .concealed-accessory-card {
   min-width: 0;

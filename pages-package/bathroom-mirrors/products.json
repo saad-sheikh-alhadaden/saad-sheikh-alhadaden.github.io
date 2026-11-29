@@ -1,0 +1,61 @@
+[
+  {
+    "slug": "led-mirror-oval-90x45",
+    "ar": "مرآة بيضاوية — 90×45 سم",
+    "en": "Oval LED Mirror — 90×45 cm",
+    "size": "90×45",
+    "color": "CHROME",
+    "price": 75,
+    "description": "مرآة بإضاءة LED بثلاث درجات لونية تُبدّل باللمس، مع خاصيّة منع تشكّل الضباب للمساعدة على إبقاء سطح المرآة واضحًا بعد الاستحمام.",
+    "finishes": {
+      "CHROME": "led-mirror-oval-90x45-chrome.webp",
+      "ROSE GOLD": "led-mirror-oval-90x45-rose-gold.webp",
+      "BRUSHED GOLD": "led-mirror-oval-90x45-brushed-gold.webp"
+    }
+  },
+  {
+    "slug": "led-mirror-oval-80x45",
+    "ar": "مرآة بيضاوية — 80×45 سم",
+    "en": "Oval LED Mirror — 80×45 cm",
+    "size": "80×45",
+    "color": "ROSE GOLD",
+    "price": 75,
+    "description": "مرآة بإضاءة LED بثلاث درجات لونية تُبدّل باللمس، مع خاصيّة منع تشكّل الضباب للمساعدة على إبقاء سطح المرآة واضحًا بعد الاستحمام.",
+    "finishes": {
+      "ROSE GOLD": "led-mirror-oval-90x45-rose-gold.webp"
+    }
+  },
+  {
+    "slug": "led-mirror-arched-80x60",
+    "ar": "مرآة مقوّسة — 80×60 سم",
+    "en": "Arched LED Mirror — 80×60 cm",
+    "size": "80×60",
+    "color": "BRUSHED GOLD",
+    "price": 60,
+    "description": "مرآة بإضاءة LED بثلاث درجات لونية تُبدّل باللمس، مع خاصيّة منع تشكّل الضباب للمساعدة على إبقاء سطح المرآة واضحًا بعد الاستحمام.",
+    "finishes": {
+      "BRUSHED GOLD": "led-mirror-arched-80x60-brushed-gold.webp"
+    }
+  },
+  {
+    "slug": "led-mirror-round-70",
+    "ar": "مرآة دائرية — Ø70 سم",
+    "en": "Round LED Mirror — Ø70 cm",
+    "size": "Ø70",
+    "color": "CHROME",
+    "price": 65,
+    "description": "مرآة بإضاءة LED بثلاث درجات لونية تُبدّل باللمس، مع خاصيّة منع تشكّل الضباب للمساعدة على إبقاء سطح المرآة واضحًا بعد الاستحمام.",
+    "finishes": {
+      "CHROME": "led-mirror-round-70-chrome.webp"
+    }
+  },
+  {
+    "slug": "led-mirror-rectangular-80x60",
+    "ar": "مرآة مستطيلة — 80×60 سم",
+    "en": "Rectangular LED Mirror — 80×60 cm",
+    "size": "80×60",
+    "color": "STANDARD",
+    "price": 40,
+    "description": "مرآة مستطيلة بزوايا مستديرة وإضاءة خلفية LED بثلاث درجات لونية تُبدّل بلمسة. صُمّم زر التحكّم في الزاوية ليبقى سهل الوصول عند تركيب المرآة بالطول أو بالعرض، بحسب المساحة وتنسيق المغسلة."
+  }
+]

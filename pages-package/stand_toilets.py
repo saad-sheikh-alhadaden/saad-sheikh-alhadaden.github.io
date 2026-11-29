@@ -12,6 +12,7 @@ SOFA = "floor-toilet-sofa"
 HOST = "https://saad1910.com"
 BATHROOM_ACCESSORIES = "bathroom-accessories"
 BATHROOM_FITTINGS = "bathroom-fittings"
+BATHROOM_MIRRORS = "bathroom-mirrors"
 COLORS = {"GOLD & GLOSSY BLACK": "دهبي وأسود لامع", "Granit Shiny": "غرانيت لامع", "MATT BLACK": "أسود مت", "IVORE": "بيج عاجي", "GLOSSY BLACK & GOLD": "أسود لامع ودهبي", "GLOSSY BLACK": "أسود لامع", "BLUE": "أزرق", "RED": "أحمر", "YELLOW": "أصفر", "ROSE GOLD": "روز غولد", "BLACK & GOLD": "أسود ودهبي", "GOLD & BLACK": "دهبي وأسود", "WHITE & GOLD": "أبيض ودهبي", "CHROME": "كروم", "PINK": "زهري", "WHITE": "أبيض", "GRAY": "رمادي", "BLACK": "أسود", "GOLD": "دهبي", "BRUSHED GOLD": "دهبي براش"}
 
 
@@ -37,6 +38,8 @@ def add_stand_toilets(output):
     accessory_products = json.loads((accessory_source / "products.json").read_text())
     fitting_source = source.parent / BATHROOM_FITTINGS
     fitting_products = json.loads((fitting_source / "products.json").read_text())
+    mirror_source = source.parent / BATHROOM_MIRRORS
+    mirror_products = json.loads((mirror_source / "products.json").read_text())
     matching_products = {p["slug"]: p for p in [*wall_products, *porcelain_products]}
     color_trio = {"wall-toilet-blue", "wall-toilet-red", "wall-toilet-yellow"}
     bubbles = [item for item in wall_products if item["slug"].startswith("wall-toilet-bubbles-")]
@@ -76,6 +79,7 @@ def add_stand_toilets(output):
     porcelain_cards = []
     accessory_cards = []
     fitting_product_cards = []
+    mirror_cards = []
     template = (output / SOFA / "index.html").read_text()
     section_pattern = re.compile(r'<section id="floor-toilet-sofa".*?</section>', re.S)
     detail = section_pattern.search(template)[0]
@@ -105,8 +109,10 @@ def add_stand_toilets(output):
     entries.extend((p, "porcelain", porcelain_source, porcelain_cards) for p in porcelain_products)
     entries.extend((p, BATHROOM_ACCESSORIES, accessory_source, accessory_cards) for p in accessory_products)
     entries.extend((p, BATHROOM_FITTINGS, fitting_source, fitting_product_cards) for p in fitting_products)
+    entries.extend((p, BATHROOM_MIRRORS, mirror_source, mirror_cards) for p in mirror_products)
     for p, category, image_dir, category_cards in entries:
         slug, ar, en, color, price = (p[key] for key in ("slug", "ar", "en", "color", "price"))
+        color_label = "قياسي" if color == "STANDARD" else COLORS[color]
         title = f"{en} — {ar}"
         path = f"/{slug}/"
         finish_images = {finish: f"/assets/{filename}" for finish, filename in p.get("finishes", {}).items()}
@@ -138,6 +144,8 @@ def add_stand_toilets(output):
                       sku=slug, url=HOST + path, image=[HOST + photo for photo in schema_photos],
                       color=list(finish_images) or [color],
                       offers=dict(original_schema["offers"], price=price, url=HOST + path))
+        if color == "STANDARD":
+            del schema["color"]
         if variant_prices:
             schema["offers"] = {
                 "@type": "AggregateOffer", "priceCurrency": "USD", "url": HOST + path,
@@ -153,7 +161,8 @@ def add_stand_toilets(output):
                     .replace(SOFA, slug))
 
         panel = re.sub(r'<button type="button" data-gallery-src="[^"]+-0[234]\.webp".*?</button>', '', detail)
-        panel = personalize(panel).replace("WHITE", color).replace("باللون أبيض", "باللون " + COLORS[color])
+        photo_label = "باللون " + color_label if color != "STANDARD" else ""
+        panel = personalize(panel).replace("WHITE", color).replace("باللون أبيض", photo_label)
         panel = panel.replace('data-screen-heading>تواليت أرضي كنباية', 'data-screen-heading lang="ar" dir="rtl">' + escape(ar))
         panel = panel.replace('dir="auto">Floor toilet sofa', 'lang="en" dir="ltr">' + escape(en)).replace("$250", f"${price}")
         if finish_images:
@@ -239,6 +248,11 @@ def add_stand_toilets(output):
         if category == BATHROOM_FITTINGS:
             panel = panel.replace('/#stand-toilets">تواليتات أرضية', '/#bathroom-fittings">ملحقات الحمام')
             panel = panel.replace(' data-toilet-chair', '')
+        if category == BATHROOM_MIRRORS:
+            panel = panel.replace('/#stand-toilets">تواليتات أرضية', '/#bathroom-mirrors">مرايا')
+            panel = panel.replace(' data-toilet-chair', '')
+            if color == "STANDARD":
+                panel = re.sub(r'<div class="options"[^>]*>.*?</div>', '', panel, count=1)
         if size_prices:
             sizes = "".join(
                 f'<button class="option" type="button" data-diameter="{size}" data-size-label="{size} cm" '
@@ -269,7 +283,9 @@ def add_stand_toilets(output):
                       '<div class="reservoir-options">' + "".join(choices_markup) + '</div></fieldset>')
             panel = panel.replace('<p class="price-tag"', picker + '<p class="price-tag"', 1)
         specs = ""
-        if category not in {BATHROOM_ACCESSORIES, BATHROOM_FITTINGS}:
+        if category == BATHROOM_MIRRORS:
+            specs = size_and_options(p["size"])
+        elif category not in {BATHROOM_ACCESSORIES, BATHROOM_FITTINGS}:
             specs = size_and_options(p["size"], p.get("internal_bidet"))
             if "specifications" in p:
                 specs += '<div class="toilet-specifications"><h2>المواصفات</h2><dl>' + "".join(
@@ -302,7 +318,7 @@ def add_stand_toilets(output):
         dest = output / slug
         dest.mkdir(exist_ok=True)
         (dest / "index.html").write_text(page)
-        if category in {"wall-toilets", BATHROOM_ACCESSORIES, BATHROOM_FITTINGS}:
+        if category in {"wall-toilets", BATHROOM_ACCESSORIES, BATHROOM_FITTINGS, BATHROOM_MIRRORS}:
             card_name = bilingual_card_name(ar, en)
         elif category == "porcelain":
             card_name = (
@@ -320,9 +336,10 @@ def add_stand_toilets(output):
         favorites.append(f'<a href="{path}" data-saved="{slug}" hidden>{escape(title)}</a>')
         share = {slug: {"path": path, "title": title + " | شركة سعد شيخ الحدادين", "label": "مشاركة المنتج"}}
         shares.append(escape(json.dumps(share, ensure_ascii=False, separators=(",", ":"))[1:-1]))
-        product = dict(name=title, search=f"{title} {color} {COLORS[color]} {price}", price=price,
+        product = dict(name=title, search=f"{title} {color} {color_label} {price}", price=price,
                        category=category, defaultColor=color,
-                       colorLabels={finish: COLORS[finish] for finish in (finish_images or {color: image})},
+                       colorLabels={finish: (color_label if finish == color else COLORS[finish])
+                                    for finish in (finish_images or {color: image})},
                        images=finish_images or {color: image}, favoriteKey="saad-saved-" + slug)
         if p.get("internal_bidet"):
             option = color + "-BIDET"
@@ -444,12 +461,33 @@ def add_stand_toilets(output):
                                           f"{ar} — {en}", bilingual_card_name(ar, en),
                                           f'<span dir="rtl">{price}</span>'))
     fittings_heading = '<h2 data-screen-heading>ملحقات الحمام</h2>'
-    fittings_list = '<div class="cabinet-gallery">' + "".join(fitting_cards + fitting_product_cards) + '</div>'
+    drain_slugs = ("hidden-floor-drain-15cm", "hidden-floor-drain-20cm", "hidden-linear-shower-drain")
+    fitting_cards_by_slug = dict(zip((p["slug"] for p in fitting_products), fitting_product_cards, strict=True))
+    drain_cards = [fitting_cards_by_slug.pop(slug) for slug in drain_slugs]
+    mirror_entry = category_tiles([
+        (BATHROOM_MIRRORS, "مرايا", "Mirror", ("led-mirror-oval-90x45-brushed-gold.webp",
+                                             "led-mirror-rectangular-80x60.webp")),
+    ], 790, 988)
+    fittings_list = (
+        '<div class="bathroom-fittings-layout"><div class="cabinet-gallery">' + "".join(fitting_cards)
+        + '</div>' + mirror_entry + '<div class="cabinet-gallery drain-row">' + "".join(drain_cards)
+        + '</div><div class="cabinet-gallery">' + "".join(fitting_cards_by_slug.values()) + '</div></div>'
+    )
+    mirrors_panel = (
+        f'<section class="panel" id="{BATHROOM_MIRRORS}" hidden>'
+        + heading("مرايا", "Mirror") + '<div class="cabinet-gallery">' + "".join(mirror_cards)
+        + '</div></section>'
+    )
     old_js = re.search(r'src="/assets/(storefront-[0-9a-f]+\.js)"', template)[1]
     script = (assets / old_js).read_text()
     anchor = '  "floor-toilet-sofa": {'
     assert script.count(anchor) == 1
     updated = script.replace(anchor, ",\n".join(catalog) + ",\n" + anchor)
+    updated = updated.replace('new Set(["bathroom-accessories", "bathroom-fittings"])',
+                              'new Set(["bathroom-accessories", "bathroom-fittings", "bathroom-mirrors"])', 1)
+    updated = updated.replace(' : accessoryScreens.has(active) ? "accessories"',
+                              ' : active === "bathroom-mirrors" ? "bathroom-fittings"'
+                              ' : accessoryScreens.has(active) ? "accessories"', 1)
     option_start = '  const orderColor = () =>'
     option_end = '  const confirmation = cartConfirmationFor(addButton);'
     assert updated.count(option_start) == updated.count(option_end) == 1
@@ -552,7 +590,7 @@ def add_stand_toilets(output):
       returnLink.setAttribute("aria-label", "الرجوع إلى ملحقات الحمام");
       return;
     }
-    if (["wall-toilets", "stand-toilets", "bathroom-accessories"].includes(group)) {
+    if (["wall-toilets", "stand-toilets", "bathroom-accessories", "bathroom-mirrors"].includes(group)) {
       let origin = model;
       try {
         const saved = JSON.parse(sessionStorage.getItem(positionKey));
@@ -587,6 +625,7 @@ def add_stand_toilets(output):
         html = landing_pattern.sub(lambda m: m[1] + landing + "</section>", html)
         html = accessory_landing_pattern.sub(lambda m: m[1] + accessory_landing + "</section>", html)
         html = html.replace(fittings_heading, fittings_heading + fittings_list, 1)
+        html = html.replace("</main>", mirrors_panel + "</main>", 1)
         html = tileable_panel.sub(lambda m: m[1] + tileable_gallery + m[2], html, count=1)
         for _, ar, en, _ in choices:
             html = html.replace(f"<h2 data-screen-heading>{ar} <bdi>{en}</bdi></h2>", heading(ar, en))
