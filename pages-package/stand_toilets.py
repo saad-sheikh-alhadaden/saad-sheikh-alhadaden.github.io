@@ -306,6 +306,30 @@ def add_stand_toilets(output):
         images.append(f"<url><loc>{HOST}{path}</loc>{image_entries}</url>")
 
     assets = output / "assets"
+    tileable_photos = (
+        ("installed", "الكبسة بعد التركيب", "الكبسة مدمجة بالحائط فوق التواليت"),
+        ("details", "تفاصيل التشطيب", "تفاصيل الكبسة المخفية والإطار والأزرار"),
+        ("installation", "تفاصيل التركيب", "لقطة توضيحية لقطع التركيب وقالب القص"),
+    )
+    tileable_buttons = []
+    for index, (key, label, alt) in enumerate(tileable_photos):
+        filename = f"grohe-tileable-{key}.webp"
+        copyfile(source.parent / "tileable-plate" / filename, assets / filename)
+        pressed = str(index == 0).lower()
+        tileable_buttons.append(
+            f'<button type="button" aria-pressed="{pressed}" data-tileable-photo>'
+            f'<img src="/assets/{filename}" alt="" width="790" height="988" loading="lazy" decoding="async">'
+            f'<span>{label}</span><span class="tileable-photo-alt" hidden>{alt}</span></button>'
+        )
+    tileable_gallery = (
+        '<div class="tileable-gallery"><h2>الكبسة المخفية القابلة للتبليط</h2>'
+        '<p>تندمج مع تشطيب الحائط، وتبقى خطوط الزرّين ظاهرة.</p>'
+        '<img class="tileable-preview" src="/assets/grohe-tileable-installed.webp" '
+        f'alt="{tileable_photos[0][2]}" width="790" height="988" loading="lazy" decoding="async">'
+        '<div class="tileable-photo-options" role="group" aria-label="صور الكبسة المخفية">'
+        + "".join(tileable_buttons) + '</div></div>'
+    )
+    tileable_panel = re.compile(r'(<section\b[^>]*\bid="grohe-flush-plate"[^>]*>.*?)(<div class="qty">)', re.S)
     copyfile(source / "internal-bidet.webp", assets / "internal-bidet.webp")
     copyfile(source / "wall-category.webp", assets / "wall-category.webp")
     css = (source / "categories.css").read_bytes()
@@ -439,7 +463,19 @@ def add_stand_toilets(output):
     if (!addButton.contains(cartTotal)) addButton.replaceChildren(cartLabel, cartTotal);""")
     add_cart_start = '  addButton.addEventListener("click", () => {'
     assert updated.count(add_cart_start) == 1
-    updated = updated.replace(add_cart_start, '  syncOrder();\n' + add_cart_start)
+    updated = updated.replace(add_cart_start, """  const tileableGallery = screen.querySelector(".tileable-gallery");
+  tileableGallery?.addEventListener("click", event => {
+    const button = event.target.closest("[data-tileable-photo]");
+    if (!button) return;
+    const preview = tileableGallery.querySelector(".tileable-preview");
+    preview.src = button.querySelector("img").src;
+    preview.alt = button.querySelector(".tileable-photo-alt").textContent;
+    for (const option of tileableGallery.querySelectorAll("[data-tileable-photo]")) {
+      option.setAttribute("aria-pressed", String(option === button));
+    }
+  });
+  syncOrder();
+""" + add_cart_start)
     updated = updated.replace('  box?.addEventListener("change", syncOrder);',
                               '  box?.addEventListener("change", syncOrder);\n  bidet?.addEventListener("change", syncOrder);\n'
                               '  reservoirPicker?.addEventListener("change", syncOrder);')
@@ -491,6 +527,7 @@ def add_stand_toilets(output):
         html = landing_pattern.sub(lambda m: m[1] + landing + "</section>", html)
         html = accessory_landing_pattern.sub(lambda m: m[1] + accessory_landing + "</section>", html)
         html = html.replace(fittings_heading, fittings_heading + fittings_list, 1)
+        html = tileable_panel.sub(lambda m: m[1] + tileable_gallery + m[2], html, count=1)
         for _, ar, en, _ in choices:
             html = html.replace(f"<h2 data-screen-heading>{ar} <bdi>{en}</bdi></h2>", heading(ar, en))
         wall_heading = heading("تواليتات معلقة", "Wall toilets")

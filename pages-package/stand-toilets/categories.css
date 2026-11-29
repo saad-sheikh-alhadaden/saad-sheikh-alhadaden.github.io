@@ -301,6 +301,68 @@
 .product-purchase-button:disabled {
   opacity: .7;
 }
+.tileable-gallery {
+  display: none;
+  padding: clamp(.75rem, 3vw, 1.25rem);
+  margin-block: 1.25rem;
+  border: 1px solid #8b7251;
+  border-radius: 16px;
+  background: #201d18;
+  color: #f7efdf;
+}
+#grohe-flush-plate:has(.plate-choice[data-color="مخفية قابلة للتبليط"][aria-pressed="true"]) .tileable-gallery {
+  display: block;
+}
+.tileable-gallery h2 {
+  margin: 0;
+  font-size: clamp(1.04rem, 4vw, 1.3rem);
+}
+.tileable-gallery > p {
+  margin-block: .35rem .85rem;
+  color: #e3d0af;
+}
+.tileable-preview {
+  display: block;
+  width: min(100%, 30rem);
+  height: auto;
+  margin-inline: auto;
+  border-radius: 10px;
+}
+.tileable-photo-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.3rem, 2vw, .65rem);
+  max-width: 30rem;
+  margin: .65rem auto 0;
+}
+.tileable-photo-options button {
+  display: grid;
+  gap: .3rem;
+  align-content: start;
+  min-width: 0;
+  padding: .24rem;
+  border: 1px solid #755f43;
+  border-radius: 8px;
+  background: #2c2720;
+  color: #f7efdf;
+  font: inherit;
+  font-size: clamp(.67rem, 2.7vw, .9rem);
+  cursor: pointer;
+}
+.tileable-photo-options button[aria-pressed="true"] {
+  border-color: #dfbd83;
+  box-shadow: inset 0 0 0 1px #dfbd83;
+}
+.tileable-photo-options button:focus-visible {
+  outline: 2px solid #dfbd83;
+  outline-offset: 2px;
+}
+.tileable-photo-options img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 5px;
+}
 .reservoir-picker {
   min-width: 0;
   padding: 0;
