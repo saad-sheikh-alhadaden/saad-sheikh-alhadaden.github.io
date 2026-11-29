@@ -157,5 +157,35 @@
       "GRAY": "robe-and-garment-rack-gray.webp",
       "BLACK": "robe-and-garment-rack-black.webp"
     }
+  },
+  {
+    "slug": "deck-mount-soap-dispenser",
+    "en": "DECK-MOUNT SOAP DISPENSER",
+    "ar": "موزّع سائل مخفي",
+    "color": "GOLD",
+    "price": 10,
+    "description": "موزّع سائل مصنوع من الكروم 304، بيركب على سطح حوض المجلى وبيضلّ خزّانه مخفي تحت الحوض، ليبقى السطح مرتّب. وبيناسب مغسلة الحمّام كمان. إذا كان الخلّاط جداري، فيك تركّب الموزّع بفتحة الخلّاط الفارغة بالمغسلة، إذا كان قطرها مناسب.",
+    "finishes": {
+      "GOLD": "deck-mount-soap-dispenser.webp",
+      "BRUSHED GOLD": "deck-mount-soap-dispenser-brushed-gold.webp",
+      "ROSE GOLD": "deck-mount-soap-dispenser-rose-gold.webp",
+      "CHROME": "deck-mount-soap-dispenser-chrome.webp",
+      "GRAY": "deck-mount-soap-dispenser-gray.webp",
+      "BLACK": "deck-mount-soap-dispenser-black.webp"
+    },
+    "reservoirs": [
+      {
+        "key": "plastic",
+        "label": "مع عبوة بلاستيك",
+        "price": 10,
+        "image": "deck-mount-soap-dispenser-plastic-bottle.webp"
+      },
+      {
+        "key": "metal",
+        "label": "مع عبوة معدن",
+        "price": 15,
+        "image": "deck-mount-soap-dispenser-metal-bottle.webp"
+      }
+    ]
   }
 ]

@@ -99,6 +99,10 @@ def add_stand_toilets(output):
         for finish, photo in finish_images.items():
             if finish != color:
                 copyfile(image_dir / p["finishes"][finish], output / photo.lstrip("/"))
+        reservoirs = p.get("reservoirs", [])
+        for reservoir in reservoirs:
+            filename = reservoir["image"]
+            copyfile(image_dir / filename, output / "assets" / filename)
         photos = [image]
         for filename in p.get("gallery", []):
             photo = f"/assets/{filename}"
@@ -108,6 +112,12 @@ def add_stand_toilets(output):
                       sku=slug, url=HOST + path, image=[HOST + photo for photo in (finish_images.values() or photos)],
                       color=list(finish_images) or [color],
                       offers=dict(original_schema["offers"], price=price, url=HOST + path))
+        if reservoirs:
+            schema["offers"] = {
+                "@type": "AggregateOffer", "priceCurrency": "USD", "url": HOST + path,
+                "lowPrice": min(option["price"] for option in reservoirs),
+                "highPrice": max(option["price"] for option in reservoirs),
+            }
         head = schema_pattern.sub(lambda m: m[1] + json.dumps(schema, ensure_ascii=False) + m[3], header, count=1)
 
         def personalize(fragment):
@@ -200,6 +210,23 @@ def add_stand_toilets(output):
         if category == BATHROOM_ACCESSORIES:
             panel = panel.replace('/#stand-toilets">تواليتات أرضية', '/#bathroom-accessories">إكسسوار الحمام')
             panel = panel.replace(' data-toilet-chair', '')
+        if reservoirs:
+            choices_markup = []
+            for index, reservoir in enumerate(reservoirs):
+                checked = " checked" if index == 0 else ""
+                label = escape(reservoir["label"])
+                filename = escape(reservoir["image"], quote=True)
+                key = escape(reservoir["key"], quote=True)
+                choices_markup.append(
+                    f'<label class="reservoir-choice"><input type="radio" name="{slug}-reservoir" '
+                    f'data-reservoir value="{key}"{checked}>'
+                    f'<img src="/assets/{filename}" width="320" height="320" alt="">'
+                    f'<span>{label}</span><bdi dir="ltr">${reservoir["price"]}</bdi>'
+                    '<span class="reservoir-check" aria-hidden="true">✓</span></label>'
+                )
+            picker = ('<fieldset class="reservoir-picker"><legend>العبوة تحت الحوض</legend>'
+                      '<div class="reservoir-options">' + "".join(choices_markup) + '</div></fieldset>')
+            panel = panel.replace('<p class="price-tag"', picker + '<p class="price-tag"', 1)
         specs = ""
         if category != BATHROOM_ACCESSORIES:
             specs = size_and_options(p["size"], p.get("internal_bidet"))
@@ -244,7 +271,10 @@ def add_stand_toilets(output):
             )
         else:
             card_name = f'<strong dir="ltr">{escape(en)}</strong><small>{escape(ar)}</small>'
-        category_cards.append(f'<a class="hero mixer-product" href="{path}"><img src="{image}" alt="{escape(title)}" width="790" height="988" loading="lazy" decoding="async"><div class="mixer-product-copy">{card_name}<span dir="ltr">${price}</span></div></a>')
+        card_price = f'<span dir="ltr">${price}</span>'
+        if reservoirs:
+            card_price = f'<span dir="rtl">من <bdi dir="ltr">${price}</bdi></span>'
+        category_cards.append(f'<a class="hero mixer-product" href="{path}"><img src="{image}" alt="{escape(title)}" width="790" height="988" loading="lazy" decoding="async"><div class="mixer-product-copy">{card_name}{card_price}</div></a>')
         searches.append(f'<a href="{path}" data-search-product="{slug}" hidden>{escape(title)}</a>')
         favorites.append(f'<a href="{path}" data-saved="{slug}" hidden>{escape(title)}</a>')
         share = {slug: {"path": path, "title": title + " | شركة سعد شيخ الحدادين", "label": "مشاركة المنتج"}}
@@ -258,6 +288,15 @@ def add_stand_toilets(output):
             product["prices"] = {option: price + bidet_extra}
             product["images"][option] = image
             product["colorLabels"][option] = COLORS[color] + " · مع شطّاف داخلي"
+        if reservoirs:
+            product["prices"] = {}
+            product["images"] = dict(finish_images)
+            for finish, photo in finish_images.items():
+                for reservoir in reservoirs:
+                    option = finish + "|" + reservoir["key"]
+                    product["prices"][option] = reservoir["price"]
+                    product["images"][option] = photo
+                    product["colorLabels"][option] = COLORS[finish] + " · " + reservoir["label"]
         catalog.append(json.dumps(slug) + ": " + json.dumps(product, ensure_ascii=False))
         urls.append(f"<url><loc>{HOST}{path}</loc></url>")
         image_entries = "".join(
@@ -313,7 +352,11 @@ def add_stand_toilets(output):
     assert updated.count(option_start) == updated.count(option_end) == 1
     updated = updated.replace(option_start, '  const baseOrderColor = () =>')
     updated = updated.replace(option_end, """  const bidet = screen.querySelector('[data-internal-bidet]');
-  const orderColor = () => bidet?.checked ? color + "-BIDET" : baseOrderColor();
+  const reservoirPicker = screen.querySelector(".reservoir-picker");
+  const orderColor = () => {
+    if (reservoirPicker) return color + "|" + reservoirPicker.querySelector("[data-reservoir]:checked").value;
+    return bidet?.checked ? color + "-BIDET" : baseOrderColor();
+  };
 """ + option_end)
     sync_start = '    const pendingPrice = product.prices?.[orderColor()] === null;'
     assert updated.count(sync_start) == 1
@@ -379,7 +422,8 @@ def add_stand_toilets(output):
     assert updated.count(add_cart_start) == 1
     updated = updated.replace(add_cart_start, '  syncOrder();\n' + add_cart_start)
     updated = updated.replace('  box?.addEventListener("change", syncOrder);',
-                              '  box?.addEventListener("change", syncOrder);\n  bidet?.addEventListener("change", syncOrder);')
+                              '  box?.addEventListener("change", syncOrder);\n  bidet?.addEventListener("change", syncOrder);\n'
+                              '  reservoirPicker?.addEventListener("change", syncOrder);')
     new_js = "storefront-" + sha256(updated.encode()).hexdigest()[:12] + ".js"
     (assets / new_js).write_text(updated)
     nav_file = re.search(r'src="/assets/(storefront-navigation-[a-f0-9]+\.js)"', template)[1]
