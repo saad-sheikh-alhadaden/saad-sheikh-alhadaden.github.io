@@ -7,12 +7,12 @@
     "price": 10,
     "description": "مصفاة مربّعة بغطاء قابل للتبليط، يندمج مع بلاط الأرضية ويترك إطارًا رفيعًا ظاهرًا. تتصرّف المياه من الفتحة المحيطة بالغطاء، ليبقى مظهر أرضية الشاور متناسقًا.",
     "finishes": {
-      "GOLD": "hidden-floor-drain-gold.webp",
-      "BRUSHED GOLD": "hidden-floor-drain-brushed-gold.webp",
-      "ROSE GOLD": "hidden-floor-drain-rose-gold.webp",
-      "CHROME": "hidden-floor-drain-chrome.webp",
-      "GRAY": "hidden-floor-drain-gray.webp",
-      "BLACK": "hidden-floor-drain-black.webp"
+      "GOLD": "hidden-floor-drain-15cm-black-wood-gold.webp",
+      "BRUSHED GOLD": "hidden-floor-drain-15cm-black-wood-brushed-gold.webp",
+      "ROSE GOLD": "hidden-floor-drain-15cm-black-wood-rose-gold.webp",
+      "CHROME": "hidden-floor-drain-15cm-black-wood-chrome.webp",
+      "GRAY": "hidden-floor-drain-15cm-black-wood-gray.webp",
+      "BLACK": "hidden-floor-drain-15cm-black-wood-black.webp"
     },
     "finish_prices": {
       "GOLD": 15,
