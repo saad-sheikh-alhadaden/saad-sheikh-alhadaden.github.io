@@ -401,7 +401,7 @@ def add_stand_toilets(output):
     tileable_panel = re.compile(r'(<section\b[^>]*\bid="grohe-flush-plate"[^>]*>.*?)(<div class="qty">)', re.S)
     copyfile(source / "internal-bidet.webp", assets / "internal-bidet.webp")
     copyfile(source / "wall-category.webp", assets / "wall-category.webp")
-    css = (source / "categories.css").read_bytes()
+    css = (source / "categories.css").read_bytes() + (mirror_source / "gallery.css").read_bytes()
     css_name = "toilet-categories-" + sha256(css).hexdigest()[:12] + ".css"
     (assets / css_name).write_bytes(css)
     card_css = (source.parent / "catalog-card-layout.css").read_bytes()
@@ -473,10 +473,14 @@ def add_stand_toilets(output):
         + '</div>' + mirror_entry + '<div class="cabinet-gallery drain-row">' + "".join(drain_cards)
         + '</div><div class="cabinet-gallery">' + "".join(fitting_cards_by_slug.values()) + '</div></div>'
     )
+    mirror_options = escape(json.dumps([
+        {"id": p["slug"], "size": p["size"], "ar": p["ar"], "en": p["en"], "description": p["description"]}
+        for p in mirror_products
+    ], ensure_ascii=False), quote=True)
     mirrors_panel = (
-        f'<section class="panel" id="{BATHROOM_MIRRORS}" hidden>'
-        + heading("مرايا", "Mirror") + '<div class="cabinet-gallery">' + "".join(mirror_cards)
-        + '</div></section>'
+        f'<section class="panel" id="{BATHROOM_MIRRORS}" data-mirror-models="{mirror_options}" hidden>'
+        + heading("مرايا", "Mirror") + (mirror_source / "gallery.html").read_text()
+        + '<div class="cabinet-gallery" data-mirror-grid>' + "".join(mirror_cards) + '</div></section>'
     )
     old_js = re.search(r'src="/assets/(storefront-[0-9a-f]+\.js)"', template)[1]
     script = (assets / old_js).read_text()
@@ -577,6 +581,7 @@ def add_stand_toilets(output):
     updated = updated.replace('  box?.addEventListener("change", syncOrder);',
                               '  box?.addEventListener("change", syncOrder);\n  bidet?.addEventListener("change", syncOrder);\n'
                               '  reservoirPicker?.addEventListener("change", syncOrder);')
+    updated += "\n" + (mirror_source / "gallery.js").read_text()
     new_js = "storefront-" + sha256(updated.encode()).hexdigest()[:12] + ".js"
     (assets / new_js).write_text(updated)
     nav_file = re.search(r'src="/assets/(storefront-navigation-[a-f0-9]+\.js)"', template)[1]
