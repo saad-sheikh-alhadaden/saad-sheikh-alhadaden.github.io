@@ -1,0 +1,93 @@
+.cabinet-gallery:has(> a.mixer-product):not(:has(> .wall-color-row)),
+.java-finish-list,
+.concealed-accessory-list {
+  grid-auto-rows: 1fr;
+}
+
+:is(.cabinet-gallery, .wall-color-row, .java-finish-list) > a.mixer-product {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
+  margin: 0;
+}
+
+/* The kitchen carousel keeps its viewport-dependent image height. */
+:is(.cabinet-gallery, .wall-color-row, .java-finish-list) > a.mixer-product > img {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 790 / 988;
+  object-fit: contain;
+}
+#kitchen:not(.kitchen-grid) .cabinet-gallery > a.mixer-product > img {
+  flex: 0 1 auto;
+}
+
+.java-finish-list > .java-finish-card:first-child {
+  grid-column: auto;
+}
+[data-java-finish] .java-finish-list > .java-finish-card:first-child > img {
+  max-height: none;
+}
+
+:is(.cabinet-gallery, .wall-color-row, .java-finish-list, #wall-toilets .cabinet-gallery, #wall-toilets .wall-color-row) > a.mixer-product
+  > :is(.mixer-product-copy, .java-finish-copy) {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: .25rem;
+  min-block-size: 6.5rem;
+  padding: clamp(.4rem, 1.9vw, .75rem);
+  border-block-end: 0;
+  text-align: right;
+}
+#kitchen:not(.kitchen-grid) .cabinet-gallery > a.mixer-product > .mixer-product-copy {
+  flex: none;
+  min-block-size: 0;
+}
+#wall-toilets .cabinet-gallery > a.mixer-product > .mixer-product-copy {
+  min-block-size: clamp(7rem, 14vw, 8rem);
+}
+#wall-toilets .wall-color-row > a.mixer-product > .mixer-product-copy {
+  min-block-size: clamp(8rem, 16vw, 9.5rem);
+}
+
+:is(.cabinet-gallery, .wall-color-row, .java-finish-list, #wall-toilets .cabinet-gallery, #wall-toilets .wall-color-row) > a.mixer-product
+  > :is(.mixer-product-copy, .java-finish-copy) > :is(strong, small, bdi) {
+  min-width: 0;
+  min-height: 0;
+  margin-block: 0;
+  text-align: right;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+:is(.cabinet-gallery, .wall-color-row, .java-finish-list, #wall-toilets .cabinet-gallery, #wall-toilets .wall-color-row) > a.mixer-product
+  > :is(.mixer-product-copy, .java-finish-copy) > strong {
+  font-size: clamp(.8rem, 3.55vw, 1.075rem);
+}
+
+:is(.cabinet-gallery, .wall-color-row, .java-finish-list, #wall-toilets .cabinet-gallery, #wall-toilets .wall-color-row) > a.mixer-product
+  > :is(.mixer-product-copy, .java-finish-copy) > span:last-child {
+  display: block;
+  margin-block-start: auto;
+  padding-block-start: .3rem;
+  border-block-start: 1px solid #9d7d4c40;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#bathroom-accessories .cabinet-gallery > a.mixer-product > .mixer-product-copy > span:last-child {
+  color: var(--gold);
+}
+.concealed-accessory-list > .concealed-accessory-card {
+  min-width: 0;
+  align-self: stretch;
+}

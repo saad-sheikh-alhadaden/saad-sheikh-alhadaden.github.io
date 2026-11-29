@@ -311,6 +311,9 @@ def add_stand_toilets(output):
     css = (source / "categories.css").read_bytes()
     css_name = "toilet-categories-" + sha256(css).hexdigest()[:12] + ".css"
     (assets / css_name).write_bytes(css)
+    card_css = (source.parent / "catalog-card-layout.css").read_bytes()
+    card_css_name = "catalog-card-layout-" + sha256(card_css).hexdigest()[:12] + ".css"
+    (assets / card_css_name).write_bytes(card_css)
     choices = [
         ("stand-toilets", "تواليتات أرضية", "Stand toilets", ("stand-toilets-cover.webp",)),
         ("wall-toilets", "تواليتات معلقة", "Wall toilets", ("wall-toilets-cover.webp",)),
@@ -467,6 +470,8 @@ def add_stand_toilets(output):
         html = html.replace(old_js, new_js).replace(nav_file, new_nav).replace(card, card + "".join(cards))
         html = re.sub(r'(<link rel="stylesheet" href="/assets/[^"]+"[^>]*>)',
                       lambda m: m[1] + f'<link rel="stylesheet" href="/assets/{css_name}">', html, count=1)
+        html = html.replace('<div class="app">',
+                            f'<link rel="stylesheet" href="/assets/{card_css_name}">\n<div class="app">', 1)
         html = landing_pattern.sub(lambda m: m[1] + landing + "</section>", html)
         html = accessory_landing_pattern.sub(lambda m: m[1] + accessory_landing + "</section>", html)
         for _, ar, en, _ in choices:
