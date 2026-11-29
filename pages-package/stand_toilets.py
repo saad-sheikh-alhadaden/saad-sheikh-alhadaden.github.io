@@ -15,6 +15,17 @@ BATHROOM_FITTINGS = "bathroom-fittings"
 COLORS = {"GOLD & GLOSSY BLACK": "دهبي وأسود لامع", "Granit Shiny": "غرانيت لامع", "MATT BLACK": "أسود مت", "IVORE": "بيج عاجي", "GLOSSY BLACK & GOLD": "أسود لامع ودهبي", "GLOSSY BLACK": "أسود لامع", "BLUE": "أزرق", "RED": "أحمر", "YELLOW": "أصفر", "ROSE GOLD": "روز غولد", "BLACK & GOLD": "أسود ودهبي", "GOLD & BLACK": "دهبي وأسود", "WHITE & GOLD": "أبيض ودهبي", "CHROME": "كروم", "PINK": "زهري", "WHITE": "أبيض", "GRAY": "رمادي", "BLACK": "أسود", "GOLD": "دهبي", "BRUSHED GOLD": "دهبي براش"}
 
 
+def bilingual_card_name(ar, en):
+    return (f'<strong lang="ar" dir="rtl">{escape(ar)}</strong>'
+            f'<small lang="en" dir="ltr">{escape(en)}</small>')
+
+
+def catalog_card(path, image, title, name, price):
+    return (f'<a class="hero mixer-product" href="{path}">'
+            f'<img src="{image}" alt="{escape(title)}" width="790" height="988" loading="lazy" decoding="async">'
+            f'<div class="mixer-product-copy">{name}{price}</div></a>')
+
+
 def add_stand_toilets(output):
     source = Path(__file__).parent / "stand-toilets"
     products = json.loads((source / "products.json").read_text())
@@ -291,8 +302,8 @@ def add_stand_toilets(output):
         dest = output / slug
         dest.mkdir(exist_ok=True)
         (dest / "index.html").write_text(page)
-        if category in {"wall-toilets", BATHROOM_ACCESSORIES}:
-            card_name = f'<strong lang="ar" dir="rtl">{escape(ar)}</strong><small lang="en" dir="ltr">{escape(en)}</small>'
+        if category in {"wall-toilets", BATHROOM_ACCESSORIES, BATHROOM_FITTINGS}:
+            card_name = bilingual_card_name(ar, en)
         elif category == "porcelain":
             card_name = (
                 f'<strong>{escape(ar)}</strong><bdi class="basin-model-code" lang="en" dir="ltr">{escape(en)}</bdi>'
@@ -304,17 +315,7 @@ def add_stand_toilets(output):
         card_price = f'<span dir="ltr">${price}</span>'
         if variant_prices:
             card_price = f'<span dir="rtl">من <bdi dir="ltr">${min(variant_prices)}</bdi></span>'
-        if category == BATHROOM_FITTINGS:
-            category_cards.append(
-                f'<a class="concealed-accessory-card" href="{path}">'
-                f'<span class="concealed-accessory-photo"><img src="{cover}" alt="" width="790" height="988" loading="lazy" decoding="async"></span>'
-                f'<span class="concealed-accessory-copy"><strong>{escape(ar)}</strong>'
-                f'<bdi lang="en" dir="ltr">{escape(en)}</bdi><span class="concealed-accessory-prices">'
-                f'<span class="concealed-accessory-price">{card_price}<span class="concealed-accessory-detail">تفاصيل المنتج</span>'
-                '</span></span></span></a>'
-            )
-        else:
-            category_cards.append(f'<a class="hero mixer-product" href="{path}"><img src="{image}" alt="{escape(title)}" width="790" height="988" loading="lazy" decoding="async"><div class="mixer-product-copy">{card_name}{card_price}</div></a>')
+        category_cards.append(catalog_card(path, cover, title, card_name, card_price))
         searches.append(f'<a href="{path}" data-search-product="{slug}" hidden>{escape(title)}</a>')
         favorites.append(f'<a href="{path}" data-saved="{slug}" hidden>{escape(title)}</a>')
         share = {slug: {"path": path, "title": title + " | شركة سعد شيخ الحدادين", "label": "مشاركة المنتج"}}
@@ -428,14 +429,22 @@ def add_stand_toilets(output):
     ], 790, 988)
     accessory_landing_pattern = re.compile(r'(<section\b[^>]*\bid="accessories"[^>]*>).*?</section>', re.S)
     fitting_cards = []
-    for model in ("grohe-flush-plate", "grohe-cistern"):
-        href = f'href="/{model}/"'
-        match = re.search(r'<a class="concealed-accessory-card[^"]*" ' + href + r'>.*?</a>', template, re.S)
-        if match is None:
-            raise ValueError(f"Missing catalog card for {model}")
-        fitting_cards.append(match[0].replace(href, f'href="/{model}/?from=bathroom-fittings"', 1))
+    grohe_fittings = (
+        ("grohe-flush-plate", "كبسة لخزان دفن", "GROHE Flush Plate", "grohe-flush-plate-tileable.webp"),
+        ("grohe-cistern", "خزان دفن", "GROHE Concealed Cistern", "family-cistern.webp"),
+    )
+    for model, ar, en, cover in grohe_fittings:
+        product_page = (output / model / "index.html").read_text()
+        offers = json.loads(schema_pattern.search(product_page)[2])["offers"]
+        prices = [offer["price"] for offer in offers]
+        price = f'من <bdi dir="ltr">${min(prices)}</bdi>'
+        if model == "grohe-flush-plate":
+            price += f' إلى <bdi dir="ltr">${max(prices)}</bdi>'
+        fitting_cards.append(catalog_card(f"/{model}/?from=bathroom-fittings", f"/assets/{cover}",
+                                          f"{ar} — {en}", bilingual_card_name(ar, en),
+                                          f'<span dir="rtl">{price}</span>'))
     fittings_heading = '<h2 data-screen-heading>ملحقات الحمام</h2>'
-    fittings_list = '<div class="concealed-accessory-list">' + "".join(fitting_cards + fitting_product_cards) + '</div>'
+    fittings_list = '<div class="cabinet-gallery">' + "".join(fitting_cards + fitting_product_cards) + '</div>'
     old_js = re.search(r'src="/assets/(storefront-[0-9a-f]+\.js)"', template)[1]
     script = (assets / old_js).read_text()
     anchor = '  "floor-toilet-sofa": {'
@@ -537,7 +546,7 @@ def add_stand_toilets(output):
     anchor_nav = '    const filtered = group === "cabinet-luxury" && bandButton;'
     assert nav.count(anchor_nav) == 1
     nav = nav.replace(anchor_nav, """    if (group === "bathroom-fittings" || (from === "bathroom-fittings" &&
-        Array.from(document.querySelectorAll("#bathroom-fittings a.concealed-accessory-card"))
+        Array.from(document.querySelectorAll("#bathroom-fittings a.mixer-product"))
           .some(card => card.pathname === productPath(model)))) {
       returnLink.href = "/?model=" + encodeURIComponent(model) + "#bathroom-fittings";
       returnLink.setAttribute("aria-label", "الرجوع إلى ملحقات الحمام");

@@ -84,15 +84,10 @@
   overflow-wrap: anywhere;
 }
 
-#bathroom-accessories .cabinet-gallery > a.mixer-product > .mixer-product-copy > span:last-child {
+:is(#bathroom-accessories, #bathroom-fittings) .cabinet-gallery > a.mixer-product > .mixer-product-copy > span:last-child {
   color: var(--gold);
 }
 .concealed-accessory-list > .concealed-accessory-card {
   min-width: 0;
   align-self: stretch;
-}
-#bathroom-fittings .concealed-accessory-list {
-  display: grid;
-  gap: 1rem;
-  padding-block: 1rem;
 }
