@@ -234,7 +234,7 @@ def add_stand_toilets(output):
         dest = output / slug
         dest.mkdir(exist_ok=True)
         (dest / "index.html").write_text(page)
-        if category == "wall-toilets":
+        if category in {"wall-toilets", BATHROOM_ACCESSORIES}:
             card_name = f'<strong lang="ar" dir="rtl">{escape(ar)}</strong><small lang="en" dir="ltr">{escape(en)}</small>'
         elif category == "porcelain":
             card_name = (
