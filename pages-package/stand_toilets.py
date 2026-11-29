@@ -335,8 +335,23 @@ def add_stand_toilets(output):
   priceBlock.setAttribute("aria-live", "polite");
   const priceLabel = document.createElement("span");
   priceLabel.textContent = "سعر القطعة";
-  quantityControls.before(purchaseRow);
-  purchaseRow.append(priceBlock, quantityControls);
+  const quantityBlock = document.createElement("div");
+  quantityBlock.className = "product-purchase-quantity";
+  const quantityLabel = quantityControls.querySelector(":scope > span:not([data-quantity])")
+    || document.createElement("span");
+  quantityLabel.textContent = "الكمية";
+  quantityControls.setAttribute("role", "group");
+  quantityControls.setAttribute("aria-label", "الكمية");
+  const purchaseCard = document.createElement("div");
+  purchaseCard.className = "product-purchase-card";
+  const cartLabel = document.createElement("span");
+  const cartTotal = document.createElement("bdi");
+  cartTotal.dir = "ltr";
+  addButton.classList.add("product-purchase-button");
+  quantityControls.before(purchaseCard);
+  purchaseCard.append(purchaseRow, addButton);
+  purchaseRow.append(priceBlock, quantityBlock);
+  quantityBlock.append(quantityLabel, quantityControls);
   priceBlock.append(priceLabel, unitPriceOutput);
   unitPriceOutput.classList.add("product-unit-price");""")
     updated = updated.replace(sync_start, sync_start + """
@@ -355,6 +370,11 @@ def add_stand_toilets(output):
     for line in remove_price_updates:
         assert updated.count(line) == 1
         updated = updated.replace(line, "")
+    cart_text = '    addButton.textContent = `${product.category === "concealed-sets" ? "أضف الطقم للسلة" : "أضف إلى السلة"} — ${money(quantity * unitPrice(product, orderColor()))}`;'
+    assert updated.count(cart_text) == 1
+    updated = updated.replace(cart_text, """    cartLabel.textContent = product.category === "concealed-sets" ? "أضف الطقم للسلة" : "أضف إلى السلة";
+    cartTotal.textContent = money(quantity * unitPrice(product, orderColor()));
+    if (!addButton.contains(cartTotal)) addButton.replaceChildren(cartLabel, cartTotal);""")
     add_cart_start = '  addButton.addEventListener("click", () => {'
     assert updated.count(add_cart_start) == 1
     updated = updated.replace(add_cart_start, '  syncOrder();\n' + add_cart_start)

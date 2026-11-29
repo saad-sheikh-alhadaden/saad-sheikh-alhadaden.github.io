@@ -196,27 +196,39 @@
   background: #201d18;
 }
 
+.product-purchase-card {
+  box-sizing: border-box;
+  width: min(100%, 30rem);
+  padding: clamp(.65rem, 3vw, 1rem);
+  margin-block: 1rem .75rem;
+  border: 1px solid #b9a380;
+  border-radius: 14px;
+  background: #f7f1e5;
+  color: #2b2118;
+  direction: rtl;
+}
 .product-purchase-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: .75rem 1rem;
+  justify-content: center;
   direction: rtl;
-  margin-block: 1rem .75rem;
+  gap: .6rem clamp(1.3rem, 8vw, 3rem);
+  margin-block-end: .8rem;
 }
-.product-purchase-price {
+.product-purchase-price,
+.product-purchase-quantity {
   display: grid;
-  gap: .15rem;
-  padding: .5rem .8rem;
-  border: 1px solid #b29c7c;
-  border-radius: 12px;
-  background: #f3e7d0;
-  color: #372614;
+  gap: .3rem;
 }
-.product-purchase-price > span {
+.product-purchase-price > span,
+.product-purchase-quantity > span {
   font-size: .78rem;
   line-height: 1.2;
+  color: #69563e;
+}
+.product-purchase-quantity > span {
+  text-align: center;
 }
 .product-purchase-row .product-unit-price {
   display: block;
@@ -232,10 +244,48 @@
   font-size: .9rem;
   white-space: normal;
 }
-.product-purchase-row > .qty {
-  flex-wrap: wrap;
-  gap: clamp(6px, 2vw, 12px);
+.product-purchase-quantity > .qty {
+  gap: 0;
   margin: 0;
+  border: 1px solid #b9a380;
+  border-radius: 9px;
+}
+.product-purchase-card .product-purchase-quantity > .qty button {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: #2b2118;
+}
+.product-purchase-quantity > .qty > [data-quantity] {
+  min-width: 2ch;
+  padding-inline: .2rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.product-purchase-card > .product-purchase-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  min-height: 48px;
+  border: 1px solid #806940;
+  border-radius: 9px;
+  background: #211e19;
+  color: #faf2e0;
+  text-align: start;
+}
+.product-purchase-button > bdi {
+  color: #e6c892;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.product-purchase-button:disabled {
+  opacity: .7;
 }
 .milano-price-row.with-origin > .origin { grid-area: origin; }
 .milano-price-row.with-origin > .milano-brand { grid-area: brand; }
