@@ -363,14 +363,16 @@
   height: auto;
   border-radius: 5px;
 }
-.reservoir-picker {
+.reservoir-picker,
+.product-size-picker {
   min-width: 0;
   padding: 0;
   margin: 1rem 0;
   border: 0;
   direction: rtl;
 }
-.reservoir-picker legend {
+.reservoir-picker legend,
+.product-size-picker legend {
   padding: 0;
   margin-block-end: .55rem;
   font-weight: 650;

@@ -100,13 +100,18 @@ def add_stand_toilets(output):
         path = f"/{slug}/"
         finish_images = {finish: f"/assets/{filename}" for finish, filename in p.get("finishes", {}).items()}
         image = finish_images.get(color, image_url(slug))
+        cover = finish_images[p["cover_finish"]] if "cover_finish" in p else image
         if not finish_images:
             copyfile(image_dir / (slug + ".webp"), output / image.lstrip("/"))
         for filename in p.get("finishes", {}).values():
             copyfile(image_dir / filename, output / "assets" / filename)
         reservoirs = p.get("reservoirs", [])
         finish_prices = p.get("finish_prices", {})
-        variant_prices = [option["price"] for option in reservoirs] or list(finish_prices.values())
+        size_prices = p.get("size_prices", {})
+        default_size = p.get("default_size")
+        variant_prices = ([option["price"] for option in reservoirs]
+                          or [amount for prices in size_prices.values() for amount in prices.values()]
+                          or list(finish_prices.values()))
         for reservoir in reservoirs:
             filename = reservoir["image"]
             copyfile(image_dir / filename, output / "assets" / filename)
@@ -115,8 +120,11 @@ def add_stand_toilets(output):
             photo = f"/assets/{filename}"
             copyfile(image_dir / filename, output / photo.lstrip("/"))
             photos.append(photo)
+        schema_photos = list(finish_images.values()) or photos
+        if "cover_finish" in p:
+            schema_photos = [cover, *(photo for photo in schema_photos if photo != cover)]
         schema = dict(original_schema, name=title, description=p["description"],
-                      sku=slug, url=HOST + path, image=[HOST + photo for photo in (finish_images.values() or photos)],
+                      sku=slug, url=HOST + path, image=[HOST + photo for photo in schema_photos],
                       color=list(finish_images) or [color],
                       offers=dict(original_schema["offers"], price=price, url=HOST + path))
         if variant_prices:
@@ -127,10 +135,10 @@ def add_stand_toilets(output):
             }
         head = schema_pattern.sub(lambda m: m[1] + json.dumps(schema, ensure_ascii=False) + m[3], header, count=1)
 
-        def personalize(fragment):
+        def personalize(fragment, photo=image):
             return (fragment.replace(description, escape(p["description"]))
                     .replace("تواليت أرضي كنباية — Floor toilet sofa", escape(title))
-                    .replace("/assets/floor-toilet-sofa-white-01.webp", image)
+                    .replace("/assets/floor-toilet-sofa-white-01.webp", photo)
                     .replace(SOFA, slug))
 
         panel = re.sub(r'<button type="button" data-gallery-src="[^"]+-0[234]\.webp".*?</button>', '', detail)
@@ -220,6 +228,18 @@ def add_stand_toilets(output):
         if category == BATHROOM_FITTINGS:
             panel = panel.replace('/#stand-toilets">تواليتات أرضية', '/#bathroom-fittings">ملحقات الحمام')
             panel = panel.replace(' data-toilet-chair', '')
+        if size_prices:
+            sizes = "".join(
+                f'<button class="option" type="button" data-diameter="{size}" data-size-label="{size} cm" '
+                f'aria-pressed="{str(size == default_size).lower()}"><bdi>{size} cm</bdi></button>'
+                for size in size_prices
+            )
+            picker = (
+                '<fieldset class="product-size-picker"><legend>المقاس '
+                f'<bdi data-selected-diameter>{default_size} cm</bdi></legend>'
+                f'<div class="options">{sizes}</div></fieldset>'
+            )
+            panel = panel.replace('<p class="price-tag"', picker + '<p class="price-tag"', 1)
         if reservoirs:
             choices_markup = []
             for index, reservoir in enumerate(reservoirs):
@@ -267,7 +287,7 @@ def add_stand_toilets(output):
                 panel, count=1, flags=re.S,
             )
             assert count == 1, slug
-        page = personalize(head) + '<div class="app">' + section_pattern.sub(lambda _: panel, body, count=1)
+        page = personalize(head, cover) + '<div class="app">' + section_pattern.sub(lambda _: panel, body, count=1)
         dest = output / slug
         dest.mkdir(exist_ok=True)
         (dest / "index.html").write_text(page)
@@ -287,7 +307,7 @@ def add_stand_toilets(output):
         if category == BATHROOM_FITTINGS:
             category_cards.append(
                 f'<a class="concealed-accessory-card" href="{path}">'
-                f'<span class="concealed-accessory-photo"><img src="{image}" alt="" width="790" height="988" loading="lazy" decoding="async"></span>'
+                f'<span class="concealed-accessory-photo"><img src="{cover}" alt="" width="790" height="988" loading="lazy" decoding="async"></span>'
                 f'<span class="concealed-accessory-copy"><strong>{escape(ar)}</strong>'
                 f'<bdi lang="en" dir="ltr">{escape(en)}</bdi><span class="concealed-accessory-prices">'
                 f'<span class="concealed-accessory-price">{card_price}<span class="concealed-accessory-detail">تفاصيل المنتج</span>'
@@ -310,6 +330,15 @@ def add_stand_toilets(output):
             product["colorLabels"][option] = COLORS[color] + " · مع شطّاف داخلي"
         if finish_prices:
             product["prices"] = finish_prices
+        if size_prices:
+            product["defaultDiameter"] = default_size
+            product["prices"] = {}
+            for size, prices in size_prices.items():
+                for finish, amount in prices.items():
+                    option = f"{finish} / {size} cm"
+                    product["prices"][option] = amount
+                    product["images"][option] = finish_images[finish]
+                    product["colorLabels"][option] = f"{COLORS[finish]} · {size} سم"
         if reservoirs:
             product["prices"] = {}
             product["images"] = dict(finish_images)

@@ -21,7 +21,8 @@
       "CHROME": 10,
       "GRAY": 30,
       "BLACK": 15
-    }
+    },
+    "cover_finish": "ROSE GOLD"
   },
   {
     "slug": "hidden-floor-drain-20cm",
@@ -39,6 +40,49 @@
       "CHROME": 20,
       "GOLD": 25,
       "BLACK": 25
+    }
+  },
+  {
+    "slug": "hidden-linear-shower-drain",
+    "ar": "مصفاة شاور مخفية",
+    "en": "Hidden Linear Shower Drain",
+    "color": "CHROME",
+    "price": 15,
+    "description": "مصفاة شاور خطّية بغطاء قابل للتبليط يندمج مع أرضية الشاور ويترك إطارًا رفيعًا ظاهرًا. تتوفّر بثلاثة مقاسات وستّة ألوان.",
+    "finishes": {
+      "GOLD": "hidden-linear-shower-drain-gold.webp",
+      "BRUSHED GOLD": "hidden-linear-shower-drain-brushed-gold.webp",
+      "ROSE GOLD": "hidden-linear-shower-drain-rose-gold.webp",
+      "CHROME": "hidden-linear-shower-drain-chrome.webp",
+      "GRAY": "hidden-linear-shower-drain-gray.webp",
+      "BLACK": "hidden-linear-shower-drain-black.webp"
+    },
+    "default_size": "30",
+    "size_prices": {
+      "30": {
+        "GOLD": 20,
+        "BRUSHED GOLD": 30,
+        "ROSE GOLD": 25,
+        "CHROME": 15,
+        "GRAY": 30,
+        "BLACK": 20
+      },
+      "40": {
+        "GOLD": 25,
+        "BRUSHED GOLD": 35,
+        "ROSE GOLD": 30,
+        "CHROME": 20,
+        "GRAY": 35,
+        "BLACK": 25
+      },
+      "60": {
+        "GOLD": 30,
+        "BRUSHED GOLD": 40,
+        "ROSE GOLD": 35,
+        "CHROME": 25,
+        "GRAY": 40,
+        "BLACK": 30
+      }
     }
   }
 ]
