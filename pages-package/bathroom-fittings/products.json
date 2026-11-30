@@ -109,7 +109,8 @@
       "GRAY": 35,
       "BLACK": 25
     },
-    "matching_product": "cube-angle-valve"
+    "matching_product": "cube-angle-valve",
+    "cover_finish": "GRAY"
   },
   {
     "slug": "toilet-shattaf-round",
@@ -149,7 +150,8 @@
       "CHROME": "piano-dual-outlet-valve-chrome.webp",
       "GRAY": "piano-dual-outlet-valve-gray.webp",
       "BLACK": "piano-dual-outlet-valve-black.webp"
-    }
+    },
+    "cover_finish": "ROSE GOLD"
   },
   {
     "slug": "modern-bidet-sprayer-set",
@@ -165,7 +167,8 @@
       "CHROME": "modern-bidet-sprayer-set-chrome.webp",
       "GRAY": "modern-bidet-sprayer-set-gray.webp",
       "BLACK": "modern-bidet-sprayer-set-black.webp"
-    }
+    },
+    "cover_finish": "BRUSHED GOLD"
   },
   {
     "slug": "dual-outlet-bidet-sprayer-set",
@@ -178,6 +181,18 @@
       "GOLD": "dual-outlet-bidet-sprayer-set-gold.webp",
       "CHROME": "dual-outlet-bidet-sprayer-set-chrome.webp",
       "BLACK": "dual-outlet-bidet-sprayer-set-black.webp"
+    },
+    "cover_finish": "BLACK"
+  },
+  {
+    "slug": "bidet-sprayer-set-with-shut-off-valve",
+    "ar": "محبس مع شطاف",
+    "en": "Bidet Sprayer Set with Shut-Off Valve",
+    "color": "CHROME",
+    "price": 50,
+    "description": "طقم مصنوع من كروم 304 بتشطيب كروم لامع. يضمّ شطافًا يدويًا برأس دائري وخرطومًا مرنًا، مع محبس جداري لفتح وإغلاق تغذية المياه للشطاف.",
+    "finishes": {
+      "CHROME": "bidet-sprayer-set-with-shut-off-valve-chrome.webp"
     }
   },
   {
@@ -205,17 +220,6 @@
     }
   },
   {
-    "slug": "bidet-sprayer-set-with-shut-off-valve",
-    "ar": "محبس مع شطاف",
-    "en": "Bidet Sprayer Set with Shut-Off Valve",
-    "color": "CHROME",
-    "price": 50,
-    "description": "طقم مصنوع من كروم 304 بتشطيب كروم لامع. يضمّ شطافًا يدويًا برأس دائري وخرطومًا مرنًا، مع محبس جداري لفتح وإغلاق تغذية المياه للشطاف.",
-    "finishes": {
-      "CHROME": "bidet-sprayer-set-with-shut-off-valve-chrome.webp"
-    }
-  },
-  {
     "slug": "cube-angle-valve",
     "ar": "محبس زاوية كيوب",
     "en": "Cube Angle Valve",
@@ -238,7 +242,8 @@
       "CHROME": 10,
       "GRAY": 25,
       "BLACK": 15
-    }
+    },
+    "cover_finish": "ROSE GOLD"
   },
   {
     "slug": "pop-up-basin-drain",
@@ -262,6 +267,12 @@
       "CHROME": 10,
       "GRAY": 20,
       "BLACK": 15
+    },
+    "cover_finish": "GRAY",
+    "included_accessory": {
+      "name": "وصلة تصريف أكورديون إيطالية مع جوان حشر",
+      "image": "pop-up-flexible-drain-hose.webp",
+      "description": "بتوصل صباب المغسلة بأنبوب التصريف."
     }
   },
   {
@@ -279,9 +290,10 @@
       "WHITE": "pop-up-porcelain-white.webp"
     },
     "included_accessory": {
-      "name": "وصلة تصريف أكورديون مرنة",
+      "name": "وصلة تصريف أكورديون إيطالية مع جوان حشر",
       "image": "pop-up-flexible-drain-hose.webp",
       "description": "بتوصل صباب المغسلة بأنبوب التصريف."
-    }
+    },
+    "cover_finish": "WHITE"
   }
 ]

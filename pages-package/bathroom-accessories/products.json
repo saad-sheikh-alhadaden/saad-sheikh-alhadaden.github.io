@@ -159,6 +159,22 @@
     }
   },
   {
+    "slug": "six-piece-bathroom-accessory-set",
+    "en": "6-Piece Bathroom Accessory Set",
+    "ar": "طقم إكسسوارات حمام – 6 قطع",
+    "color": "GOLD",
+    "price": 75,
+    "description": "طقم جداري من كروم 304، بتصميم هندسي يجمع الخطوط المستقيمة والزوايا الناعمة. يشمل حامل مناشف طويل، وحلقة مناشف مستطيلة، وحامل رول ورق التواليت، وعلاقة مزدوجة للبرنص والملابس، وصحن صابون جداري، وكوب فراشي أسنان مع حامل جداري. تتناسق القطع الست بتشطيب موحّد يمنح الحمّام مظهراً مرتباً وأنيقاً.",
+    "finishes": {
+      "GOLD": "six-piece-bathroom-accessory-set-gold.webp",
+      "BRUSHED GOLD": "six-piece-bathroom-accessory-set-brushed-gold.webp",
+      "ROSE GOLD": "six-piece-bathroom-accessory-set-rose-gold.webp",
+      "CHROME": "six-piece-bathroom-accessory-set-chrome.webp",
+      "GRAY": "six-piece-bathroom-accessory-set-gray.webp",
+      "BLACK": "six-piece-bathroom-accessory-set-black.webp"
+    }
+  },
+  {
     "slug": "deck-mount-soap-dispenser",
     "en": "DECK-MOUNT SOAP DISPENSER",
     "ar": "موزّع سائل مخفي",
