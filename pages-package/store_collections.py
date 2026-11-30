@@ -4,7 +4,7 @@ from html import escape
 from pathlib import Path
 import re
 
-from home_showcase import SOURCE, asset
+from home_showcase import HOME, SOURCE, asset
 
 BRANDING = Path(__file__).with_name("branding")
 SITE_URL = "https://saad1910.com"
@@ -51,11 +51,29 @@ COLLECTION_CSS = """
 }
 .category-list.collection-groups > a::after { content: none; }
 .collection-groups .collection-english, .collection-title-en {
-  color: #e4a783;
+  color: var(--muted);
   font-size: .875rem;
+  font-weight: 400;
+}
+.store-guide-footer {
+  margin: 20px 18px 0;
+  padding-block: 12px 16px;
+  border-top: 1px solid var(--edge);
+  color: var(--muted);
+  font-size: .875rem;
+}
+.store-guide-footer h2 {
+  margin: 0;
+  font-size: inherit;
   font-weight: 600;
 }
-.collection-guides { margin-top: 16px; }
+.store-guide-footer a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  text-underline-offset: .2em;
+}
 .collection-title-en { display: block; margin-bottom: 20px; }
 .collection-empty .action { width: fit-content; padding-inline: 16px; }
 """
@@ -68,11 +86,23 @@ def collection_grid(match):
         f'{escape(english)}</bdi></small></a>'
         for slug, arabic, english in GROUPS
     )
-    guides = "\n".join(GUIDES.findall(match[2]))
-    return (
-        f'{match[1]}<div class="collections category-list collection-groups">\n{cards}\n</div>'
-        f'<nav class="collections collection-guides" aria-label="أدلة التسوق">{guides}</nav>'
+    return f'{match[1]}<div class="collections category-list collection-groups">\n{cards}\n</div>'
+
+
+def guides_footer(match):
+    home = match[0]
+    source_grid = GRID.search(home)
+    if source_grid is None:
+        return home
+    links = "\n".join(GUIDES.findall(source_grid[2]))
+    if not links:
+        return home
+    footer = (
+        '<footer class="store-guide-footer"><nav aria-labelledby="store-guide-title">'
+        '<h2 id="store-guide-title">أدلة التسوّق</h2>\n'
+        f'{links}\n</nav></footer>'
     )
+    return home.removesuffix("</section>") + footer + "</section>"
 
 
 def write_new_group(output, group, styles, mark, icons, share_image):
@@ -144,9 +174,10 @@ def install_collections(output):
     manifest.write_text(update_brand(manifest.read_text()))
     for page in [*output.rglob("index.html"), output / "404.html"]:
         original = page.read_text()
-        document, grids = GRID.subn(collection_grid, update_brand(original))
-        if page == output / "index.html" and grids != 2:
-            raise ValueError("Expected collection grids on both the homepage and the collections tab")
+        document = HOME.sub(guides_footer, update_brand(original), count=1)
+        document, grids = GRID.subn(collection_grid, document)
+        if page == output / "index.html" and (grids != 2 or 'class="store-guide-footer"' not in document):
+            raise ValueError("Expected two collection grids and a homepage guide footer")
         if grids:
             document = document.replace("</head>", f'<link rel="stylesheet" href="{css}">\n</head>', 1)
         if share in document:
