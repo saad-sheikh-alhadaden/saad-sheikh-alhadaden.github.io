@@ -1,17 +1,19 @@
 .java-editions {
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:clamp(7px,2vw,16px);
+  grid-template-columns:minmax(0,1fr);
+  gap:clamp(12px,3vw,20px);
   margin:16px 0 24px;
 }
 #java-mix a.java-edition {
-  display:block;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;
   min-width:0;
   margin:0;
   overflow:hidden;
   color:#f5eee3;
   text-decoration:none;
-  background:#16130f;
+  background:linear-gradient(135deg,#211a14,#15130f 65%);
   border:1px solid #755c41;
   border-radius:12px;
 }
@@ -21,6 +23,8 @@
   height:auto;
   aspect-ratio:4/5;
   object-fit:cover;
+  max-height:360px;
+  background:#141311;
 }
 .java-edition strong {
   display:block;
@@ -28,7 +32,7 @@
   color:#e7c89b;
   text-align:center;
   letter-spacing:.08em;
-  font-size:clamp(.85rem,3.8vw,1.35rem);
+  font-size:clamp(1.35rem,6vw,2.4rem);
 }
 .java-finish-control {
   display:flex;

@@ -1,34 +1,77 @@
 (() => {
   const film = document.querySelector('.exhibition');
   if (!film) return;
-  const button = film.querySelector('button');
+  const home = film.closest('section');
+  const cover = film.querySelector('.exhibition-cover');
   const video = film.querySelector('video');
+  const close = film.querySelector('.film-close');
   const error = film.querySelector('.film-error');
-  function retry() {
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let opened = false;
+  let closedByVisitor = false;
+  let resumeWhenVisible = false;
+
+  function showCover(restoreFocus) {
+    opened = false;
+    resumeWhenVisible = false;
+    video.pause();
     video.hidden = true;
-    button.hidden = false;
-    error.hidden = false;
-    button.focus({preventScroll: true});
+    close.hidden = true;
+    cover.hidden = false;
+    if (restoreFocus) cover.focus({preventScroll: true});
   }
-  button.addEventListener('click', () => {
-    video.src = video.dataset.src;
-    button.hidden = true;
+
+  function playFilm() {
+    opened = true;
+    resumeWhenVisible = false;
     error.hidden = true;
+    if (!video.hasAttribute('src') || video.error) video.src = video.dataset.src;
     video.hidden = false;
-    video.focus({preventScroll: true});
+    cover.hidden = true;
+    close.hidden = false;
     video.play().catch(reason => {
-      if (reason.name !== 'AbortError' && reason.name !== 'NotAllowedError') retry();
+      if (!opened || reason.name === 'AbortError') return;
+      showCover(false);
+      if (reason.name !== 'NotAllowedError') error.hidden = false;
     });
+  }
+
+  cover.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    playFilm();
+    close.focus({preventScroll: true});
   });
-  video.addEventListener('error', retry);
-  video.addEventListener('ended', () => {
-    video.hidden = true;
-    button.hidden = false;
-    button.focus({preventScroll: true});
+  close.addEventListener('click', () => {
+    closedByVisitor = true;
+    showCover(true);
+  });
+  video.addEventListener('error', () => {
+    showCover(document.activeElement === close || document.activeElement === video);
+    error.hidden = false;
   });
 
+  // Scrolling never pauses or rewinds the player. Resume the same position if
+  // a mobile browser suspends playback while the screen is outside the viewport.
+  video.addEventListener('pause', () => {
+    const rect = video.getBoundingClientRect();
+    if (opened && (rect.bottom <= 0 || rect.top >= innerHeight)) resumeWhenVisible = true;
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      if (home.hidden || closedByVisitor || reduceMotion.matches || entry.intersectionRatio < .25) return;
+      if ((!opened && error.hidden) || resumeWhenVisible) playFilm();
+    }, {threshold: .25}).observe(film.querySelector('.film-screen'));
+  }
+
   function syncScreen() {
-    if (film.closest('section').hidden && !video.paused) video.pause();
+    if (home.hidden && opened && !video.paused) {
+      resumeWhenVisible = true;
+      video.pause();
+    } else if (!home.hidden && resumeWhenVisible) {
+      const rect = video.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < innerHeight) playFilm();
+    }
     const model = document.documentElement.dataset.screen;
     if (new URLSearchParams(location.search).get('from') !== 'top-10' ||
         !model || document.getElementById(model)?.hidden) return;
@@ -44,5 +87,10 @@
   document.addEventListener('DOMContentLoaded', syncScreen);
   window.addEventListener('hashchange', syncScreen);
   window.addEventListener('pageshow', syncScreen);
-  window.addEventListener('pagehide', () => video.pause());
+  window.addEventListener('pagehide', () => {
+    if (opened && !video.paused) {
+      resumeWhenVisible = true;
+      video.pause();
+    }
+  });
 })();

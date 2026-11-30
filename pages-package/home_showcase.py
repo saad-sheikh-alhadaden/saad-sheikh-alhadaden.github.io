@@ -47,16 +47,21 @@ def picks_markup(output):
 
 
 def film_markup(video, cover):
-    return f'''<div class="exhibition">
-  <button class="exhibition-cover" type="button" aria-label="شغّل فيديو جناح لا كاسا في معرض بروجيكت سوريا">
-    <span class="film-copy"><small>بروجيكت سوريا</small><strong>جناح لا كاسا</strong>
-    <span class="film-action"><span class="play-mark" aria-hidden="true"></span>شاهد الجولة</span></span>
-    <img class="film-still" src="{cover}" width="512" height="910" alt="" loading="lazy" decoding="async">
-  </button>
-  <video hidden controls playsinline preload="none" tabindex="0" width="512" height="910" data-src="{video}" aria-label="جولة في جناح لا كاسا"></video>
+    return f'''<figure class="exhibition">
+  <div class="film-frame">
+    <div class="film-screen">
+      <a class="exhibition-cover" href="{video}" aria-label="شاهد جولة جناح لا كاسا">
+        <img src="{cover}" width="512" height="910" alt="" loading="lazy" decoding="async">
+        <span class="film-action"><span class="play-mark" aria-hidden="true">▶</span> شاهد الجولة</span>
+      </a>
+      <video hidden controls playsinline muted loop preload="none" width="512" height="910"
+        poster="{cover}" data-src="{video}" aria-label="جولة في جناح لا كاسا"></video>
+    </div>
+    <button class="film-close" type="button" hidden>إغلاق الفيديو <span aria-hidden="true">×</span></button>
+  </div>
+  <figcaption class="film-caption"><bdi lang="en" dir="ltr">Project Syria</bdi><span>جناح <bdi lang="en" dir="ltr">La Casa</bdi></span></figcaption>
   <p class="film-error" role="status" hidden>تعذّر تشغيل الفيديو. <a href="{video}">افتح الفيديو مباشرةً</a></p>
-  <noscript><style>.exhibition button.exhibition-cover{{display:none}}</style><video controls playsinline preload="none" poster="{cover}" src="{video}"></video></noscript>
-</div>'''
+</figure>'''
 
 
 def install_showcase(output):
@@ -92,8 +97,8 @@ def install_showcase(output):
         if not story or not HERO.search(home):
             raise ValueError("Home story or featured model layout changed")
         home = home.replace(story[0], "", 1)
-        home = HERO.sub(lambda _: exhibit, home, count=1)
-        return home.replace("</section>", story[0] + "</section>", 1)
+        home = HERO.sub("", home, count=1)
+        return home.replace("</section>", exhibit + story[0] + "</section>", 1)
 
     def async_styles(match):
         tag = match[0]
