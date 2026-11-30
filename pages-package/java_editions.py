@@ -16,7 +16,16 @@ AURA = (
 COLLECTION = re.compile(r'<section class="panel" id="java-mix"[^>]*>.*?</section>', re.S)
 SHARE = re.compile(r'data-share-pages="([^"]*)"')
 FINISH = "BLACK & ROSE GOLD"
-PRICE = 85
+AURA_FINISHES = {
+    "black-rose-gold": (FINISH, 65),
+    "chrome": ("CHROME", 40),
+    "gold": ("GOLD", 60),
+    "rose-gold": ("ROSE GOLD", 60),
+    "chrome-rose-gold": ("CHROME & ROSE GOLD", 65),
+    "polished-black-nickel": ("Polished Black Nickel", 100),
+}
+AURA_LANDING = "/java-mix/?edition=aura"
+PRICE = AURA_FINISHES["black-rose-gold"][1]
 
 
 def asset(output, name, data):
@@ -28,15 +37,19 @@ def asset(output, name, data):
 
 def product_data(output):
     products = {}
-    for original, model, arabic, english in AURA:
-        image = asset(output, "java-aura-black-rose-gold-" + model + ".webp", (SOURCE / (model + ".webp")).read_bytes())
+    for _, model, arabic, english in AURA:
+        images = {}
+        for key, (label, _) in AURA_FINISHES.items():
+            directory = SOURCE if label == FINISH else SOURCE / key
+            image = (directory / f"{model}.webp").read_bytes()
+            images[label] = asset(output, f"java-aura-{key}-{model}.webp", image)
         products[f"java-aura-{model}"] = {
             "name": f"JAVA MIX AURA · {english} · {arabic}",
-            "search": f"java mix aura جافا ميكس أورا اورا {arabic} {english.lower()} أسود روز غولد 85",
+            "search": f"java mix aura جافا ميكس أورا اورا {arabic} {english.lower()} أسود روز غولد كروم ذهبي نيكل",
             "price": PRICE,
             "defaultColor": FINISH,
-            "prices": {FINISH: PRICE},
-            "images": {FINISH: image},
+            "prices": dict(AURA_FINISHES.values()),
+            "images": images,
             "favoriteKey": f"saad-saved-java-aura-{model}",
             "category": "java-mix",
         }
@@ -44,7 +57,7 @@ def product_data(output):
 
 
 def path_for(id):
-    return f"/java-mix/?edition=aura#{id}"
+    return f"{AURA_LANDING}#{id}"
 
 
 def aura_markup(page, products):
@@ -68,18 +81,37 @@ def aura_markup(page, products):
     return "".join(sections)
 
 
-def add_editions(page, products, include_aura):
-    cover = products["java-aura-basin"]["images"][FINISH]
+def aura_colors(covers):
+    cards = []
+    for key, (label, _) in AURA_FINISHES.items():
+        cards.append(
+            f'<a class="hero mixer-product java-finish-card" href="{AURA_LANDING}&amp;color={key}">'
+            f'<img src="{covers[key]}" alt="" width="790" height="988" loading="lazy" decoding="async">'
+            f'<div class="java-finish-copy"><strong dir="ltr">{escape(label)}</strong></div></a>'
+        )
+    return ('<section class="panel" id="java-mix-aura-edition" data-nosnippet hidden>'
+            '<h2 data-screen-heading>أورا <bdi dir="ltr">AURA</bdi></h2>'
+            '<div class="java-finish-list" aria-label="ألوان أورا">' + "".join(cards) + '</div></section>')
+
+
+def add_editions(page, products, covers, include_aura):
+    cover = covers["black-rose-gold"]
     editions = f'''<nav class="java-editions" aria-label="إصدارات جافا ميكس">
 <a class="java-edition" href="/java-mix/?edition=aura"><img src="{cover}" alt="" width="790" height="988" loading="lazy"><strong dir="ltr">AURA</strong></a>
 <a class="java-edition" href="/java-mix/?edition=cube"><img src="/assets/java-mix-set-chrome.webp" alt="" width="790" height="988" loading="lazy"><strong dir="ltr">CUBE</strong></a>
+<div class="java-edition-soon" lang="en" dir="ltr" aria-label="Coming soon">S O O N</div>
 </nav>'''
     def replace(match):
         cube = re.sub(r'<section[^>]+>', '<section class="panel" id="java-mix-cube-edition" data-nosnippet hidden>', match[0], count=1)
         cube = re.sub(r'<h[12][^>]*>.*?</h[12]>', '<h2 data-screen-heading>كيوب <bdi dir="ltr">CUBE</bdi></h2>', cube, count=1)
         cube = cube.replace('href="/java-mix/?color=', 'href="/java-mix/?edition=cube&amp;color=')
-        heading = re.match(r'<section[^>]+>.*?</h[12]>', match[0], re.S)[0]
-        return heading + editions + "</section>" + cube + (aura_markup(page, products) if include_aura else "")
+        opening = re.match(r'<section[^>]+>', match[0])[0]
+        heading = re.search(r'<(h[12]) data-screen-heading>.*?</\1>', match[0], re.S)
+        tag = heading[1]
+        title = (f'<{tag} class="java-edition-heading" data-screen-heading>'
+                 f'<span>أطقم خلاطات</span> <bdi lang="en" dir="ltr">JAVA MIX</bdi></{tag}>')
+        aura = aura_colors(covers) + aura_markup(page, products) if include_aura else ""
+        return opening + title + editions + "</section>" + cube + aura
     return COLLECTION.sub(replace, page, count=1)
 
 
@@ -100,17 +132,27 @@ const requestedFinish = javaQuery.get("color");
 const javaEdition = javaQuery.get("edition");
 const auraEdition = javaEdition === "aura" && document.documentElement.dataset.screen === "java-mix";
 const auraIds = ''' + json.dumps(list(products)) + ''';
-let javaMixFinish = Object.hasOwn(javaMixFinishes, requestedFinish) ? requestedFinish :
-  auraEdition ? "black-rose-gold" : "chrome";
+const auraFinishes = ''' + json.dumps({key: value[0] for key, value in AURA_FINISHES.items()}) + ''';
+const editionFinishes = auraEdition ? auraFinishes : javaMixFinishes;
+const validFinish = Object.hasOwn(editionFinishes, requestedFinish);
+const defaultJavaFinish = auraEdition ? "black-rose-gold" : "chrome";
+let javaMixFinish = validFinish ? requestedFinish : defaultJavaFinish;
 const javaMixModelIds = new Set(auraEdition ? auraIds :
   ["java-mix-mini-basin-mixer", "java-mix-shower-mixer", "java-mix-toilet-mixer", "java-mix-tall-mixer", "java-mix-wall-kitchen-mixer"]);
 const firstJavaMixModel = [...javaMixModelIds][0];
 const javaFinishGallery = document.documentElement.dataset.screen === "java-mix"
-  && (auraEdition || Object.hasOwn(javaMixFinishes, requestedFinish));
+  && (validFinish || (auraEdition && auraIds.includes(location.hash.slice(1))));
 const javaMixPage = javaFinishGallery || javaMixModelIds.has(document.documentElement.dataset.screen);
+if (javaMixPage) window.addEventListener("popstate", () => {
+  const key = new URLSearchParams(location.search).get("color");
+  const next = Object.hasOwn(editionFinishes, key) ? key : defaultJavaFinish;
+  if (next === javaMixFinish) return;
+  javaMixFinish = next;
+  document.dispatchEvent(new Event("java-finish-change"));
+});
 const javaFinishName = model => {
   const product = products[model];
-  const finish = javaMixFinishes[javaMixFinish];
+  const finish = editionFinishes[javaMixFinish];
   return Object.hasOwn(product.images, finish) ? finish : product.defaultColor;
 };
 
@@ -134,15 +176,17 @@ const javaFinishName = model => {
     end = js.index('    for (const choice of screen.querySelectorAll("[data-mixer-choice]"))', start)
     js = js[:start] + (SOURCE / "picker.js").read_text() + js[end:]
     js = replace_once(js, '  const initialScreen = baseScreen === "java-mix" && Object.hasOwn(javaMixFinishes, requestedFinish)\n    ? "java-mix-" + requestedFinish : baseScreen;',
-                      '  const initialScreen = baseScreen === "java-mix" && javaEdition === "cube" ? "java-mix-cube-edition" : baseScreen;')
-    js = replace_once(js, 'const categoryScreens = new Set([', 'const categoryScreens = new Set(["java-mix-cube-edition", ')
+                      '  const initialScreen = baseScreen === "java-mix" && ["cube", "aura"].includes(javaEdition) ? "java-mix-" + javaEdition + "-edition" : baseScreen;')
+    js = replace_once(js, 'const categoryScreens = new Set([', 'const categoryScreens = new Set(["java-mix-cube-edition", "java-mix-aura-edition", ')
     js = replace_once(js, '  back.setAttribute("aria-label", parent ===',
-                      '  if (active === "java-mix-cube-edition") back.href = "/java-mix/";\n  back.setAttribute("aria-label", parent ===')
+                      '  if (active === "java-mix-cube-edition" || active === "java-mix-aura-edition") back.href = "/java-mix/";\n  back.setAttribute("aria-label", parent ===')
     return js
 
 
 def update_java_editions(output):
     products = product_data(output)
+    covers = {key: asset(output, f"java-aura-set-{key}.webp", (SOURCE / key / "cover.webp").read_bytes())
+              for key in AURA_FINISHES}
     css = asset(output, "java-editions.css", (SOURCE / "edition.css").read_bytes())
     scripts = {}
     for script in (output / "assets").glob("storefront-*.js"):
@@ -150,8 +194,12 @@ def update_java_editions(output):
         if 'const javaMixFinishes = ' in content:
             updated = mixer_script(content, products)
         elif 'الرجوع لألوان جافا مكس' in content:
-            updated = content.replace('returnLink.href = "/java-mix/";', 'returnLink.href = auraEdition ? "/java-mix/" : "/java-mix/?edition=cube";', 1)
-            updated = updated.replace('returnLink.textContent = "للألوان";', 'returnLink.textContent = auraEdition ? "للإصدارات" : "للألوان";', 1)
+            updated = content.replace('returnLink.href = "/java-mix/";', 'returnLink.href = auraEdition ? "/java-mix/?edition=aura" : "/java-mix/?edition=cube";', 1)
+        elif 'function currentSharePage()' in content:
+            updated = content.replace('  if (page.path.startsWith("/java-mix-")', '''  if (current?.startsWith("java-aura-") && Object.hasOwn(auraFinishes, color)) {
+    url.searchParams.set("color", color);
+  }
+  if (page.path.startsWith("/java-mix-")''', 1)
         else:
             continue
         scripts["/assets/" + script.name] = asset(output, "java-" + script.name, updated.encode())
@@ -161,7 +209,7 @@ def update_java_editions(output):
         if not COLLECTION.search(page):
             continue
         is_java = path == output / "java-mix" / "index.html"
-        page = add_editions(page, products, is_java)
+        page = add_editions(page, products, covers, is_java)
         page = page.replace('<div class="app">', f'<link rel="stylesheet" href="{css}"><div class="app">', 1)
         for original, updated in scripts.items():
             page = page.replace(f'src="{original}"', f'src="{updated}"')
@@ -175,6 +223,7 @@ def update_java_editions(output):
             for id, (_, _, arabic, _) in zip(products, AURA):
                 existing[id] = {"path": path_for(id), "title": f"{arabic} | JAVA MIX AURA", "label": "مشاركة الموديل"}
             existing["java-mix-cube-edition"] = {"path": "/java-mix/?edition=cube", "title": "JAVA MIX CUBE", "label": "مشاركة المجموعة"}
+            existing["java-mix-aura-edition"] = {"path": AURA_LANDING, "title": "JAVA MIX AURA", "label": "مشاركة المجموعة"}
             return 'data-share-pages="' + escape(json.dumps(existing, ensure_ascii=False), quote=True) + '"'
         page = SHARE.sub(share, page, count=1)
         path.write_text(page)

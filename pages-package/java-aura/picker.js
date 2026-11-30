@@ -2,7 +2,7 @@
     finishControl.className = 'java-finish-control';
     const finishCaption = document.createElement('span');
     finishCaption.textContent = 'اللون';
-    const availableFinishes = Object.entries(javaMixFinishes)
+    const availableFinishes = Object.entries(editionFinishes)
       .filter(([, label]) => Object.hasOwn(product.images, label));
     const finishPicker = availableFinishes.length > 1
       ? document.createElement('select')
@@ -26,7 +26,7 @@
     purchaseCard.before(finishControl);
 
     function applyJavaFinish() {
-      const current = javaMixFinishes[javaMixFinish];
+      const current = editionFinishes[javaMixFinish];
       const next = Object.hasOwn(product.images, current) ? current : product.defaultColor;
       if (color !== next) {
         quantity = 1;
