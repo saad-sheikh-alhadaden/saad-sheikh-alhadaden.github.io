@@ -94,10 +94,9 @@ def aura_colors(covers):
             '<div class="java-finish-list" aria-label="ألوان أورا">' + "".join(cards) + '</div></section>')
 
 
-def add_editions(page, products, covers, include_aura):
-    cover = covers["black-rose-gold"]
+def add_editions(page, products, covers, edition_cover, include_aura):
     editions = f'''<nav class="java-editions" aria-label="إصدارات جافا ميكس">
-<a class="java-edition" href="/java-mix/?edition=aura"><img src="{cover}" alt="" width="790" height="988" loading="lazy"><strong dir="ltr">AURA</strong></a>
+<a class="java-edition" href="/java-mix/?edition=aura"><img src="{edition_cover}" alt="" width="790" height="988" loading="lazy"><strong dir="ltr">AURA</strong></a>
 <a class="java-edition" href="/java-mix/?edition=cube"><img src="/assets/java-mix-set-chrome.webp" alt="" width="790" height="988" loading="lazy"><strong dir="ltr">CUBE</strong></a>
 <div class="java-edition-soon" lang="en" dir="ltr" aria-label="Coming soon">S O O N</div>
 </nav>'''
@@ -185,6 +184,7 @@ const javaFinishName = model => {
 
 def update_java_editions(output):
     products = product_data(output)
+    edition_cover = asset(output, "java-aura-edition-cover.webp", (SOURCE / "edition-cover.webp").read_bytes())
     covers = {key: asset(output, f"java-aura-set-{key}.webp", (SOURCE / key / "cover.webp").read_bytes())
               for key in AURA_FINISHES}
     css = asset(output, "java-editions.css", (SOURCE / "edition.css").read_bytes())
@@ -209,7 +209,7 @@ def update_java_editions(output):
         if not COLLECTION.search(page):
             continue
         is_java = path == output / "java-mix" / "index.html"
-        page = add_editions(page, products, covers, is_java)
+        page = add_editions(page, products, covers, edition_cover, is_java)
         page = page.replace('<div class="app">', f'<link rel="stylesheet" href="{css}"><div class="app">', 1)
         for original, updated in scripts.items():
             page = page.replace(f'src="{original}"', f'src="{updated}"')
