@@ -15,9 +15,15 @@
           <span>سعر القطعة</span>
         </div>
       </div>
-      <bdi class="mirror-size" dir="ltr" data-mirror-size></bdi>
-      <div class="mirror-options" role="group" aria-label="المقاس" data-mirror-sizes></div>
-      <div class="mirror-options mirror-colors" role="group" aria-label="لون الإطار" data-mirror-colors></div>
+      <div class="mirror-option-section" role="group" aria-labelledby="mirror-size-label">
+        <h4 id="mirror-size-label">المقاس</h4>
+        <bdi class="mirror-size" dir="ltr" data-mirror-size></bdi>
+        <div class="mirror-options" data-mirror-sizes></div>
+      </div>
+      <div class="mirror-option-section mirror-finish-section" role="group" aria-labelledby="mirror-finish-label">
+        <h4 id="mirror-finish-label">لون الإطار</h4>
+        <div class="mirror-options mirror-colors" data-mirror-colors></div>
+      </div>
       <p data-mirror-description></p>
       <div class="mirror-order">
         <div class="mirror-quantity" role="group" aria-label="الكمية">

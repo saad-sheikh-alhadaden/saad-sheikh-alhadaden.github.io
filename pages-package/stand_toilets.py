@@ -40,7 +40,7 @@ def add_stand_toilets(output):
     fitting_products = json.loads((fitting_source / "products.json").read_text())
     mirror_source = source.parent / BATHROOM_MIRRORS
     mirror_products = json.loads((mirror_source / "products.json").read_text())
-    matching_products = {p["slug"]: p for p in [*wall_products, *porcelain_products]}
+    matching_products = {p["slug"]: p for p in [*wall_products, *porcelain_products, *fitting_products]}
     color_trio = {"wall-toilet-blue", "wall-toilet-red", "wall-toilet-yellow"}
     bubbles = [item for item in wall_products if item["slug"].startswith("wall-toilet-bubbles-")]
     italian_colors = [item for item in wall_products if item["slug"] in color_trio]
@@ -300,20 +300,37 @@ def add_stand_toilets(output):
         if "matching_product" in p:
             match = matching_products[p["matching_product"]]
             match_slug = match["slug"]
+            fitting_match = category == BATHROOM_FITTINGS
+            match_finish = match.get("cover_finish", match["color"])
+            match_image = match["finishes"][match_finish] if fitting_match else None
+            match_photo = f"/assets/{match_image}" if match_image else image_url(match_slug)
+            match_label = "قطعة متوافقة" if fitting_match else "من نفس الطقم"
+            match_name = escape(match["ar"])
+            if fitting_match:
+                prices = match.get("finish_prices")
+                price_label = "من " if prices and len(set(prices.values())) > 1 else ""
+                match_price = min(prices.values()) if prices else match["price"]
+                match_detail = f'<span>{price_label}<bdi dir="ltr">${match_price}</bdi></span>'
+            else:
+                match_name += f' <bdi>{escape(match["en"].split()[-1])}</bdi>'
+                match_detail = ""
             match_card = (
                 f'<a class="toilet-matching-product" href="/{escape(match_slug)}/">'
-                f'<img src="{image_url(match_slug)}" alt="" width="790" height="988" loading="lazy" decoding="async">'
-                '<span class="toilet-matching-copy"><small>من نفس الطقم</small>'
-                f'<strong>{escape(match["ar"])} <bdi>{escape(match["en"].split()[-1])}</bdi></strong>'
+                f'<img src="{match_photo}" alt="" width="790" height="988" loading="lazy" decoding="async">'
+                f'<span class="toilet-matching-copy"><small>{match_label}</small>'
+                f'<strong>{match_name}</strong>{match_detail}'
                 '<span class="toilet-matching-view">شوف القطعة <span aria-hidden="true">‹</span></span></span></a>'
             )
-            panel, count = re.subn(
-                r'<div class="qty">.*?<button\b[^>]*\bdata-add-cart\b[^>]*>.*?</button>',
-                lambda m: '<div class="toilet-paired-actions"><div class="toilet-order-actions">'
-                + m[0] + '</div>' + match_card + '</div>',
-                panel, count=1, flags=re.S,
-            )
-            assert count == 1, slug
+            if fitting_match:
+                panel = panel.replace('<div class="qty">', match_card + '<div class="qty">', 1)
+            else:
+                panel, count = re.subn(
+                    r'<div class="qty">.*?<button\b[^>]*\bdata-add-cart\b[^>]*>.*?</button>',
+                    lambda m: '<div class="toilet-paired-actions"><div class="toilet-order-actions">'
+                    + m[0] + '</div>' + match_card + '</div>',
+                    panel, count=1, flags=re.S,
+                )
+                assert count == 1, slug
         page = personalize(head, cover) + '<div class="app">' + section_pattern.sub(lambda _: panel, body, count=1)
         dest = output / slug
         dest.mkdir(exist_ok=True)

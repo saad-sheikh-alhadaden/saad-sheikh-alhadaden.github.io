@@ -83,7 +83,7 @@
       button.dir = "ltr";
       return button;
     }));
-    colors.hidden = colors.children.length === 0;
+    colors.parentElement.hidden = colors.children.length === 0;
     showPhoto();
   }
 
@@ -96,6 +96,7 @@
       return button;
     }));
     sizes.hidden = shape.models.length === 1;
+    size.hidden = !sizes.hidden;
     selectModel(selected);
   }
 

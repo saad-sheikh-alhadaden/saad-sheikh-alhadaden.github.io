@@ -102,12 +102,25 @@
   font-size: .75rem;
   white-space: nowrap;
 }
+.mirror-option-section {
+  display: grid;
+  justify-items: start;
+  gap: .45rem;
+  direction: rtl;
+}
+.mirror-option-section h4 {
+  margin: 0;
+  color: #d7c2a3;
+  font-size: .88rem;
+  font-weight: 600;
+}
+.mirror-finish-section {
+  border-top: 1px solid #50402b;
+  padding-block-start: .85rem;
+}
 .mirror-size {
   display: block;
-  text-align: right;
   color: #e8decc;
-  padding-block-end: .65rem;
-  border-bottom: 1px solid #50402b;
 }
 .mirror-options {
   display: flex;

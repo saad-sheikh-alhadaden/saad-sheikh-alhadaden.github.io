@@ -8,7 +8,7 @@
     "description": "مصفاة مربّعة بغطاء قابل للتبليط، يندمج مع بلاط الأرضية ويترك إطارًا رفيعًا ظاهرًا. تتصرّف المياه من الفتحة المحيطة بالغطاء، ليبقى مظهر أرضية الشاور متناسقًا.",
     "finishes": {
       "GOLD": "hidden-floor-drain-15cm-black-wood-gold.webp",
-      "BRUSHED GOLD": "hidden-floor-drain-15cm-black-wood-brushed-gold.webp",
+      "BRUSHED GOLD": "hidden-floor-drain-15cm-brushed-gold-updated.webp",
       "ROSE GOLD": "hidden-floor-drain-15cm-black-wood-rose-gold.webp",
       "CHROME": "hidden-floor-drain-15cm-black-wood-chrome.webp",
       "GRAY": "hidden-floor-drain-15cm-black-wood-gray.webp",
@@ -51,7 +51,7 @@
     "description": "مصفاة شاور خطّية بغطاء قابل للتبليط يندمج مع أرضية الشاور ويترك إطارًا رفيعًا ظاهرًا. تتوفّر بثلاثة مقاسات وستّة ألوان.",
     "finishes": {
       "GOLD": "hidden-linear-shower-drain-gold.webp",
-      "BRUSHED GOLD": "hidden-linear-shower-drain-brushed-gold.webp",
+      "BRUSHED GOLD": "hidden-linear-shower-drain-brushed-gold-updated.webp",
       "ROSE GOLD": "hidden-linear-shower-drain-rose-gold.webp",
       "CHROME": "hidden-linear-shower-drain-chrome.webp",
       "GRAY": "hidden-linear-shower-drain-gray.webp",
@@ -95,7 +95,7 @@
     "description": "شطافة تواليت بتصميم مربّع وجسم من النحاس، مع ذراع ضغط معدني للتحكّم بتدفّق المياه. تأتي مع خرطوم مرن وقاعدة تثبيت جدارية.",
     "finishes": {
       "GOLD": "toilet-shattaf-cube-gold.webp",
-      "BRUSHED GOLD": "toilet-shattaf-cube-brushed-gold.webp",
+      "BRUSHED GOLD": "toilet-shattaf-cube-brushed-gold-updated.webp",
       "ROSE GOLD": "toilet-shattaf-cube-rose-gold.webp",
       "CHROME": "toilet-shattaf-cube-chrome.webp",
       "GRAY": "toilet-shattaf-cube-gray.webp",
@@ -108,7 +108,8 @@
       "CHROME": 25,
       "GRAY": 35,
       "BLACK": 25
-    }
+    },
+    "matching_product": "cube-angle-valve"
   },
   {
     "slug": "toilet-shattaf-round",
@@ -119,7 +120,7 @@
     "description": "شطافة تواليت بتصميم دائري وجسم من النحاس، مع ذراع ضغط معدني للتحكّم بتدفّق المياه. تأتي مع خرطوم مرن وقاعدة تثبيت جدارية.",
     "finishes": {
       "GOLD": "toilet-shattaf-round-gold.webp",
-      "BRUSHED GOLD": "toilet-shattaf-round-brushed-gold.webp",
+      "BRUSHED GOLD": "toilet-shattaf-round-brushed-gold-updated.webp",
       "ROSE GOLD": "toilet-shattaf-round-rose-gold.webp",
       "CHROME": "toilet-shattaf-round-chrome.webp",
       "GRAY": "toilet-shattaf-round-gray.webp",
@@ -132,6 +133,76 @@
       "CHROME": 25,
       "GRAY": 35,
       "BLACK": 25
+    }
+  },
+  {
+    "slug": "piano-dual-outlet-valve",
+    "ar": "محبس بيانو دبل",
+    "en": "Piano Dual-Outlet Valve",
+    "color": "CHROME",
+    "price": 35,
+    "description": "محبس جداري بمخرجين من كروم 304، مع زري ضغط بتصميم بيانو وحامل مدمج للشطاف.",
+    "finishes": {
+      "GOLD": "piano-dual-outlet-valve-gold.webp",
+      "BRUSHED GOLD": "piano-dual-outlet-valve-brushed-gold.webp",
+      "ROSE GOLD": "piano-dual-outlet-valve-rose-gold.webp",
+      "CHROME": "piano-dual-outlet-valve-chrome.webp",
+      "GRAY": "piano-dual-outlet-valve-gray.webp",
+      "BLACK": "piano-dual-outlet-valve-black.webp"
+    }
+  },
+  {
+    "slug": "modern-bidet-sprayer-set",
+    "ar": "محبس مع شطاف مودرن",
+    "en": "Modern Bidet Sprayer Set with Shut-Off Valve",
+    "color": "CHROME",
+    "price": 75,
+    "description": "طقم مصنوع من كروم 304، يضمّ محبسًا جداريًا لخط مياه واحد، وشطافًا يدويًا معدنيًا مع خرطوم مرن. حامل الشطاف مدمج بجسم المحبس لتركيب مرتب وسهل الاستخدام.",
+    "finishes": {
+      "GOLD": "modern-bidet-sprayer-set-gold.webp",
+      "BRUSHED GOLD": "modern-bidet-sprayer-set-brushed-gold.webp",
+      "ROSE GOLD": "modern-bidet-sprayer-set-rose-gold.webp",
+      "CHROME": "modern-bidet-sprayer-set-chrome.webp",
+      "GRAY": "modern-bidet-sprayer-set-gray.webp",
+      "BLACK": "modern-bidet-sprayer-set-black.webp"
+    }
+  },
+  {
+    "slug": "dual-outlet-bidet-sprayer-set",
+    "ar": "محبس دبل مع شطاف",
+    "en": "Bidet Sprayer Set with Dual-Outlet Valve",
+    "color": "CHROME",
+    "price": 40,
+    "description": "طقم مصنوع من كروم 304، يضمّ محبسًا جداريًا بمخرجين. المخرج الأول يغذّي الشطاف، والثاني يوصّل المياه لتعبئة خزان التواليت الأرضي. يأتي مع شطاف يدوي وخرطوم مرن وحامل مدمج.",
+    "finishes": {
+      "GOLD": "dual-outlet-bidet-sprayer-set-gold.webp",
+      "CHROME": "dual-outlet-bidet-sprayer-set-chrome.webp",
+      "BLACK": "dual-outlet-bidet-sprayer-set-black.webp"
+    }
+  },
+  {
+    "slug": "cube-angle-valve",
+    "ar": "محبس زاوية كيوب",
+    "en": "Cube Angle Valve",
+    "color": "CHROME",
+    "price": 10,
+    "description": "محبس جداري بتصميم مربّع، مصنوع من كروم 304. يُوصَل به خرطوم الشطاف، ويتيح فتح تغذية المياه للشطاف أو إغلاقها.",
+    "finishes": {
+      "GOLD": "cube-angle-valve-gold.webp",
+      "BRUSHED GOLD": "cube-angle-valve-brushed-gold.webp",
+      "ROSE GOLD": "cube-angle-valve-rose-gold.webp",
+      "CHROME": "cube-angle-valve-chrome.webp",
+      "GRAY": "cube-angle-valve-gray.webp",
+      "BLACK": "cube-angle-valve-black.webp"
+    },
+    "matching_product": "toilet-shattaf-cube",
+    "finish_prices": {
+      "GOLD": 15,
+      "BRUSHED GOLD": 25,
+      "ROSE GOLD": 15,
+      "CHROME": 10,
+      "GRAY": 25,
+      "BLACK": 15
     }
   }
 ]
