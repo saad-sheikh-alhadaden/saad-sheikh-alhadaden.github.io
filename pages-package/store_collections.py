@@ -24,9 +24,10 @@ GROUPS = (
 )
 NEW_GROUPS = {"jacuzzis-bathtubs", "kitchen-sinks"}
 
+HOME_GRID_HEADING = '<div class="block"><h2>المجموعات</h2>'
 GRID = re.compile(
     r'(<section\b[^>]*\bid="collections"[^>]*>(?:(?!</section>).)*?'
-    r'|<div class="block"><h2>المجموعات</h2>)'
+    rf'|{HOME_GRID_HEADING})'
     r'<div class="collections category-list">(.*?)</div>',
     re.S,
 )
@@ -39,6 +40,9 @@ NAV_STYLE = re.compile(r'href="(/assets/storefront-navigation-[0-9a-f]+\.css)"')
 SOCIAL_TAG = re.compile(r'<meta (?:property="og:|name="twitter:)[^>]+>\n?')
 
 COLLECTION_CSS = """
+.collections.collection-groups { row-gap: 8px; }
+.collection-groups > :nth-child(5),
+.collection-groups > :nth-child(6) { margin-block-start: 6px; }
 .category-list.collection-groups > a {
   display: grid;
   align-content: center;
@@ -86,7 +90,10 @@ def collection_grid(match):
         f'{escape(english)}</bdi></small></a>'
         for slug, arabic, english in GROUPS
     )
-    return f'{match[1]}<div class="collections category-list collection-groups">\n{cards}\n</div>'
+    heading = match[1]
+    if heading == HOME_GRID_HEADING:
+        heading = '<div class="block"><h2>اكتشف عالم <bdi lang="en" dir="ltr">SAAD</bdi></h2>'
+    return f'{heading}<div class="collections category-list collection-groups">\n{cards}\n</div>'
 
 
 def guides_footer(match):

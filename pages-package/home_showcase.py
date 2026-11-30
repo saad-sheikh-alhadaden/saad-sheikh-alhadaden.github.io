@@ -64,12 +64,25 @@ def film_markup(video, cover):
 </figure>'''
 
 
+def story_markup(story, portrait):
+    opening, _, copy = story.removesuffix("</aside>").partition(">")
+    copy = copy.replace(' <span aria-hidden="true">←</span>', "")
+    return f"""{opening}>
+  <div class="heritage-copy">{copy.strip()}</div>
+  <div class="heritage-portrait">
+    <img src="{portrait}" width="480" height="640" loading="lazy" decoding="async"
+         alt="محمد خير شيخ الحدادين، مؤسّس الشركة">
+  </div>
+</aside>"""
+
+
 def install_showcase(output):
     film = b"".join(part.read_bytes() for part in sorted(SOURCE.glob("la-casa-*.part")))
     if sha256(film).hexdigest() != FILM_HASH:
         raise ValueError("Incomplete exhibition film")
     video = asset(output, "saad-la-casa.mp4", film)
     cover = asset(output, "la-casa-cover.webp", (SOURCE / "la-casa-cover.webp").read_bytes())
+    portrait = asset(output, "founder-portrait.webp", (SOURCE / "founder-portrait.webp").read_bytes())
     style = asset(output, "saad-showcase.css", (SOURCE / "feature.css").read_bytes())
     script = asset(output, "saad-showcase.js", (SOURCE / "feature.js").read_bytes())
     emblem = b64encode((SOURCE / "saad-copper.webp").read_bytes()).decode()
@@ -98,7 +111,7 @@ def install_showcase(output):
             raise ValueError("Home story or featured model layout changed")
         home = home.replace(story[0], "", 1)
         home = HERO.sub("", home, count=1)
-        return home.replace("</section>", exhibit + story[0] + "</section>", 1)
+        return home.replace("</section>", story_markup(story[0], portrait) + exhibit + "</section>", 1)
 
     def async_styles(match):
         tag = match[0]
