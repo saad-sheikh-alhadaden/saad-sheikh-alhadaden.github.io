@@ -206,7 +206,8 @@
       "GOLD": "dual-outlet-valve-gold.webp",
       "BLACK": "dual-outlet-valve-black.webp",
       "CHROME": "dual-outlet-valve-chrome.webp"
-    }
+    },
+    "cover_finish": "GOLD"
   },
   {
     "slug": "triple-outlet-valve",
@@ -227,12 +228,12 @@
     "price": 10,
     "description": "محبس جداري بتصميم مربّع، مصنوع من كروم 304. يُوصَل به خرطوم الشطاف، ويتيح فتح تغذية المياه للشطاف أو إغلاقها.",
     "finishes": {
-      "GOLD": "cube-angle-valve-gold.webp",
-      "BRUSHED GOLD": "cube-angle-valve-brushed-gold.webp",
-      "ROSE GOLD": "cube-angle-valve-rose-gold.webp",
-      "CHROME": "cube-angle-valve-chrome.webp",
-      "GRAY": "cube-angle-valve-gray.webp",
-      "BLACK": "cube-angle-valve-black.webp"
+      "GOLD": "cube-angle-valve-gold-charcoal.webp",
+      "BRUSHED GOLD": "cube-angle-valve-brushed-gold-charcoal.webp",
+      "ROSE GOLD": "cube-angle-valve-rose-gold-charcoal.webp",
+      "CHROME": "cube-angle-valve-chrome-charcoal.webp",
+      "GRAY": "cube-angle-valve-gray-charcoal.webp",
+      "BLACK": "cube-angle-valve-black-charcoal.webp"
     },
     "matching_product": "toilet-shattaf-cube",
     "finish_prices": {
@@ -253,12 +254,12 @@
     "price": 10,
     "description": "صباب تصريف للمغسلة بغطاء يُغلق بالضغط لحبس المياه، ويُفتح بضغطة ثانية لتصريفها.",
     "finishes": {
-      "GOLD": "pop-up-basin-drain-gold.webp",
-      "BRUSHED GOLD": "pop-up-basin-drain-brushed-gold.webp",
-      "ROSE GOLD": "pop-up-basin-drain-rose-gold.webp",
-      "CHROME": "pop-up-basin-drain-chrome.webp",
-      "GRAY": "pop-up-basin-drain-gray.webp",
-      "BLACK": "pop-up-basin-drain-black.webp"
+      "GOLD": "pop-up-basin-drain-gold-charcoal.webp",
+      "BRUSHED GOLD": "pop-up-basin-drain-brushed-gold-charcoal.webp",
+      "ROSE GOLD": "pop-up-basin-drain-rose-gold-charcoal.webp",
+      "CHROME": "pop-up-basin-drain-chrome-charcoal.webp",
+      "GRAY": "pop-up-basin-drain-gray-charcoal.webp",
+      "BLACK": "pop-up-basin-drain-black-charcoal.webp"
     },
     "finish_prices": {
       "GOLD": 15,
@@ -283,11 +284,11 @@
     "price": 25,
     "description": "صباب تصريف للمغسلة بتصميم مقوّس. يُغلق بالضغط على الغطاء لحبس المياه، ويُفتح بضغطة ثانية لتصريفها.",
     "finishes": {
-      "GOLD": "pop-up-porcelain-gold.webp",
-      "ROSE GOLD": "pop-up-porcelain-rose-gold.webp",
-      "BLACK": "pop-up-porcelain-black.webp",
-      "CHROME": "pop-up-porcelain-chrome.webp",
-      "WHITE": "pop-up-porcelain-white.webp"
+      "GOLD": "pop-up-porcelain-gold-charcoal.webp",
+      "ROSE GOLD": "pop-up-porcelain-rose-gold-charcoal.webp",
+      "BLACK": "pop-up-porcelain-black-charcoal.webp",
+      "CHROME": "pop-up-porcelain-chrome-charcoal.webp",
+      "WHITE": "pop-up-porcelain-white-charcoal.webp"
     },
     "included_accessory": {
       "name": "وصلة تصريف أكورديون إيطالية مع جوان حشر",
