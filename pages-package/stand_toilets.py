@@ -438,8 +438,8 @@ def add_stand_toilets(output):
     card_css_name = "catalog-card-layout-" + sha256(card_css).hexdigest()[:12] + ".css"
     (assets / card_css_name).write_bytes(card_css)
     choices = [
-        ("stand-toilets", "تواليتات أرضية", "Stand toilets", ("stand-toilets-cover.webp",)),
-        ("wall-toilets", "تواليتات معلقة", "Wall toilets", ("wall-toilets-cover.webp",)),
+        ("stand-toilets", "تواليتات أرضية", "Stand toilets", ("stand-toilets-cover.webp",), (1536, 961)),
+        ("wall-toilets", "تواليتات معلقة", "Wall toilets", ("wall-toilets-cover.webp",), (1536, 961)),
     ]
 
     def labels(ar, en):
@@ -448,9 +448,9 @@ def add_stand_toilets(output):
     def heading(ar, en):
         return f'<h2 data-screen-heading class="toilet-heading">{labels(ar, en)}</h2>'
 
-    def category_tiles(tiles, image_width, image_height):
+    def category_tiles(tiles):
         cards = []
-        for section_id, ar, en, covers in tiles:
+        for section_id, ar, en, covers, (image_width, image_height) in tiles:
             photos = "".join(
                 f'<img class="toilet-choice-photo" src="/assets/{cover}" alt="" '
                 f'width="{image_width}" height="{image_height}" loading="lazy" decoding="async">'
@@ -465,15 +465,17 @@ def add_stand_toilets(output):
             )
         return '<div class="toilet-choices">' + "".join(cards) + "</div>"
 
-    for _, _, _, (cover,) in choices:
+    for _, _, _, (cover,), _ in choices:
         copyfile(source / cover, assets / cover)
-    landing = heading("تواليت", "Toilet") + category_tiles(choices, 1536, 961)
+    landing = heading("تواليت", "Toilet") + category_tiles(choices)
     landing_pattern = re.compile(r'(<section\b[^>]*\bid="toilets"[^>]*>).*?</section>', re.S)
     accessory_covers = tuple(product["finishes"][product["color"]] for product in accessory_products[:2])
+    fitting_cover = "bathroom-fittings-mirror-cover.webp"
+    copyfile(fitting_source / fitting_cover, assets / fitting_cover)
     accessory_landing = heading("إكسسوار حمام", "Bathroom accessory") + category_tiles([
-        ("bathroom-fittings", "ملحقات الحمام", "Bathroom Fittings", ("roundoutlet-gold.webp",)),
-        (BATHROOM_ACCESSORIES, "إكسسوار الحمام", "Bathroom Accessories", accessory_covers),
-    ], 790, 988)
+        ("bathroom-fittings", "ملحقات الحمام", "Bathroom Fittings", (fitting_cover,), (1507, 1044)),
+        (BATHROOM_ACCESSORIES, "إكسسوار الحمام", "Bathroom Accessories", accessory_covers, (790, 988)),
+    ])
     accessory_landing_pattern = re.compile(r'(<section\b[^>]*\bid="accessories"[^>]*>).*?</section>', re.S)
     fitting_cards = []
     grohe_fittings = (
@@ -496,8 +498,8 @@ def add_stand_toilets(output):
     drain_cards = [fitting_cards_by_slug.pop(slug) for slug in drain_slugs]
     mirror_entry = category_tiles([
         (BATHROOM_MIRRORS, "مرايا", "Mirror", ("led-mirror-oval-90x45-brushed-gold.webp",
-                                             "led-mirror-rectangular-80x60.webp")),
-    ], 790, 988)
+                                             "led-mirror-rectangular-80x60.webp"), (790, 988)),
+    ])
     fittings_list = (
         '<div class="bathroom-fittings-layout"><div class="cabinet-gallery">' + "".join(fitting_cards)
         + '</div>' + mirror_entry + '<div class="cabinet-gallery drain-row">' + "".join(drain_cards)
@@ -662,7 +664,7 @@ def add_stand_toilets(output):
         html = html.replace(fittings_heading, fittings_heading + fittings_list, 1)
         html = html.replace("</main>", mirrors_panel + "</main>", 1)
         html = tileable_panel.sub(lambda m: m[1] + tileable_gallery + m[2], html, count=1)
-        for _, ar, en, _ in choices:
+        for _, ar, en, _, _ in choices:
             html = html.replace(f"<h2 data-screen-heading>{ar} <bdi>{en}</bdi></h2>", heading(ar, en))
         wall_heading = heading("تواليتات معلقة", "Wall toilets")
         html = html.replace(wall_heading, wall_heading + '<div class="cabinet-gallery" data-toilet-cards>'

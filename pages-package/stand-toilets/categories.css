@@ -223,9 +223,8 @@
   max-width: 48rem;
   margin-inline: auto;
 }
-#accessories .toilet-choice-photo {
-  object-fit: contain;
-  mask-image: linear-gradient(to right, transparent 25%, #000 31%, #000 69%, transparent 75%);
+#accessories .toilet-choice > .toilet-choice-photo {
+  object-fit: cover;
 }
 #accessories .category-cover-pair {
   display: grid;
@@ -234,7 +233,7 @@
 }
 #accessories .category-cover-pair .toilet-choice-photo {
   aspect-ratio: 790 / 988;
-  mask-image: none;
+  object-fit: contain;
 }
 #accessories .toilet-choice-label {
   flex-wrap: wrap;
