@@ -1,5 +1,6 @@
 html[data-store-loading]::before,html[data-store-loading]::after{content:"";position:fixed;pointer-events:none;z-index:2147483646}
-html[data-store-loading]::before{inset:0;background:#141311 url("data:image/webp;base64,COPPER_EMBLEM") center / 70px auto no-repeat}
+/* Align the circular part of the emblem with the ring; the left stroke extends beyond it. */
+html[data-store-loading]::before{inset:0;background:#141311 url("data:image/webp;base64,COPPER_EMBLEM") calc(50% - 5px) center / 70px auto no-repeat}
 html[data-store-loading]::after{top:50%;left:50%;width:104px;height:104px;box-sizing:border-box;border:1px solid #68503c;border-top-color:#f2c89b;border-right-color:#bc855a;border-radius:50%;box-shadow:0 0 0 5px #be855408;animation:saad-orbit 1.4s linear infinite}
 @keyframes saad-orbit{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 html[data-store-intro][data-store-loading]::before{pointer-events:auto}
