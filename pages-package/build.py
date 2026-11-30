@@ -10,6 +10,7 @@ from zipfile import ZipFile
 from category_pages import build_category_pages
 from currency import install_currency
 from home_showcase import install_showcase
+from java_editions import update_java_editions
 from milano import align_milano_branding
 from optimize import optimize_pages
 from stand_toilets import add_stand_toilets
@@ -49,6 +50,7 @@ align_milano_branding(output)
 for name in ("404.html", "_headers", "_redirects"):
     copyfile(package / name, output / name)
 
+update_java_editions(output)
 install_showcase(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

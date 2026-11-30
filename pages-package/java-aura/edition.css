@@ -1,0 +1,55 @@
+.java-editions {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(7px,2vw,16px);
+  margin:16px 0 24px;
+}
+#java-mix a.java-edition {
+  display:block;
+  min-width:0;
+  margin:0;
+  overflow:hidden;
+  color:#f5eee3;
+  text-decoration:none;
+  background:#16130f;
+  border:1px solid #755c41;
+  border-radius:12px;
+}
+.java-edition img {
+  display:block;
+  width:100%;
+  aspect-ratio:4/5;
+  object-fit:cover;
+}
+.java-edition strong {
+  display:block;
+  padding:12px 4px;
+  color:#e7c89b;
+  text-align:center;
+  letter-spacing:.08em;
+  font-size:clamp(.85rem,3.8vw,1.35rem);
+}
+.java-finish-control {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:14px 0;
+  color:inherit;
+}
+.java-finish-control select,.java-finish-control bdi {
+  max-width:100%;
+  min-height:44px;
+  padding:8px 12px;
+  color:#f7ecdb;
+  background:#28221b;
+  border:1px solid #a68a62;
+  border-radius:9px;
+  font:inherit;
+  font-size:.88rem;
+}
+.java-finish-control bdi {
+  display:inline-flex;
+  align-items:center;
+}
