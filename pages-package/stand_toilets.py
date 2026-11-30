@@ -497,8 +497,10 @@ def add_stand_toilets(output):
     drain_slugs = ("hidden-floor-drain-15cm", "hidden-floor-drain-20cm", "hidden-linear-shower-drain")
     fitting_cards_by_slug = dict(zip((p["slug"] for p in fitting_products), fitting_product_cards, strict=True))
     drain_cards = [fitting_cards_by_slug.pop(slug) for slug in drain_slugs]
+    oval_mirror_cover = "led-mirror-oval-front-cover.webp"
+    copyfile(mirror_source / oval_mirror_cover, assets / oval_mirror_cover)
     mirror_entry = category_tiles([
-        (BATHROOM_MIRRORS, "مرايا", "Mirror", ("led-mirror-oval-90x45-brushed-gold.webp",
+        (BATHROOM_MIRRORS, "مرايا", "Mirror", (oval_mirror_cover,
                                              "led-mirror-rectangular-80x60.webp"), (790, 988)),
     ])
     fittings_list = (
