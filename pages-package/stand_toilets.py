@@ -248,6 +248,19 @@ def add_stand_toilets(output):
         if category == BATHROOM_FITTINGS:
             panel = panel.replace('/#stand-toilets">تواليتات أرضية', '/#bathroom-fittings">ملحقات الحمام')
             panel = panel.replace(' data-toilet-chair', '')
+        if included := p.get("included_accessory"):
+            filename = included["image"]
+            copyfile(image_dir / filename, output / "assets" / filename)
+            accessory_note = (
+                '<aside class="product-included" aria-label="ملحق مرفق مع المنتج">'
+                f'<img src="/assets/{escape(filename, quote=True)}" alt="" width="320" height="320" '
+                'loading="lazy" decoding="async">'
+                f'<div><strong>{escape(included["name"])}</strong>'
+                '<span>مرفقة مجانًا مع الصباب</span>'
+                f'<p>{escape(included["description"])}</p></div></aside>'
+            )
+            panel = re.sub(r'<p class="product-description">.*?</p>',
+                           lambda m: m[0] + accessory_note, panel, count=1, flags=re.S)
         if category == BATHROOM_MIRRORS:
             panel = panel.replace('/#stand-toilets">تواليتات أرضية', '/#bathroom-mirrors">مرايا')
             panel = panel.replace(' data-toilet-chair', '')

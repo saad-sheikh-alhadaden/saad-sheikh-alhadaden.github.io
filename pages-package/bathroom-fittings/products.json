@@ -181,6 +181,41 @@
     }
   },
   {
+    "slug": "dual-outlet-valve",
+    "ar": "محبس زاوية دبل",
+    "en": "Dual-Outlet Valve",
+    "color": "CHROME",
+    "price": 20,
+    "description": "محبس زاوية جداري من كروم 304، بمخرجين ومقبضين محزّزين للتحكّم بكل مخرج على حدة.",
+    "finishes": {
+      "GOLD": "dual-outlet-valve-gold.webp",
+      "BLACK": "dual-outlet-valve-black.webp",
+      "CHROME": "dual-outlet-valve-chrome.webp"
+    }
+  },
+  {
+    "slug": "triple-outlet-valve",
+    "ar": "محبس زاوية تربل",
+    "en": "Triple-Outlet Valve",
+    "color": "CHROME",
+    "price": 40,
+    "description": "محبس زاوية جداري مصنوع من كروم 304، بثلاثة مخارج وثلاثة مقابض محزّزة للتحكّم بتغذية المياه لكل مخرج على حدة.",
+    "finishes": {
+      "CHROME": "triple-outlet-valve-chrome.webp"
+    }
+  },
+  {
+    "slug": "bidet-sprayer-set-with-shut-off-valve",
+    "ar": "محبس مع شطاف",
+    "en": "Bidet Sprayer Set with Shut-Off Valve",
+    "color": "CHROME",
+    "price": 50,
+    "description": "طقم مصنوع من كروم 304 بتشطيب كروم لامع. يضمّ شطافًا يدويًا برأس دائري وخرطومًا مرنًا، مع محبس جداري لفتح وإغلاق تغذية المياه للشطاف.",
+    "finishes": {
+      "CHROME": "bidet-sprayer-set-with-shut-off-valve-chrome.webp"
+    }
+  },
+  {
     "slug": "cube-angle-valve",
     "ar": "محبس زاوية كيوب",
     "en": "Cube Angle Valve",
@@ -203,6 +238,50 @@
       "CHROME": 10,
       "GRAY": 25,
       "BLACK": 15
+    }
+  },
+  {
+    "slug": "pop-up-basin-drain",
+    "ar": "صباب مغسلة",
+    "en": "POP-UP",
+    "color": "CHROME",
+    "price": 10,
+    "description": "صباب تصريف للمغسلة بغطاء يُغلق بالضغط لحبس المياه، ويُفتح بضغطة ثانية لتصريفها.",
+    "finishes": {
+      "GOLD": "pop-up-basin-drain-gold.webp",
+      "BRUSHED GOLD": "pop-up-basin-drain-brushed-gold.webp",
+      "ROSE GOLD": "pop-up-basin-drain-rose-gold.webp",
+      "CHROME": "pop-up-basin-drain-chrome.webp",
+      "GRAY": "pop-up-basin-drain-gray.webp",
+      "BLACK": "pop-up-basin-drain-black.webp"
+    },
+    "finish_prices": {
+      "GOLD": 15,
+      "BRUSHED GOLD": 20,
+      "ROSE GOLD": 15,
+      "CHROME": 10,
+      "GRAY": 20,
+      "BLACK": 15
+    }
+  },
+  {
+    "slug": "pop-up-porcelain",
+    "ar": "صباب مغسلة بورسلان",
+    "en": "POP-UP Porcelain",
+    "color": "CHROME",
+    "price": 25,
+    "description": "صباب تصريف للمغسلة بتصميم مقوّس. يُغلق بالضغط على الغطاء لحبس المياه، ويُفتح بضغطة ثانية لتصريفها.",
+    "finishes": {
+      "GOLD": "pop-up-porcelain-gold.webp",
+      "ROSE GOLD": "pop-up-porcelain-rose-gold.webp",
+      "BLACK": "pop-up-porcelain-black.webp",
+      "CHROME": "pop-up-porcelain-chrome.webp",
+      "WHITE": "pop-up-porcelain-white.webp"
+    },
+    "included_accessory": {
+      "name": "وصلة تصريف أكورديون مرنة",
+      "image": "pop-up-flexible-drain-hose.webp",
+      "description": "بتوصل صباب المغسلة بأنبوب التصريف."
     }
   }
 ]
