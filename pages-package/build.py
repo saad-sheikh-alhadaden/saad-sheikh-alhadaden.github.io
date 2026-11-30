@@ -14,6 +14,7 @@ from java_editions import update_java_editions
 from milano import align_milano_branding
 from optimize import optimize_pages
 from stand_toilets import add_stand_toilets
+from store_collections import install_collections
 
 package = Path(__file__).resolve().parent
 repo = package.parent
@@ -52,5 +53,6 @@ for name in ("404.html", "_headers", "_redirects"):
 
 update_java_editions(output)
 install_showcase(output)
+install_collections(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
