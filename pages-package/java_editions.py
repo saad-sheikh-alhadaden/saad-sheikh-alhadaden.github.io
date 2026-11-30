@@ -17,12 +17,12 @@ COLLECTION = re.compile(r'<section class="panel" id="java-mix"[^>]*>.*?</section
 SHARE = re.compile(r'data-share-pages="([^"]*)"')
 FINISH = "BLACK & ROSE GOLD"
 AURA_FINISHES = {
-    "black-rose-gold": (FINISH, 65),
+    "polished-black-nickel": ("Polished Black Nickel", 100),
     "chrome": ("CHROME", 40),
+    "black-rose-gold": (FINISH, 65),
+    "chrome-rose-gold": ("CHROME & ROSE GOLD", 65),
     "gold": ("GOLD", 60),
     "rose-gold": ("ROSE GOLD", 60),
-    "chrome-rose-gold": ("CHROME & ROSE GOLD", 65),
-    "polished-black-nickel": ("Polished Black Nickel", 100),
 }
 AURA_LANDING = "/java-mix/?edition=aura"
 PRICE = AURA_FINISHES["black-rose-gold"][1]
@@ -83,11 +83,12 @@ def aura_markup(page, products):
 
 def aura_colors(covers):
     cards = []
-    for key, (label, _) in AURA_FINISHES.items():
+    for key, (label, price) in AURA_FINISHES.items():
         cards.append(
             f'<a class="hero mixer-product java-finish-card" href="{AURA_LANDING}&amp;color={key}">'
             f'<img src="{covers[key]}" alt="" width="790" height="988" loading="lazy" decoding="async">'
-            f'<div class="java-finish-copy"><strong dir="ltr">{escape(label)}</strong></div></a>'
+            f'<div class="aura-finish-copy" dir="ltr"><strong>{escape(label)}</strong>'
+            f'<span>PRICE: ${price}</span></div></a>'
         )
     return ('<section class="panel" id="java-mix-aura-edition" data-nosnippet hidden>'
             '<h2 data-screen-heading>أورا <bdi dir="ltr">AURA</bdi></h2>'
@@ -156,12 +157,18 @@ const javaFinishName = model => {
 };
 
 ''' + js[end:]
+    js = replace_once(js, 'const selectJavaModel = javaFinishGallery ? createJavaGallery() : null;\nif (javaFinishGallery)',
+                      'const selectJavaModel = javaMixPage ? createJavaGallery() : null;\nif (javaMixPage)')
+    js = replace_once(js, "  const footer = document.querySelector('.app > .nav');\n  const selector", "  const selector")
+    js = replace_once(js, "  const grip = document.createElement('button');\n  grip.type = 'button';\n  grip.className = 'java-gallery-grip';",
+                      "  const finishTitle = document.createElement('div');\n  finishTitle.className = 'java-gallery-finish-title';")
+    js = replace_once(js, "  grip.dir = 'ltr';", "  finishTitle.dir = 'ltr';")
     js = replace_once(js, "  grip.textContent = 'JAVA MIX · ' + javaMixFinishes[javaMixFinish];",
                       "  const editionName = auraEdition ? 'AURA' : 'CUBE';\n"
-                      "  grip.textContent = editionName + ' · ' + javaFinishName(firstJavaMixModel);")
+                      "  finishTitle.textContent = editionName + ' · ' + javaFinishName(firstJavaMixModel);")
     js = replace_once(js, 'products[model].images[javaMixFinishes[javaMixFinish]]', 'products[model].images[javaFinishName(model)]')
     js = replace_once(js, '  selector.append(grip, thumbnails);', '''  document.addEventListener('java-finish-change', () => {
-    grip.textContent = editionName + ' · ' + javaFinishName(firstJavaMixModel);
+    finishTitle.textContent = editionName + ' · ' + javaFinishName(firstJavaMixModel);
     for (const link of thumbnails.children) {
       const model = link.hash.slice(1);
       const url = new URL(location.href);
@@ -170,7 +177,15 @@ const javaFinishName = model => {
       link.firstElementChild.src = products[model].images[javaFinishName(model)];
     }
   });
-  selector.append(grip, thumbnails);''')
+  selector.append(finishTitle, thumbnails);''')
+    start = js.index("  let offset = 0;", js.index("function createJavaGallery()"))
+    end = js.index("  return function selectModel(id)", start)
+    js = js[:start] + '''  function measure() {
+    selector.style.setProperty('--rail-header', header.offsetHeight + 'px');
+  }
+  new ResizeObserver(measure).observe(header);
+
+''' + js[end:]
     start = js.index("    color = javaMixFinishes[javaMixFinish];")
     end = js.index('    for (const choice of screen.querySelectorAll("[data-mixer-choice]"))', start)
     js = js[:start] + (SOURCE / "picker.js").read_text() + js[end:]

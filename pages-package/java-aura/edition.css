@@ -1,3 +1,52 @@
+#java-mix-aura-edition .java-finish-card {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  margin:0;
+  padding:0;
+}
+.aura-finish-copy {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:.25rem;
+  min-height:0;
+  padding:.55rem .35rem .65rem;
+  text-align:center;
+}
+.aura-finish-copy strong {
+  font-size:clamp(.65rem,2.95vw,.86rem);
+  line-height:1.25;
+}
+.aura-finish-copy span {
+  color:#efd3a7;
+  font-size:clamp(.72rem,3vw,.94rem);
+  font-weight:700;
+  line-height:1.2;
+}
+.product-image .java-mix-arrow {
+  display:none;
+}
+main > section.java-gallery-model .product-info .product-purchase-card [data-unit-price] {
+  color:#2d1b14;
+  font-size:clamp(1.45rem,6vw,2rem);
+  font-weight:800;
+}
+.java-gallery-selector {
+  top:var(--rail-header,57px);
+  margin-block-end:0;
+  touch-action:pan-y pinch-zoom;
+}
+.java-gallery-finish-title {
+  padding:.55rem .25rem;
+  text-align:center;
+  color:#e2c697;
+  font:500 .82rem/1.2 system-ui,sans-serif;
+  letter-spacing:.08em;
+}
+
 .java-edition-heading {
   display:flex;
   flex-wrap:nowrap;
