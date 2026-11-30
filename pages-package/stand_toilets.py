@@ -527,6 +527,10 @@ def add_stand_toilets(output):
     updated = updated.replace(' : accessoryScreens.has(active) ? "accessories"',
                               ' : active === "bathroom-mirrors" ? "bathroom-fittings"'
                               ' : accessoryScreens.has(active) ? "accessories"', 1)
+    parent_link = 'back.href = parent === "java-mix" ? "/java-mix/" : "#" + parent;'
+    assert updated.count(parent_link) == 1
+    updated = updated.replace(parent_link, 'back.href = (["java-mix", "accessories", "toilets"].includes(parent) || '
+                              'accessoryScreens.has(parent) || toiletScreens.has(parent)) ? "/" + parent + "/" : "#" + parent;')
     option_start = '  const orderColor = () =>'
     option_end = '  const confirmation = cartConfirmationFor(addButton);'
     assert updated.count(option_start) == updated.count(option_end) == 1
@@ -626,7 +630,7 @@ def add_stand_toilets(output):
     nav = nav.replace(anchor_nav, """    if (group === "bathroom-fittings" || (from === "bathroom-fittings" &&
         Array.from(document.querySelectorAll("#bathroom-fittings a.mixer-product"))
           .some(card => card.pathname === productPath(model)))) {
-      returnLink.href = "/?model=" + encodeURIComponent(model) + "#bathroom-fittings";
+      returnLink.href = "/bathroom-fittings/?model=" + encodeURIComponent(model);
       returnLink.setAttribute("aria-label", "الرجوع إلى ملحقات الحمام");
       return;
     }
@@ -637,7 +641,7 @@ def add_stand_toilets(output):
         const slug = saved?.href.split("/")[1];
         if (saved?.section === group && products[slug]?.category === group) origin = slug;
       } catch {}
-      returnLink.href = "/?model=" + encodeURIComponent(origin) + "#" + group;
+      returnLink.href = "/" + group + "/?model=" + encodeURIComponent(origin);
       returnLink.setAttribute("aria-label", "الرجوع لقائمة الموديلات");
       return;
     }

@@ -7,6 +7,7 @@ from pathlib import Path
 from shutil import copyfile
 from zipfile import ZipFile
 
+from category_pages import build_category_pages
 from optimize import optimize_pages
 from stand_toilets import add_stand_toilets
 
@@ -39,7 +40,8 @@ with ZipFile(BytesIO(archive_data)) as archive:
 
 optimize_pages(output)
 add_stand_toilets(output)
-for name in ("404.html", "_headers"):
+build_category_pages(output)
+for name in ("404.html", "_headers", "_redirects"):
     copyfile(package / name, output / name)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
