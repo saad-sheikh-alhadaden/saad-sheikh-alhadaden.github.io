@@ -1,7 +1,10 @@
 (() => {
   const root = document.documentElement;
   const pending = 'link[data-store-style][media="print"]';
+  const openingHome = location.pathname === '/' && !location.hash &&
+    performance.getEntriesByType('navigation')[0]?.type !== 'back_forward';
   let parsed = false;
+  let introComplete = !openingHome;
   let navigationTimer;
   let fallbackTimer;
 
@@ -12,7 +15,7 @@
   }
 
   function finish() {
-    if (parsed && !document.querySelector(pending)) hide();
+    if (introComplete && parsed && !document.querySelector(pending)) hide();
   }
 
   function onStyle(event) {
@@ -24,6 +27,17 @@
   }
 
   root.setAttribute('data-store-loading', '');
+  if (openingHome) {
+    root.setAttribute('data-store-intro', '');
+    // Start the minimum duration after the browser has had a chance to paint.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      setTimeout(() => {
+        introComplete = true;
+        root.removeAttribute('data-store-intro');
+        finish();
+      }, 3000);
+    }));
+  }
   document.addEventListener('load', onStyle, true);
   document.addEventListener('error', onStyle, true);
   document.addEventListener('DOMContentLoaded', () => {
@@ -35,7 +49,8 @@
   }, {once: true});
   fallbackTimer = setTimeout(() => {
     for (const link of document.querySelectorAll(pending)) link.media = 'all';
-    hide();
+    parsed = true;
+    finish();
   }, 8000);
 
   window.addEventListener('click', event => {
