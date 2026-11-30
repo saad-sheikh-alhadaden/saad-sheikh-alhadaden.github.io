@@ -9,6 +9,7 @@ from zipfile import ZipFile
 
 from category_pages import build_category_pages
 from currency import install_currency
+from milano import align_milano_branding
 from optimize import optimize_pages
 from stand_toilets import add_stand_toilets
 
@@ -43,6 +44,7 @@ optimize_pages(output)
 add_stand_toilets(output)
 build_category_pages(output)
 install_currency(output)
+align_milano_branding(output)
 for name in ("404.html", "_headers", "_redirects"):
     copyfile(package / name, output / name)
 
