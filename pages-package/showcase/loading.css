@@ -4,4 +4,6 @@ html[data-store-loading]::before{inset:0;background:#141311 url("data:image/webp
 html[data-store-loading]::after{top:50%;left:50%;width:104px;height:104px;box-sizing:border-box;border:1px solid #68503c;border-top-color:#f2c89b;border-right-color:#bc855a;border-radius:50%;box-shadow:0 0 0 5px #be855408;animation:saad-orbit 1.4s linear infinite}
 @keyframes saad-orbit{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 html[data-store-intro][data-store-loading]::before{pointer-events:auto}
+.saad-opening-film{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:2147483645}
+html[data-store-film-playing][data-store-loading]::before{background-color:transparent;background-image:url("data:image/webp;base64,COPPER_EMBLEM"),linear-gradient(#140b085e,#140b0877);background-position:calc(50% - 5px) center,center;background-size:70px auto,cover}
 @media(prefers-reduced-motion:reduce){html[data-store-loading]::after{animation:none;transform:translate(-50%,-50%)}}

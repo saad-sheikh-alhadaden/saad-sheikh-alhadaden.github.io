@@ -67,10 +67,23 @@ def install_showcase(output):
     cover = asset(output, "la-casa-cover.webp", (SOURCE / "la-casa-cover.webp").read_bytes())
     style = asset(output, "saad-showcase.css", (SOURCE / "feature.css").read_bytes())
     script = asset(output, "saad-showcase.js", (SOURCE / "feature.js").read_bytes())
-    critical = (SOURCE / "loading.css").read_text().replace(
-        "COPPER_EMBLEM", b64encode((SOURCE / "saad-copper.webp").read_bytes()).decode())
+    emblem = b64encode((SOURCE / "saad-copper.webp").read_bytes()).decode()
+    critical = (SOURCE / "loading.css").read_text().replace("COPPER_EMBLEM", emblem)
     startup = (SOURCE / "loading.js").read_text()
     first_paint = f'<style>{critical}</style><script>{startup}</script>'
+    opening_name = "opening-la-casa.mp4"
+    opening_video = asset(output, opening_name, (SOURCE / opening_name).read_bytes())
+    opening_poster = b64encode((SOURCE / "opening-la-casa.webp").read_bytes()).decode()
+    opening_paint = (
+        '<style>html[data-store-intro][data-store-loading]:not([data-store-film-playing])::before'
+        '{background-image:url("data:image/webp;base64,'
+        + emblem
+        + '"),linear-gradient(#140b085e,#140b0877),url("data:image/webp;base64,'
+        + opening_poster
+        + '");background-position:calc(50% - 5px) center,center,center;'
+        'background-size:70px auto,cover,cover}</style>'
+        f'<meta name="saad-opening-video" content="{opening_video}">'
+    )
     cards, exhibit = picks_markup(output), film_markup(video, cover)
 
     def replace_home(match):
@@ -97,7 +110,8 @@ def install_showcase(output):
         elif page.parent.name not in ("bathroom-fixtures-damascus", "kitchen-mixers-damascus"):
             continue
         html = STYLESHEET.sub(async_styles, html)
-        html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + first_paint, 1)
+        paint = opening_paint + first_paint if page == output / "index.html" else first_paint
+        html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + paint, 1)
         page.write_text(html)
 
     # Replace the retired rotating-cover script's CSP authorization.

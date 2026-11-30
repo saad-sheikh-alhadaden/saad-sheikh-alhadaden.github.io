@@ -1,17 +1,30 @@
 (() => {
   const root = document.documentElement;
   const pending = 'link[data-store-style][media="print"]';
-  const openingHome = location.pathname === '/' && !location.hash &&
+  const openingSource = document.querySelector('meta[name="saad-opening-video"]')?.content;
+  const openingHome = openingSource && location.pathname === '/' && !location.hash &&
     performance.getEntriesByType('navigation')[0]?.type !== 'back_forward';
   let parsed = false;
   let introComplete = !openingHome;
   let navigationTimer;
   let fallbackTimer;
+  let openingVideo;
+
+  function closeOpening() {
+    root.removeAttribute('data-store-intro');
+    root.removeAttribute('data-store-film-playing');
+    if (openingVideo) {
+      openingVideo.pause();
+      openingVideo.remove();
+      openingVideo = null;
+    }
+  }
 
   function hide() {
     clearTimeout(navigationTimer);
     clearTimeout(fallbackTimer);
     root.removeAttribute('data-store-loading');
+    closeOpening();
   }
 
   function finish() {
@@ -33,7 +46,7 @@
     requestAnimationFrame(() => requestAnimationFrame(() => {
       setTimeout(() => {
         introComplete = true;
-        root.removeAttribute('data-store-intro');
+        closeOpening();
         finish();
       }, 3000);
     }));
@@ -46,6 +59,21 @@
       if (link.sheet) link.media = 'all';
     }
     finish();
+    if (root.hasAttribute('data-store-intro') &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      openingVideo = document.createElement('video');
+      openingVideo.className = 'saad-opening-film';
+      openingVideo.setAttribute('aria-hidden', 'true');
+      openingVideo.muted = true;
+      openingVideo.defaultMuted = true;
+      openingVideo.playsInline = true;
+      openingVideo.addEventListener('playing', () => {
+        if (root.hasAttribute('data-store-intro')) root.setAttribute('data-store-film-playing', '');
+      }, {once: true});
+      openingVideo.src = openingSource;
+      document.body.append(openingVideo);
+      openingVideo.play().catch(() => {}); // Keep the opening poster if autoplay is blocked.
+    }
   }, {once: true});
   fallbackTimer = setTimeout(() => {
     for (const link of document.querySelectorAll(pending)) link.media = 'all';
