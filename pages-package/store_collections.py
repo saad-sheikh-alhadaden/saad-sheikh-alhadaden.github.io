@@ -25,7 +25,8 @@ GROUPS = (
 NEW_GROUPS = {"jacuzzis-bathtubs", "kitchen-sinks"}
 
 GRID = re.compile(
-    r'(<section\b[^>]*\bid="collections"[^>]*>(?:(?!</section>).)*?)'
+    r'(<section\b[^>]*\bid="collections"[^>]*>(?:(?!</section>).)*?'
+    r'|<div class="block"><h2>المجموعات</h2>)'
     r'<div class="collections category-list">(.*?)</div>',
     re.S,
 )
@@ -38,7 +39,7 @@ NAV_STYLE = re.compile(r'href="(/assets/storefront-navigation-[0-9a-f]+\.css)"')
 SOCIAL_TAG = re.compile(r'<meta (?:property="og:|name="twitter:)[^>]+>\n?')
 
 COLLECTION_CSS = """
-#collections .collection-groups a {
+.category-list.collection-groups > a {
   display: grid;
   align-content: center;
   min-width: 0;
@@ -48,13 +49,13 @@ COLLECTION_CSS = """
   font-size: .925rem;
   line-height: 1.35;
 }
-#collections .collection-groups a::after { content: none; }
-#collections .collection-english, .collection-title-en {
+.category-list.collection-groups > a::after { content: none; }
+.collection-groups .collection-english, .collection-title-en {
   color: #e4a783;
   font-size: .875rem;
   font-weight: 600;
 }
-#collections .collection-guides { margin-top: 16px; }
+.collection-guides { margin-top: 16px; }
 .collection-title-en { display: block; margin-bottom: 20px; }
 .collection-empty .action { width: fit-content; padding-inline: 16px; }
 """
@@ -144,6 +145,8 @@ def install_collections(output):
     for page in [*output.rglob("index.html"), output / "404.html"]:
         original = page.read_text()
         document, grids = GRID.subn(collection_grid, update_brand(original))
+        if page == output / "index.html" and grids != 2:
+            raise ValueError("Expected collection grids on both the homepage and the collections tab")
         if grids:
             document = document.replace("</head>", f'<link rel="stylesheet" href="{css}">\n</head>', 1)
         if share in document:
