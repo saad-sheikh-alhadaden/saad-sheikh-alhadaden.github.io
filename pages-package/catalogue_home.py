@@ -21,6 +21,7 @@ def install_catalogue(output, package):
       </a>
     </section>"""
     style = """<style>
+    #home .latest-release h2,#home .block:has(> .collection-groups) > h2{color:#e4aa80}
     .catalogue-home{margin:28px 18px 26px}
     .catalogue-entry{display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:188px;overflow:hidden;padding:18px;border-block:1px solid #af825b70;background:radial-gradient(ellipse at 18% 110%,#462d20,#211a16 55%,#191613);color:#f8eadd;text-decoration:none}
     .catalogue-home-copy h2{margin:0 0 9px;font-size:clamp(20px,5.5vw,36px);font-weight:550}

@@ -97,7 +97,7 @@ COLLECTION_CSS = """
   padding-top:14px;
   border-top:1px solid var(--edge);
 }
-.store-social-links { display:flex; flex-wrap:wrap; gap:4px; }
+.store-social-links { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); justify-items:center; gap:4px; }
 .store-social-links a { justify-content:center; width:44px; color:#cfa581; }
 .store-social-links svg { width:21px; height:21px; }
 .collection-title-en { display: block; margin-bottom: 20px; }

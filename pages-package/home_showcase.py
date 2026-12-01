@@ -99,6 +99,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
   <h2 id="exhibition-concept-title">جناح <bdi lang="en" dir="ltr">SAAD</bdi> بروح <bdi lang="en" dir="ltr">La Casa</bdi></h2>
   <p>حوّلنا جناح <bdi lang="en" dir="ltr">SAAD</bdi> في <bdi lang="en" dir="ltr">Project Syria 2026</bdi> إلى مشهد يعيشه الزائر. استوحينا من <i lang="en" dir="ltr">La Casa de Papel</i> القناع والأحمر الجريء، ووظّفناهن مع الأسود المطفي ليبرزوا تفاصيل القطع ولمعة المعادن. من أول نظرة للجناح لآخر قطعة معروضة، كانت الفكرة إنّ طريقة العرض تحمل نفس الجرأة اللي منختار فيها تصاميمنا.</p>
 </section>"""
+        back_script = asset(output, "exhibition-back.js", (SOURCE / "exhibition-back.js").read_bytes())
         folder = output / "exhibitions" / slug
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "index.html").write_text(f"""<!doctype html>
@@ -113,6 +114,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
 <link rel="stylesheet" href="{core_style}">
 <link rel="stylesheet" href="{nav_style}">
 <link rel="stylesheet" href="{style}">
+<script defer src="{back_script}"></script>
 </head>
 <body>
 <div class="app">
@@ -220,7 +222,7 @@ def install_showcase(output, aura_cover):
         home, releases = TOP_TEN_ENTRY.subn(lambda entry: entry[0] + latest, home, count=1)
         if not releases:
             raise ValueError("Missing homepage Top 10 entry")
-        return home.removesuffix("</section>") + story_markup(story[0], portrait) + exhibit + GOLDEN_GUARANTEE + "</section>"
+        return home.removesuffix("</section>") + story_markup(story[0], portrait) + GOLDEN_GUARANTEE + exhibit + "</section>"
 
     def async_styles(match):
         tag = match[0]
