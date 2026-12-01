@@ -3,14 +3,15 @@ const sheet=byId('sheet'), book=byId('book');
 const reader=byId('reader');
 const javaLinks=links;
 const editions={
- java:{name:'جافا ميكس',folder:'pages',pages:javaLinks},
- shower:{name:'الشاورات الذكية',folder:'smart-shower',pages:Array.from({length:14},()=>[])}
+ java:{name:'جافا ميكس',folder:'pages',pdf:'SAAD-JAVA-MIX.pdf',pages:javaLinks},
+ shower:{name:'الشاورات الذكية',folder:'smart-shower',pdf:'SAAD-Smart-Shower.pdf',pages:Array.from({length:14},()=>[])}
 };
 const paper=new Audio('paper-turn.mp3');
 paper.preload='auto';
 let edition=editions.java, current=0, busy=false, touch, trigger;
 function openBook(key){
  edition=editions[key];
+ byId('reader-download').href='downloads/'+edition.pdf;
  current=0;
  render();
  reader.showModal();

@@ -1,7 +1,7 @@
 """Install the catalogue showcase, reader, and exhibition logos."""
 
 from hashlib import sha256
-from shutil import copytree
+from shutil import copyfile, copytree
 
 
 def install_catalogue(output, package):
@@ -66,3 +66,7 @@ def install_catalogue(output, package):
         raise ValueError("The closing-page PDF increment requires its original PDF")
     increment = (package / "catalogue-closing-charcoal.pdf-tail").read_bytes()
     closing_pdf.with_name("JAVA-MIX-Catalogue-Charcoal.pdf").write_bytes(original_pdf + increment)
+    downloads = output / "catalogue" / "downloads"
+    downloads.mkdir(exist_ok=True)
+    copyfile(closing_pdf.with_name("JAVA-MIX-Catalogue-Charcoal.pdf"), downloads / "SAAD-JAVA-MIX.pdf")
+    copyfile(output / "catalogs" / "smart-shower.pdf", downloads / "SAAD-Smart-Shower.pdf")

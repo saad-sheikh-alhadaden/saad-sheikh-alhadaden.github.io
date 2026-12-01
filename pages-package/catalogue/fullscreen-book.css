@@ -11,10 +11,10 @@ h1{font-size:clamp(28px,6vw,42px);font-weight:550;margin:24px 0 20px}
 h2{font-size:clamp(15px,3.8vw,22px);margin:0}
 h2[dir=ltr]{font-family:Georgia,serif;letter-spacing:.07em}
 .actions{display:grid}
-.edition-meta{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;margin:8px 0}
+.edition-meta{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;margin:8px 0}
 .actions a{display:grid;place-content:center;min-height:44px;padding:4px;border-radius:30px;border:1px solid #6c5546;color:#33251e;font-size:clamp(12px,3.3vw,15px);font-weight:650;text-decoration:none;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:3px}
-.download{display:grid;place-items:center;min-height:44px;color:#633f2e;text-decoration:none}
-.download span{font:700 11px Arial;letter-spacing:.07em}
+.download{display:inline-flex;align-items:center;justify-content:center;gap:.3em;min-height:44px;padding-inline:10px;color:#633f2e;font-size:.875rem;font-weight:650;text-underline-offset:.2em}
+.reader-tools .download{color:inherit}
 #reader{position:fixed;inset:0;border:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;background:#211c18;color:#f4eadf;overflow:hidden;overscroll-behavior:none;touch-action:none}
 #reader[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 #reader::backdrop{background:#211c18}
