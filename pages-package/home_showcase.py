@@ -24,9 +24,15 @@ PICKS = (
 HOME = re.compile(r'<section id="home"[^>]*>.*?</section>', re.S)
 HERO = re.compile(r'<a class="hero"[^>]*>.*?</a>\s*<script>.*?</script>', re.S)
 STORY = re.compile(r'<aside class="heritage-preview"[^>]*>.*?</aside>', re.S)
+HERITAGE_PAGE = re.compile(r'<section\b[^>]*\bid="heritage"[^>]*>.*?</section>', re.S)
 TOP_TEN_ENTRY = re.compile(r'<a class="top-ten-entry"[^>]*>.*?</a>', re.S)
 EMPTY_PICKS = re.compile(r'<p class="top-ten-status">[^<]*</p>')
 STYLESHEET = re.compile(r'<link rel="stylesheet" href="[^"]+">')
+CORE_STYLE = re.compile(r'href="(/assets/storefront-[0-9a-f]+\.css)"')
+EXHIBITIONS = (
+    ("syria-build-2025", "سيريا بيلد", "2025"),
+    ("project-syria-2026", "بروجكت سيريا", "2026"),
+)
 
 
 def asset(output, name, contents):
@@ -49,22 +55,60 @@ def picks_markup(output):
     return '<nav class="saad-picks" aria-label="الموديلات العشرة المختارة">' + "".join(cards) + "</nav>"
 
 
-def film_markup(video, cover):
-    return f'''<figure class="exhibition">
-  <div class="film-frame">
-    <div class="film-screen">
-      <a class="exhibition-cover" href="{video}" aria-label="شاهد جولة جناح لا كاسا">
-        <img src="{cover}" width="512" height="910" alt="" loading="lazy" decoding="async">
-        <span class="film-action"><span class="play-mark" aria-hidden="true">▶</span> شاهد الجولة</span>
-      </a>
-      <video hidden controls playsinline muted loop preload="none" width="512" height="910"
-        poster="{cover}" data-src="{video}" aria-label="جولة في جناح لا كاسا"></video>
-    </div>
-    <button class="film-close" type="button" hidden>إغلاق الفيديو <span aria-hidden="true">×</span></button>
-  </div>
-  <figcaption class="film-caption"><bdi lang="en" dir="ltr">Project Syria</bdi><span>جناح <bdi lang="en" dir="ltr">La Casa</bdi></span></figcaption>
-  <p class="film-error" role="status" hidden>تعذّر تشغيل الفيديو. <a href="{video}">افتح الفيديو مباشرةً</a></p>
-</figure>'''
+def exhibition_cards():
+    cards = "\n".join(
+        f'<a href="/exhibitions/{slug}/"><span>{name}</span><bdi>{year}</bdi></a>'
+        for slug, name, year in EXHIBITIONS
+    )
+    return f"""<div class="block home-exhibitions">
+  <h2><bdi lang="en" dir="ltr">SAAD</bdi> في المعارض</h2>
+  <div class="exhibition-cards">{cards}</div>
+</div>"""
+
+
+def write_exhibition_pages(output, core_style, style, video, cover):
+    for slug, name, year in EXHIBITIONS:
+        title = f"{name} {year}"
+        description = f"مشاركة شركة سعد شيخ الحدادين في معرض {title}."
+        film = ""
+        if slug == "project-syria-2026":
+            film = f"""<figure class="exhibition-film">
+  <video controls playsinline preload="none" width="512" height="910" poster="{cover}"
+         src="{video}" aria-label="جولة في جناح SAAD — بروجكت سيريا 2026"></video>
+  <figcaption>جولة في جناح <bdi lang="en" dir="ltr">La Casa</bdi> — بروجكت سيريا 2026</figcaption>
+</figure>"""
+        folder = output / "exhibitions" / slug
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "index.html").write_text(f"""<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} | SAAD</title>
+<meta name="description" content="{description}">
+<link rel="canonical" href="https://saad1910.com/exhibitions/{slug}/">
+<link rel="icon" href="/assets/saad-brand-icon-48.png">
+<link rel="stylesheet" href="{core_style}">
+<link rel="stylesheet" href="{style}">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="/">
+      <img src="/assets/saad-gold-mark.webp" width="1089" height="996" alt="">
+      <span class="brand-name">شركة سعد شيخ الحدادين</span>
+    </a>
+  </header>
+  <main class="panel exhibition-page">
+    <a class="exhibition-back" href="/">العودة للمتجر</a>
+    <h1>{name} <bdi>{year}</bdi></h1>
+    <p>{description}</p>
+    {film}
+  </main>
+</div>
+</body>
+</html>
+""", encoding="utf-8")
 
 
 def story_markup(story, portrait):
@@ -77,6 +121,19 @@ def story_markup(story, portrait):
          alt="محمد خير شيخ الحدادين، مؤسّس الشركة">
   </div>
 </aside>"""
+
+
+def leadership_markup(portrait):
+    return f"""<div class="heritage-vision">
+  <div class="vision-copy">
+    <h2>رؤيتي لـ <bdi lang="en" dir="ltr">SAAD</bdi></h2>
+    <p>طالما نظرتُ إلى الأدوات الصحية بوصفها جزءاً أصيلاً من الديكور. أراها مجوهرات المكان؛ قطعة واحدة، حين تُختار بعناية، قادرة على أن تمنح المكان طابعاً خاصاً.</p>
+    <p>هذه النظرة بدأت من حكاية عائلتي منذ عام 1910، ومن تعب أجيال حملت هذه المهنة. واليوم أواصل ما بدأوه بالبحث عن تصاميم تسبق السوق، وعن اختيارات جريئة تحمل ذائقتنا.</p>
+    <p class="vision-signature"><strong>سعد شيخ الحدادين</strong><span>مالك شركة SAAD</span></p>
+  </div>
+  <img src="{portrait}" width="480" height="600" alt="سعد شيخ الحدادين" loading="lazy" decoding="async">
+</div>
+<p class="vision-executive"><strong><bdi lang="en" dir="ltr">Ahmad Sheikh Alhadaden</bdi></strong><span>المدير التنفيذي</span></p>"""
 
 
 def latest_release(cover):
@@ -107,6 +164,7 @@ def install_showcase(output, aura_cover):
     video = asset(output, "saad-la-casa.mp4", film)
     cover = asset(output, "la-casa-cover.webp", (SOURCE / "la-casa-cover.webp").read_bytes())
     portrait = asset(output, "founder-portrait.webp", (SOURCE / "founder-portrait.webp").read_bytes())
+    owner = asset(output, "owner-portrait.webp", (SOURCE / "owner-portrait.webp").read_bytes())
     style = asset(output, "saad-showcase.css", (SOURCE / "feature.css").read_bytes())
     script = asset(output, "saad-showcase.js", (SOURCE / "feature.js").read_bytes())
     emblem = b64encode((SOURCE / "saad-copper.webp").read_bytes()).decode()
@@ -126,8 +184,9 @@ def install_showcase(output, aura_cover):
         'background-size:70px auto,cover,cover}</style>'
         f'<meta name="saad-opening-video" content="{opening_video}">'
     )
-    cards, exhibit = picks_markup(output), film_markup(video, cover)
+    cards, exhibit = picks_markup(output), exhibition_cards()
     latest = latest_release(aura_cover)
+    leadership = leadership_markup(owner)
 
     def replace_home(match):
         home = match[0]
@@ -149,6 +208,10 @@ def install_showcase(output, aura_cover):
         html = page.read_text()
         if HOME.search(html):
             html = HOME.sub(replace_home, html, count=1)
+            html = HERITAGE_PAGE.sub(
+                lambda section: section[0].removesuffix("</section>") + leadership + "</section>",
+                html, count=1,
+            )
             html, count = EMPTY_PICKS.subn(lambda _: cards, html, count=1)
             if not count:
                 raise ValueError(f"Top 10 panel missing in {page}")
@@ -159,6 +222,9 @@ def install_showcase(output, aura_cover):
         paint = opening_paint + first_paint if page == output / "index.html" else first_paint
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + paint, 1)
         page.write_text(html)
+
+    core_style = CORE_STYLE.search((output / "index.html").read_text())[1]
+    write_exhibition_pages(output, core_style, style, video, cover)
 
     # Replace the retired rotating-cover script's CSP authorization.
     headers = output / "_headers"

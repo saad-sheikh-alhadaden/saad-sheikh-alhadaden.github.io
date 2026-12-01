@@ -1,6 +1,63 @@
-#home .exhibition {
-  margin:16px 18px 22px;
+.exhibition-cards {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
 }
+.exhibition-cards a {
+  display:grid;
+  gap:2px;
+  align-content:center;
+  min-height:68px;
+  padding:8px 10px;
+  border:1px solid #97775955;
+  border-radius:12px;
+  background:#211e19;
+  text-align:center;
+  text-decoration:none;
+  font-size:.9375rem;
+  font-weight:600;
+}
+.exhibition-cards bdi { color:#cfa581; font:1.125rem Georgia,serif; }
+.exhibition-back {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  color:#d5b798;
+  text-underline-offset:.2em;
+}
+.exhibition-page h1 { margin:8px 0 0; }
+.exhibition-film { margin:22px 0 0; }
+.exhibition-film video {
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:72svh;
+  background:#0b0a09;
+  border-radius:12px;
+  object-fit:contain;
+}
+.exhibition-film figcaption { margin-top:10px; color:var(--muted); font-size:.875rem; }
+.heritage-vision {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) clamp(86px, 30%, 142px);
+  gap:12px;
+  align-items:start;
+  margin-top:28px;
+  padding-top:19px;
+  border-top:1px solid var(--edge);
+}
+.heritage-vision h2 { margin:0 0 8px; font-size:1.125rem; }
+.heritage-vision p { margin:0 0 10px; font-size:.9375rem; }
+.heritage-vision > img {
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:8px;
+}
+.heritage-vision .vision-signature { margin:17px 0 0; }
+.vision-signature strong,.vision-executive strong { display:block; color:#d3ad8a; }
+.vision-signature span,.vision-executive span { display:block; color:var(--muted); font-size:.875rem; }
+.vision-executive { margin:16px 0 0; }
 .latest-release-link {
   display:grid;
   grid-template-columns:minmax(0, 1fr) clamp(96px, 30%, 136px);
@@ -59,92 +116,6 @@
   color:#e7dcd0;
   font-size:.875rem;
 }
-.exhibition .film-frame {
-  position:relative;
-  padding:clamp(5px,1.4vw,9px);
-  border:1px solid #886d4d;
-  border-radius:17px;
-  background:linear-gradient(145deg,#443527,#171410 36%,#211b15);
-  box-shadow:inset 0 0 0 1px #0e0b09,0 14px 28px #08060465;
-}
-.exhibition .film-screen {
-  position:relative;
-  aspect-ratio:3/4;
-  overflow:hidden;
-  border:1px solid #120e0b;
-  border-radius:10px;
-  background:radial-gradient(ellipse at center,#282016,#080706 78%);
-}
-.exhibition .exhibition-cover,.exhibition video {
-  position:absolute;
-  inset:0;
-  display:block;
-  width:100%;
-  height:100%;
-}
-.exhibition .exhibition-cover img {
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  object-position:50% 48%;
-}
-.exhibition video {
-  object-fit:contain;
-}
-.exhibition .film-action,.exhibition button.film-close {
-  position:absolute;
-  z-index:1;
-  display:flex;
-  align-items:center;
-  gap:7px;
-  padding:8px 13px;
-  color:#fff1df;
-  border:1px solid #c5a17c;
-  border-radius:24px;
-  background:#15110eea;
-  font:inherit;
-  font-size:.875rem;
-}
-.exhibition .film-action {
-  inset-inline-start:50%;
-  bottom:14px;
-  translate:50% 0;
-  white-space:nowrap;
-}
-.exhibition button.film-close {
-  top:15px;
-  inset-inline-start:50%;
-  translate:50% 0;
-  min-height:44px;
-  cursor:pointer;
-  white-space:nowrap;
-}
-.exhibition .play-mark {
-  color:#ecc79b;
-  font-size:.85rem;
-}
-.exhibition .film-close span {
-  font-size:1.25rem;
-  line-height:1;
-}
-.exhibition .film-caption {
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  justify-content:center;
-  gap:8px 13px;
-  margin-top:12px;
-  color:#e7c89f;
-}
-.exhibition .film-caption > bdi {
-  color:#f8eee0;
-  font-weight:700;
-}
-.exhibition [hidden] {display:none!important}
-.exhibition .film-error {margin:8px 0;color:#f5e2c9;font-size:.875rem}
-.exhibition .film-error a {color:inherit}
-.exhibition :focus-visible,#top-10 .saad-pick:focus-visible {outline:3px solid #e5c49a;outline-offset:-4px}
 #home .heritage-preview {
   display:grid;
   grid-template-columns:minmax(0, 1.9fr) minmax(0, 1fr);
@@ -193,9 +164,6 @@
   -webkit-mask-composite:source-in;
   mask-image:var(--portrait-fade);
   mask-composite:intersect;
-}
-@media(min-width:640px) {
-  .exhibition .film-screen {aspect-ratio:16/9;max-height:68vh}
 }
 #top-10 .saad-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 #top-10 a.saad-pick{display:flex;flex-direction:column;min-width:0;width:auto;padding:0;margin:0;text-decoration:none;border:1px solid #5b4a356e;background:#14120f;border-radius:13px;overflow:hidden;color:#f5eee3}

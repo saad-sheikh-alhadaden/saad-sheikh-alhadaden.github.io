@@ -38,6 +38,20 @@ HEADER_MARK = re.compile(
 CORE_STYLE = re.compile(r'href="(/assets/storefront-[0-9a-f]+\.css)"')
 NAV_STYLE = re.compile(r'href="(/assets/storefront-navigation-[0-9a-f]+\.css)"')
 SOCIAL_TAG = re.compile(r'<meta (?:property="og:|name="twitter:)[^>]+>\n?')
+SOCIAL_LINKS = (
+    ("فيسبوك", "https://www.facebook.com/saad.trading.company/",
+     '<path fill="currentColor" d="M14 22v-9h3l.5-3.5H14V7.3c0-1 .3-1.6 1.7-1.6h2V2.6C17.3 2.5 16.3 2.4 15 2.4c-2.8 0-4.7 1.7-4.7 4.8v2.3H7V13h3.3v9z"/>'),
+    ("إنستغرام", "https://www.instagram.com/saad.trading.company/",
+     '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.7"/>'
+     '<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/>'
+     '<circle cx="17.4" cy="6.8" r="1.1" fill="currentColor"/>'),
+    ("قناة واتساب", "https://whatsapp.com/channel/0029Vb6xXK7Au3aRO57X2U20",
+     '<path d="M5 18.5 3.8 22l3.7-1a9 9 0 1 0-2.5-2.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/>'
+     '<path d="M8.2 7.5c-1.5 1.5-.5 4.2 1.6 6.3 2.1 2.1 4.9 3.2 6.4 1.7l.5-1.2-2.7-1.3-.9 1s-2.3-1-3.4-3.5l.8-.9-1.2-2.6z" fill="currentColor"/>'),
+    ("بينتريست", "https://www.pinterest.com/saadsheikhalhadaden/",
+     '<circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="1.6"/>'
+     '<path fill="currentColor" d="M8.2 21.1c.7-1 1.2-2.3 1.4-3.4l1.5-6.2s-.4-.7-.4-1.6c0-1.5.8-2.6 1.8-2.6.9 0 1.3.6 1.3 1.4 0 .9-.6 2.2-.9 3.4-.2 1 .5 1.8 1.4 1.8 1.8 0 3-2.3 3-4.5 0-1.8-1.1-3.1-3.4-3.1-2.6 0-4.2 1.9-4.2 4.1 0 .7.2 1.3.5 1.7l-.3 1.1c-.1.3-.3.4-.5.3-1.4-.5-2-1.9-2-3.4 0-2.6 2.2-5.5 6.7-5.5 3.6 0 5.9 2.5 5.9 5.2 0 3.6-2 6.3-5 6.3-1 0-2-.5-2.4-1.1l-.7 2.7c-.3 1.1-1 2.4-1.7 3.3z"/>'),
+)
 
 COLLECTION_CSS = """
 .collections.collection-groups { row-gap: 8px; }
@@ -78,6 +92,14 @@ COLLECTION_CSS = """
   min-height: 44px;
   text-underline-offset: .2em;
 }
+.store-social {
+  margin-top:14px;
+  padding-top:14px;
+  border-top:1px solid var(--edge);
+}
+.store-social-links { display:flex; flex-wrap:wrap; gap:4px; }
+.store-social-links a { justify-content:center; width:44px; color:#cfa581; }
+.store-social-links svg { width:21px; height:21px; }
 .collection-title-en { display: block; margin-bottom: 20px; }
 .collection-empty .action { width: fit-content; padding-inline: 16px; }
 """
@@ -104,10 +126,17 @@ def guides_footer(match):
     links = "\n".join(GUIDES.findall(source_grid[2]))
     if not links:
         return home
+    socials = "\n".join(
+        f'<a href="{url}" aria-label="{label}"><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg></a>'
+        for label, url, icon in SOCIAL_LINKS
+    )
     footer = (
         '<footer class="store-guide-footer"><nav aria-labelledby="store-guide-title">'
         '<h2 id="store-guide-title">أدلة التسوّق</h2>\n'
-        f'{links}\n</nav></footer>'
+        f'{links}\n</nav>'
+        '<nav class="store-social" aria-labelledby="store-social-title">'
+        '<h2 id="store-social-title">تابعوا <bdi lang="en" dir="ltr">SAAD</bdi></h2>'
+        f'<div class="store-social-links">{socials}</div></nav></footer>'
     )
     return home.removesuffix("</section>") + footer + "</section>"
 
