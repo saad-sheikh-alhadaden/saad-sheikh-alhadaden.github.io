@@ -125,12 +125,15 @@ def edition_colors(edition, covers):
             f'<div class="java-finish-list" aria-label="ألوان {title}">' + "".join(cards) + '</div></section>')
 
 
-def add_editions(page, products, covers, edition_cover, include_products):
-    nova_cover = covers["nova"]["polished-black-nickel"]
+def add_editions(page, products, covers, card_covers, include_products):
+    cards = "\n".join(
+        f'<a class="java-edition" href="{edition_url(edition)}">'
+        f'<img src="{cover}" alt="" width="790" height="988" loading="lazy">'
+        f'<strong dir="ltr">{edition.upper()}</strong></a>'
+        for edition, cover in card_covers.items()
+    )
     editions = f'''<nav class="java-editions" aria-label="إصدارات جافا ميكس">
-<a class="java-edition" href="/java-mix/?edition=aura"><img src="{edition_cover}" alt="" width="790" height="988" loading="lazy"><strong dir="ltr">AURA</strong></a>
-<a class="java-edition" href="/java-mix/?edition=cube"><img src="/assets/java-mix-set-chrome.webp" alt="" width="790" height="988" loading="lazy"><strong dir="ltr">CUBE</strong></a>
-<a class="java-edition" href="/java-mix/?edition=nova"><img src="{nova_cover}" alt="" width="790" height="988" loading="lazy"><strong dir="ltr">NOVA</strong></a>
+{cards}
 </nav>
 <div class="java-brand-note">
   <h2><bdi lang="en" dir="ltr">JAVA MIX</bdi></h2>
@@ -244,6 +247,10 @@ const javaFinishName = model => {
 def update_java_editions(output):
     products = {id: product for edition in EDITIONS for id, product in product_data(output, edition).items()}
     edition_cover = asset(output, "java-aura-edition-cover.webp", (SOURCE / "edition-cover.webp").read_bytes())
+    card_covers = {}
+    for edition in ("aura", "cube", "nova"):
+        name = f"java-{edition}-card-cover.webp"
+        card_covers[edition] = asset(output, name, SOURCE.with_name(name).read_bytes())
     covers = {
         edition: {
             key: asset(output, f"java-{edition}-set-{key}.webp",
@@ -274,7 +281,7 @@ def update_java_editions(output):
         if not COLLECTION.search(page):
             continue
         is_java = path == output / "java-mix" / "index.html"
-        page = add_editions(page, products, covers, edition_cover, is_java)
+        page = add_editions(page, products, covers, card_covers, is_java)
         page = page.replace('<div class="app">', f'<link rel="stylesheet" href="{css}"><div class="app">', 1)
         for original, updated in scripts.items():
             page = page.replace(f'src="{original}"', f'src="{updated}"')
