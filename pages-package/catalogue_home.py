@@ -1,4 +1,4 @@
-"""Add the JAVA MIX catalogue entry and reader to the storefront build."""
+"""Install the catalogue showcase, reader, and exhibition logos."""
 
 from shutil import copytree
 
@@ -8,21 +8,49 @@ def install_catalogue(output, package):
     html = homepage.read_text(encoding="utf-8")
     heritage = html.index('<aside class="heritage-preview"')
     end = html.index("</aside>", heritage) + len("</aside>")
-    entry = """<div class="catalogue-home"><a class="catalogue-entry" href="/catalogue/">
-        <span class="catalogue-emblem" aria-hidden="true">
-          <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 13c-5-4-10-4-16-2v23c6-2 11-2 16 2 5-4 10-4 16-2V11c-6-2-11-2-16 2Zm0 0v23M13 17c3-.5 5 0 7 1m-7 5c3-.5 5 0 7 1m8-6c2-1 4-1.5 7-1m-7 7c2-1 4-1.5 7-1"/></svg>
-        </span><strong>الكتالوج</strong>
-      </a></div>"""
+    entry = """<section class="catalogue-home" aria-labelledby="catalogue-home-title">
+      <a class="catalogue-entry" href="/catalogue/">
+        <div class="catalogue-home-copy">
+          <h2 id="catalogue-home-title">كتالوجات <bdi>SAAD</bdi></h2>
+          <span>تصفّح الإصدارات</span>
+        </div>
+        <div class="catalogue-home-covers" aria-hidden="true">
+          <img src="/catalogue/smart-shower/1.webp" width="744" height="930" loading="lazy" decoding="async" alt="">
+          <img src="/catalogue/pages/1.webp" width="744" height="930" loading="lazy" decoding="async" alt="">
+        </div>
+      </a>
+    </section>"""
     style = """<style>
-    .catalogue-home{display:grid;place-items:center;padding:24px 18px 18px}
-    .catalogue-entry{display:inline-grid;justify-items:center;gap:8px;color:#f8eadd;text-decoration:none}
-    .catalogue-emblem{display:grid;place-items:center;width:76px;aspect-ratio:1;border:1px solid #aa7758;border-radius:20px;background:radial-gradient(at 25% 0%,#483326,#201a16 66%);box-shadow:inset 0 0 0 4px #171310,0 6px 16px #0005;color:#e3ad83}
-    .catalogue-entry:focus-visible{outline:2px solid #e3ad83;outline-offset:6px;border-radius:8px}
+    .catalogue-home{margin:28px 18px 26px}
+    .catalogue-entry{display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:188px;overflow:hidden;padding:18px;border-block:1px solid #af825b70;background:radial-gradient(ellipse at 18% 110%,#462d20,#211a16 55%,#191613);color:#f8eadd;text-decoration:none}
+    .catalogue-home-copy h2{margin:0 0 9px;font-size:clamp(20px,5.5vw,36px);font-weight:550}
+    .catalogue-home-copy span{color:#e6b991;text-decoration:underline;text-underline-offset:5px;font-size:14px}
+    .catalogue-home-covers{display:grid;place-items:center;direction:ltr}
+    .catalogue-home-covers img{grid-area:1/1;width:54%;max-width:123px;height:auto;box-shadow:2px 6px 15px #080604bb}
+    .catalogue-home-covers img:first-child{transform:translateX(-22%) rotate(-12deg)}
+    .catalogue-home-covers img:last-child{transform:translateX(19%) rotate(9deg)}
+    .catalogue-entry:focus-visible{outline:2px solid #e3ad83;outline-offset:4px}
+    #home .exhibition-cards a{background:none;border:0;padding:8px 3px;box-shadow:none}
+    #home .exhibition-cards .exhibition-logo{display:grid;place-items:center;width:min(100%,108px);height:84px;margin:auto auto 8px;border-radius:5px;overflow:hidden}
+    #home .exhibition-logo img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+    #home .exhibition-logo.build-logo{background:#fff}
+    #home .exhibition-logo.project-logo{background:#07548b}
     </style>
     """
     html = html[:end] + entry + html[end:]
-    homepage.write_text(
-        html.replace("</head>", style + "</head>", 1),
-        encoding="utf-8",
-    )
+    for slug, title, year, logo in (
+        ("syria-build", "Syria Build", "2025", "build"),
+        ("project-syria", "Project Syria", "2026", "project"),
+    ):
+        marker = f'<a href="/exhibitions/{slug}-{year}/"><span lang="en" dir="ltr">{title}</span>'
+        replacement = (
+            f'<a href="/exhibitions/{slug}-{year}/">'
+            f'<span class="exhibition-logo {logo}-logo"><img src="/catalogue/{slug}-logo.webp" '
+            f'width="108" height="84" loading="lazy" decoding="async" alt=""></span>'
+            f'<span lang="en" dir="ltr">{title}</span>'
+        )
+        if marker not in html:
+            raise ValueError(f"Missing exhibition link: {slug}")
+        html = html.replace(marker, replacement, 1)
+    homepage.write_text(html.replace("</head>", style + "</head>", 1), encoding="utf-8")
     copytree(package / "catalogue", output / "catalogue", dirs_exist_ok=True)
