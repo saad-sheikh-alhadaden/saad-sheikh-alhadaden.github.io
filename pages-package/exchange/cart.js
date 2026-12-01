@@ -3,7 +3,7 @@ const currencySelect = currencyBox.querySelector("select");
 const currencyStatus = currencyBox.querySelector("[role=status]");
 const creditLink = currencyBox.querySelector("a");
 const retryRate = currencyBox.querySelector("button");
-let cartQuote = null;
+let cartQuote = saadExchange.cached();
 let lastQuoteCheck = 0;
 let currencyRequest = 0;
 
@@ -14,34 +14,42 @@ function cartMoney(usd) {
 async function updateCartCurrency() {
   const request = ++currencyRequest;
   lastQuoteCheck = Date.now();
-  cartQuote = null;
-  creditLink.hidden = true;
+  const showLocal = currencySelect.value === "syp";
+  cartQuote = showLocal ? (cartQuote || saadExchange.cached()) : null;
+  function paint(note = "") {
+    creditLink.hidden = cartQuote?.mode !== "auto";
+    currencyStatus.textContent = [cartQuote && saadExchange.describe(cartQuote), note].filter(Boolean).join(" · ");
+    renderCart();
+  }
   retryRate.hidden = true;
-  currencyStatus.textContent = "";
-  renderCart();
-  if (currencySelect.value !== "syp") return;
-  currencyStatus.textContent = "عم نتحقّق من سعر الصرف…";
+  paint(showLocal ? (cartQuote ? "جارٍ التحقق من التحديث" : "عم نتحقّق من سعر الصرف…") : "");
+  if (!showLocal) return;
   try {
-    const q = await saadExchange.quote(await saadExchange.settings());
+    const setting = await saadExchange.settings();
+    if (request !== currencyRequest) return;
+    if (cartQuote?.revision !== setting.revision || cartQuote?.mode !== setting.mode) {
+      cartQuote = saadExchange.cached(setting);
+      paint("جارٍ التحقق من التحديث");
+    }
+    const q = await saadExchange.quote(setting);
     if (request !== currencyRequest) return;
     cartQuote = q;
-    currencyStatus.textContent = saadExchange.describe(q);
-    creditLink.hidden = q.mode !== "auto";
+    paint();
   } catch {
     if (request !== currencyRequest) return;
-    currencyStatus.textContent = "سعر الصرف غير متاح حالياً. الأسعار المعروضة بالدولار.";
     retryRate.hidden = false;
+    paint(cartQuote ? "آخر سعر محفوظ · تعذّر التحديث" : "سعر الصرف غير متاح حالياً. الأسعار المعروضة بالدولار.");
   }
-  renderCart();
 }
 
 currencySelect.addEventListener("change", () => {
   try { sessionStorage.setItem("saad-cart-currency", currencySelect.value); } catch {}
+  try { localStorage.setItem("saad-cart-currency", currencySelect.value); } catch {}
   updateCartCurrency();
 });
 retryRate.addEventListener("click", updateCartCurrency);
 try {
-  if (sessionStorage.getItem("saad-cart-currency") === "syp") currencySelect.value = "syp";
+  if ((localStorage.getItem("saad-cart-currency") || sessionStorage.getItem("saad-cart-currency")) === "syp") currencySelect.value = "syp";
 } catch {}
 function refreshVisibleCartRate() {
   if (currencySelect.value === "syp" && !document.hidden && !document.getElementById("cart").hidden &&

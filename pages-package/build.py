@@ -16,6 +16,7 @@ from milano import align_milano_branding
 from optimize import optimize_pages
 from stand_toilets import add_stand_toilets
 from store_collections import install_collections
+from storefront_performance import finalize_storefront
 
 package = Path(__file__).resolve().parent
 repo = package.parent
@@ -67,5 +68,7 @@ for page in output.rglob("index.html"):
     if charset not in html:
         raise ValueError(f"Missing charset for storefront analytics: {page.relative_to(output)}")
     page.write_text(html.replace(charset, charset + "\n" + tag, 1))
+
+finalize_storefront(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

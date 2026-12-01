@@ -19,6 +19,30 @@ const saadExchange = (() => {
   function validRate(n) {
     return Number.isFinite(n) && n > 0 && n <= 1000000;
   }
+  const publishedSetting = __STORE_EXCHANGE_SETTING__;
+  const cacheKey = "saad-liraty-damascus-new-usd-sell-v1";
+
+  function cached(setting = publishedSetting) {
+    if (setting.mode === "manual") return setting;
+    try {
+      const q = JSON.parse(localStorage.getItem(cacheKey));
+      const now = Date.now();
+      if (q?.mode === "auto" && q.revision === setting.revision && validRate(q.rate) &&
+          Number.isFinite(q.updated) && Number.isFinite(q.checked) && q.updated > 0 &&
+          q.updated <= q.checked + 300000 && q.checked <= now + 300000) return q;
+    } catch {}
+    return null;
+  }
+
+  function remember(q) {
+    try {
+      const existing = JSON.parse(localStorage.getItem(cacheKey));
+      if (existing?.revision > q.revision || (existing?.revision === q.revision &&
+          cached(q)?.checked > q.checked)) return;
+    } catch {}
+    try { localStorage.setItem(cacheKey, JSON.stringify(q)); } catch {}
+  }
+
   async function settings() {
     const s = await json("/exchange/settings.json");
     if (!Number.isSafeInteger(s.revision) || s.revision < 0 ||
@@ -35,7 +59,9 @@ const saadExchange = (() => {
     if (feed.unit !== "new" || feed.demo === true || feed.city !== "damascus" || !validRate(rate) ||
         !Number.isFinite(updated) || !Number.isFinite(checked) || updated > checked + 300000 ||
         checked > now + 300000 || now - checked > 86400000) throw new Error("Unverified rate");
-    return { mode: "auto", rate, updated };
+    const q = { mode: "auto", rate, updated, checked, revision: s.revision };
+    remember(q);
+    return q;
   }
   function describe(q) {
     const prefix = "1 دولار = " + amount.format(q.rate) + " ليرة سورية جديدة";
@@ -45,5 +71,5 @@ const saadExchange = (() => {
   function local(usd, rate) {
     return new Intl.NumberFormat("ar-SY-u-nu-latn", { maximumFractionDigits: 2 }).format(usd * rate) + " ل.س جديدة";
   }
-  return { settings, quote, describe, local, validRate };
+  return { settings, quote, describe, local, validRate, cached };
 })();

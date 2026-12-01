@@ -49,7 +49,9 @@ def install_currency(output):
     js = replace_once(js, 'cart.length ? `الإجمالي: ${money(total)}` : ""',
                       'cart.length ? `الإجمالي: ${cartMoney(total)}` : ""')
     main = asset("storefront", "js", js)
-    rate = asset("exchange-rate", "js", (SOURCE / "rate.js").read_text())
+    setting = current_setting(SOURCE / "settings")
+    rate = asset("exchange-rate", "js", (SOURCE / "rate.js").read_text().replace(
+        "__STORE_EXCHANGE_SETTING__", json.dumps(setting)))
     css = asset("exchange", "css", (SOURCE / "style.css").read_text())
     admin = asset("exchange-admin", "js", (SOURCE / "admin.js").read_text())
 
@@ -65,7 +67,7 @@ def install_currency(output):
 
     public = output / "exchange"
     public.mkdir(exist_ok=True)
-    (public / "settings.json").write_text(json.dumps(current_setting(SOURCE / "settings")))
+    (public / "settings.json").write_text(json.dumps(setting))
     page = output / "admin" / "exchange-rate" / "index.html"
     page.parent.mkdir(parents=True, exist_ok=True)
     page.write_text((SOURCE / "admin.html").read_text().replace("__RATE__", rate).replace("__ADMIN__", admin).replace("__STYLE__", css))

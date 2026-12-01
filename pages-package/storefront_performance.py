@@ -1,0 +1,139 @@
+"""Apply storefront-wide rules after every product, edition and category has been built."""
+from html import unescape
+import json
+from pathlib import Path
+import re
+
+from home_showcase import asset
+from image_policy import PageImages
+
+SOURCE = Path(__file__).with_name('performance')
+LIST_LINK = re.compile(r'<a href="([^"]*)" data-(search-product|saved)="([^"]+)" hidden>([^<]*)</a>')
+MAIN = re.compile(r'<script src="(/assets/java-storefront-[a-f0-9]+-[a-f0-9]+\.js)">')
+SCHEMA = re.compile(r'<script type="application/ld\+json">([^<]+)</script>')
+
+
+def once(source, old, new):
+    if source.count(old) != 1:
+        raise ValueError(f'Unexpected storefront template near {old[:90]}')
+    return source.replace(old, new, 1)
+
+
+def catalog_script(source, lists):
+    search, favorites = lists
+    if list(search) != list(favorites):
+        raise ValueError('Search and favorite model order differs')
+    index = {key: pos for pos, key in enumerate(search)}
+    found = set()
+
+    def add_fields(match):
+        key = match[1]
+        path, label = search[key]
+        favorite_path, favorite_label = favorites[key]
+        if path != favorite_path:
+            raise ValueError(f'Inconsistent product path for {key}')
+        extras = {'listOrder': index[key], 'listPath': path}
+        name = re.match(r'\s*(?:"name"|name):\s*("(?:\\.|[^"\\])*")', match.string[match.end():match.end() + 700])
+        if not name or json.loads(name[1]) != label:
+            extras['listLabel'] = label
+        if favorite_label != label:
+            extras['favoriteLabel'] = favorite_label
+        found.add(key)
+        return match[0] + json.dumps(extras, ensure_ascii=False)[1:-1] + ', '
+
+    start = source.index('const products = {')
+    end = source.index('\n};', start)
+    data = re.sub(r'^ {0,2}"([^"]+)": \{', add_fields, source[start:end], flags=re.M)
+    if found != set(search):
+        raise ValueError(f'Products missing list metadata: {set(search) - found}')
+    source = source[:start] + data + source[end:]
+    source = (SOURCE / 'catalog.js').read_text() + '\n' + source[source.index('function openLinkedProduct('):]
+    source = once(source, 'const cartKey =', (SOURCE / 'product-schema.js').read_text() + '\nconst cartKey =')
+    source = once(source, '    const priceText = pendingPrice', '''    selectedPrices.set(id, {price: pendingPrice ? null : unitPrice(product, orderColor())});
+    if (!screen.hidden) renderProductSchema(screen);
+    const priceText = pendingPrice''')
+    source = once(source, '  selectJavaModel?.(active);', '''  if (active === 'favorites') renderCatalogFavorites();
+  renderProductSchema(document.getElementById(active));
+  selectJavaModel?.(active);''')
+    start = source.index('query.addEventListener("input", () => {')
+    end = source.index('window.addEventListener("hashchange", showScreen);', start)
+    source = source[:start] + '''query.addEventListener("input", renderCatalogSearch);
+window.addEventListener("storage", refreshCatalogFavorites);
+window.addEventListener("pageshow", refreshCatalogFavorites);
+''' + source[end:]
+    source = once(source, '    image.src = products[model].images[javaFinishName(model)];', '''    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.src = products[model].images[javaFinishName(model)];''')
+    source = once(source, "    image.alt = '';", '    image.alt = choice.textContent.trim() + " · " + javaFinishName(model);')
+    source = once(source, '      link.firstElementChild.src = products[model].images[javaFinishName(model)];',
+                  '''      link.firstElementChild.alt = link.getAttribute('aria-label') + ' · ' + javaFinishName(model);
+      link.firstElementChild.src = products[model].images[javaFinishName(model)];''')
+    source = once(source, '    thumbnail.src = product.images[product.defaultColor];', '''    thumbnail.loading = "lazy";
+    thumbnail.decoding = "async";
+    thumbnail.src = product.images[product.defaultColor];''')
+    return once(source, '    thumbnail.alt = "";', '    thumbnail.alt = shape.models[0].ar;')
+
+
+def catalog_lists(page):
+    lists = {'search-product': {}, 'saved': {}}
+    for path, kind, key, label in LIST_LINK.findall(page):
+        lists[kind][key] = (unescape(path), unescape(label))
+    return lists['search-product'], lists['saved']
+
+
+def mark_product(match):
+    if json.loads(match[1]).get('@type') in ('Product', 'ProductGroup'):
+        return match[0].replace('<script ', '<script id="store-product-schema" ', 1)
+    return match[0]
+
+
+def finalize_storefront(output):
+    home = (output / 'index.html').read_text()
+    main_path = MAIN.search(home)[1]
+    lists = catalog_lists(home)
+    if not lists[0]:
+        raise ValueError('Missing storefront catalog')
+    main = catalog_script((output / main_path[1:]).read_text(), lists)
+    replacements = {main_path: asset(output, 'storefront-catalog.js', main.encode())}
+    # These are bundled scripts. Write updated, fingerprinted assets before replacing their references.
+    strip, = re.findall(r'<script[^>]*src="(/assets/storefront-gallery-strip-[^"]+\.js)"', home)
+    source = (output / strip[1:]).read_text()
+    source = once(source, "          thumbnail.src = src;\n          thumbnail.alt = '';\n          thumbnail.loading = 'lazy';",
+                  """          thumbnail.loading = 'lazy';
+          thumbnail.decoding = 'async';
+          thumbnail.alt = product.name + ' · ' + option.label;
+          thumbnail.src = src;""")
+    source = once(source, "        copy.querySelector('img').loading = 'lazy';", """        const photo = copy.querySelector('img');
+        photo.removeAttribute('fetchpriority');
+        photo.loading = 'lazy';""")
+    replacements[strip] = asset(output, 'storefront-gallery-strip.js', source.encode())
+    share, = re.findall(r'<script[^>]*src="(/assets/java-storefront-share-[^"]+\.js)"', home)
+    source = (output / share[1:]).read_text()
+    source = once(source, 'if (productImage) shareImage.src = productImage.currentSrc || productImage.src;',
+                  '''if (productImage) {
+    shareImage.alt = productImage.alt || shareName.textContent;
+    shareImage.src = productImage.currentSrc || productImage.src;
+  }''')
+    replacements[share] = asset(output, 'storefront-share.js', source.encode())
+    priority = asset(output, 'image-priorities.js', (SOURCE / 'image-priorities.js').read_bytes())
+    images = {'/' + p.relative_to(output).as_posix() for p in (output / 'assets').rglob('*') if p.is_file()}
+    logo, = [name for name in images if re.fullmatch(r'/assets/saad-copper-mark-[a-f0-9]+\.webp', name)]
+
+    for file in output.rglob('*.html'):
+        page = file.read_text()
+        if MAIN.search(page):
+            if catalog_lists(page) != lists:
+                raise ValueError(f'Unexpected catalog links on {file}')
+            page = LIST_LINK.sub('', page)
+            for original, updated in replacements.items():
+                page = once(page, f'src="{original}"', f'src="{updated}"')
+            page = once(page, f'<script src="{replacements[main_path]}">', f'<script defer src="{priority}"></script><script src="{replacements[main_path]}">')
+        page = SCHEMA.sub(mark_product, page)
+        if '<meta http-equiv="refresh"' in page and '<h1' not in page:
+            title = re.search(r'<title>([^<]+)</title>', page)[1]
+            page = once(page, '<a href=', f'<h1 hidden>{title}</h1><a href=')
+        route = '/' + file.relative_to(output).as_posix()
+        audit = PageImages(page, route, images, logo)
+        if audit.h1_count != 1:
+            raise ValueError(f'Expected one H1 on {route}, got {audit.h1_count}')
+        file.write_text(audit.apply(page))
