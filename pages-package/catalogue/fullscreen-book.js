@@ -12,7 +12,10 @@ let edition=editions.java, current=0, busy=false, touch, trigger;
 function openBook(key){
  edition=editions[key];
  const download=byId('reader-download');
- download.href='downloads/'+edition.pdf;
+ download.href='downloads/'+edition.pdf+(key==='java'?'?v=2':'');
+ download.download=edition.pdf;
+ if(key==='java')download.removeAttribute('target');
+ else download.target='catalogue-download';
  download.textContent='تحميل PDF';
  current=0;
  render();

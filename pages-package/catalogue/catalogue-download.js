@@ -4,6 +4,8 @@ document.addEventListener('click', async (event) => {
   const link = event.target.closest('a.download');
   if (!link || !navigator.share || !navigator.canShare) return;
 
+  if (new URL(link.href).pathname.endsWith('/SAAD-JAVA-MIX.pdf')) return;
+
   const url = link.href;
   const name = new URL(url).pathname.split('/').pop();
   const options = { type: 'application/pdf' };
