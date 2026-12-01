@@ -35,7 +35,15 @@
       color = next;
       mixerFinishLabel.textContent = color;
       image.src = product.images[color];
-      image.alt = `${product.name} · ${color}`;
+      const heading = screen.querySelector('[data-screen-heading]');
+      const finishArabic = heading?.querySelector('[data-java-finish-ar]');
+      if (finishArabic) {
+        finishArabic.textContent = javaFinishArabic[color];
+        image.alt = heading.textContent.trim();
+        if (!screen.hidden) document.title = javaProductTitle(heading);
+      } else {
+        image.alt = `${product.name} · ${color}`;
+      }
       if (finishPicker instanceof HTMLSelectElement) finishPicker.value = javaMixFinish;
       for (const link of screen.querySelectorAll('[data-mixer-link]')) {
         const model = link.dataset.mixerLink;

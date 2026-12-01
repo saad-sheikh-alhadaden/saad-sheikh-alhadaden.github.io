@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 
+from java_product_copy import DESCRIPTIONS, FINISH_NAMES, describe_panels, item_type
+
 SOURCE = Path(__file__).with_name("java-aura")
 AURA = (
     ("mini-basin-mixer", "basin", "خلاط مغسلة أورا", "Aura Basin Mixer"),
@@ -71,7 +73,7 @@ def product_data(output, edition):
         id = product_id(edition, model)
         products[id] = {
             "name": f"JAVA MIX {edition.upper()} · {english} · {arabic}",
-            "search": f"java mix {edition} جافا ميكس {title} {arabic} {english.lower()} أسود روز غولد كروم ذهبي نيكل",
+            "search": f"java mix {edition} جافا ميكس {title} {arabic} {english.lower()} {item_type(edition, model)} {DESCRIPTIONS[edition][model]} {' '.join(FINISH_NAMES[name] for name, _ in finishes.values())}",
             "price": default_price,
             "defaultColor": default_label,
             "prices": dict(finishes.values()),
@@ -164,10 +166,18 @@ def replace_once(text, old, new):
 def mixer_script(js, products):
     js = replace_once(js, 'const products = {', 'const products = {\n' +
                       ''.join(f'  "{id}": {json.dumps(product, ensure_ascii=False)},\n' for id, product in products.items()))
+    js = replace_once(js, 'const javaMixFinishes = ', 'const javaFinishArabic = ' +
+                      json.dumps(FINISH_NAMES, ensure_ascii=False) + ';\nconst javaMixFinishes = ')
+    for original, model, _, _ in AURA:
+        # Keep the existing in-store search terms and add the verified Arabic type.
+        pattern = r'("java-mix-' + original + r'": \{"name": "[^"]*", "search": ")'
+        js = re.sub(pattern, lambda m: m[1] + item_type("cube", model) + " " + DESCRIPTIONS["cube"][model] + " ", js, count=1)
     js = js.replace('  target.search = location.search;', '  if (!target.search) target.search = location.search;', 1)
     start = js.index('const requestedFinish = ')
     end = js.index('const selectJavaModel = ', start)
-    js = js[:start] + '''const javaQuery = new URLSearchParams(location.search);
+    js = js[:start] + '''const initialJavaTitle = document.title;
+const javaProductTitle = heading => heading.textContent.trim() + " | جافا ميكس JAVA MIX – SAAD";
+const javaQuery = new URLSearchParams(location.search);
 const requestedFinish = javaQuery.get("color");
 const javaEdition = document.documentElement.dataset.javaEdition || javaQuery.get("edition");
 if (location.pathname === "/java-mix/" && ["aura", "cube", "nova"].includes(javaEdition)) {
@@ -192,9 +202,10 @@ const defaultJavaFinish = currentEdition?.defaultFinish ?? "chrome";
 let javaMixFinish = validFinish ? requestedFinish : defaultJavaFinish;
 const javaMixModelIds = new Set(currentEdition?.ids ??
   ["java-mix-mini-basin-mixer", "java-mix-shower-mixer", "java-mix-toilet-mixer", "java-mix-tall-mixer", "java-mix-wall-kitchen-mixer"]);
-const firstJavaMixModel = [...javaMixModelIds][0];
+const initialJavaModel = document.documentElement.dataset.javaModel;
+const firstJavaMixModel = initialJavaModel || [...javaMixModelIds][0];
 const javaFinishGallery = onJavaCollection
-  && (validFinish || (currentEdition && javaMixModelIds.has(location.hash.slice(1))));
+  && (initialJavaModel || validFinish || (currentEdition && javaMixModelIds.has(location.hash.slice(1))));
 const javaMixPage = javaFinishGallery || javaMixModelIds.has(document.documentElement.dataset.screen);
 if (javaMixPage) window.addEventListener("popstate", () => {
   const key = new URLSearchParams(location.search).get("color");
@@ -247,6 +258,10 @@ const javaFinishName = model => {
     js = replace_once(js, 'const categoryScreens = new Set([', 'const categoryScreens = new Set(["java-mix-cube-edition", "java-mix-aura-edition", "java-mix-nova-edition", ')
     js = replace_once(js, '  back.setAttribute("aria-label", parent ===',
                       '  if (active === "java-mix-cube-edition" || active === "java-mix-aura-edition" || active === "java-mix-nova-edition") back.href = "/java-mix/";\n  back.setAttribute("aria-label", parent ===')
+    js = replace_once(js, '  selectJavaModel?.(active);', """  selectJavaModel?.(active);
+  const titleHeading = document.getElementById(active)?.querySelector('[data-java-finish-ar]')?.closest('[data-screen-heading]');
+  if (titleHeading) document.title = javaProductTitle(titleHeading);
+  else if (javaMixPage && document.title !== initialJavaTitle) document.title = initialJavaTitle;""")
     return js
 
 
@@ -282,12 +297,17 @@ def update_java_editions(output):
             continue
         scripts["/assets/" + script.name] = asset(output, "java-" + script.name, updated.encode())
 
+    items = {f"java-mix-{original}": ("cube", model, "CHROME") for original, model, _, _ in AURA}
+    for edition, (_, finishes, default) in EDITIONS.items():
+        for _, model, _, _ in AURA:
+            items[product_id(edition, model)] = (edition, model, finishes[default][0])
+
     for path in output.rglob("index.html"):
         page = path.read_text()
         if not COLLECTION.search(page):
             continue
         is_java = path == output / "java-mix" / "index.html"
-        page = add_editions(page, products, covers, card_covers, is_java)
+        page = describe_panels(add_editions(page, products, covers, card_covers, is_java), items)
         page = page.replace('<div class="app">', f'<link rel="stylesheet" href="{css}"><div class="app">', 1)
         for original, updated in scripts.items():
             page = page.replace(f'src="{original}"', f'src="{updated}"')
@@ -313,4 +333,4 @@ def update_java_editions(output):
         page = SHARE.sub(share, page, count=1)
         path.write_text(page)
 
-    return edition_cover, card_covers
+    return edition_cover, card_covers, products

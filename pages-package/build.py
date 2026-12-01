@@ -52,10 +52,10 @@ align_milano_branding(output)
 for name in ("404.html", "_headers", "_redirects"):
     copyfile(package / name, output / name)
 
-aura_cover, java_covers = update_java_editions(output)
+aura_cover, java_covers, java_products = update_java_editions(output)
 install_showcase(output, aura_cover)
 install_collections(output)
-install_java_search_pages(output, java_covers)
+install_java_search_pages(output, java_covers, java_products)
 
 analytics = asset(output, "store-analytics.js", (package / "store-analytics.js").read_bytes())
 tag = f'<script defer src="{analytics}" data-measurement-id="G-D7697DTJDB"></script>'
