@@ -50,7 +50,7 @@ async function go(i){
  busy=true;
  paper.currentTime=0;
  paper.play().catch(()=>{});
- const mirror=i>current;
+ const mirror=i<current;
  const incoming=new Image();incoming.src=src(i);
  try {await incoming.decode()} catch {busy=false;return}
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){current=i;render();busy=false;return}

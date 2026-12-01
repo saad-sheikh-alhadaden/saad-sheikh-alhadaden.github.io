@@ -18,10 +18,10 @@ h2[dir=ltr]{font-family:Georgia,serif;letter-spacing:.07em}
 #reader{position:fixed;inset:0;border:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;background:#211c18;color:#f4eadf;overflow:hidden;overscroll-behavior:none;touch-action:none}
 #reader[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 #reader::backdrop{background:#211c18}
-.reader-tools{display:flex;padding:max(6px,env(safe-area-inset-top)) 12px 0}
+.reader-tools{display:flex;padding:max(18px,env(safe-area-inset-top)) 12px 0}
 #reader button{cursor:pointer;color:inherit}
 #reader button:disabled{visibility:hidden}
-.reader-tools button{border:1px solid #876d58;border-radius:50%;background:#342a23;width:44px;height:44px;font:24px/1 system-ui}
+.reader-tools button{border:1px solid #876d58;border-radius:50%;background:#342a23;width:clamp(60px,17.8vw,72px);height:clamp(60px,17.8vw,72px);font:32px/1 system-ui}
 .reader-stage{display:grid;place-items:center;container-type:size;min-height:0}
 #book{position:relative;width:min(100cqw,80cqh,880px);aspect-ratio:4/5;direction:ltr;touch-action:none;overflow:hidden;background:#e8dfd5;box-shadow:0 12px 24px #08060460}
 #sheet,#sheet img{position:absolute;inset:0;width:100%;height:100%}

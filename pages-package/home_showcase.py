@@ -35,8 +35,8 @@ EXHIBITIONS = (
     ("syria-build-2025", "Syria Build", "2025"),
     ("project-syria-2026", "Project Syria", "2026"),
 )
-CUSTOMER_SERVICE = """<div class="customer-service">
-  <h2>خدمة عملاء <bdi lang="en" dir="ltr">SAAD</bdi></h2>
+CUSTOMER_SERVICE = """<div role="region" class="customer-service" aria-labelledby="saad-support-title">
+  <h2 id="saad-support-title">خدمة عملاء <bdi lang="en" dir="ltr">SAAD</bdi></h2>
   <a class="support-number" href="tel:+963937876093"><bdi dir="ltr">0937 876 093</bdi></a>
   <div class="support-actions">
     <a class="support-action" href="tel:+963937876093" aria-label="اتصل بخدمة عملاء SAAD">
@@ -209,7 +209,8 @@ def install_showcase(output, aura_cover):
         f'<meta name="saad-opening-video" content="{opening_video}">'
     )
     cards, exhibit = picks_markup(output), exhibition_cards()
-    latest = latest_release(aura_cover)
+    latest_cover = asset(output, "aura-home-cover.webp", (SOURCE / "aura-home-cover.webp").read_bytes())
+    latest = latest_release(latest_cover)
     leadership = leadership_markup(owner)
 
     def replace_home(match):
@@ -233,7 +234,7 @@ def install_showcase(output, aura_cover):
         if HOME.search(html):
             html = HOME.sub(replace_home, html, count=1)
             html, contacts = CONTACT_PANEL.subn(
-                lambda panel: re.sub(r'(?=<nav class="catalog-trail"|</section>)',
+                lambda panel: re.sub(r'(?=<div class="contact-card contact-location")',
                                      lambda _: CUSTOMER_SERVICE, panel[0], count=1),
                 html, count=1,
             )
