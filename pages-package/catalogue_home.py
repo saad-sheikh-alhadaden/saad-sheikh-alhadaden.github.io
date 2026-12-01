@@ -1,6 +1,7 @@
 """Install the catalogue showcase, reader, and exhibition logos."""
 
 from hashlib import sha256
+import re
 from shutil import copyfile, copytree
 
 
@@ -58,7 +59,25 @@ def install_catalogue(output, package):
             raise ValueError(f"Missing exhibition link: {slug}")
         html = html.replace(marker, replacement, 1)
     homepage.write_text(html.replace("</head>", style + "</head>", 1), encoding="utf-8")
-    copytree(package / "catalogue", output / "catalogue", dirs_exist_ok=True)
+    catalogue = output / "catalogue"
+    copytree(package / "catalogue", catalogue, dirs_exist_ok=True)
+    # A new asset path also refreshes caches that ignore query-string versions.
+    script_urls = {}
+    for name in ("edition-links.js", "fullscreen-book.js"):
+        script = catalogue / name
+        fingerprint = sha256(script.read_bytes()).hexdigest()[:12]
+        versioned = f"{script.stem}-{fingerprint}.js"
+        copyfile(script, catalogue / versioned)
+        script_urls[name] = versioned
+    for name in ("index.html", "read.html"):
+        entry = catalogue / name
+        page = entry.read_text(encoding="utf-8")
+        for script, versioned in script_urls.items():
+            page, count = re.subn(rf'src="{re.escape(script)}(?:\?[^"]*)?"',
+                                  f'src="{versioned}"', page)
+            if count != 1:
+                raise ValueError(f"Expected one {script} reference in {name}")
+        entry.write_text(page, encoding="utf-8")
     # The PDF increment updates the closing-page background while preserving links and text.
     closing_pdf = output / "catalogue" / "JAVA-MIX-Catalogue-Closing.pdf"
     original_pdf = closing_pdf.read_bytes()
