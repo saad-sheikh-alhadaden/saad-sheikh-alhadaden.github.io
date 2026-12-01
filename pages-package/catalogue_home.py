@@ -1,13 +1,14 @@
 """Install the catalogue showcase, reader, and exhibition logos."""
 
+from hashlib import sha256
 from shutil import copytree
 
 
 def install_catalogue(output, package):
     homepage = output / "index.html"
     html = homepage.read_text(encoding="utf-8")
-    heritage = html.index('<aside class="heritage-preview"')
-    end = html.index("</aside>", heritage) + len("</aside>")
+    guarantee = html.index('<aside class="golden-guarantee"')
+    end = html.index("</aside>", guarantee) + len("</aside>")
     entry = """<section class="catalogue-home" aria-labelledby="catalogue-home-title">
       <a class="catalogue-entry" href="/catalogue/">
         <div class="catalogue-home-copy">
@@ -58,3 +59,10 @@ def install_catalogue(output, package):
         html = html.replace(marker, replacement, 1)
     homepage.write_text(html.replace("</head>", style + "</head>", 1), encoding="utf-8")
     copytree(package / "catalogue", output / "catalogue", dirs_exist_ok=True)
+    # The PDF increment updates the closing-page background while preserving links and text.
+    closing_pdf = output / "catalogue" / "JAVA-MIX-Catalogue-Closing.pdf"
+    original_pdf = closing_pdf.read_bytes()
+    if sha256(original_pdf).hexdigest() != "b6f5e366b59a9f3cfed9637e3f8a63882c0cbea7780f9c4855c1d0bf7c3d194f":
+        raise ValueError("The closing-page PDF increment requires its original PDF")
+    increment = (package / "catalogue-closing-charcoal.pdf-tail").read_bytes()
+    closing_pdf.write_bytes(original_pdf + increment)
