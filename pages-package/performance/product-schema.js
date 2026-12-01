@@ -30,7 +30,7 @@ function renderProductSchema(screen) {
     const image = screen.querySelector('.product-image img');
     if (image?.getAttribute('src')) data.image = image.src;
     const heading = screen.querySelector('[data-screen-heading]')?.textContent.trim();
-    if (heading) data.name = heading;
+    if (heading && !matchesInitial) data.name = heading;
     // Keep multi-offer lists and ranges. A single offer tracks the selected unit price.
     if (!Array.isArray(data.offers) && data.offers?.['@type'] !== 'AggregateOffer') {
       if (state.price == null || !Number.isFinite(state.price)) delete data.offers;

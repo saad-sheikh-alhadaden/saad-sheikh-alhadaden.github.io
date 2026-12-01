@@ -7,6 +7,7 @@ from pathlib import Path
 from shutil import copyfile
 from zipfile import ZipFile
 
+from catalog_search import install_catalog_search
 from category_pages import build_category_pages
 from currency import install_currency
 from home_showcase import asset, install_showcase
@@ -70,5 +71,6 @@ for page in output.rglob("index.html"):
     page.write_text(html.replace(charset, charset + "\n" + tag, 1))
 
 finalize_storefront(output)
+install_catalog_search(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

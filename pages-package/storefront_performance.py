@@ -94,6 +94,8 @@ window.addEventListener("pageshow", refreshCatalogFavorites);
     source = once(source, '    thumbnail.src = product.images[product.defaultColor];', '''    thumbnail.loading = "lazy";
     thumbnail.decoding = "async";
     thumbnail.src = product.images[product.defaultColor];''')
+    source = once(source, 'image.src = plateImages[color];\n        }\n        image.alt = `${product.name} · ${color}`;',
+                  'image.src = plateImages[color];\n        }\n        image.alt = choice.dataset.photoLabel || `${product.name} · ${color}`;')
     return once(source, '    thumbnail.alt = "";', '    thumbnail.alt = shape.models[0].ar;')
 
 
