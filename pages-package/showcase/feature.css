@@ -222,3 +222,5 @@
 #top-10 .pick-copy strong{font-size:clamp(.94rem,3.55vw,1.12rem);line-height:1.4}
 #top-10 .pick-copy bdi{color:#d7b98d;font-size:.84rem;line-height:1.35;overflow-wrap:anywhere}
 @media(min-width:760px){#top-10 .saad-picks{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}}
+
+#contact > [data-screen-heading]{color:#ddc18e}

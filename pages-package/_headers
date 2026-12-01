@@ -16,10 +16,6 @@ https://saad1910.com/*
   Cache-Control: no-cache
   X-Robots-Tag: noindex, nofollow
 
-/catalogue/downloads/SAAD-JAVA-MIX.pdf
+/catalogue/downloads/*
   Content-Type: application/pdf
-  Content-Disposition: attachment; filename="SAAD-JAVA-MIX.pdf"
-
-/catalogue/downloads/SAAD-Smart-Shower.pdf
-  Content-Type: application/octet-stream
-  Content-Disposition: attachment; filename="SAAD-Smart-Shower.pdf"
+  Content-Disposition: attachment

@@ -1,5 +1,6 @@
 """Install the catalogue showcase, reader, and exhibition logos."""
 
+from base64 import b64encode
 from hashlib import sha256
 import re
 from shutil import copyfile, copytree
@@ -61,22 +62,30 @@ def install_catalogue(output, package):
     homepage.write_text(html.replace("</head>", style + "</head>", 1), encoding="utf-8")
     catalogue = output / "catalogue"
     copytree(package / "catalogue", catalogue, dirs_exist_ok=True)
-    # A new asset path also refreshes caches that ignore query-string versions.
-    script_urls = {}
-    for name in ("edition-links.js", "fullscreen-book.js"):
-        script = catalogue / name
-        fingerprint = sha256(script.read_bytes()).hexdigest()[:12]
-        versioned = f"{script.stem}-{fingerprint}.js"
-        copyfile(script, catalogue / versioned)
-        script_urls[name] = versioned
+    # Reuse the storefront's loading emblem and orbit inside the catalogue.
+    showcase = package / "showcase"
+    emblem = b64encode((showcase / "saad-copper.webp").read_bytes()).decode()
+    loading_style = (showcase / "loading.css").read_text(encoding="utf-8").replace("COPPER_EMBLEM", emblem)
+    loading_style = loading_style.replace("html[data-store-loading]", ".catalogue-loading")
+    reader_style = catalogue / "fullscreen-book.css"
+    reader_style.write_text(loading_style + reader_style.read_text(encoding="utf-8"), encoding="utf-8")
+
+    # New asset paths refresh caches that ignore query-string versions.
+    asset_urls = {}
+    for name in ("edition-links.js", "fullscreen-book.js", "catalogue-download.js", "fullscreen-book.css"):
+        asset = catalogue / name
+        fingerprint = sha256(asset.read_bytes()).hexdigest()[:12]
+        versioned = f"{asset.stem}-{fingerprint}{asset.suffix}"
+        copyfile(asset, catalogue / versioned)
+        asset_urls[name] = versioned
     for name in ("index.html", "read.html"):
         entry = catalogue / name
         page = entry.read_text(encoding="utf-8")
-        for script, versioned in script_urls.items():
-            page, count = re.subn(rf'src="{re.escape(script)}(?:\?[^"]*)?"',
-                                  f'src="{versioned}"', page)
+        for asset, versioned in asset_urls.items():
+            page, count = re.subn(rf'(src|href)="{re.escape(asset)}(?:\?[^"]*)?"',
+                                  lambda match: f'{match[1]}="{versioned}"', page)
             if count != 1:
-                raise ValueError(f"Expected one {script} reference in {name}")
+                raise ValueError(f"Expected one {asset} reference in {name}")
         entry.write_text(page, encoding="utf-8")
     # The PDF increment updates the closing-page background while preserving links and text.
     closing_pdf = output / "catalogue" / "JAVA-MIX-Catalogue-Closing.pdf"

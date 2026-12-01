@@ -1,41 +1,61 @@
-const catalogueDownloads = new Map();
+function showCatalogueLoading(parent, label, fullPage = false) {
+  const loading = document.createElement('div');
+  loading.className = 'catalogue-loading';
+  loading.classList.toggle('catalogue-loading--download', fullPage);
+  loading.setAttribute('role', 'status');
+  loading.setAttribute('aria-label', label);
+  parent.append(loading);
+  return loading;
+}
 
+function showCatalogueError(parent, message) {
+  const error = document.createElement('p');
+  error.className = 'catalogue-error';
+  error.setAttribute('role', 'alert');
+  error.textContent = message;
+  parent.append(error);
+  window.setTimeout(() => error.remove(), 6000);
+}
+
+let catalogueDownloadPending = false;
 document.addEventListener('click', async (event) => {
-  const link = event.target.closest('a.download');
-  if (!link || !navigator.share || !navigator.canShare) return;
-
-  if (new URL(link.href).pathname.endsWith('/SAAD-JAVA-MIX.pdf')) return;
-
-  const url = link.href;
-  const name = new URL(url).pathname.split('/').pop();
-  const options = { type: 'application/pdf' };
-  if (!navigator.canShare({ files: [new File([], name, options)] })) return;
-
+  const link = event.target.closest('a.download[download]');
+  if (!link || link.origin !== location.origin ||
+      !link.pathname.toLowerCase().endsWith('.pdf')) return;
   event.preventDefault();
-  const ready = catalogueDownloads.get(url);
-  if (ready instanceof File) {
-    try {
-      await navigator.share({ files: [ready] });
-    } catch (error) {
-      if (error.name !== 'AbortError' && link.href === url) {
-        link.textContent = 'أعد محاولة الحفظ';
-      }
-    }
-    return;
-  }
-  if (ready) return;
+  if (catalogueDownloadPending) return;
 
-  link.textContent = 'جارٍ تجهيز الملف…';
-  const pending = fetch(url).then(async (response) => {
-    if (!response.ok) throw new Error('Catalogue download failed');
-    return new File([await response.blob()], name, options);
-  });
-  catalogueDownloads.set(url, pending);
+  catalogueDownloadPending = true;
+  const parent = link.closest('dialog[open]') || document.body;
+  const loading = showCatalogueLoading(parent, 'جارٍ تجهيز ملف PDF', true);
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 120000);
+
   try {
-    catalogueDownloads.set(url, await pending);
-    if (link.href === url) link.textContent = 'حفظ PDF';
+    const response = await fetch(link.href, { signal: controller.signal, cache: 'no-cache' });
+    if (!response.ok) throw new Error('Catalogue download failed');
+    const pdf = await response.blob();
+    if (await pdf.slice(0, 5).text() !== '%PDF-') throw new Error('Invalid PDF');
+
+    const url = URL.createObjectURL(pdf.type === 'application/pdf' ?
+      pdf : new Blob([pdf], { type: 'application/pdf' }));
+    const save = document.createElement('a');
+    save.href = url;
+    save.download = link.download || link.pathname.split('/').pop();
+    save.hidden = true;
+    document.body.append(save);
+    try {
+      save.click();
+    } finally {
+      save.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
   } catch {
-    catalogueDownloads.delete(url);
-    if (link.href === url) link.textContent = 'أعد محاولة التحميل';
+    const activeParent = parent.matches('dialog:not([open])') ? document.body : parent;
+    showCatalogueError(activeParent, 'تعذّر تحميل الملف. حاول مرة أخرى.');
+  } finally {
+    window.clearTimeout(timeout);
+    loading.remove();
+    catalogueDownloadPending = false;
   }
 });

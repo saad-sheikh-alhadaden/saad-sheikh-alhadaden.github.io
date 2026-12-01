@@ -8,41 +8,68 @@ const editions={
 };
 const paper=new Audio('paper-turn.mp3');
 paper.preload='auto';
-let edition=editions.java, current=0, busy=false, touch, trigger;
-function openBook(key){
+let edition=editions.java, current=0, busy=false, touch, trigger, readerSession=0;
+async function loadReaderPage(index){
+ const loading=showCatalogueLoading(book,'جارٍ تحميل صفحة الكتالوج');
+ const img=new Image();
+ img.src=src(index);
+ try {
+  await img.decode();
+  return img;
+ } finally {
+  loading.remove();
+ }
+}
+async function openBook(key){
+ const session=++readerSession;
  edition=editions[key];
  const download=byId('reader-download');
- download.href='downloads/'+edition.pdf+(key==='java'?'?v=3':'');
+ download.href='downloads/'+edition.pdf+(key==='java'?'?v=4':'');
  download.download=edition.pdf;
- if(key==='java')download.removeAttribute('target');
- else download.target='catalogue-download';
- download.textContent='تحميل PDF';
  current=0;
- render();
+ busy=true;
+ sheet.replaceChildren();
+ byId('count').textContent='';
+ byId('prev').disabled=true;
+ byId('next').disabled=true;
  reader.showModal();
+ try {
+  const img=await loadReaderPage(0);
+  if(reader.open&&session===readerSession)render(img);
+ } catch {
+  if(reader.open&&session===readerSession)showCatalogueError(reader,'تعذّر فتح الكتالوج. أغلق القارئ وحاول مرة أخرى.');
+ } finally {
+  if(session===readerSession)busy=false;
+ }
 }
 if(reader){
  for(const link of document.querySelectorAll('[data-edition]')){
   link.addEventListener('click',event=>{
    event.preventDefault();
-   if(busy)return;
+   if(reader.open)return;
    trigger=link;
    openBook(link.dataset.edition);
   });
  }
  byId('close').onclick=()=>reader.close();
- reader.addEventListener('close',()=>trigger?.focus());
+ reader.addEventListener('close',()=>{
+  if(reader.open)return;
+  readerSession++;
+  busy=false;
+  book.querySelectorAll('.catalogue-loading, canvas').forEach(element=>element.remove());
+  trigger?.focus();
+ });
  reader.addEventListener('click',event=>{if(event.target===reader)reader.close()});
 }
 const redesignedPages=new Set([21,22]);
 const src=i=>{
  const page=i+1;
- if(edition===editions.java&&page===27)return edition.folder+'/27-material-warranty.webp';
+ if(edition===editions.java&&page===27)return edition.folder+'/27-material-warranty-bronze.webp';
  const suffix=edition!==editions.java?'':page===28?'-closing-charcoal':redesignedPages.has(page)?'-edition':'';
  return edition.folder+'/'+page+suffix+'.webp';
 };
-function render(){
- const img=new Image();img.src=src(current);img.alt='صفحة '+(current+1)+' من كتالوج '+edition.name;sheet.replaceChildren(img);
+function render(img){
+ img.alt='صفحة '+(current+1)+' من كتالوج '+edition.name;sheet.replaceChildren(img);
  for(const item of edition.pages[current]){
   const a=document.createElement('a'),[x,y,r,b]=item.box;
   a.className='hit';Object.assign(a.style,{left:x+'%',top:y+'%',width:r-x+'%',height:b-y+'%'});a.href=item.url||('#'+(item.page+1));
@@ -53,15 +80,26 @@ function render(){
  for(const i of [current-1,current+1])if(i>=0&&i<edition.pages.length){const preload=new Image();preload.src=src(i)}
 }
 async function go(i){
- if(busy||i<0||i>=edition.pages.length||i===current)return;
+ if(!reader.open||busy||i<0||i>=edition.pages.length||i===current)return;
+ const session=readerSession;
+ const outgoing=sheet.querySelector('img');
+ if(!outgoing)return;
  busy=true;
  paper.currentTime=0;
  paper.play().catch(()=>{});
  const mirror=i<current;
- const incoming=new Image();incoming.src=src(i);
- try {await incoming.decode()} catch {busy=false;return}
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){current=i;render();busy=false;return}
- const outgoing=sheet.querySelector('img');
+ let incoming;
+ try {
+  incoming=await loadReaderPage(i);
+ } catch {
+  if(reader.open&&session===readerSession){
+   busy=false;
+   showCatalogueError(reader,'تعذّر تحميل الصفحة. حاول مرة أخرى.');
+  }
+  return;
+ }
+ if(!reader.open||session!==readerSession)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){current=i;render(incoming);busy=false;return}
  const rect=book.getBoundingClientRect(), scale=Math.min(devicePixelRatio,2);
  const canvas=document.createElement('canvas');
  canvas.width=rect.width*scale;canvas.height=rect.height*scale;
@@ -70,6 +108,7 @@ async function go(i){
  const g=canvas.getContext('2d'), w=canvas.width,h=canvas.height;
  const start=performance.now(), duration=510;
  function frame(now){
+  if(!reader.open||session!==readerSession){canvas.remove();return}
   const t=Math.min(1,(now-start)/duration), progress=(1-Math.cos(t*Math.PI))/2;
   g.setTransform(1,0,0,1,0,0);
   g.drawImage(incoming,0,0,w,h);
@@ -87,7 +126,7 @@ async function go(i){
    g.lineTo(edge,h*.94);g.quadraticCurveTo(edge-curl*.2,h*.98,edge-curl,h);g.closePath();g.fillStyle=paperShade;g.fill();
   }
   if(t<1){requestAnimationFrame(frame);return}
-  current=i;render();canvas.remove();busy=false;
+  current=i;render(incoming);canvas.remove();busy=false;
  }
  requestAnimationFrame(frame);
 }
