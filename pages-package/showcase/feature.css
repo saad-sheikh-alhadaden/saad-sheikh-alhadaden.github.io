@@ -95,8 +95,7 @@
   padding:0;
   border:0;
   border-radius:0;
-  background:radial-gradient(ellipse at 68% 0%, #2d2822, transparent 76%),
-             linear-gradient(155deg, #211e1a, #191713);
+  background:none;
 }
 #home .heritage-copy {
   padding:18px 14px 12px 4px;
@@ -122,6 +121,8 @@
 }
 .heritage-portrait { position:relative; }
 .heritage-portrait img {
+  --portrait-fade:linear-gradient(to right,transparent,#000 9%,#000 73%,transparent),
+                  linear-gradient(to bottom,transparent,#000 10%,#000 81%,transparent);
   position:absolute;
   inset:0;
   display:block;
@@ -130,8 +131,10 @@
   object-fit:cover;
   object-position:57% 28%;
   filter:saturate(.6);
-  -webkit-mask-image:linear-gradient(to right,#000 73%,transparent);
-  mask-image:linear-gradient(to right,#000 73%,transparent);
+  -webkit-mask-image:var(--portrait-fade);
+  -webkit-mask-composite:source-in;
+  mask-image:var(--portrait-fade);
+  mask-composite:intersect;
 }
 @media(min-width:640px) {
   .exhibition .film-screen {aspect-ratio:16/9;max-height:68vh}
