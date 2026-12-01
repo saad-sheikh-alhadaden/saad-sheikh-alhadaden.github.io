@@ -65,4 +65,4 @@ def install_catalogue(output, package):
     if sha256(original_pdf).hexdigest() != "b6f5e366b59a9f3cfed9637e3f8a63882c0cbea7780f9c4855c1d0bf7c3d194f":
         raise ValueError("The closing-page PDF increment requires its original PDF")
     increment = (package / "catalogue-closing-charcoal.pdf-tail").read_bytes()
-    closing_pdf.write_bytes(original_pdf + increment)
+    closing_pdf.with_name("JAVA-MIX-Catalogue-Charcoal.pdf").write_bytes(original_pdf + increment)

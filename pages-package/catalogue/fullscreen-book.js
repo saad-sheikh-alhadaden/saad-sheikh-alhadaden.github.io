@@ -31,7 +31,7 @@ if(reader){
 const redesignedPages=new Set([21,22,27,28]);
 const src=i=>{
  const page=i+1;
- const suffix=edition!==editions.java?'':page===28?'-closing':redesignedPages.has(page)?'-edition':'';
+ const suffix=edition!==editions.java?'':page===28?'-closing-charcoal':redesignedPages.has(page)?'-edition':'';
  return edition.folder+'/'+page+suffix+'.webp';
 };
 function render(){
