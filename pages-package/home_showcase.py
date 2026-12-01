@@ -5,6 +5,8 @@ from html import escape
 from pathlib import Path
 import re
 
+from java_editions import AURA_LANDING
+
 SOURCE = Path(__file__).with_name("showcase")
 FILM_HASH = "2028907b69c2ae087b27cd95934db06c3730569313612284ef72f5b8ebb79567"
 PICKS = (
@@ -22,6 +24,7 @@ PICKS = (
 HOME = re.compile(r'<section id="home"[^>]*>.*?</section>', re.S)
 HERO = re.compile(r'<a class="hero"[^>]*>.*?</a>\s*<script>.*?</script>', re.S)
 STORY = re.compile(r'<aside class="heritage-preview"[^>]*>.*?</aside>', re.S)
+TOP_TEN_ENTRY = re.compile(r'<a class="top-ten-entry"[^>]*>.*?</a>', re.S)
 EMPTY_PICKS = re.compile(r'<p class="top-ten-status">[^<]*</p>')
 STYLESHEET = re.compile(r'<link rel="stylesheet" href="[^"]+">')
 
@@ -76,7 +79,28 @@ def story_markup(story, portrait):
 </aside>"""
 
 
-def install_showcase(output):
+def latest_release(cover):
+    return f"""<div class="block latest-release">
+  <h2>أحدث الإصدارات</h2>
+  <a class="latest-release-link" href="{AURA_LANDING}">
+    <span class="latest-release-copy">
+      <strong><bdi lang="en" dir="ltr">AURA</bdi></strong>
+      <span>أحدث إصدارات <bdi lang="en" dir="ltr">JAVA MIX</bdi></span>
+      <span class="latest-release-cta">اكتشف التشكيلة</span>
+    </span>
+    <img src="{cover}" alt="" width="790" height="988" loading="lazy" decoding="async">
+  </a>
+</div>"""
+
+
+GOLDEN_GUARANTEE = """<aside class="golden-guarantee" aria-labelledby="golden-guarantee-title">
+  <h2 id="golden-guarantee-title" lang="en" dir="ltr">SAAD GOLDEN GUARANTEE</h2>
+  <p>خمس سنوات من العناية</p>
+  <small>سنتان للتبديل الفوري وثلاث سنوات للصيانة</small>
+</aside>"""
+
+
+def install_showcase(output, aura_cover):
     film = b"".join(part.read_bytes() for part in sorted(SOURCE.glob("la-casa-*.part")))
     if sha256(film).hexdigest() != FILM_HASH:
         raise ValueError("Incomplete exhibition film")
@@ -103,6 +127,7 @@ def install_showcase(output):
         f'<meta name="saad-opening-video" content="{opening_video}">'
     )
     cards, exhibit = picks_markup(output), film_markup(video, cover)
+    latest = latest_release(aura_cover)
 
     def replace_home(match):
         home = match[0]
@@ -111,7 +136,10 @@ def install_showcase(output):
             raise ValueError("Home story or featured model layout changed")
         home = home.replace(story[0], "", 1)
         home = HERO.sub("", home, count=1)
-        return home.replace("</section>", story_markup(story[0], portrait) + exhibit + "</section>", 1)
+        home, releases = TOP_TEN_ENTRY.subn(lambda entry: entry[0] + latest, home, count=1)
+        if not releases:
+            raise ValueError("Missing homepage Top 10 entry")
+        return home.removesuffix("</section>") + story_markup(story[0], portrait) + exhibit + GOLDEN_GUARANTEE + "</section>"
 
     def async_styles(match):
         tag = match[0]

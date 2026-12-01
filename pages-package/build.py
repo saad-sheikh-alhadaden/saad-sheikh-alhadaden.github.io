@@ -51,8 +51,8 @@ align_milano_branding(output)
 for name in ("404.html", "_headers", "_redirects"):
     copyfile(package / name, output / name)
 
-update_java_editions(output)
-install_showcase(output)
+aura_cover = update_java_editions(output)
+install_showcase(output, aura_cover)
 install_collections(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

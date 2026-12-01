@@ -1,6 +1,64 @@
 #home .exhibition {
   margin:16px 18px 22px;
 }
+.latest-release-link {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) clamp(96px, 30%, 136px);
+  overflow:hidden;
+  border:1px solid #97775955;
+  border-radius:12px;
+  background:linear-gradient(145deg,#28221c,#171512 70%);
+  text-decoration:none;
+}
+.latest-release-copy {
+  display:grid;
+  align-content:center;
+  gap:4px;
+  padding:12px 14px;
+  color:#e7d8c8;
+  font-size:.875rem;
+  line-height:1.35;
+}
+.latest-release-copy strong {
+  color:#f5eee3;
+  font:500 clamp(1.7rem, 7vw, 2.25rem)/1 Georgia,serif;
+  letter-spacing:.08em;
+}
+.latest-release-cta {
+  color:#d5b798;
+  margin-block-start:4px;
+  text-decoration:underline;
+  text-underline-offset:.2em;
+}
+.latest-release-link img {
+  display:block;
+  width:100%;
+  height:100%;
+  aspect-ratio:4/5;
+  object-fit:cover;
+}
+.golden-guarantee {
+  margin:26px 18px;
+  padding:10px 0 6px;
+  text-align:center;
+}
+.golden-guarantee h2 {
+  margin:0;
+  color:#cfa581;
+  font-size:.875rem;
+  font-weight:600;
+  letter-spacing:.1em;
+}
+.golden-guarantee p {
+  margin:6px 0 2px;
+  color:#f5efe5;
+  font-size:clamp(1.125rem, 4.5vw, 1.375rem);
+  font-weight:600;
+}
+.golden-guarantee small {
+  color:#e7dcd0;
+  font-size:.875rem;
+}
 .exhibition .film-frame {
   position:relative;
   padding:clamp(5px,1.4vw,9px);

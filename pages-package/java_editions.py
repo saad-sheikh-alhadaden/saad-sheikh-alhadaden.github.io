@@ -242,3 +242,5 @@ def update_java_editions(output):
             return 'data-share-pages="' + escape(json.dumps(existing, ensure_ascii=False), quote=True) + '"'
         page = SHARE.sub(share, page, count=1)
         path.write_text(page)
+
+    return edition_cover
