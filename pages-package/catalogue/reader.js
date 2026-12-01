@@ -1,7 +1,30 @@
 const byId=id=>document.getElementById(id);
 const sheet=byId('sheet'), book=byId('book'), sound=byId('sound');
-let current=0, ctx, busy=false, touch;
-const src=i=>'pages/'+(i+1)+'.webp';
+const reader=byId('reader');
+const javaLinks=[...links, []];
+const editions={
+ java:{name:'جافا ميكس',folder:'pages',pages:javaLinks},
+ shower:{name:'الشاورات الذكية',folder:'smart-shower',pages:Array.from({length:14},()=>[])}
+};
+let edition=editions.java, current=0, ctx, busy=false, touch, trigger;
+if(reader){
+ for(const link of document.querySelectorAll('[data-edition]')){
+  link.addEventListener('click',event=>{
+   event.preventDefault();
+   if(busy)return;
+   trigger=link;
+   edition=editions[link.dataset.edition];
+   current=0;
+   byId('contents').hidden=edition!==editions.java;
+   render();
+   reader.showModal();
+  });
+ }
+ byId('close').onclick=()=>reader.close();
+ reader.addEventListener('close',()=>trigger?.focus());
+ reader.addEventListener('click',event=>{if(event.target===reader)reader.close()});
+}
+const src=i=>edition.folder+'/'+(i+1)+'.webp';
 function paper(){
  if(sound.getAttribute('aria-pressed')!=='true'||!ctx)return;
  const length=Math.floor(ctx.sampleRate*.18), buffer=ctx.createBuffer(1,length,ctx.sampleRate), data=buffer.getChannelData(0);
@@ -11,18 +34,18 @@ function paper(){
  node.connect(filter).connect(gain).connect(ctx.destination);node.start();
 }
 function render(){
- const img=new Image();img.src=src(current);img.alt='صفحة '+(current+1)+' من كتالوج جافا ميكس';sheet.replaceChildren(img);
- for(const item of links[current]){
+ const img=new Image();img.src=src(current);img.alt='صفحة '+(current+1)+' من كتالوج '+edition.name;sheet.replaceChildren(img);
+ for(const item of edition.pages[current]){
   const a=document.createElement('a'),[x,y,r,b]=item.box;
   a.className='hit';Object.assign(a.style,{left:x+'%',top:y+'%',width:r-x+'%',height:b-y+'%'});a.href=item.url||('#'+(item.page+1));
   a.setAttribute('aria-label',item.url?(item.url.includes('wa.me')?'اطلب عبر واتساب':'افتح الموقع'):'انتقل إلى صفحة '+(item.page+1));
   if(!item.url)a.onclick=e=>{e.preventDefault();go(item.page)};sheet.append(a);
  }
- byId('count').textContent=(current+1)+' / '+links.length;byId('prev').disabled=!current;byId('next').disabled=current===links.length-1;
- for(const i of [current-1,current+1])if(i>=0&&i<links.length){const preload=new Image();preload.src=src(i)}
+ byId('count').textContent=(current+1)+' / '+edition.pages.length;byId('prev').disabled=!current;byId('next').disabled=current===edition.pages.length-1;
+ for(const i of [current-1,current+1])if(i>=0&&i<edition.pages.length){const preload=new Image();preload.src=src(i)}
 }
 async function go(i){
- if(busy||i<0||i>=links.length||i===current)return;busy=true;
+ if(busy||i<0||i>=edition.pages.length||i===current)return;busy=true;
  const forward=i>current;
  const incoming=new Image();incoming.src=src(i);
  try {await incoming.decode()} catch {busy=false;return}
@@ -58,8 +81,8 @@ async function go(i){
  }
  requestAnimationFrame(frame);
 }
-sound.onclick=async()=>{const on=sound.getAttribute('aria-pressed')!=='true';if(on){ctx??=new AudioContext();await ctx.resume()}sound.setAttribute('aria-pressed',String(on));sound.textContent=on?'الصوت شغّال':'الصوت متوقف'};
+sound.onclick=async()=>{const on=sound.getAttribute('aria-pressed')!=='true';if(on){ctx??=new AudioContext();await ctx.resume()}sound.setAttribute('aria-pressed',String(on));if(reader)sound.setAttribute('aria-label',on?'إيقاف صوت التقليب':'تشغيل صوت التقليب');else sound.textContent=on?'الصوت شغّال':'الصوت متوقف'};
 byId('next').onclick=()=>go(current+1);byId('prev').onclick=()=>go(current-1);byId('contents').onclick=()=>go(1);
-document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(current+1);if(e.key==='ArrowRight')go(current-1)});
+document.addEventListener('keydown',e=>{if(reader&&!reader.open)return;if(e.key==='ArrowLeft')go(current+1);if(e.key==='ArrowRight')go(current-1)});
 book.addEventListener('touchstart',e=>touch=e.changedTouches[0].clientX,{passive:true});book.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-touch;if(Math.abs(d)>45)go(current+(d<0?1:-1))},{passive:true});
-render();
+if(!reader)render();

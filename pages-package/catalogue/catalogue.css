@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f4efe7;color:#26211c;font:16px/1.5 system-ui,sans-serif}
+body:has(dialog[open]){overflow:hidden}
+.library{width:min(100% - 32px,880px);margin:auto;padding:20px 0 42px;text-align:center}
+.back{display:block;width:fit-content;color:#694733;text-decoration:none}
+h1{font-size:clamp(28px,6vw,42px);font-weight:550;margin:24px 0 20px}
+.editions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,4vw,36px);max-width:680px;margin:auto}
+.editions article{min-width:0;padding:12px 0}
+.cover-link{display:block}
+.cover{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 10px 24px #35221828}
+h2{font-size:clamp(15px,3.8vw,22px);margin:14px 0 12px}
+h2[dir=ltr]{font-family:Georgia,serif;letter-spacing:.07em}
+.actions{display:grid;grid-template-columns:1fr 1.4fr;gap:5px}
+.actions a{display:grid;place-content:center;min-height:44px;padding:4px;border-radius:7px;border:1px solid #6c5546;color:#33251e;font-size:clamp(12px,3.3vw,15px);font-weight:650;text-decoration:none;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:3px}
+.actions .download{background:#e8d6ca;color:#5d3525;border-color:#96705d}
+#reader{border:0;border-radius:16px;width:min(100%,760px);max-width:none;max-height:100dvh;padding:0;background:#f4efe7;color:#30251e;overflow:hidden}
+#reader::backdrop{background:#1b1612bd}
+.reader-tools,.reader-footer{display:flex;align-items:center;gap:8px;padding:6px 12px;min-height:49px}
+.reader-footer{justify-content:center;font-size:13px}
+#reader button{cursor:pointer;font:inherit;color:inherit}
+#reader button:disabled{visibility:hidden}
+.reader-tools button{border:0;border-radius:50%;background:#e9dfd4;width:40px;height:40px;font-size:22px}
+#sound[aria-pressed=true]{background:#d2a687;color:#241810}
+.reader-stage{display:grid;place-items:center}
+#book{position:relative;width:min(100%,calc((100dvh - 106px)*.8));aspect-ratio:4/5;direction:ltr;touch-action:pan-y;overflow:hidden;background:#e8dfd5}
+#sheet,#sheet img{position:absolute;inset:0;width:100%;height:100%}
+#sheet img{object-fit:contain}
+.hit{position:absolute}
+#book button{position:absolute;top:50%;transform:translateY(-50%);z-index:6;border:1px solid #f4efe7a0;border-radius:50%;background:#25201bba;color:#fff4e8;font-size:32px;line-height:1;width:42px;height:42px;padding:0 0 4px}
+#next{left:7px}#prev{right:7px}
+#contents{border:0;background:transparent;text-decoration:underline;padding:4px 8px}

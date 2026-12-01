@@ -6,23 +6,23 @@ from shutil import copytree
 def install_catalogue(output, package):
     homepage = output / "index.html"
     html = homepage.read_text(encoding="utf-8")
-    marker = '<a class="top-ten-entry" href="#top-10">'
-    entry = """<a class="catalogue-entry" href="/catalogue/">
-        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 5 4 2.5 5.5V19c3-1.6 6.5-1.2 9.5.5 3-1.7 6.5-2.1 9.5-.5V5.5C19 4 15 4 12 6Zm0 0v13"/></svg>
-        <strong>الكتالوج</strong><span aria-hidden="true">←</span>
-      </a>
-      """
+    heritage = html.index('<aside class="heritage-preview"')
+    end = html.index("</aside>", heritage) + len("</aside>")
+    entry = """<div class="catalogue-home"><a class="catalogue-entry" href="/catalogue/">
+        <span class="catalogue-emblem" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 13c-5-4-10-4-16-2v23c6-2 11-2 16 2 5-4 10-4 16-2V11c-6-2-11-2-16 2Zm0 0v23M13 17c3-.5 5 0 7 1m-7 5c3-.5 5 0 7 1m8-6c2-1 4-1.5 7-1m-7 7c2-1 4-1.5 7-1"/></svg>
+        </span><strong>الكتالوج</strong>
+      </a></div>"""
     style = """<style>
-    .catalogue-entry{display:flex;align-items:center;gap:12px;min-height:52px;margin:10px 0;padding:10px 15px;border:1px solid #b686644d;border-radius:12px;background:#28211d;color:#f8eadd;text-decoration:none}
-    .catalogue-entry svg,.catalogue-entry span{color:#e6b38c}
-    .catalogue-entry span{margin-inline-start:auto}
-    .catalogue-entry:focus-visible{outline:2px solid #c18660;outline-offset:3px}
+    .catalogue-home{display:grid;place-items:center;padding:24px 18px 18px}
+    .catalogue-entry{display:inline-grid;justify-items:center;gap:8px;color:#f8eadd;text-decoration:none}
+    .catalogue-emblem{display:grid;place-items:center;width:76px;aspect-ratio:1;border:1px solid #aa7758;border-radius:20px;background:radial-gradient(at 25% 0%,#483326,#201a16 66%);box-shadow:inset 0 0 0 4px #171310,0 6px 16px #0005;color:#e3ad83}
+    .catalogue-entry:focus-visible{outline:2px solid #e3ad83;outline-offset:6px;border-radius:8px}
     </style>
     """
-    if html.count(marker) < 1:
-        raise ValueError("Missing homepage catalogue entry point.")
+    html = html[:end] + entry + html[end:]
     homepage.write_text(
-        html.replace(marker, entry + marker, 1).replace("</head>", style + "</head>", 1),
+        html.replace("</head>", style + "</head>", 1),
         encoding="utf-8",
     )
     copytree(package / "catalogue", output / "catalogue", dirs_exist_ok=True)
