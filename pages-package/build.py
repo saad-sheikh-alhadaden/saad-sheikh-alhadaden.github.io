@@ -11,6 +11,7 @@ from category_pages import build_category_pages
 from currency import install_currency
 from home_showcase import asset, install_showcase
 from java_editions import update_java_editions
+from java_search_pages import install_java_search_pages
 from milano import align_milano_branding
 from optimize import optimize_pages
 from stand_toilets import add_stand_toilets
@@ -51,9 +52,10 @@ align_milano_branding(output)
 for name in ("404.html", "_headers", "_redirects"):
     copyfile(package / name, output / name)
 
-aura_cover = update_java_editions(output)
+aura_cover, java_covers = update_java_editions(output)
 install_showcase(output, aura_cover)
 install_collections(output)
+install_java_search_pages(output, java_covers)
 
 analytics = asset(output, "store-analytics.js", (package / "store-analytics.js").read_bytes())
 tag = f'<script defer src="{analytics}" data-measurement-id="G-D7697DTJDB"></script>'

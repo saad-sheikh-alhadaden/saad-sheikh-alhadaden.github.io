@@ -36,7 +36,7 @@ EDITIONS = {
 
 
 def edition_url(edition):
-    return f"/java-mix/?edition={edition}"
+    return f"/java-mix/{edition}/"
 
 
 def edition_models(edition):
@@ -115,8 +115,8 @@ def edition_colors(edition, covers):
     cards = []
     for key, (label, price) in finishes.items():
         cards.append(
-            f'<a class="hero mixer-product java-finish-card" href="{edition_url(edition)}&amp;color={key}">'
-            f'<img src="{covers[key]}" alt="" width="790" height="988" loading="lazy" decoding="async">'
+            f'<a class="hero mixer-product java-finish-card" href="{edition_url(edition)}?color={key}">'
+            f'<img src="{covers[key]}" alt="تشكيلة {title} بتشطيب {escape(label)}" width="790" height="988" loading="lazy" decoding="async">'
             f'<div class="aura-finish-copy" dir="ltr"><strong>{escape(label)}</strong>'
             f'<span>PRICE: ${price}</span></div></a>'
         )
@@ -128,7 +128,7 @@ def edition_colors(edition, covers):
 def add_editions(page, products, covers, card_covers, include_products):
     cards = "\n".join(
         f'<a class="java-edition" href="{edition_url(edition)}">'
-        f'<img src="{cover}" alt="" width="790" height="988" loading="lazy">'
+        f'<img src="{cover}" alt="خلاطات جافا ميكس {edition.upper()}" width="790" height="988" loading="lazy">'
         f'<strong dir="ltr">{edition.upper()}</strong></a>'
         for edition, cover in card_covers.items()
     )
@@ -137,13 +137,13 @@ def add_editions(page, products, covers, card_covers, include_products):
 </nav>
 <div class="java-brand-note">
   <h2><bdi lang="en" dir="ltr">JAVA MIX</bdi></h2>
-  <p>العلامة التجارية الخاصة بشركة <bdi lang="en" dir="ltr">SAAD</bdi>.</p>
+  <p>جافا ميكس، العلامة التجارية الخاصة بشركة <bdi lang="en" dir="ltr">SAAD</bdi>.</p>
   <p>أطقم خلاطات مصنوعة من النحاس، بخطوط مدروسة وتشطيبات تبرز تفاصيل كل قطعة. لكل تشكيلة طابعها الخاص، من القوس الانسيابي في <bdi lang="en" dir="ltr">AURA</bdi>، إلى الخطوط الهندسية في <bdi lang="en" dir="ltr">CUBE</bdi>، وصولاً إلى الانحناءات الناعمة في <bdi lang="en" dir="ltr">NOVA</bdi>.</p>
 </div>'''
     def replace(match):
         cube = re.sub(r'<section[^>]+>', '<section class="panel" id="java-mix-cube-edition" data-nosnippet hidden>', match[0], count=1)
         cube = re.sub(r'<h[12][^>]*>.*?</h[12]>', '<h2 data-screen-heading>كيوب <bdi dir="ltr">CUBE</bdi></h2>', cube, count=1)
-        cube = cube.replace('href="/java-mix/?color=', 'href="/java-mix/?edition=cube&amp;color=')
+        cube = cube.replace('href="/java-mix/?color=', 'href="/java-mix/cube/?color=')
         opening = re.match(r'<section[^>]+>', match[0])[0]
         heading = re.search(r'<(h[12]) data-screen-heading>.*?</\1>', match[0], re.S)
         tag = heading[1]
@@ -169,7 +169,13 @@ def mixer_script(js, products):
     end = js.index('const selectJavaModel = ', start)
     js = js[:start] + '''const javaQuery = new URLSearchParams(location.search);
 const requestedFinish = javaQuery.get("color");
-const javaEdition = javaQuery.get("edition");
+const javaEdition = document.documentElement.dataset.javaEdition || javaQuery.get("edition");
+if (location.pathname === "/java-mix/" && ["aura", "cube", "nova"].includes(javaEdition)) {
+  const canonical = new URL(location.href);
+  canonical.pathname = "/java-mix/" + javaEdition + "/";
+  canonical.searchParams.delete("edition");
+  location.replace(canonical.href);
+}
 const javaEditions = ''' + json.dumps({
     edition: {
         "ids": [product_id(edition, model) for _, model, _, _ in edition_models(edition)],
@@ -266,7 +272,7 @@ def update_java_editions(output):
         if 'const javaMixFinishes = ' in content:
             updated = mixer_script(content, products)
         elif 'الرجوع لألوان جافا مكس' in content:
-            updated = content.replace('returnLink.href = "/java-mix/";', 'returnLink.href = "/java-mix/?edition=" + (currentEdition ? javaEdition : "cube");', 1)
+            updated = content.replace('returnLink.href = "/java-mix/";', 'returnLink.href = "/java-mix/" + (currentEdition ? javaEdition : "cube") + "/";', 1)
         elif 'function currentSharePage()' in content:
             updated = content.replace('  if (page.path.startsWith("/java-mix-")', '''  if (currentEdition?.ids.includes(current) && Object.hasOwn(editionFinishes, color)) {
     url.searchParams.set("color", color);
@@ -307,4 +313,4 @@ def update_java_editions(output):
         page = SHARE.sub(share, page, count=1)
         path.write_text(page)
 
-    return edition_cover
+    return edition_cover, card_covers
