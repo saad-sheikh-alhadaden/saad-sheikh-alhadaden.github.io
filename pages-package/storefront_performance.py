@@ -11,12 +11,35 @@ SOURCE = Path(__file__).with_name('performance')
 LIST_LINK = re.compile(r'<a href="([^"]*)" data-(search-product|saved)="([^"]+)" hidden>([^<]*)</a>')
 MAIN = re.compile(r'<script src="(/assets/java-storefront-[a-f0-9]+-[a-f0-9]+\.js)">')
 SCHEMA = re.compile(r'<script type="application/ld\+json">([^<]+)</script>')
+HOME_LAYOUT = re.compile(
+    r'<link rel="stylesheet" href="(/assets/(?:storefront|storefront-navigation|saad-showcase)-[a-f0-9]+\.css)"'
+    r' media="print" data-store-style><noscript>(<link rel="stylesheet" href="\1">)</noscript>'
+)
 
 
 def once(source, old, new):
     if source.count(old) != 1:
         raise ValueError(f'Unexpected storefront template near {old[:90]}')
     return source.replace(old, new, 1)
+
+
+def stabilize_home_layout(page, output):
+    viewport = '<meta name="viewport" content="width=device-width, initial-scale=1">'
+    page = once(page, viewport, '')
+    page = once(page, '<meta charset="utf-8">', '<meta charset="utf-8">\n' + viewport)
+
+    def apply_style(match):
+        css = (output / match[1].lstrip('/')).read_text()
+        # A sheet with dependent resources needs its original base URL.
+        if re.search(r'url\s*\(|@import|</style', css, re.I):
+            return match[2]
+        return f'<style>{css}</style>'
+
+    # Keep the original cascade order; the header and AURA card need their geometry at first paint.
+    page, count = HOME_LAYOUT.subn(apply_style, page)
+    if count != 3:
+        raise ValueError(f'Expected the three homepage layout stylesheets, got {count}')
+    return page
 
 
 def catalog_script(source, lists):
@@ -121,6 +144,8 @@ def finalize_storefront(output):
 
     for file in output.rglob('*.html'):
         page = file.read_text()
+        if file == output / 'index.html':
+            page = stabilize_home_layout(page, output)
         if MAIN.search(page):
             if catalog_lists(page) != lists:
                 raise ValueError(f'Unexpected catalog links on {file}')
