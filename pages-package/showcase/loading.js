@@ -2,7 +2,16 @@
   const root = document.documentElement;
   const pending = 'link[data-store-style][media="print"]';
   const openingSource = document.querySelector('meta[name="saad-opening-video"]')?.content;
+  const internalReferrer = document.referrer.startsWith(location.origin + '/');
+  const introKey = 'saad-opening-seen';
+  let introSeen = false;
+  try {
+    introSeen = sessionStorage.getItem(introKey) === '1';
+  } catch {
+    // The referrer and navigation checks still work when storage is disabled.
+  }
   const openingHome = openingSource && location.pathname === '/' && !location.hash &&
+    !internalReferrer && !introSeen &&
     performance.getEntriesByType('navigation')[0]?.type !== 'back_forward';
   let parsed = false;
   let introComplete = !openingHome;
@@ -41,6 +50,11 @@
 
   root.setAttribute('data-store-loading', '');
   if (openingHome) {
+    try {
+      sessionStorage.setItem(introKey, '1');
+    } catch {
+      // The intro can still play on the first direct visit.
+    }
     root.setAttribute('data-store-intro', '');
     // Start the minimum duration after the browser has had a chance to paint.
     requestAnimationFrame(() => requestAnimationFrame(() => {

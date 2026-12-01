@@ -37,6 +37,32 @@
   object-fit:contain;
 }
 .exhibition-film figcaption { margin-top:10px; color:var(--muted); font-size:.875rem; }
+.exhibition-concept { margin-top:24px; }
+.exhibition-concept img {
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:12px;
+}
+.exhibition-concept h2 { margin:18px 0 8px; font-size:1.125rem; }
+.exhibition-concept p { margin:0; line-height:1.7; }
+.customer-service {
+  display:grid;
+  gap:4px;
+  margin:16px 0;
+  padding:12px 0;
+  border-block-end:1px solid var(--edge);
+}
+.customer-service h2 { margin:0; font-size:1rem; }
+.customer-service a {
+  display:inline-flex;
+  align-items:center;
+  width:fit-content;
+  min-height:44px;
+  color:#cfa581;
+  font-size:1.125rem;
+  text-underline-offset:.2em;
+}
 .heritage-vision {
   display:grid;
   grid-template-columns:minmax(0, 1fr) clamp(86px, 30%, 142px);
@@ -47,17 +73,15 @@
   border-top:1px solid var(--edge);
 }
 .heritage-vision h2 { margin:0 0 8px; font-size:1.125rem; }
-.heritage-vision p { margin:0 0 10px; font-size:.9375rem; }
 .heritage-vision > img {
   display:block;
   width:100%;
   height:auto;
   border-radius:8px;
 }
-.heritage-vision .vision-signature { margin:17px 0 0; }
-.vision-signature strong,.vision-executive strong { display:block; color:#d3ad8a; }
-.vision-signature span,.vision-executive span { display:block; color:var(--muted); font-size:.875rem; }
-.vision-executive { margin:16px 0 0; }
+.vision-executive strong { display:block; color:#d3ad8a; }
+.vision-executive span { display:block; color:var(--muted); font-size:.875rem; }
+.vision-executive { margin:24px 0 0; text-align:center; }
 .latest-release-link {
   display:grid;
   grid-template-columns:minmax(0, 1fr) clamp(96px, 30%, 136px);
