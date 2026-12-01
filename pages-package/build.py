@@ -9,7 +9,7 @@ from zipfile import ZipFile
 
 from category_pages import build_category_pages
 from currency import install_currency
-from home_showcase import install_showcase
+from home_showcase import asset, install_showcase
 from java_editions import update_java_editions
 from milano import align_milano_branding
 from optimize import optimize_pages
@@ -54,5 +54,16 @@ for name in ("404.html", "_headers", "_redirects"):
 aura_cover = update_java_editions(output)
 install_showcase(output, aura_cover)
 install_collections(output)
+
+analytics = asset(output, "store-analytics.js", (package / "store-analytics.js").read_bytes())
+tag = f'<script defer src="{analytics}" data-measurement-id="G-D7697DTJDB"></script>'
+for page in output.rglob("index.html"):
+    if page.relative_to(output).parts[0] == "admin":
+        continue
+    html = page.read_text()
+    charset = '<meta charset="utf-8">'
+    if charset not in html:
+        raise ValueError(f"Missing charset for storefront analytics: {page.relative_to(output)}")
+    page.write_text(html.replace(charset, charset + "\n" + tag, 1))
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
