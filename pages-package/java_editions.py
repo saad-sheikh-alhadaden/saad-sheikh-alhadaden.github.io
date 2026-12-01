@@ -138,7 +138,7 @@ def add_editions(page, products, covers, card_covers, include_products):
 <div class="java-brand-note">
   <h2><bdi lang="en" dir="ltr">JAVA MIX</bdi></h2>
   <p>العلامة التجارية الخاصة بشركة <bdi lang="en" dir="ltr">SAAD</bdi>.</p>
-  <p>أطقم خلاطات مصنوعة من النحاس، بخطوط مدروسة وتشطيبات تبرز تفاصيل كل قطعة. من انحناءات <bdi lang="en" dir="ltr">AURA</bdi> إلى الخطوط الهندسية لـ<bdi lang="en" dir="ltr">CUBE</bdi>، لكل تشكيلة طابعها الخاص.</p>
+  <p>أطقم خلاطات مصنوعة من النحاس، بخطوط مدروسة وتشطيبات تبرز تفاصيل كل قطعة. لكل تشكيلة طابعها الخاص، من القوس الانسيابي في <bdi lang="en" dir="ltr">AURA</bdi>، إلى الخطوط الهندسية في <bdi lang="en" dir="ltr">CUBE</bdi>، وصولاً إلى الانحناءات الناعمة في <bdi lang="en" dir="ltr">NOVA</bdi>.</p>
 </div>'''
     def replace(match):
         cube = re.sub(r'<section[^>]+>', '<section class="panel" id="java-mix-cube-edition" data-nosnippet hidden>', match[0], count=1)
