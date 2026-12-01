@@ -12,7 +12,7 @@ let edition=editions.java, current=0, busy=false, touch, trigger;
 function openBook(key){
  edition=editions[key];
  const download=byId('reader-download');
- download.href='downloads/'+edition.pdf+(key==='java'?'?v=2':'');
+ download.href='downloads/'+edition.pdf+(key==='java'?'?v=3':'');
  download.download=edition.pdf;
  if(key==='java')download.removeAttribute('target');
  else download.target='catalogue-download';
@@ -34,9 +34,10 @@ if(reader){
  reader.addEventListener('close',()=>trigger?.focus());
  reader.addEventListener('click',event=>{if(event.target===reader)reader.close()});
 }
-const redesignedPages=new Set([21,22,27,28]);
+const redesignedPages=new Set([21,22]);
 const src=i=>{
  const page=i+1;
+ if(edition===editions.java&&page===27)return edition.folder+'/27-material-warranty.webp';
  const suffix=edition!==editions.java?'':page===28?'-closing-charcoal':redesignedPages.has(page)?'-edition':'';
  return edition.folder+'/'+page+suffix+'.webp';
 };
