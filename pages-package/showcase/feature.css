@@ -18,13 +18,6 @@
   font-weight:600;
 }
 .exhibition-cards bdi { color:#cfa581; font:1.125rem Georgia,serif; }
-.exhibition-back {
-  display:inline-flex;
-  align-items:center;
-  min-height:44px;
-  color:#d5b798;
-  text-underline-offset:.2em;
-}
 .exhibition-page h1 { margin:8px 0 0; }
 .exhibition-film { margin:22px 0 0; }
 .exhibition-film video {

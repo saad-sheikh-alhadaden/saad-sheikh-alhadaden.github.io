@@ -5,7 +5,7 @@ from html import escape
 from pathlib import Path
 import re
 
-from java_editions import AURA_LANDING
+from java_editions import edition_url
 
 SOURCE = Path(__file__).with_name("showcase")
 FILM_HASH = "2028907b69c2ae087b27cd95934db06c3730569313612284ef72f5b8ebb79567"
@@ -29,6 +29,7 @@ CONTACT_PANEL = re.compile(r'<section\b[^>]*\bid="contact"[^>]*>.*?</section>', 
 TOP_TEN_ENTRY = re.compile(r'<a class="top-ten-entry"[^>]*>.*?</a>', re.S)
 EMPTY_PICKS = re.compile(r'<p class="top-ten-status">[^<]*</p>')
 STYLESHEET = re.compile(r'<link rel="stylesheet" href="[^"]+">')
+NAV_STYLE = re.compile(r'href="(/assets/storefront-navigation-[0-9a-f]+\.css)"')
 CORE_STYLE = re.compile(r'href="(/assets/storefront-[0-9a-f]+\.css)"')
 EXHIBITIONS = (
     ("syria-build-2025", "Syria Build", "2025"),
@@ -81,7 +82,7 @@ def exhibition_cards():
 </div>"""
 
 
-def write_exhibition_pages(output, core_style, style, video, cover, concept_portrait):
+def write_exhibition_pages(output, core_style, nav_style, style, video, cover, concept_portrait):
     for slug, name, year in EXHIBITIONS:
         title = f"{name} {year}"
         description = f"مشاركة شركة سعد شيخ الحدادين في معرض {title}."
@@ -110,6 +111,7 @@ def write_exhibition_pages(output, core_style, style, video, cover, concept_port
 <link rel="canonical" href="https://saad1910.com/exhibitions/{slug}/">
 <link rel="icon" href="/assets/saad-brand-icon-48.png">
 <link rel="stylesheet" href="{core_style}">
+<link rel="stylesheet" href="{nav_style}">
 <link rel="stylesheet" href="{style}">
 </head>
 <body>
@@ -119,9 +121,9 @@ def write_exhibition_pages(output, core_style, style, video, cover, concept_port
       <img src="/assets/saad-gold-mark.webp" width="1089" height="996" alt="">
       <span class="brand-name">شركة سعد شيخ الحدادين</span>
     </a>
+    <a class="circle" id="back" href="/#home" aria-label="العودة للمتجر">رجوع</a>
   </header>
   <main class="panel exhibition-page">
-    <a class="exhibition-back" href="/#home">العودة للمتجر</a>
     <h1><bdi lang="en" dir="ltr">{title}</bdi></h1>
     <p>{description}</p>
     {film}
@@ -157,7 +159,7 @@ def leadership_markup(portrait):
 def latest_release(cover):
     return f"""<div class="block latest-release">
   <h2>أحدث الإصدارات</h2>
-  <a class="latest-release-link" href="{AURA_LANDING}">
+  <a class="latest-release-link" href="{edition_url("aura")}">
     <span class="latest-release-copy">
       <strong><bdi lang="en" dir="ltr">AURA</bdi></strong>
       <span>أحدث إصدارات <bdi lang="en" dir="ltr">JAVA MIX</bdi></span>
@@ -250,8 +252,10 @@ def install_showcase(output, aura_cover):
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + paint, 1)
         page.write_text(html)
 
-    core_style = CORE_STYLE.search((output / "index.html").read_text())[1]
-    write_exhibition_pages(output, core_style, style, video, cover, concept_portrait)
+    home = (output / "index.html").read_text()
+    core_style = CORE_STYLE.search(home)[1]
+    nav_style = NAV_STYLE.search(home)[1]
+    write_exhibition_pages(output, core_style, nav_style, style, video, cover, concept_portrait)
 
     # Replace the retired rotating-cover script's CSP authorization.
     headers = output / "_headers"
