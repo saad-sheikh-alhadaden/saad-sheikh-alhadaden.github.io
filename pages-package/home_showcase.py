@@ -173,9 +173,9 @@ def latest_release(cover):
 
 
 GOLDEN_GUARANTEE = """<aside class="golden-guarantee" aria-labelledby="golden-guarantee-title">
-  <h2 id="golden-guarantee-title" lang="en" dir="ltr">SAAD GOLDEN GUARANTEE</h2>
+  <h2 id="golden-guarantee-title">كفالة <bdi lang="en" dir="ltr">SAAD</bdi></h2>
   <p>خمس سنوات من العناية</p>
-  <small>سنتان للتبديل الفوري وثلاث سنوات للصيانة</small>
+  <small>تشمل كفالة SAAD الذهبية جميع منتجاتنا. نضمن جودتها وثبات ألوانها لمدة خمس سنوات، مع استبدال فوري خلال أول سنتين، وصيانة خلال السنوات الثلاث التالية.</small>
 </aside>"""
 
 
