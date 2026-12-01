@@ -106,6 +106,18 @@ main > section.java-gallery-model .product-info .product-purchase-card [data-uni
   letter-spacing:.08em;
   font-size:clamp(1.35rem,6vw,2.4rem);
 }
+#java-mix .java-brand-note { margin:20px 0 6px; }
+#java-mix .java-brand-note h2 {
+  margin:0 0 8px;
+  color:#cfa581;
+  font-size:1.15rem;
+  letter-spacing:.08em;
+}
+#java-mix .java-brand-note p {
+  margin:0 0 8px;
+  color:#eee2d5;
+  line-height:1.65;
+}
 .java-finish-control {
   display:flex;
   align-items:center;

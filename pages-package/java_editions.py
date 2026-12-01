@@ -100,7 +100,12 @@ def add_editions(page, products, covers, edition_cover, include_aura):
 <a class="java-edition" href="/java-mix/?edition=aura"><img src="{edition_cover}" alt="" width="790" height="988" loading="lazy"><strong dir="ltr">AURA</strong></a>
 <a class="java-edition" href="/java-mix/?edition=cube"><img src="/assets/java-mix-set-chrome.webp" alt="" width="790" height="988" loading="lazy"><strong dir="ltr">CUBE</strong></a>
 <div class="java-edition-soon" lang="en" dir="ltr" aria-label="Coming soon">S O O N</div>
-</nav>'''
+</nav>
+<div class="java-brand-note">
+  <h2><bdi lang="en" dir="ltr">JAVA MIX</bdi></h2>
+  <p>العلامة التجارية الخاصة بشركة <bdi lang="en" dir="ltr">SAAD</bdi>.</p>
+  <p>أطقم خلاطات مصنوعة من النحاس، بخطوط مدروسة وتشطيبات تبرز تفاصيل كل قطعة. من انحناءات <bdi lang="en" dir="ltr">AURA</bdi> إلى الخطوط الهندسية لـ<bdi lang="en" dir="ltr">CUBE</bdi>، لكل تشكيلة طابعها الخاص.</p>
+</div>'''
     def replace(match):
         cube = re.sub(r'<section[^>]+>', '<section class="panel" id="java-mix-cube-edition" data-nosnippet hidden>', match[0], count=1)
         cube = re.sub(r'<h[12][^>]*>.*?</h[12]>', '<h2 data-screen-heading>كيوب <bdi dir="ltr">CUBE</bdi></h2>', cube, count=1)

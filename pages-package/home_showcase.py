@@ -25,10 +25,7 @@ HOME = re.compile(r'<section id="home"[^>]*>.*?</section>', re.S)
 HERO = re.compile(r'<a class="hero"[^>]*>.*?</a>\s*<script>.*?</script>', re.S)
 STORY = re.compile(r'<aside class="heritage-preview"[^>]*>.*?</aside>', re.S)
 HERITAGE_PAGE = re.compile(r'<section\b[^>]*\bid="heritage"[^>]*>.*?</section>', re.S)
-CONTACT_INTRO = re.compile(
-    r'<section\b[^>]*\bid="contact"[^>]*>\s*<h[12][^>]*>[^<]+</h[12]>\s*'
-    r'<p class="company-name">.*?</p>', re.S
-)
+CONTACT_PANEL = re.compile(r'<section\b[^>]*\bid="contact"[^>]*>.*?</section>', re.S)
 TOP_TEN_ENTRY = re.compile(r'<a class="top-ten-entry"[^>]*>.*?</a>', re.S)
 EMPTY_PICKS = re.compile(r'<p class="top-ten-status">[^<]*</p>')
 STYLESHEET = re.compile(r'<link rel="stylesheet" href="[^"]+">')
@@ -39,7 +36,17 @@ EXHIBITIONS = (
 )
 CUSTOMER_SERVICE = """<div class="customer-service">
   <h2>خدمة عملاء <bdi lang="en" dir="ltr">SAAD</bdi></h2>
-  <a href="tel:+963937876093"><bdi dir="ltr">0937 876 093</bdi></a>
+  <a class="support-number" href="tel:+963937876093"><bdi dir="ltr">0937 876 093</bdi></a>
+  <div class="support-actions">
+    <a class="support-action" href="tel:+963937876093" aria-label="اتصل بخدمة عملاء SAAD">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 3.5h2l1.5 4-2 1.8a14 14 0 0 0 6.6 6.6l1.8-2 4 1.5v2c0 1.8-1.5 3.2-3.3 2.9C10.3 19.2 4.8 13.7 3.7 6.8c-.3-1.8 1.1-3.3 2.9-3.3Z"/></svg>
+      اتصال
+    </a>
+    <a class="support-action support-whatsapp" href="https://wa.me/963937876093" aria-label="راسل خدمة عملاء SAAD على واتساب">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5 3.8 22l3.7-1a9 9 0 1 0-2.5-2.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.2 7.5c-1.5 1.5-.5 4.2 1.6 6.3 2.1 2.1 4.9 3.2 6.4 1.7l.5-1.2-2.7-1.3-.9 1s-2.3-1-3.4-3.5l.8-.9-1.2-2.6z" fill="currentColor"/></svg>
+      واتساب
+    </a>
+  </div>
 </div>"""
 
 
@@ -144,7 +151,7 @@ def leadership_markup(portrait):
   </div>
   <img src="{portrait}" width="480" height="600" alt="سعد شيخ الحدادين" loading="lazy" decoding="async">
 </div>
-<p class="vision-executive" lang="en" dir="ltr"><strong>Ahmad Sheikh Alhadaden</strong><span>Chief Executive Officer</span></p>"""
+<p class="vision-executive" lang="en" dir="ltr"><strong>Ahmad Sheikh Alhadaden</strong><span>CEO</span></p>"""
 
 
 def latest_release(cover):
@@ -221,9 +228,13 @@ def install_showcase(output, aura_cover):
         html = page.read_text()
         if HOME.search(html):
             html = HOME.sub(replace_home, html, count=1)
-            html, contacts = CONTACT_INTRO.subn(lambda intro: intro[0] + CUSTOMER_SERVICE, html, count=1)
+            html, contacts = CONTACT_PANEL.subn(
+                lambda panel: re.sub(r'(?=<nav class="catalog-trail"|</section>)',
+                                     lambda _: CUSTOMER_SERVICE, panel[0], count=1),
+                html, count=1,
+            )
             if not contacts and page == output / "branches" / "index.html":
-                raise ValueError("Missing contact panel introduction")
+                raise ValueError("Missing contact panel")
             html = HERITAGE_PAGE.sub(
                 lambda section: section[0].removesuffix("</section>") + leadership + "</section>",
                 html, count=1,
