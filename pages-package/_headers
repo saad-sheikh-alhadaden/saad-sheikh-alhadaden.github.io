@@ -17,5 +17,14 @@ https://saad1910.com/*
   X-Robots-Tag: noindex, nofollow
 
 /catalogue/downloads/*
-  Content-Type: application/pdf
+  Content-Type: application/octet-stream
   Content-Disposition: attachment
+
+/catalogue/
+  Cache-Control: no-cache
+
+/catalogue/read
+  Cache-Control: no-cache
+
+/catalogue/catalogue-transfer.js
+  Cache-Control: no-cache

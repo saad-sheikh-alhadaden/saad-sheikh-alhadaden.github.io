@@ -60,6 +60,16 @@ def install_catalogue(output, package):
             raise ValueError(f"Missing exhibition link: {slug}")
         html = html.replace(marker, replacement, 1)
     homepage.write_text(html.replace("</head>", style + "</head>", 1), encoding="utf-8")
+    # Store category URLs can each contain a generated copy of the collection cards.
+    for page in output.rglob("index.html"):
+        source = page.read_text(encoding="utf-8")
+        updated = source
+        for filename, edition in (("java-mix-2027.pdf", "java"), ("smart-shower.pdf", "shower")):
+            old = f'href="catalogs/{filename}" target="_blank" rel="noopener">فتح الكتالوج PDF</a>'
+            new = f'href="/catalogue/read?edition={edition}">اقرأ الكتالوج</a>'
+            updated = updated.replace(old, new)
+        if updated != source:
+            page.write_text(updated, encoding="utf-8")
     catalogue = output / "catalogue"
     copytree(package / "catalogue", catalogue, dirs_exist_ok=True)
     # Reuse the storefront's loading emblem and orbit inside the catalogue.

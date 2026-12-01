@@ -17,45 +17,47 @@ function showCatalogueError(parent, message) {
   window.setTimeout(() => error.remove(), 6000);
 }
 
-let catalogueDownloadPending = false;
-document.addEventListener('click', async (event) => {
-  const link = event.target.closest('a.download[download]');
-  if (!link || link.origin !== location.origin ||
-      !link.pathname.toLowerCase().endsWith('.pdf')) return;
-  event.preventDefault();
-  if (catalogueDownloadPending) return;
-
-  catalogueDownloadPending = true;
-  const parent = link.closest('dialog[open]') || document.body;
-  const loading = showCatalogueLoading(parent, 'جارٍ تجهيز ملف PDF', true);
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 120000);
-
-  try {
-    const response = await fetch(link.href, { signal: controller.signal, cache: 'no-cache' });
-    if (!response.ok) throw new Error('Catalogue download failed');
-    const pdf = await response.blob();
-    if (await pdf.slice(0, 5).text() !== '%PDF-') throw new Error('Invalid PDF');
-
-    const url = URL.createObjectURL(pdf.type === 'application/pdf' ?
-      pdf : new Blob([pdf], { type: 'application/pdf' }));
-    const save = document.createElement('a');
-    save.href = url;
-    save.download = link.download || link.pathname.split('/').pop();
-    save.hidden = true;
-    document.body.append(save);
-    try {
-      save.click();
-    } finally {
-      save.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+// Let the original user tap activate the attachment link, including inside a modal.
+const transfers = new Map();
+const worker = navigator.serviceWorker;
+if (worker) {
+  worker.register('catalogue-transfer.js').catch(() => {});
+  worker.addEventListener('message', event => {
+    const { id, phase } = event.data || {};
+    const transfer = transfers.get(id);
+    if (!transfer) return;
+    if (phase === 'receiving') {
+      clearTimeout(transfer.timer);
+    } else if (phase === 'finished' || phase === 'failed') {
+      transfer.finish(phase === 'failed');
     }
-  } catch {
-    const activeParent = parent.matches('dialog:not([open])') ? document.body : parent;
-    showCatalogueError(activeParent, 'تعذّر تحميل الملف. حاول مرة أخرى.');
-  } finally {
-    window.clearTimeout(timeout);
-    loading.remove();
-    catalogueDownloadPending = false;
+  });
+}
+
+document.addEventListener('click', event => {
+  const link = event.target.closest('a.download[download]');
+  if (!link || link.origin !== location.origin || event.defaultPrevented ||
+      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+  const parent = link.closest('dialog[open]') || document.body;
+  const loading = showCatalogueLoading(parent, 'جارٍ تنزيل ملف PDF', true);
+  const url = new URL(link.href);
+  const id = crypto.randomUUID();
+  const transfer = {
+    finish(failed) {
+      clearTimeout(transfer.timer);
+      transfers.delete(id);
+      loading.remove();
+      if (failed) showCatalogueError(parent, 'تعذّر تحميل الملف. حاول مرة أخرى.');
+    }
+  };
+  if (worker?.controller) {
+    const original = link.href;
+    url.searchParams.set('transfer', id);
+    link.href = url.href;
+    setTimeout(() => { if (link.href === url.href) link.href = original; }, 0);
   }
+  transfers.set(id, transfer);
+  // Some browsers handle attachments entirely in their native download manager.
+  transfer.timer = setTimeout(() => transfer.finish(false), 1800);
 });
