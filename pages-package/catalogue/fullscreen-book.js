@@ -11,7 +11,9 @@ paper.preload='auto';
 let edition=editions.java, current=0, busy=false, touch, trigger;
 function openBook(key){
  edition=editions[key];
- byId('reader-download').href='downloads/'+edition.pdf;
+ const download=byId('reader-download');
+ download.href='downloads/'+edition.pdf;
+ download.textContent='تحميل PDF';
  current=0;
  render();
  reader.showModal();
