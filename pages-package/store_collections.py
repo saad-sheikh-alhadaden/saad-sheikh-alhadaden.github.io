@@ -55,8 +55,8 @@ SOCIAL_LINKS = (
 
 COLLECTION_CSS = """
 .collections.collection-groups { row-gap: 8px; }
-.collection-groups > :nth-child(5),
-.collection-groups > :nth-child(6) { margin-block-start: 6px; }
+.collection-groups > :nth-child(4n+5),
+.collection-groups > :nth-child(4n+6) { margin-block-start: 14px; }
 .category-list.collection-groups > a {
   display: grid;
   align-content: center;
