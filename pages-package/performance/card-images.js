@@ -13,7 +13,7 @@
 
   const carousel = panel.querySelector('.kitchen-marquee');
   const vanityResults = panel.querySelector('[data-vanity-results]');
-  const rootMargin = vanityResults ? '0px' : '340px 0px';
+  const rootMargin = vanityResults || panel.id === 'freestanding-pedestal-basins' ? '0px' : '340px 0px';
   const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
       if (!isIntersecting) continue;
