@@ -135,6 +135,19 @@ const invoiceDownload = document.getElementById("invoice-download");
 const invoiceWhatsApp = document.getElementById("invoice-whatsapp");
 let invoiceRequest;
 let invoiceObjectUrl;
+const invoiceShare = document.getElementById("invoice-share");
+let invoiceShareData;
+
+invoiceShare.addEventListener("click", async () => {
+  if (!invoiceShareData) return;
+  try {
+    await navigator.share(invoiceShareData);
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      invoiceStatus.textContent = "تعذّرت المشاركة. نزّل الفاتورة وأرفقها بواتساب.";
+    }
+  }
+});
 
 async function prepareInvoiceDelivery(message) {
   const snapshot = cartInvoiceData();
@@ -168,9 +181,10 @@ async function prepareInvoiceDelivery(message) {
     invoiceObjectUrl = URL.createObjectURL(file);
     invoiceDownload.href = invoiceObjectUrl;
     invoiceDownload.download = file.name;
-    invoiceWhatsApp.href = "https://wa.me/963944881127?text=" + encodeURIComponent(
-      `رقم الفاتورة: ${number}\n${message}\nملف الفاتورة: ${file.name}`
-    );
+    const orderText = `رقم الفاتورة: ${number}\n${message}\nملف الفاتورة: ${file.name}`;
+    invoiceShareData = {files:[file], text:orderText};
+    invoiceShare.hidden = !navigator.canShare?.({files:[file]});
+    invoiceWhatsApp.href = "https://wa.me/963944881127?text=" + encodeURIComponent(orderText);
     invoiceDelivery.hidden = false;
     invoiceStatus.textContent = "الفاتورة " + number + " جاهزة.";
   } catch {

@@ -45,9 +45,10 @@ PAYMENT_CONTROLS = """<fieldset class="cart-payment">
 
 INVOICE_DELIVERY = """<p id="invoice-delivery-status" role="status"></p>
 <div id="invoice-delivery" hidden>
+  <button type="button" id="invoice-share" class="action" hidden>مشاركة ملف الفاتورة</button>
   <a id="invoice-download" class="action" download>تنزيل الفاتورة PDF</a>
-  <a id="invoice-whatsapp" class="action" target="_blank" rel="noopener noreferrer">فتح الطلب على واتساب</a>
-  <p>نزّل الفاتورة، ثم افتح الطلب على واتساب وأرفق الملف بنفس المحادثة قبل الإرسال.</p>
+  <a id="invoice-whatsapp" class="action">فتح محادثة الطلب لإرفاق الملف</a>
+  <p>لمشاركة ملف الفاتورة، اختر واتساب ثم محادثة شركة سعد. أو نزّل الـPDF وأرفقه من الملفات داخل محادثة الطلب.</p>
 </div>"""
 
 PAYMENT_SCRIPT = """
