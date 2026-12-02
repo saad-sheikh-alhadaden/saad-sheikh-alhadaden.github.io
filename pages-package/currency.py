@@ -11,6 +11,23 @@ CART_CONTROLS = """<div id="cart-currency"><label>عرض الأسعار
 <a href="https://liraty.com/" target="_blank" rel="noreferrer" hidden>المصدر · ليرتي</a>
 <button type="button" hidden>إعادة المحاولة</button></div>"""
 
+
+GOVERNORATES = (
+    "دمشق", "ريف دمشق", "حلب", "إدلب", "حمص", "حماة", "اللاذقية", "طرطوس",
+    "درعا", "السويداء", "القنيطرة", "دير الزور", "الرقة", "الحسكة",
+)
+DELIVERY_CONTROLS = (
+    '<label class="field">المحافظة<select id="customer-governorate" autocomplete="address-level1" required>'
+    '<option value="" selected disabled>اختر المحافظة</option>'
+    + "".join(f'<option>{name}</option>' for name in GOVERNORATES)
+    + '</select></label>'
+    '<label class="field">العنوان التفصيلي<textarea id="customer-address" rows="3" '
+    'autocomplete="street-address" required></textarea></label>'
+    '<aside class="cart-delivery"><strong>التوصيل مجاني لجميع الطلبات</strong>'
+    '<span>يصلك طلبك خلال <bdi dir="ltr">24</bdi> ساعة داخل دمشق، '
+    'وخلال <bdi dir="ltr">7</bdi> أيام خارج دمشق، من تاريخ الطلب.</span></aside>'
+)
+
 PAYMENT_CONTROLS = """<fieldset class="cart-payment">
 <legend>طريقة الدفع</legend>
 <label><input type="radio" name="cart-payment" value="delivery" checked> الدفع عند الاستلام</label>
@@ -55,6 +72,10 @@ updatePaymentNote();
 """
 
 PAYMENT_STYLE = """
+.cart-delivery{margin:0 0 16px;padding:12px 14px;border-inline-start:2px solid #c8a576;background:#a47e481a}
+.cart-delivery strong{display:block;color:var(--gold,#dec090);font-weight:700}
+.cart-delivery span{display:block;font-size:.9em;line-height:1.55}
+#customer-governorate{width:100%;min-height:44px;font:inherit;color:#2e261e;background:#fff;border:1px solid #aa8f64;border-radius:8px;padding:7px 10px}
 .cart-payment{margin:0 0 16px;padding:12px;border:1px solid #aa8f6470;border-radius:12px}
 .cart-payment legend{padding-inline:6px;font-weight:700}
 .cart-payment label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
@@ -115,6 +136,15 @@ def install_currency(output):
     js = replace_once(js, checkout_hook, 'shamCashAmount.textContent = money(total);\n  ' + checkout_hook)
     js = replace_once(js, '"يرجى تأكيد الطلب والتوصيل."].join', """useShamCash() ? "طريقة الدفع: شام كاش" : "طريقة الدفع: الدفع عند الاستلام",
     useShamCash() ? "الإيصال مرفق برسالة واتساب أو يُرسل بعدها. الدفعة بانتظار التحقق." : "يرجى تأكيد الطلب والتوصيل."].join""")
+    js = replace_once(js, 'const address = document.querySelector("#customer-address").value.trim();',
+                      'const address = document.querySelector("#customer-address").value.trim();\n  '
+                      'const governorate = document.querySelector("#customer-governorate").value;')
+    js = replace_once(js, 'if (!name || !phone || !address)', 'if (!name || !phone || !governorate || !address)')
+    js = replace_once(js, 'يرجى تعبئة الاسم ورقم الهاتف والعنوان قبل إرسال الطلب.',
+                      'يرجى تعبئة الاسم ورقم الهاتف والمحافظة والعنوان التفصيلي قبل إرسال الطلب.')
+    js = replace_once(js, '`العنوان: ${address}`',
+                      '`المحافظة: ${governorate}`, `العنوان التفصيلي: ${address}`, '
+                      'governorate === "دمشق" ? "التوصيل مجاني خلال 24 ساعة." : "التوصيل مجاني خلال 7 أيام."')
     main = asset("storefront", "js", js)
     setting = current_setting(SOURCE / "settings")
     rate = asset("exchange-rate", "js", (SOURCE / "rate.js").read_text().replace(
@@ -127,6 +157,9 @@ def install_currency(output):
         html = page.read_text()
         if script not in html:
             continue
+        html = replace_once(html, '<label class="field">المحافظة والعنوان'
+                            '<textarea id="customer-address" rows="3" required></textarea></label>',
+                            DELIVERY_CONTROLS)
         html = replace_once(html, '<div id="cart-items">', CART_CONTROLS + '<div id="cart-items">')
         html = replace_once(html, '<button type="button" class="action" id="send-order"',
                             payment_controls + '<button type="button" class="action" id="send-order"')
