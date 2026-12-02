@@ -7,6 +7,7 @@ from pathlib import Path
 from shutil import copyfile
 from zipfile import ZipFile
 
+from branches_page import optimize_branches
 from catalog_search import install_catalog_search
 from catalogue_home import install_catalogue
 from category_pages import build_category_pages
@@ -74,5 +75,6 @@ for page in output.rglob("index.html"):
 finalize_storefront(output)
 install_catalog_search(output)
 install_catalogue(output, package)
+optimize_branches(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
