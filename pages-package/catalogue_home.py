@@ -45,6 +45,18 @@ def install_catalogue(output, package):
     #home .exhibition-logo.project-logo{background:#07548b}
     </style>
     """
+    snapshot = package / "store-visits.json"
+    if snapshot.is_file():
+        report = json.loads(snapshot.read_text(encoding="utf-8"))
+        sessions = report["sessions"]
+        if type(sessions) is not int or sessions < 0 or report["measurement_id"] != "G-D7697DTJDB":
+            raise ValueError("Invalid store Analytics session total")
+        counter = (
+            '<div class="store-visits" style="text-align:center;margin:24px auto;color:#e3c698">'
+            f'<bdi dir="ltr" style="font:24px Georgia,serif">{sessions:,}</bdi>'
+            '<small style="display:block;color:#e7dfd1">زيارات المتجر</small></div>'
+        )
+        entry = counter + entry
     html = html[:end] + entry + html[end:]
     for slug, title, year, logo in (
         ("syria-build", "Syria Build", "2025", "build"),
@@ -60,20 +72,6 @@ def install_catalogue(output, package):
         if marker not in html:
             raise ValueError(f"Missing exhibition link: {slug}")
         html = html.replace(marker, replacement, 1)
-    snapshot = package / "store-visits.json"
-    if snapshot.is_file():
-        report = json.loads(snapshot.read_text(encoding="utf-8"))
-        sessions = report["sessions"]
-        if type(sessions) is not int or sessions < 0 or report["measurement_id"] != "G-D7697DTJDB":
-            raise ValueError("Invalid store Analytics session total")
-        end_footer = html.index("</footer>", html.index('<footer class="store-guide-footer">'))
-        counter = (
-            '<div style="text-align:center;margin:24px auto;color:#e3c698">'
-            '<span aria-hidden="true" style="display:block;width:28px;margin:0 auto 8px;border-top:1px solid #aa805d"></span>'
-            f'<bdi dir="ltr" style="font:24px Georgia,serif">{sessions:,}</bdi>'
-            '<small style="display:block;color:#e7dfd1">زيارات المتجر</small></div>'
-        )
-        html = html[:end_footer] + counter + html[end_footer:]
     homepage.write_text(html.replace("</head>", style + "</head>", 1), encoding="utf-8")
     # Store category URLs can each contain a generated copy of the collection cards.
     for page in output.rglob("index.html"):
