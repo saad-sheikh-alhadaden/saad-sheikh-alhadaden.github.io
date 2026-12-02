@@ -89,10 +89,7 @@ async function makeInvoiceFile(data) {
     if (!jpeg) throw new Error("Invoice rendering failed");
     pages.push(new Uint8Array(await jpeg.arrayBuffer()));
   }
-  return {
-    pdf: new File([invoicePdf(pages, size.width * 2, size.height * 2)], data.number + ".pdf", {type:"application/pdf"}),
-    images: pages.map((jpeg, index) => new File([jpeg], data.number + (pages.length > 1 ? "-" + (index + 1) : "") + ".jpg", {type:"image/jpeg"})),
-  };
+  return new File([invoicePdf(pages, size.width * 2, size.height * 2)], data.number + ".pdf", {type:"application/pdf"});
 }
 
 function invoicePdf(pages, pixelWidth, pixelHeight) {
@@ -135,42 +132,8 @@ function invoicePdf(pages, pixelWidth, pixelHeight) {
 const invoiceDelivery = document.getElementById("invoice-delivery");
 const invoiceStatus = document.getElementById("invoice-delivery-status");
 const invoiceDownload = document.getElementById("invoice-download");
-const invoiceImageButton = document.getElementById("invoice-save-image");
-const invoiceImageDownloads = document.getElementById("invoice-image-downloads");
 let invoiceRequest;
-let invoiceObjectUrls = [];
-let invoiceImages = [];
-
-function invoiceFileUrl(file) {
-  const url = URL.createObjectURL(file);
-  invoiceObjectUrls.push(url);
-  return url;
-}
-
-function canShareInvoice(files) {
-  return typeof navigator.share === "function" && navigator.canShare?.({files});
-}
-
-invoiceImageButton.addEventListener("click", async () => {
-  try {
-    await navigator.share({files:invoiceImages});
-  } catch (error) {
-    if (error.name !== "AbortError") invoiceImageDownloads.hidden = false;
-  }
-});
-const invoiceShare = document.getElementById("invoice-share");
-let invoiceShareData;
-
-invoiceShare.addEventListener("click", async () => {
-  if (!invoiceShareData) return;
-  try {
-    await navigator.share(invoiceShareData);
-  } catch (error) {
-    if (error.name !== "AbortError") {
-      invoiceStatus.textContent = "تعذّرت المشاركة. نزّل الفاتورة وأرفقها بواتساب.";
-    }
-  }
-});
+let invoiceObjectUrl;
 
 async function prepareInvoiceDelivery() {
   const snapshot = cartInvoiceData();
@@ -195,29 +158,15 @@ async function prepareInvoiceDelivery() {
     }
     const number = "SAAD-" + String(serial).padStart(6, "0");
     const date = new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Damascus"}).format(new Date(issuedAt));
-    const {pdf:file, images} = await makeInvoiceFile({...snapshot, number, date, draft:false});
+    const file = await makeInvoiceFile({...snapshot, number, date, draft:false});
     if (JSON.stringify(cartInvoiceData()) !== version) {
       invoiceStatus.textContent = "تغيّر الطلب. اضغط لتجهيز الفاتورة المحدّثة.";
       return;
     }
-    invoiceObjectUrls.forEach(url => URL.revokeObjectURL(url));
-    invoiceObjectUrls = [];
-    invoiceDownload.href = invoiceFileUrl(file);
+    if (invoiceObjectUrl) URL.revokeObjectURL(invoiceObjectUrl);
+    invoiceObjectUrl = URL.createObjectURL(file);
+    invoiceDownload.href = invoiceObjectUrl;
     invoiceDownload.download = file.name;
-    invoiceShareData = {files:[file]};
-    invoiceShare.hidden = !canShareInvoice([file]);
-
-    invoiceImages = images;
-    invoiceImageButton.hidden = !canShareInvoice(images);
-    invoiceImageDownloads.hidden = !invoiceImageButton.hidden;
-    invoiceImageDownloads.replaceChildren(...images.map((image, index) => {
-      const link = document.createElement("a");
-      link.className = "action";
-      link.href = invoiceFileUrl(image);
-      link.download = image.name;
-      link.textContent = images.length === 1 ? "حفظ الفاتورة كصورة" : "تنزيل صورة الصفحة " + (index + 1);
-      return link;
-    }));
     invoiceDelivery.hidden = false;
     invoiceStatus.textContent = "الفاتورة " + number + " جاهزة.";
   } catch {
