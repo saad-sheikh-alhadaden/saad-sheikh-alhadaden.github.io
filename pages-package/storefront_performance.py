@@ -145,6 +145,7 @@ DEFERRED_GALLERIES = {
     "/kitchen-mixers/index.html": ("kitchen", 1),
     "/decorative-vessel-basins/index.html": ("decorative-vessel-basins", 2),
     "/bathroom-fittings/index.html": ("bathroom-fittings", 2),
+    "/wall-toilets/index.html": ("wall-toilets", 2),
 }
 CARD_IMAGE = re.compile(r'<img\b[^>]*>')
 IMAGE_SOURCE = re.compile(r'\bsrc="([^"]+)"')
