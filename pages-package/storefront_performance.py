@@ -148,6 +148,7 @@ DEFERRED_GALLERIES = {
     "/bathroom-fittings/index.html": ("bathroom-fittings", 2),
     "/wall-toilets/index.html": ("wall-toilets", 2),
     "/porcelain/index.html": ("porcelain", 4),
+    "/bathroom-accessories/index.html": ("bathroom-accessories", 4),
 }
 CARD_IMAGE = re.compile(r'<img\b[^>]*>')
 IMAGE_SOURCE = re.compile(r'\bsrc="([^"]+)"')
@@ -301,7 +302,7 @@ def finalize_storefront(output):
         page = isolate_card_text(audit.apply(page))
         if route in DEFERRED_GALLERIES:
             page = defer_gallery_images(page, *DEFERRED_GALLERIES[route])
-            if route == "/porcelain/index.html":
+            if route in ("/porcelain/index.html", "/bathroom-accessories/index.html"):
                 placeholder_css = (SOURCE / "card-images.css").read_text()
                 page = page.replace('</title>', f'</title><style>{placeholder_css}</style>\n'
                                     f'<script src="{card_images}" defer></script>\n', 1)
