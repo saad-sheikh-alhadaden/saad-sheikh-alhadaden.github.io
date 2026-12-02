@@ -39,7 +39,7 @@
   }
 
   function finish() {
-    if (introComplete && parsed && !document.querySelector(pending)) hide();
+    if (introComplete && parsed && !document.querySelector(pending + ':not([data-store-nonblocking])')) hide();
   }
 
   function completeOpening() {

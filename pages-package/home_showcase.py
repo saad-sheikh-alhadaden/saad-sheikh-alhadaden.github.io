@@ -248,6 +248,14 @@ def install_showcase(output, aura_cover):
         elif page.parent.name not in ("bathroom-fixtures-damascus", "kitchen-mixers-damascus"):
             continue
         html = STYLESHEET.sub(async_styles, html)
+        if page == output / "index.html":
+            html, count = re.subn(
+                r'(<link rel="stylesheet" href="/assets/storefront-gallery-strip-[^"]+\.css" media="print" data-store-style)(>)',
+                r'\1 data-store-nonblocking\2',
+                html,
+            )
+            if count != 1:
+                raise ValueError("Missing homepage gallery stylesheet")
         paint = opening_paint + first_paint if page == output / "index.html" else first_paint
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + paint, 1)
         if page == output / "index.html":
