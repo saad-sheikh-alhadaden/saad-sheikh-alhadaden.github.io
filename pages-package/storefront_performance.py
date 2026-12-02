@@ -6,6 +6,7 @@ import re
 
 from home_showcase import asset
 from image_policy import PageImages
+from kitchen_rows import HANDLES, apply_rows, kitchen_rows
 
 SOURCE = Path(__file__).with_name('performance')
 LIST_LINK = re.compile(r'<a href="([^"]*)" data-(search-product|saved)="([^"]+)" hidden>([^<]*)</a>')
@@ -119,6 +120,23 @@ def finalize_storefront(output):
     if not lists[0]:
         raise ValueError('Missing storefront catalog')
     main = catalog_script((output / main_path[1:]).read_text(), lists)
+    joyou_selection = """
+  if (id === "joyou-kitchen-mixer") {
+    const handles = JOYOU_HANDLES;
+    const label = screen.querySelector(".product-model-name");
+    const code = new URLSearchParams(location.search).get("model");
+    for (const [number, handle] of Object.entries(handles)) {
+      const button = choices.find(option => option.dataset.color === handle);
+      button.textContent = number + " · " + button.textContent;
+      button.addEventListener("click", () => { label.textContent = "JOYOU " + number; });
+    }
+    const selected = Object.hasOwn(handles, code) ? handles[code] : product.defaultColor;
+    choices.find(option => option.dataset.color === selected).click();
+  }
+""".replace("JOYOU_HANDLES", json.dumps(HANDLES))
+    marker = '  if (id === "cascata-oro-concealed-toilet" && requestedFinish === "chrome")'
+    main = once(main, marker, joyou_selection + marker)
+    rows = kitchen_rows(output)
     replacements = {main_path: asset(output, 'storefront-catalog.js', main.encode())}
     # These are bundled scripts. Write updated, fingerprinted assets before replacing their references.
     strip, = re.findall(r'<script[^>]*src="(/assets/storefront-gallery-strip-[^"]+\.js)"', home)
@@ -131,6 +149,8 @@ def finalize_storefront(output):
     source = once(source, "        copy.querySelector('img').loading = 'lazy';", """        const photo = copy.querySelector('img');
         photo.removeAttribute('fetchpriority');
         photo.loading = 'lazy';""")
+    source = once(source, "for (const card of rail.children)", "for (const card of rail.querySelectorAll('a[href]'))")
+    source = once(source, "copy.tabIndex = -1;", "copy.tabIndex = -1;\n        copy.querySelectorAll('a').forEach(link => link.tabIndex = -1);")
     replacements[strip] = asset(output, 'storefront-gallery-strip.js', source.encode())
     share, = re.findall(r'<script[^>]*src="(/assets/java-storefront-share-[^"]+\.js)"', home)
     source = (output / share[1:]).read_text()
@@ -155,6 +175,7 @@ def finalize_storefront(output):
             for original, updated in replacements.items():
                 page = once(page, f'src="{original}"', f'src="{updated}"')
             page = once(page, f'<script src="{replacements[main_path]}">', f'<script defer src="{priority}"></script><script src="{replacements[main_path]}">')
+        page = apply_rows(page, rows)
         page = SCHEMA.sub(mark_product, page)
         if '<meta http-equiv="refresh"' in page and '<h1' not in page:
             title = re.search(r'<title>([^<]+)</title>', page)[1]
