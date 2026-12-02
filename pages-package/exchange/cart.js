@@ -61,3 +61,42 @@ new MutationObserver(refreshVisibleCartRate).observe(document.getElementById("ca
 document.addEventListener("visibilitychange", refreshVisibleCartRate);
 window.addEventListener("pageshow", refreshVisibleCartRate);
 setInterval(refreshVisibleCartRate, 60000);
+
+function cartQuantityControls(item, index, product) {
+  const group = document.createElement("div");
+  group.className = "cart-quantity";
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", `كمية ${product.name}، ${itemColorLabel(product, item.color)}`);
+
+  const label = document.createElement("span");
+  label.textContent = "الكمية";
+  const value = document.createElement("bdi");
+  value.textContent = String(item.qty);
+
+  function step(delta, symbol, label) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.cartQuantityChange = String(delta);
+    button.textContent = symbol;
+    button.setAttribute("aria-label", label);
+    button.disabled = item.qty + delta < 1 || !Number.isSafeInteger(item.qty + delta);
+    button.addEventListener("click", () => {
+      const next = item.qty + delta;
+      if (next < 1 || !Number.isSafeInteger(next)) return;
+      const restoreFocus = document.activeElement === button;
+      item.qty = next;
+      persistCart();
+      renderCart();
+      if (restoreFocus) {
+        const updated = document.querySelectorAll("#cart-items .cart-line")[index];
+        const same = updated.querySelector(`[data-cart-quantity-change="${delta}"]`);
+        (same.disabled ? updated.querySelector(".cart-quantity button:not(:disabled)") : same)
+          ?.focus({preventScroll: true});
+      }
+    });
+    return button;
+  }
+
+  group.append(label, step(-1, "−", "إنقاص الكمية"), value, step(1, "+", "زيادة الكمية"));
+  return group;
+}

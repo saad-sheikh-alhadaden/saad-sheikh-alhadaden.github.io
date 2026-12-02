@@ -7,7 +7,7 @@ import re
 SOURCE = Path(__file__).parent / "exchange"
 CART_CONTROLS = """<div id="cart-currency"><label>عرض الأسعار
 <select aria-label="عملة عرض الأسعار"><option value="usd">الدولار الأميركي</option><option value="syp">الليرة السورية الجديدة</option></select></label>
-<small>المحاسبة بالدولار الأميركي.</small><small role="status" aria-live="polite"></small>
+<small>الليرة للعرض. ملخّص الطلب والمحاسبة بالدولار الأميركي.</small><small role="status" aria-live="polite"></small>
 <a href="https://liraty.com/" target="_blank" rel="noreferrer" hidden>المصدر · ليرتي</a>
 <button type="button" hidden>إعادة المحاولة</button></div>"""
 
@@ -41,6 +41,10 @@ def install_currency(output):
     js = (output / script.lstrip("/")).read_text()
     js = replace_once(js, "function renderCart() {", (SOURCE / "cart.js").read_text() + "\nfunction renderCart() {")
     js = replace_once(js, "priceValue.textContent = money(subtotal);", "priceValue.textContent = cartMoney(subtotal);")
+    js = replace_once(js, """const qtyValue = document.createElement("bdi");
+    qtyValue.textContent = String(item.qty);""", """const qtyControls = cartQuantityControls(item, index, product);""")
+    js = replace_once(js, 'qtyLine.append("الكمية: ", qtyValue);',
+                      'qtyLine.append(qtyControls);')
     js = replace_once(js, "details.append(colorLine, qtyLine, priceLine);", """const unitLine = document.createElement("div");
     const unitAmount = document.createElement("bdi");
     unitAmount.textContent = cartMoney(unitPrice(product, item.color));
