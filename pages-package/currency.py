@@ -15,7 +15,7 @@ PAYMENT_CONTROLS = """<fieldset class="cart-payment">
 <legend>طريقة الدفع</legend>
 <label><input type="radio" name="cart-payment" value="delivery" checked> الدفع عند الاستلام</label>
 <label><input type="radio" name="cart-payment" value="sham-cash" aria-describedby="cart-sham-cash-note"> شام كاش</label>
-<p id="cart-sham-cash-note" hidden>بعد إرسال الطلب، منأكدلك التوفّر والمبلغ النهائي ومنبعتلك تعليمات التحويل على واتساب. حوّل بس بعد التأكيد.</p>
+<p id="cart-sham-cash-note" hidden>بعد ما تبعت طلبك، منبعتلك تعليمات التحويل عبر شام كاش على واتساب.</p>
 </fieldset>"""
 
 PAYMENT_SCRIPT = """
@@ -82,7 +82,7 @@ def install_currency(output):
     order_hook = 'document.querySelector("#send-order").addEventListener'
     js = replace_once(js, order_hook, PAYMENT_SCRIPT + order_hook)
     js = replace_once(js, '"يرجى تأكيد الطلب والتوصيل."].join', """useShamCash() ? "طريقة الدفع: شام كاش" : "طريقة الدفع: الدفع عند الاستلام",
-    useShamCash() ? "يرجى تأكيد الطلب والمبلغ وإرسال تعليمات التحويل عبر شام كاش." : "يرجى تأكيد الطلب والتوصيل."].join""")
+    useShamCash() ? "يرجى إرسال تعليمات التحويل عبر شام كاش." : "يرجى تأكيد الطلب والتوصيل."].join""")
     main = asset("storefront", "js", js)
     setting = current_setting(SOURCE / "settings")
     rate = asset("exchange-rate", "js", (SOURCE / "rate.js").read_text().replace(
