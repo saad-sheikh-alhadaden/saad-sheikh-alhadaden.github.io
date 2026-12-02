@@ -15,15 +15,39 @@ PAYMENT_CONTROLS = """<fieldset class="cart-payment">
 <legend>طريقة الدفع</legend>
 <label><input type="radio" name="cart-payment" value="delivery" checked> الدفع عند الاستلام</label>
 <label><input type="radio" name="cart-payment" value="sham-cash" aria-describedby="cart-sham-cash-note"> شام كاش</label>
-<p id="cart-sham-cash-note" hidden>بعد ما تبعت طلبك، منبعتلك تعليمات التحويل عبر شام كاش على واتساب.</p>
+<div id="cart-sham-cash-note" hidden>
+<p>مبلغ التحويل بالدولار الأميركي <bdi dir="ltr" id="cart-sham-cash-amount"></bdi></p>
+<img src="__SHAM_CASH_QR__" alt="رمز استلام شام كاش باسم أحمد منذر شيخ الحدادين" width="720" height="1016" loading="lazy" decoding="async">
+<label for="cart-sham-cash-wallet">معرّف المحفظة</label>
+<input id="cart-sham-cash-wallet" dir="ltr" type="text" readonly value="abe52663a5adb9a7c048acf4923fe817">
+<button type="button" class="action" id="cart-copy-wallet">نسخ معرّف المحفظة</button>
+<small id="cart-wallet-status" role="status"></small>
+<p>امسح الرمز أو انسخ المعرّف وافتح تطبيق شام كاش للتحويل. بعد التحويل، افتح رسالة الطلب وأرفق الإيصال بواتساب قبل الإرسال.</p>
+</div>
 </fieldset>"""
 
 PAYMENT_SCRIPT = """
 const paymentControls = document.querySelector(".cart-payment");
 const useShamCash = () => paymentControls.querySelector('input[value="sham-cash"]').checked;
 const shamCashNote = document.querySelector("#cart-sham-cash-note");
+const shamCashAmount = document.querySelector("#cart-sham-cash-amount");
+const walletField = document.querySelector("#cart-sham-cash-wallet");
+const walletStatus = document.querySelector("#cart-wallet-status");
+const sendOrder = document.querySelector("#send-order");
+document.querySelector("#cart-copy-wallet").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(walletField.value);
+    walletStatus.textContent = "تم نسخ معرّف المحفظة.";
+  } catch {
+    walletField.focus();
+    walletField.select();
+    walletStatus.textContent = "المعرّف محدّد. استخدم خيار النسخ على هاتفك.";
+  }
+});
 function updatePaymentNote() {
   shamCashNote.hidden = !useShamCash();
+  sendOrder.textContent = useShamCash()
+    ? "إرسال الطلب والإيصال عبر واتساب" : "إرسال الطلب عبر واتساب";
 }
 paymentControls.addEventListener("change", updatePaymentNote);
 window.addEventListener("pageshow", updatePaymentNote);
@@ -36,6 +60,9 @@ PAYMENT_STYLE = """
 .cart-payment label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .cart-payment input{accent-color:#a47e48}
 .cart-payment p{margin:8px 0 0;font-size:.9em;line-height:1.55}
+#cart-sham-cash-note img{display:block;width:min(100%,220px);height:auto;margin:12px auto;border-radius:12px}
+#cart-sham-cash-wallet{box-sizing:border-box;width:100%;margin-bottom:8px;font-size:16px}
+#cart-wallet-status{display:block;margin-top:6px}
 """
 
 
@@ -63,10 +90,15 @@ def install_currency(output):
             raise ValueError(f"Unexpected cart template near {old}")
         return s.replace(old, new, 1)
 
+    qr = (SOURCE / "sham-cash-receive.jpeg").read_bytes()
+    qr_name = f"sham-cash-receive-{sha256(qr).hexdigest()[:12]}.jpeg"
+    (output / "assets" / qr_name).write_bytes(qr)
+    payment_controls = PAYMENT_CONTROLS.replace("__SHAM_CASH_QR__", "/assets/" + qr_name)
+
     template = (output / "index.html").read_text()
     script = re.search(r'<script src="(/assets/storefront-[a-f0-9]+\.js)">', template)[1]
     js = (output / script.lstrip("/")).read_text()
-    js = replace_once(js, "function renderCart() {", (SOURCE / "cart.js").read_text() + "\nfunction renderCart() {")
+    js = replace_once(js, "function renderCart() {", (SOURCE / "cart.js").read_text() + PAYMENT_SCRIPT + "\nfunction renderCart() {")
     js = replace_once(js, "priceValue.textContent = money(subtotal);", "priceValue.textContent = cartMoney(subtotal);")
     js = replace_once(js, """const qtyValue = document.createElement("bdi");
     qtyValue.textContent = String(item.qty);""", """const qtyControls = cartQuantityControls(item, index, product);""")
@@ -79,10 +111,10 @@ def install_currency(output):
     details.append(colorLine, qtyLine, unitLine, priceLine);""")
     js = replace_once(js, 'cart.length ? `الإجمالي: ${money(total)}` : ""',
                       'cart.length ? `الإجمالي: ${cartMoney(total)}` : ""')
-    order_hook = 'document.querySelector("#send-order").addEventListener'
-    js = replace_once(js, order_hook, PAYMENT_SCRIPT + order_hook)
+    checkout_hook = 'document.querySelector("#checkout").hidden = !cart.length;'
+    js = replace_once(js, checkout_hook, 'shamCashAmount.textContent = money(total);\n  ' + checkout_hook)
     js = replace_once(js, '"يرجى تأكيد الطلب والتوصيل."].join', """useShamCash() ? "طريقة الدفع: شام كاش" : "طريقة الدفع: الدفع عند الاستلام",
-    useShamCash() ? "يرجى إرسال تعليمات التحويل عبر شام كاش." : "يرجى تأكيد الطلب والتوصيل."].join""")
+    useShamCash() ? "الإيصال مرفق برسالة واتساب أو يُرسل بعدها. الدفعة بانتظار التحقق." : "يرجى تأكيد الطلب والتوصيل."].join""")
     main = asset("storefront", "js", js)
     setting = current_setting(SOURCE / "settings")
     rate = asset("exchange-rate", "js", (SOURCE / "rate.js").read_text().replace(
@@ -97,7 +129,7 @@ def install_currency(output):
             continue
         html = replace_once(html, '<div id="cart-items">', CART_CONTROLS + '<div id="cart-items">')
         html = replace_once(html, '<button type="button" class="action" id="send-order"',
-                            PAYMENT_CONTROLS + '<button type="button" class="action" id="send-order"')
+                            payment_controls + '<button type="button" class="action" id="send-order"')
         html = replace_once(html, f'<script src="{script}">', f'<script src="{rate}"></script><script src="{main}">')
         html = replace_once(html, style_anchor, style_anchor + f'<link rel="stylesheet" href="{css}">')
         page.write_text(html)
