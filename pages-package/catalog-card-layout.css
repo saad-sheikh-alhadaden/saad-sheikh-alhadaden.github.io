@@ -114,3 +114,37 @@
   min-width: 0;
   align-self: stretch;
 }
+
+@media (max-width: 699px) {
+  /* Older collections set their divider on the price or above the copy. */
+  .mixer-product > :is(.mixer-product-copy, .java-finish-copy),
+  .concealed-accessory-card > .concealed-accessory-copy {
+    border-block-start: 0 !important;
+    border-block-end: 1px solid #9d7d4c40 !important;
+    padding-block-end: .65rem;
+  }
+
+  .mixer-product > :is(.mixer-product-copy, .java-finish-copy) > span:last-child,
+  .concealed-accessory-copy > .concealed-accessory-prices {
+    border-block-start: 0 !important;
+    padding-block-start: .2rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .concealed-accessory-card {
+    align-items: stretch;
+  }
+
+  .concealed-accessory-card > img {
+    align-self: center;
+  }
+
+  .concealed-accessory-card > .concealed-accessory-copy {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .concealed-accessory-copy > .concealed-accessory-prices {
+    margin-block-start: auto;
+  }
+}
