@@ -42,7 +42,8 @@ def isolate_field(match):
 
 @lru_cache(maxsize=4096)
 def isolate_card(markup):
-    return FIELD.sub(isolate_field, markup)
+    markup = FIELD.sub(isolate_field, markup)
+    return re.sub(r'(</(?:strong|small)>)(?=<(?:small|span)\b)', r'\1 ', markup)
 
 
 def isolate_card_text(page):

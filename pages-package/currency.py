@@ -1,4 +1,5 @@
 """Add cart currency display and publish the store owner's confirmed rate setting."""
+from datetime import datetime
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -111,7 +112,14 @@ def current_setting(directory):
     value = latest.read_text().strip()
     revision = int(latest.stem)
     if value == "auto":
-        return {"mode": "auto", "revision": revision}
+        snapshot = json.loads((SOURCE / "daily-rate.json").read_text())
+        rate = snapshot["rate"]
+        published = datetime.fromisoformat(snapshot["publishedAt"])
+        updated = datetime.fromisoformat(snapshot["sourceUpdatedAt"])
+        if type(rate) not in (int, float) or not 0 < rate <= 1000000 or updated > published:
+            raise ValueError("Invalid daily exchange snapshot")
+        return {"mode": "auto", "revision": revision, "rate": rate,
+                "updated": int(published.timestamp() * 1000)}
     if not re.fullmatch(r"[0-9]{1,7}(\.[0-9]{1,4})?", value) or not 0 < float(value) <= 1000000:
         raise ValueError(f"Invalid new Syrian pound rate in {latest.name}")
     return {"mode": "manual", "rate": float(value), "revision": revision}

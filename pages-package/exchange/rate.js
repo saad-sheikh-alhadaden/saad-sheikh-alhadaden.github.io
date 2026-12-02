@@ -20,53 +20,37 @@ const saadExchange = (() => {
     return Number.isFinite(n) && n > 0 && n <= 1000000;
   }
   const publishedSetting = __STORE_EXCHANGE_SETTING__;
-  const cacheKey = "saad-liraty-damascus-new-usd-sell-v1";
+  let lastSetting = publishedSetting;
 
-  function cached(setting = publishedSetting) {
-    if (setting.mode === "manual") return setting;
-    try {
-      const q = JSON.parse(localStorage.getItem(cacheKey));
-      const now = Date.now();
-      if (q?.mode === "auto" && q.revision === setting.revision && validRate(q.rate) &&
-          Number.isFinite(q.updated) && Number.isFinite(q.checked) && q.updated > 0 &&
-          q.updated <= q.checked + 300000 && q.checked <= now + 300000) return q;
-    } catch {}
-    return null;
-  }
-
-  function remember(q) {
-    try {
-      const existing = JSON.parse(localStorage.getItem(cacheKey));
-      if (existing?.revision > q.revision || (existing?.revision === q.revision &&
-          cached(q)?.checked > q.checked)) return;
-    } catch {}
-    try { localStorage.setItem(cacheKey, JSON.stringify(q)); } catch {}
+  function cached(setting = lastSetting) {
+    return validRate(setting.rate) ? setting : null;
   }
 
   async function settings() {
-    const s = await json("/exchange/settings.json");
-    if (!Number.isSafeInteger(s.revision) || s.revision < 0 ||
-        !(s.mode === "auto" || (s.mode === "manual" && validRate(s.rate)))) throw new Error("Invalid settings");
+    try {
+      const s = await json("/exchange/settings.json");
+      if (!Number.isSafeInteger(s.revision) || s.revision < 0 || !validRate(s.rate) ||
+          !(s.mode === "manual" || (s.mode === "auto" && Number.isFinite(s.updated) && s.updated > 0))) {
+        throw new Error("Invalid settings");
+      }
+      if (s.revision > lastSetting.revision ||
+          (s.revision === lastSetting.revision && (s.updated ?? 0) >= (lastSetting.updated ?? 0))) {
+        lastSetting = s;
+      }
+    } catch {
+      if (!cached()) throw new Error("Rate unavailable");
+    }
+    return lastSetting;
+  }
+
+  async function quote(s) {
     return s;
   }
-  async function quote(s) {
-    if (s.mode === "manual") return s;
-    const feed = await json("https://liraty.com/api/v1/latest?city=damascus");
-    const rate = feed.usd_by_city?.find(c => c.city === "damascus")?.sell;
-    const updated = Date.parse(feed.updated_at);
-    const checked = Date.parse(feed.checked_at || feed.updated_at);
-    const now = Date.now();
-    if (feed.unit !== "new" || feed.demo === true || feed.city !== "damascus" || !validRate(rate) ||
-        !Number.isFinite(updated) || !Number.isFinite(checked) || updated > checked + 300000 ||
-        checked > now + 300000 || now - checked > 86400000) throw new Error("Unverified rate");
-    const q = { mode: "auto", rate, updated, checked, revision: s.revision };
-    remember(q);
-    return q;
-  }
+
   function describe(q) {
     const prefix = "1 دولار = " + amount.format(q.rate) + " ليرة سورية جديدة";
     return q.mode === "manual" ? prefix + " · سعر المتجر" :
-      prefix + " · مبيع دمشق · آخر تحديث " + damascusTime.format(q.updated) + " بتوقيت دمشق";
+      prefix + " · مبيع دمشق · السعر المعتمد منذ " + damascusTime.format(q.updated) + " بتوقيت دمشق";
   }
   function local(usd, rate) {
     return new Intl.NumberFormat("ar-SY-u-nu-latn", { maximumFractionDigits: 2 }).format(usd * rate) + " ل.س جديدة";
