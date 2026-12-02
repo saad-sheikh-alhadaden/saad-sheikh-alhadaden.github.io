@@ -14,9 +14,20 @@ STYLE = """<style>
 #kitchen .kitchen-trio{direction:rtl;grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1vw,12px);align-content:center;flex:0 0 min(100%,800px);min-width:0}
 #kitchen .kitchen-trio .mixer-product{display:flex;flex-direction:column;margin:0;min-width:0;height:auto}
 #kitchen .kitchen-trio .mixer-product img{width:100%;height:auto;max-height:none;aspect-ratio:4/5;object-fit:contain}
-#kitchen .kitchen-trio .mixer-product-copy{padding:7px 3px;text-align:center;min-width:0}
+#kitchen .cabinet-gallery a.mixer-product .mixer-product-copy{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  gap:.28rem;flex:1;padding:.55rem .18rem .62rem;border-bottom:1px solid #9d7d4c40
+}
+#kitchen .cabinet-gallery a.mixer-product .mixer-product-copy > small{
+  display:block;min-block-size:0;text-align:center;line-height:1.35;overflow-wrap:normal
+}
+#kitchen .cabinet-gallery a.mixer-product .mixer-product-copy > span:last-child{
+  display:block;border:0;padding:0;margin-block-start:auto;text-align:center;color:#e3c698
+}
 #kitchen .kitchen-trio .mixer-product-copy strong{font-size:clamp(12px,2.9vw,18px)}
-#kitchen .kitchen-trio .mixer-product-copy small{font-size:clamp(11px,2.6vw,15px)}
+#kitchen .kitchen-trio .mixer-product-copy small{font-size:clamp(11px,2.6vw,15px);white-space:nowrap}
+#kitchen .kitchen-trio .mixer-product-copy > span:last-child{font-size:clamp(11px,2.8vw,16px)}
+#kitchen.kitchen-grid .cabinet-gallery{grid-auto-rows:auto;align-items:start}
 </style>"""
 
 
@@ -45,20 +56,32 @@ def kitchen_rows(output):
             continue
         mounting = "شك" if model == "kitchen" else "جداري"
         cube = "java-mix-cube-" + model + "-mixer"
-        group = [re.sub(r'(<small><bdi[^>]*>).*?(</bdi></small>)', r'\g<1>CUBE\2', cards[cube])]
-        for edition, name in (("aura", "أورا"), ("nova", "نوفا")):
-            path = product_path(edition, original, model)
-            page = (output / path.strip("/") / "index.html").read_text()
-            schemas = re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', page, re.S)
-            variants = next(obj["hasVariant"] for obj in map(json.loads, schemas) if "hasVariant" in obj)
-            chrome = next(item for item in variants if item["url"].endswith("?color=chrome"))
-            group.append(card(path + "?color=chrome", urlsplit(chrome["image"]).path,
-                              f"خلاط مجلى جافا {name} {mounting}", edition.upper(), f'${chrome["offers"]["price"]}'))
+        group = []
+        for edition, name, finish in (
+            ("cube", "كيوب", "brushed-gold"),
+            ("aura", "أورا", "black-rose-gold"),
+            ("nova", "نوفا", "polished-black-nickel"),
+        ):
+            path = "/" + cube + "/" if edition == "cube" else product_path(edition, original, model)
+            if edition == "cube":
+                photo = f"/assets/{cube}-brushed-gold-01.webp"
+                price = 90
+            else:
+                page = (output / path.strip("/") / "index.html").read_text()
+                schemas = re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', page, re.S)
+                variants = next(obj["hasVariant"] for obj in map(json.loads, schemas) if "hasVariant" in obj)
+                variant = next(item for item in variants if item["url"].endswith("?color=" + finish))
+                photo = urlsplit(variant["image"]).path
+                price = variant["offers"]["price"]
+            group.append(card(path + "?color=" + finish + "&amp;from=kitchen", photo,
+                              f"خلاط مجلى جافا {name} {mounting}", edition.upper(), f'${price}'))
         rows[cube] = row(group)
     return rows
 
 
-def apply_rows(page, rows):
+def apply_rows(page, rows, return_script):
+    if re.search(r'data-java-model="java-(?:aura|nova)-|data-screen="java-mix-cube-', page):
+        page = page.replace("</title>", f'</title><script defer src="{return_script}"></script>', 1)
     start = page.find('id="kitchen"')
     if start == -1:
         return page
@@ -67,3 +90,33 @@ def apply_rows(page, rows):
     if 'class="kitchen-trio"' not in section:
         return page
     return (page[:start] + section + page[end:]).replace("</title>", "</title>" + STYLE, 1)
+
+RETURN_SCRIPT = """(() => {
+  const params = new URLSearchParams(location.search);
+  if (params.get('from') !== 'kitchen') return;
+  const back = document.getElementById('back');
+  if (!back) return;
+  const source = document.referrer && new URL(document.referrer);
+  const target = new URL('/kitchen-mixers/', location.origin);
+  target.searchParams.set('view', 'all');
+
+  function configureReturn() {
+    back.href = target.href;
+    back.textContent = 'للموديلات';
+    back.setAttribute('aria-label', 'الرجوع لخلاطات المجلى');
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    if (params.get('color') === 'brushed-gold') {
+      document.querySelector('section:not([hidden]) [data-color="Brushed Gold"]')?.click();
+    }
+  });
+  window.addEventListener('pageshow', configureReturn);
+  back.addEventListener('click', event => {
+    if (source && source.origin === location.origin &&
+        (source.pathname === '/kitchen-mixers/' || source.pathname === '/')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      history.back();
+    }
+  }, true);
+})();"""

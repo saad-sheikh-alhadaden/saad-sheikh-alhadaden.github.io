@@ -6,7 +6,7 @@ import re
 
 from home_showcase import asset
 from image_policy import PageImages
-from kitchen_rows import HANDLES, apply_rows, kitchen_rows
+from kitchen_rows import HANDLES, RETURN_SCRIPT, apply_rows, kitchen_rows
 
 SOURCE = Path(__file__).with_name('performance')
 LIST_LINK = re.compile(r'<a href="([^"]*)" data-(search-product|saved)="([^"]+)" hidden>([^<]*)</a>')
@@ -137,6 +137,7 @@ def finalize_storefront(output):
     marker = '  if (id === "cascata-oro-concealed-toilet" && requestedFinish === "chrome")'
     main = once(main, marker, joyou_selection + marker)
     rows = kitchen_rows(output)
+    return_script = asset(output, "kitchen-return.js", RETURN_SCRIPT.encode())
     replacements = {main_path: asset(output, 'storefront-catalog.js', main.encode())}
     # These are bundled scripts. Write updated, fingerprinted assets before replacing their references.
     strip, = re.findall(r'<script[^>]*src="(/assets/storefront-gallery-strip-[^"]+\.js)"', home)
@@ -175,7 +176,7 @@ def finalize_storefront(output):
             for original, updated in replacements.items():
                 page = once(page, f'src="{original}"', f'src="{updated}"')
             page = once(page, f'<script src="{replacements[main_path]}">', f'<script defer src="{priority}"></script><script src="{replacements[main_path]}">')
-        page = apply_rows(page, rows)
+        page = apply_rows(page, rows, return_script)
         page = SCHEMA.sub(mark_product, page)
         if '<meta http-equiv="refresh"' in page and '<h1' not in page:
             title = re.search(r'<title>([^<]+)</title>', page)[1]
