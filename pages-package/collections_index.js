@@ -1,4 +1,5 @@
 (() => {
+  const returnKey = 'saad-collections-return';
   const count = document.getElementById('cart-count');
 
   function updateCartCount() {
@@ -13,13 +14,23 @@
 
   document.getElementById('collections').addEventListener('click', event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (!event.target.closest('a[href]')) return;
-    history.replaceState({...history.state, collectionIndexScroll: scrollY}, '');
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    const top = scrollY;
+    history.replaceState({...history.state, collectionIndexScroll: top}, '');
+    try {
+      sessionStorage.setItem(returnKey, JSON.stringify({path: link.pathname + link.hash, top}));
+    } catch {}
   });
 
   window.addEventListener('pageshow', () => {
     updateCartCount();
-    const top = history.state?.collectionIndexScroll;
+    let top = history.state?.collectionIndexScroll;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(returnKey));
+      if (saved?.returning && !Number.isFinite(top)) top = saved.top;
+      sessionStorage.removeItem(returnKey);
+    } catch {}
     if (Number.isFinite(top)) requestAnimationFrame(() => scrollTo({top, behavior: 'instant'}));
   });
   window.addEventListener('storage', updateCartCount);
