@@ -45,24 +45,22 @@ def meta(page, title, description):
                   m[1] + escape(values[m[2]]) + m[4] if m[2] in values else m[0], page)
 
 
-def align_product_image(page, panel, data):
+def align_product_image(page, panel, data, output):
     hero = re.search(r'<div class="product-image(?: [^"]*)?"[^>]*>.*?(<img\b[^>]*>)', panel, re.S)
     images = data.get('image')
     if not hero or not images:
         return page
     attributes = {key: unescape(value) for key, value in re.findall(r'([\w-]+)="([^"]*)"', hero[1])}
     src = attributes.get('src', '')
-    if not src.startswith('/assets/'):
+    if not src.startswith('/assets/') or not (output / src.lstrip('/')).is_file():
         return page
     cover = ORIGIN + src
     # Match the default product photo while retaining already published alternate finishes.
     if isinstance(images, list):
-        if cover not in images:
-            return page
         if images[0] != cover:
             data['image'] = [cover, *(image for image in images if image != cover)]
     elif cover != images:
-        return page
+        data['image'] = [cover, images]
 
     preview = re.search(r'<meta property="og:image" content="([^"]*)">', page)
     if not preview or unescape(preview[1]) == cover:
@@ -260,8 +258,8 @@ def install_catalog_search(output):
         # Keep carefully curated titles on sections that already have local shopping copy.
         if key not in members or key in COLLECTIONS:
             page = meta(page, title + ' | ' + BRAND, desc)
-        if key == 'cobra-plus-2027':
-            page = align_product_image(page, panel, data)
+        if key not in members and data['@type'] == 'Product':
+            page = align_product_image(page, panel, data, output)
         page = SCHEMA.sub(lambda m: m[1] + schema_json(data) + '</script>'
                           if json.loads(m[2]).get('@type') == data['@type'] else m[0], page)
         path.write_text(page)
