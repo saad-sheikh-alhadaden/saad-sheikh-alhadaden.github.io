@@ -44,12 +44,11 @@ async function updateCartCurrency() {
 
 currencySelect.addEventListener("change", () => {
   try { sessionStorage.setItem("saad-cart-currency", currencySelect.value); } catch {}
-  try { localStorage.setItem("saad-cart-currency", currencySelect.value); } catch {}
   updateCartCurrency();
 });
 retryRate.addEventListener("click", updateCartCurrency);
 try {
-  if ((localStorage.getItem("saad-cart-currency") || sessionStorage.getItem("saad-cart-currency")) === "syp") currencySelect.value = "syp";
+  currencySelect.value = sessionStorage.getItem("saad-cart-currency") === "syp" ? "syp" : "usd";
 } catch {}
 function refreshVisibleCartRate() {
   if (currencySelect.value === "syp" && !document.hidden && !document.getElementById("cart").hidden &&

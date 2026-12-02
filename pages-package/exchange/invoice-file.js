@@ -89,7 +89,10 @@ async function makeInvoiceFile(data) {
     if (!jpeg) throw new Error("Invoice rendering failed");
     pages.push(new Uint8Array(await jpeg.arrayBuffer()));
   }
-  return new File([invoicePdf(pages, size.width * 2, size.height * 2)], data.number + ".pdf", {type:"application/pdf"});
+  return {
+    pdf: new File([invoicePdf(pages, size.width * 2, size.height * 2)], data.number + ".pdf", {type:"application/pdf"}),
+    images: pages.map((jpeg, index) => new File([jpeg], data.number + (pages.length > 1 ? "-" + (index + 1) : "") + ".jpg", {type:"image/jpeg"})),
+  };
 }
 
 function invoicePdf(pages, pixelWidth, pixelHeight) {
@@ -132,9 +135,29 @@ function invoicePdf(pages, pixelWidth, pixelHeight) {
 const invoiceDelivery = document.getElementById("invoice-delivery");
 const invoiceStatus = document.getElementById("invoice-delivery-status");
 const invoiceDownload = document.getElementById("invoice-download");
-const invoiceWhatsApp = document.getElementById("invoice-whatsapp");
+const invoiceImageButton = document.getElementById("invoice-save-image");
+const invoiceImageDownloads = document.getElementById("invoice-image-downloads");
 let invoiceRequest;
-let invoiceObjectUrl;
+let invoiceObjectUrls = [];
+let invoiceImages = [];
+
+function invoiceFileUrl(file) {
+  const url = URL.createObjectURL(file);
+  invoiceObjectUrls.push(url);
+  return url;
+}
+
+function canShareInvoice(files) {
+  return typeof navigator.share === "function" && navigator.canShare?.({files});
+}
+
+invoiceImageButton.addEventListener("click", async () => {
+  try {
+    await navigator.share({files:invoiceImages});
+  } catch (error) {
+    if (error.name !== "AbortError") invoiceImageDownloads.hidden = false;
+  }
+});
 const invoiceShare = document.getElementById("invoice-share");
 let invoiceShareData;
 
@@ -149,7 +172,7 @@ invoiceShare.addEventListener("click", async () => {
   }
 });
 
-async function prepareInvoiceDelivery(message) {
+async function prepareInvoiceDelivery() {
   const snapshot = cartInvoiceData();
   const version = JSON.stringify(snapshot);
   if (!invoiceRequest || invoiceRequest.version !== version) {
@@ -172,19 +195,29 @@ async function prepareInvoiceDelivery(message) {
     }
     const number = "SAAD-" + String(serial).padStart(6, "0");
     const date = new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Damascus"}).format(new Date(issuedAt));
-    const file = await makeInvoiceFile({...snapshot, number, date, draft:false});
+    const {pdf:file, images} = await makeInvoiceFile({...snapshot, number, date, draft:false});
     if (JSON.stringify(cartInvoiceData()) !== version) {
       invoiceStatus.textContent = "تغيّر الطلب. اضغط لتجهيز الفاتورة المحدّثة.";
       return;
     }
-    if (invoiceObjectUrl) URL.revokeObjectURL(invoiceObjectUrl);
-    invoiceObjectUrl = URL.createObjectURL(file);
-    invoiceDownload.href = invoiceObjectUrl;
+    invoiceObjectUrls.forEach(url => URL.revokeObjectURL(url));
+    invoiceObjectUrls = [];
+    invoiceDownload.href = invoiceFileUrl(file);
     invoiceDownload.download = file.name;
-    const orderText = `رقم الفاتورة: ${number}\n${message}\nملف الفاتورة: ${file.name}`;
-    invoiceShareData = {files:[file], text:orderText};
-    invoiceShare.hidden = !navigator.canShare?.({files:[file]});
-    invoiceWhatsApp.href = "https://wa.me/963944881127?text=" + encodeURIComponent(orderText);
+    invoiceShareData = {files:[file]};
+    invoiceShare.hidden = !canShareInvoice([file]);
+
+    invoiceImages = images;
+    invoiceImageButton.hidden = !canShareInvoice(images);
+    invoiceImageDownloads.hidden = !invoiceImageButton.hidden;
+    invoiceImageDownloads.replaceChildren(...images.map((image, index) => {
+      const link = document.createElement("a");
+      link.className = "action";
+      link.href = invoiceFileUrl(image);
+      link.download = image.name;
+      link.textContent = images.length === 1 ? "حفظ الفاتورة كصورة" : "تنزيل صورة الصفحة " + (index + 1);
+      return link;
+    }));
     invoiceDelivery.hidden = false;
     invoiceStatus.textContent = "الفاتورة " + number + " جاهزة.";
   } catch {

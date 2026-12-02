@@ -55,11 +55,11 @@ function renderOrderInvoice(invoice) {
   </style><main>
   <header><img src="/assets/saad-copper-mark-7fe00566ff1e.webp" alt="" width="48" height="43">
   <strong>شركة سعد شيخ الحدادين</strong><div class="since">منذ <bdi dir="ltr">1910</bdi></div></header>
-  <div class="intro"><h1>فاتورة</h1><div class="meta">رقم الفاتورة<strong><bdi dir="ltr">${escapeText(invoice.number)}</bdi></strong><bdi dir="ltr">${escapeText(invoice.date)}</bdi></div></div>
-  <section class="customer"><h2>بيانات الزبون والتوصيل</h2><dl>
+  <div class="intro"><h1>${invoice.draft ? "معاينة الفاتورة" : "فاتورة"}</h1><div class="meta">${invoice.draft ? "" : `رقم الفاتورة<strong><bdi dir="ltr">${escapeText(invoice.number)}</bdi></strong>`}<bdi dir="ltr">${escapeText(invoice.date)}</bdi></div></div>
+  ${invoice.draft ? "" : `<section class="customer"><h2>بيانات الزبون والتوصيل</h2><dl>
   ${field("اسم الزبون", invoice.name)}${field("رقم الموبايل", invoice.phone, "ltr")}
   ${field("المحافظة", invoice.governorate || "—")}${field("العنوان التفصيلي", invoice.address)}
-  </dl></section>
+  </dl></section>`}
   <table><thead><tr><th>المنتج والتشطيب</th><th>الكمية</th><th>سعر القطعة</th><th>المجموع</th></tr></thead><tbody>${lines}</tbody></table>
   <div class="summary"><div>الإجمالي بالدولار الأميركي<bdi dir="ltr">${escapeText(invoice.total)}</bdi></div><div class="delivery">
   <strong>التوصيل مجاني</strong>${!invoice.governorate ? "خلال 24 ساعة داخل دمشق و7 أيام خارجها" : invoice.governorate === "دمشق" ? "خلال 24 ساعة داخل دمشق" : "خلال 7 أيام خارج دمشق"}</div></div>
@@ -123,7 +123,8 @@ function previewCartInvoice(event) {
       background:#302923;color:#fff;font:700 14px system-ui;cursor:pointer}
     .invoice-close span{font-size:23px;line-height:1}
     .invoice-close:focus-visible{outline:2px solid #79553e;outline-offset:3px}
-    @media print{.invoice-toolbar{display:none}}`;
+    main img{-webkit-touch-callout:none}
+    @media print{:host{display:none}}`;
   const toolbar = document.createElement("div");
   toolbar.className = "invoice-toolbar";
   const close = document.createElement("button");
@@ -133,6 +134,12 @@ function previewCartInvoice(event) {
   close.addEventListener("click", () => dialog.close());
   toolbar.append(close);
   content.append(style, toolbar, preview.querySelector("main"));
+  content.addEventListener("contextmenu", event => {
+    if (event.target instanceof HTMLImageElement) event.preventDefault();
+  });
+  content.addEventListener("dragstart", event => {
+    if (event.target instanceof HTMLImageElement) event.preventDefault();
+  });
   dialog.append(host);
   document.body.append(dialog);
   dialog.addEventListener("close", () => {
