@@ -164,6 +164,9 @@ def finalize_storefront(output):
 """.replace("JOYOU_HANDLES", json.dumps(HANDLES))
     marker = '  if (id === "cascata-oro-concealed-toilet" && requestedFinish === "chrome")'
     main = once(main, marker, joyou_selection + marker)
+    main = once(main, 'if (link.hash === "#" + activeTab)', """if (link.hash === "#" + activeTab ||
+        (link.pathname === "/collections/" && activeTab === "collections"))""")
+    main = once(main, 'back.href = (["java-mix",', 'back.href = parent === "collections" ? "/collections/" : (["java-mix",')
     main = kitchen_finish_script(main)
     rows = kitchen_rows(output, main)
     return_script = asset(output, "kitchen-return.js", RETURN_SCRIPT.encode())
