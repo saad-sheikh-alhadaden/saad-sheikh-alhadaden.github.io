@@ -6,6 +6,7 @@ import re
 
 from home_showcase import asset
 from image_policy import PageImages
+from card_text_direction import isolate_card_text
 from kitchen_rows import HANDLES, RETURN_SCRIPT, apply_rows, kitchen_rows
 
 SOURCE = Path(__file__).with_name('performance')
@@ -296,7 +297,7 @@ def finalize_storefront(output):
         audit = PageImages(page, route, images, logo)
         if audit.h1_count != 1:
             raise ValueError(f'Expected one H1 on {route}, got {audit.h1_count}')
-        page = audit.apply(page)
+        page = isolate_card_text(audit.apply(page))
         if route in DEFERRED_GALLERIES:
             page = defer_gallery_images(page, *DEFERRED_GALLERIES[route])
             page = page.replace('</head>', f'<link rel="stylesheet" href="{card_styles}">\n</head>', 1)

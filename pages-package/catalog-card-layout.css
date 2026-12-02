@@ -159,3 +159,7 @@
     margin-block-start: auto;
   }
 }
+
+.product-measure {
+  white-space: nowrap;
+}
