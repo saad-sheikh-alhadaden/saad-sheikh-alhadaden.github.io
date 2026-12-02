@@ -1,0 +1,3 @@
+[data-deferred-card-images] img[data-deferred-card-src]:not([src]) {
+  color: transparent;
+}

@@ -141,6 +141,36 @@ if (showJavaSetGallery)''')
   const active = !belongsToAnotherMixer && screens.some((screen) => screen.id === hash)''')
 
 
+DEFERRED_GALLERIES = {
+    "/kitchen-mixers/index.html": ("kitchen", 1),
+    "/decorative-vessel-basins/index.html": ("decorative-vessel-basins", 2),
+}
+CARD_IMAGE = re.compile(r'<img\b[^>]*>')
+IMAGE_SOURCE = re.compile(r'\bsrc="([^"]+)"')
+
+
+def defer_gallery_images(page, screen, eager_count):
+    section = re.compile(r'(<section\b[^>]* id="' + re.escape(screen) + r'"[^>]*)(>.*?</section>)', re.S)
+    opening, content = section.search(page).groups()
+    count = 0
+
+    def defer(match):
+        nonlocal count
+        count += 1
+        if count <= eager_count:
+            return match[0]
+        placeholder = IMAGE_SOURCE.sub(r'data-deferred-card-src="\1"', match[0], count=1)
+        placeholder = re.sub(r' fetchpriority="[^"]+"', '', placeholder)
+        return placeholder + '<noscript>' + match[0] + '</noscript>'
+
+    content = CARD_IMAGE.sub(defer, content)
+    page = section.sub(lambda _: opening + ' data-deferred-card-images' + content, page, count=1)
+    return page.replace('</head>', '<noscript><style>'
+        '[data-deferred-card-images] img[data-deferred-card-src]{display:none!important}'
+        '[data-deferred-card-images] noscript{display:contents}'
+        '</style></noscript>\n</head>', 1)
+
+
 def finalize_storefront(output):
     home = (output / 'index.html').read_text()
     main_path = MAIN.search(home)[1]
@@ -207,9 +237,24 @@ def finalize_storefront(output):
     shareImage.src = productImage.currentSrc || productImage.src;
   }''')
     replacements[share] = asset(output, 'storefront-share.js', source.encode())
+    navigation, = re.findall(r'<script[^>]*src="(/assets/java-storefront-navigation-[^"]+\.js)"', home)
+    source = (output / navigation[1:]).read_text()
+    source = once(source, '      top: card.getBoundingClientRect().top,',
+                  '      top: card.getBoundingClientRect().top,\n      left: card.getBoundingClientRect().left,')
+    source = once(source, '    card.focus({preventScroll: true});', """    card.focus({preventScroll: true});
+    const rail = card.closest('.kitchen-marquee');
+    if (rail && position?.section === section.id && position.href === card.pathname + card.search
+        && Number.isFinite(position.left)) {
+      rail.scrollBy({left: card.getBoundingClientRect().left - position.left, behavior: 'instant'});
+    }""")
+    replacements[navigation] = asset(output, 'java-storefront-navigation.js', source.encode())
+
     priority = asset(output, 'image-priorities.js', (SOURCE / 'image-priorities.js').read_bytes())
     images = {'/' + p.relative_to(output).as_posix() for p in (output / 'assets').rglob('*') if p.is_file()}
     logo, = [name for name in images if re.fullmatch(r'/assets/saad-copper-mark-[a-f0-9]+\.webp', name)]
+
+    card_images = asset(output, "card-images.js", (SOURCE / "card-images.js").read_bytes())
+    card_styles = asset(output, "card-images.css", (SOURCE / "card-images.css").read_bytes())
 
     for file in output.rglob('*.html'):
         page = file.read_text()
@@ -231,4 +276,9 @@ def finalize_storefront(output):
         audit = PageImages(page, route, images, logo)
         if audit.h1_count != 1:
             raise ValueError(f'Expected one H1 on {route}, got {audit.h1_count}')
-        file.write_text(audit.apply(page))
+        page = audit.apply(page)
+        if route in DEFERRED_GALLERIES:
+            page = defer_gallery_images(page, *DEFERRED_GALLERIES[route])
+            page = page.replace('</head>', f'<link rel="stylesheet" href="{card_styles}">\n</head>', 1)
+            page += f'\n<script src="{card_images}" defer></script>\n'
+        file.write_text(page)
