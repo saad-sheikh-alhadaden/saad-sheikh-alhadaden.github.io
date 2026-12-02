@@ -72,6 +72,8 @@ updatePaymentNote();
 """
 
 PAYMENT_STYLE = """
+.cart-line .cart-line-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;grid-column:1/-1}
+.cart-line .cart-invoice-button{color:var(--gold,#dec090);border-color:#aa8f64;min-height:44px}
 .cart-delivery{margin:0 0 16px;padding:12px 14px;border-inline-start:2px solid #c8a576;background:#a47e481a}
 .cart-delivery strong{display:block;color:var(--gold,#dec090);font-weight:700}
 .cart-delivery span{display:block;font-size:.9em;line-height:1.55}
@@ -145,6 +147,20 @@ def install_currency(output):
     js = replace_once(js, '`العنوان: ${address}`',
                       '`المحافظة: ${governorate}`, `العنوان التفصيلي: ${address}`, '
                       'governorate === "دمشق" ? "التوصيل مجاني خلال 24 ساعة." : "التوصيل مجاني خلال 7 أيام."')
+    js = replace_once(js, 'function renderCart() {',
+                      (SOURCE / "invoice.js").read_text() + "\nfunction renderCart() {")
+    js = replace_once(js, 'row.append(name, details, remove);', """const actions = document.createElement("div");
+    actions.className = "cart-line-actions";
+    actions.append(remove);
+    if (index === cart.length - 1) {
+      const invoice = document.createElement("button");
+      invoice.type = "button";
+      invoice.className = "cart-invoice-button";
+      invoice.textContent = "عرض الفاتورة";
+      invoice.addEventListener("click", previewCartInvoice);
+      actions.append(invoice);
+    }
+    row.append(name, details, actions);""")
     main = asset("storefront", "js", js)
     setting = current_setting(SOURCE / "settings")
     rate = asset("exchange-rate", "js", (SOURCE / "rate.js").read_text().replace(

@@ -1,0 +1,107 @@
+function renderOrderInvoice(invoice) {
+  function escapeText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char =>
+      ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[char]);
+  }
+  function field(label, value, direction = "rtl") {
+    return `<div><dt>${label}</dt><dd><bdi dir="${direction}">${escapeText(value)}</bdi></dd></div>`;
+  }
+  function productPhoto(value) {
+    if (!value) return "";
+    const url = new URL(value, location.origin);
+    if (url.origin !== location.origin || !url.pathname.startsWith("/assets/")) return "";
+    return `<img alt="" src="${escapeText(url.href)}" width="66" height="82">`;
+  }
+  const lines = invoice.items.map(item => `<tr>
+    <td><div class="item">${productPhoto(item.image)}<div>
+      <strong>${escapeText(item.name)}</strong>
+      <span class="finish"><bdi>${escapeText(item.option)}</bdi></span>
+    </div></div></td>
+    <td><bdi dir="ltr">${escapeText(item.quantity)}</bdi></td>
+    <td><bdi dir="ltr">${escapeText(item.price)}</bdi></td>
+    <td><bdi dir="ltr">${escapeText(item.subtotal)}</bdi></td>
+  </tr>`).join("");
+  return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>فاتورة ${escapeText(invoice.number)}</title>
+  <style>
+  *{box-sizing:border-box}body{margin:0;color:#242321;background:#f7f3ed;font:14px/1.6 "Noto Sans Arabic",system-ui,sans-serif}
+  main{width:min(100%,210mm);min-height:297mm;margin:auto;padding:10mm 14mm 9mm;background:white;border-top:5px solid #755441}
+  header{text-align:center;border-bottom:1px solid #bea58b;padding-bottom:16px;margin-bottom:16px}
+  header img{width:48px;height:auto;display:block;margin:0 auto 8px}header strong{display:block;font-size:25px;line-height:1.45;color:#30241d}
+  .since{display:flex;justify-content:center;align-items:center;gap:7px;color:#79553e;font-size:12px}
+  .since::before,.since::after{content:"";height:1px;width:19px;background:#ae805e}
+  .intro,.summary,.payment{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  h1{margin:0;font-size:32px}.meta{text-align:left;font-size:12px}.meta strong{display:block;font-size:17px}
+  section.customer{margin:15px 0 18px;background:#f7f3ed;border-inline-start:2px solid #bea58b;padding:10px 14px}
+  h2{font-size:14px;margin:0 0 5px}dl{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:0}
+  dl div{display:flex;flex-wrap:wrap;gap:2px 9px}dl div:last-child{grid-column:1/-1}
+  dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere;min-width:0}
+  table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:center;padding:7px 3px}
+  th{background:#302923;color:white;font-size:12px}th:first-child{text-align:right;width:54%;padding-inline-start:8px}
+  td{border-bottom:1px solid #e8dfd3}td:last-child{font-weight:700;color:#704d36}
+  .item{display:flex;align-items:center;text-align:right;gap:10px}.item img{width:66px;height:82px;object-fit:cover;border-radius:4px}
+  .finish{display:block;font-size:12px;color:#514943}
+  .summary{margin-top:20px;padding:12px 15px;background:#f2e9dd;border-inline-start:3px solid #a47759}
+  .summary bdi{display:block;font:bold 36px/1.1 Georgia,serif}.delivery strong{display:block;color:#614633}
+  .payment{padding:10px 0;font-size:12px;flex-wrap:wrap}.issue-status{color:#665a50}
+  footer{border-top:1px solid #bea58b;padding-top:10px;margin-top:12px;color:#665a50;font-size:11px}
+  @media(max-width:500px){main{padding:16px;min-height:0}header strong{font-size:19px}
+  .item{gap:5px}.item img{width:40px;height:50px}td{font-size:12px}th{font-size:10px}}
+  @page{size:A4;margin:10mm}
+  @media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  main{width:100%;min-height:0;padding:0;border:0}tr,.summary,.payment,.customer{break-inside:avoid}
+  thead{display:table-header-group}}
+  </style><main>
+  <header><img src="/assets/saad-copper-mark-7fe00566ff1e.webp" alt="" width="48" height="43">
+  <strong>شركة سعد شيخ الحدادين</strong><div class="since">منذ <bdi dir="ltr">1910</bdi></div></header>
+  <div class="intro"><h1>فاتورة</h1><div class="meta">رقم الفاتورة<strong><bdi dir="ltr">${escapeText(invoice.number)}</bdi></strong><bdi dir="ltr">${escapeText(invoice.date)}</bdi></div></div>
+  <section class="customer"><h2>بيانات الزبون والتوصيل</h2><dl>
+  ${field("اسم الزبون", invoice.name)}${field("رقم الموبايل", invoice.phone, "ltr")}
+  ${field("المحافظة", invoice.governorate || "—")}${field("العنوان التفصيلي", invoice.address)}
+  </dl></section>
+  <table><thead><tr><th>المنتج والتشطيب</th><th>الكمية</th><th>سعر القطعة</th><th>المجموع</th></tr></thead><tbody>${lines}</tbody></table>
+  <div class="summary"><div>الإجمالي بالدولار الأميركي<bdi dir="ltr">${escapeText(invoice.total)}</bdi></div><div class="delivery">
+  <strong>التوصيل مجاني</strong>${!invoice.governorate ? "خلال 24 ساعة داخل دمشق و7 أيام خارجها" : invoice.governorate === "دمشق" ? "خلال 24 ساعة داخل دمشق" : "خلال 7 أيام خارج دمشق"}</div></div>
+  <div class="payment"><span><strong>طريقة الدفع</strong> · ${invoice.shamCash ? "شام كاش" : "الدفع عند الاستلام"}</span>
+  <span class="issue-status">${invoice.draft ? "معاينة قبل إرسال الطلب" : invoice.shamCash ? "بانتظار التحقق من التحويل" : "الدفع عند التسليم"}</span></div>
+  <footer><bdi dir="ltr">SAAD1910.COM</bdi></footer>
+  </main></html>`;
+}
+
+function previewCartInvoice() {
+  const value = id => document.getElementById(id).value.trim();
+  const items = cart.map(item => {
+    const product = products[itemProduct(item)];
+    const price = unitPrice(product, item.color);
+    return {
+      name: product.listLabel || product.name,
+      option: itemColorLabel(product, item.color),
+      quantity: item.qty,
+      price: money(price),
+      subtotal: money(price * item.qty),
+      amount: price * item.qty,
+      image: product.images?.[item.color],
+    };
+  });
+  const preview = window.open("", "_blank");
+  if (!preview) {
+    alert("اسمح بفتح نافذة المعاينة لعرض الفاتورة.");
+    return;
+  }
+  preview.opener = null;
+  preview.document.open();
+  preview.document.write(renderOrderInvoice({
+    number: "معاينة قبل إصدار الفاتورة",
+    date: new Intl.DateTimeFormat("en-GB", {timeZone: "Asia/Damascus"}).format(new Date()),
+    name: value("customer-name") || "—",
+    phone: value("customer-phone") || "—",
+    governorate: value("customer-governorate"),
+    address: value("customer-address") || "—",
+    total: money(items.reduce((sum, item) => sum + item.amount, 0)),
+    shamCash: useShamCash(),
+    items,
+    draft: true,
+  }));
+  preview.document.close();
+}
