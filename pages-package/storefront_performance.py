@@ -113,6 +113,34 @@ def mark_product(match):
     return match[0]
 
 
+def kitchen_finish_script(main):
+    main = once(main, 'const selectJavaModel = javaMixPage ? createJavaGallery() : null;\nif (javaMixPage)',
+                '''const kitchenFinishModel = javaQuery.get('from') === 'kitchen'
+  && /^java-(aura|nova)-(wall-)?kitchen$/.test(initialJavaModel) ? initialJavaModel : null;
+const showJavaSetGallery = javaMixPage && !kitchenFinishModel;
+const selectJavaModel = showJavaSetGallery ? createJavaGallery() : null;
+if (showJavaSetGallery)''')
+    main = once(main, "    const finishControl = document.createElement('label');",
+                '''    if (id === kitchenFinishModel) {
+      screen.querySelector('[aria-label="خلاطات الطقم"]')?.remove();
+      for (const link of screen.querySelectorAll('[data-mixer-step]')) link.remove();
+    }
+    const finishControl = document.createElement('label');''')
+    main = once(main, "screen.querySelector(dx < 0 ? '[data-mixer-step=\"next\"]' : '[data-mixer-step=\"previous\"]').click();",
+                """if (id === kitchenFinishModel && finishPicker instanceof HTMLSelectElement) {
+          const index = finishPicker.selectedIndex + (dx < 0 ? 1 : -1);
+          if (index >= 0 && index < finishPicker.options.length) {
+            finishPicker.selectedIndex = index;
+            finishPicker.dispatchEvent(new Event('change'));
+          }
+        } else {
+          screen.querySelector(dx < 0 ? '[data-mixer-step="next"]' : '[data-mixer-step="previous"]')?.click();
+        }""")
+    return once(main, '  const active = screens.some((screen) => screen.id === hash)',
+                '''  const belongsToAnotherMixer = kitchenFinishModel && javaMixModelIds.has(hash) && hash !== kitchenFinishModel;
+  const active = !belongsToAnotherMixer && screens.some((screen) => screen.id === hash)''')
+
+
 def finalize_storefront(output):
     home = (output / 'index.html').read_text()
     main_path = MAIN.search(home)[1]
@@ -136,6 +164,7 @@ def finalize_storefront(output):
 """.replace("JOYOU_HANDLES", json.dumps(HANDLES))
     marker = '  if (id === "cascata-oro-concealed-toilet" && requestedFinish === "chrome")'
     main = once(main, marker, joyou_selection + marker)
+    main = kitchen_finish_script(main)
     rows = kitchen_rows(output, main)
     return_script = asset(output, "kitchen-return.js", RETURN_SCRIPT.encode())
     replacements = {main_path: asset(output, 'storefront-catalog.js', main.encode())}
@@ -152,6 +181,20 @@ def finalize_storefront(output):
         photo.loading = 'lazy';""")
     source = once(source, "for (const card of rail.children)", "for (const card of rail.querySelectorAll('a[href]'))")
     source = once(source, "copy.tabIndex = -1;", "copy.tabIndex = -1;\n        copy.querySelectorAll('a').forEach(link => link.tabIndex = -1);")
+    source = once(source, "    if (screen.querySelector('[data-mixer-finish]')) {", '''    if (screen.id === kitchenFinishModel) {
+      const picker = screen.querySelector('.java-finish-control select');
+      if (!picker) return [];
+      return [...picker.options].map(option => ({
+        src: product.images[option.textContent],
+        label: option.textContent,
+        select: () => {
+          picker.value = option.value;
+          picker.dispatchEvent(new Event('change'));
+        },
+      }));
+    }
+
+    if (screen.querySelector('[data-mixer-finish]')) {''')
     replacements[strip] = asset(output, 'storefront-gallery-strip.js', source.encode())
     share, = re.findall(r'<script[^>]*src="(/assets/java-storefront-share-[^"]+\.js)"', home)
     source = (output / share[1:]).read_text()
