@@ -13,6 +13,8 @@ HOST = "https://saad1910.com"
 BATHROOM_ACCESSORIES = "bathroom-accessories"
 BATHROOM_FITTINGS = "bathroom-fittings"
 BATHROOM_MIRRORS = "bathroom-mirrors"
+JACUZZI_GROUP = "jacuzzis-bathtubs"
+JACUZZI_SOURCE = Path(__file__).with_name(JACUZZI_GROUP)
 COLORS = {"GOLD & GLOSSY BLACK": "دهبي وأسود لامع", "Granit Shiny": "غرانيت لامع", "MATT BLACK": "أسود مت", "IVORE": "بيج عاجي", "GLOSSY BLACK & GOLD": "أسود لامع ودهبي", "GLOSSY BLACK": "أسود لامع", "BLUE": "أزرق", "RED": "أحمر", "YELLOW": "أصفر", "ROSE GOLD": "روز غولد", "BLACK & GOLD": "أسود ودهبي", "GOLD & BLACK": "دهبي وأسود", "WHITE & GOLD": "أبيض ودهبي", "CHROME": "كروم", "PINK": "زهري", "WHITE": "أبيض", "GRAY": "رمادي", "BLACK": "أسود", "GOLD": "دهبي", "BRUSHED GOLD": "دهبي براش"}
 
 
@@ -110,6 +112,8 @@ def add_stand_toilets(output):
     entries.extend((p, BATHROOM_ACCESSORIES, accessory_source, accessory_cards) for p in accessory_products)
     entries.extend((p, BATHROOM_FITTINGS, fitting_source, fitting_product_cards) for p in fitting_products)
     entries.extend((p, BATHROOM_MIRRORS, mirror_source, mirror_cards) for p in mirror_products)
+    jacuzzis = json.loads((JACUZZI_SOURCE / "products.json").read_text())
+    entries.extend((p, JACUZZI_GROUP, JACUZZI_SOURCE, []) for p in jacuzzis)
     for p, category, image_dir, category_cards in entries:
         slug, ar, en, color, price = (p[key] for key in ("slug", "ar", "en", "color", "price"))
         color_label = "قياسي" if color == "STANDARD" else COLORS[color]
@@ -266,6 +270,21 @@ def add_stand_toilets(output):
             panel = panel.replace(' data-toilet-chair', '')
             if color == "STANDARD":
                 panel = re.sub(r'<div class="options"[^>]*>.*?</div>', '', panel, count=1)
+        if category == JACUZZI_GROUP:
+            panel = panel.replace('/#stand-toilets">تواليتات أرضية', '/jacuzzis-bathtubs/">جاكوزي وأحواض استحمام')
+            panel = panel.replace(' data-toilet-chair', '')
+            panel = re.sub(r'<div class="options"[^>]*>.*?</div>', '', panel, count=1)
+            head = head.replace('</head>', """<style>
+.jacuzzi-origin {
+    display: inline-block;
+    margin-block: 8px 14px;
+    padding: 7px 12px;
+    border-block: 1px solid #ac8d61;
+    color: #dec08d;
+    font: 600 0.75rem/1.4 Georgia, serif;
+    letter-spacing: 0.19em;
+}
+</style></head>""", 1)
         if size_prices:
             sizes = "".join(
                 f'<button class="option" type="button" data-diameter="{size}" data-size-label="{size} cm" '
@@ -309,6 +328,8 @@ def add_stand_toilets(output):
                 specs += f'<p>اللون <bdi lang="en" dir="ltr">{escape(color)}</bdi></p>'
             else:
                 specs = features + specs
+        if category == JACUZZI_GROUP and p.get("origin") == "China":
+            specs += '<p class="jacuzzi-origin" lang="en" dir="ltr">MADE IN CHINA</p>'
         panel = panel.replace('<div class="qty">', specs + '<div class="qty">', 1)
         if "matching_product" in p:
             match = matching_products[p["matching_product"]]
@@ -529,7 +550,7 @@ def add_stand_toilets(output):
                               ' : accessoryScreens.has(active) ? "accessories"', 1)
     parent_link = 'back.href = parent === "java-mix" ? "/java-mix/" : "#" + parent;'
     assert updated.count(parent_link) == 1
-    updated = updated.replace(parent_link, 'back.href = (["java-mix", "accessories", "toilets"].includes(parent) || '
+    updated = updated.replace(parent_link, 'back.href = (["java-mix", "accessories", "toilets", "jacuzzis-bathtubs"].includes(parent) || '
                               'accessoryScreens.has(parent) || toiletScreens.has(parent)) ? "/" + parent + "/" : "#" + parent;')
     option_start = '  const orderColor = () =>'
     option_end = '  const confirmation = cartConfirmationFor(addButton);'

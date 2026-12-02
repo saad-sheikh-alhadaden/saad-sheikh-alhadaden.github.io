@@ -1,10 +1,12 @@
 """Install the storefront collection grid and copper SAAD artwork."""
 
 from html import escape
+import json
 from pathlib import Path
 import re
 
 from home_showcase import HOME, SOURCE, asset
+from stand_toilets import JACUZZI_GROUP, JACUZZI_SOURCE, bilingual_card_name, catalog_card
 
 BRANDING = Path(__file__).with_name("branding")
 SITE_URL = "https://saad1910.com"
@@ -147,6 +149,19 @@ def write_new_group(output, group, styles, mark, icons, share_image):
     description = f"مجموعة {arabic} لدى {BRAND_NAME}."
     url = f"{SITE_URL}/{slug}/"
     style_tags = "\n".join(f'<link rel="stylesheet" href="{style}">' for style in styles)
+    content = '<p>قريباً بتلاقوا موديلات هالمجموعة هون.</p><a href="/#contact" class="action">تواصل معنا</a>'
+    if slug == JACUZZI_GROUP:
+        products = json.loads((JACUZZI_SOURCE / "products.json").read_text())
+        cards = []
+        for product in products:
+            model = product["slug"]
+            price = f'{product["price"]:,}'
+            cards.append(catalog_card(
+                f"/{model}/", f"/assets/{model}.webp", product["ar"],
+                bilingual_card_name(product["ar"], product["en"]),
+                f'<span dir="ltr">${price}</span>',
+            ))
+        content = '<div class="cabinet-gallery" style="max-width:24rem;margin-block-start:18px">' + "".join(cards) + '</div>'
     folder = output / slug
     folder.mkdir(exist_ok=True)
     (folder / "index.html").write_text(f"""<!doctype html>
@@ -181,8 +196,7 @@ def write_new_group(output, group, styles, mark, icons, share_image):
   <main class="panel collection-empty">
     <h1>{arabic}</h1>
     <bdi lang="en" dir="ltr" class="collection-title-en">{escape(english)}</bdi>
-    <p>قريباً بتلاقوا موديلات هالمجموعة هون.</p>
-    <a href="/#contact" class="action">تواصل معنا</a>
+    {content}
   </main>
 </div>
 </body>
