@@ -43,6 +43,13 @@ PAYMENT_CONTROLS = """<fieldset class="cart-payment">
 </div>
 </fieldset>"""
 
+INVOICE_DELIVERY = """<p id="invoice-delivery-status" role="status"></p>
+<div id="invoice-delivery" hidden>
+  <a id="invoice-download" class="action" download>تنزيل الفاتورة PDF</a>
+  <a id="invoice-whatsapp" class="action" target="_blank" rel="noopener noreferrer">فتح الطلب على واتساب</a>
+  <p>نزّل الفاتورة، ثم افتح الطلب على واتساب وأرفق الملف بنفس المحادثة قبل الإرسال.</p>
+</div>"""
+
 PAYMENT_SCRIPT = """
 const paymentControls = document.querySelector(".cart-payment");
 const useShamCash = () => paymentControls.querySelector('input[value="sham-cash"]').checked;
@@ -63,8 +70,7 @@ document.querySelector("#cart-copy-wallet").addEventListener("click", async () =
 });
 function updatePaymentNote() {
   shamCashNote.hidden = !useShamCash();
-  sendOrder.textContent = useShamCash()
-    ? "إرسال الطلب والإيصال عبر واتساب" : "إرسال الطلب عبر واتساب";
+  sendOrder.textContent = "تجهيز الفاتورة والطلب";
 }
 paymentControls.addEventListener("change", updatePaymentNote);
 window.addEventListener("pageshow", updatePaymentNote);
@@ -74,6 +80,10 @@ updatePaymentNote();
 PAYMENT_STYLE = """
 .cart-line .cart-line-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;grid-column:1/-1}
 .cart-line .cart-invoice-button{color:var(--gold,#dec090);border-color:#aa8f64;min-height:44px}
+#invoice-delivery-status:empty{display:none}
+#invoice-delivery:not([hidden]){display:grid;gap:8px;margin-top:12px}
+#invoice-delivery .action{text-align:center}
+#invoice-delivery p{margin:0;font-size:.9em}
 .cart-delivery{margin:0 0 16px;padding:12px 14px;border-inline-start:2px solid #c8a576;background:#a47e481a}
 .cart-delivery strong{display:block;color:var(--gold,#dec090);font-weight:700}
 .cart-delivery span{display:block;font-size:.9em;line-height:1.55}
@@ -148,7 +158,9 @@ def install_currency(output):
                       '`المحافظة: ${governorate}`, `العنوان التفصيلي: ${address}`, '
                       'governorate === "دمشق" ? "التوصيل مجاني خلال 24 ساعة." : "التوصيل مجاني خلال 7 أيام."')
     js = replace_once(js, 'function renderCart() {',
-                      (SOURCE / "invoice.js").read_text() + "\nfunction renderCart() {")
+                      "\n".join((SOURCE / name).read_text() for name in
+                                ("invoice-endpoint.js", "invoice.js", "invoice-file.js"))
+                      + "\nfunction renderCart() {\n  invalidateInvoiceDelivery();")
     js = replace_once(js, 'row.append(name, details, remove);', """const actions = document.createElement("div");
     actions.className = "cart-line-actions";
     actions.append(remove);
@@ -161,6 +173,8 @@ def install_currency(output):
       actions.append(invoice);
     }
     row.append(name, details, actions);""")
+    js = replace_once(js, 'window.open("https://wa.me/963944881127?text=" + encodeURIComponent(message), "_blank", "noopener");',
+                      'prepareInvoiceDelivery(message);')
     main = asset("storefront", "js", js)
     setting = current_setting(SOURCE / "settings")
     rate = asset("exchange-rate", "js", (SOURCE / "rate.js").read_text().replace(
@@ -179,6 +193,7 @@ def install_currency(output):
         html = replace_once(html, '<div id="cart-items">', CART_CONTROLS + '<div id="cart-items">')
         html = replace_once(html, '<button type="button" class="action" id="send-order"',
                             payment_controls + '<button type="button" class="action" id="send-order"')
+        html = replace_once(html, 'إرسال الطلب عبر واتساب</button>', 'تجهيز الفاتورة والطلب</button>' + INVOICE_DELIVERY)
         html = replace_once(html, f'<script src="{script}">', f'<script src="{rate}"></script><script src="{main}">')
         html = replace_once(html, style_anchor, style_anchor + f'<link rel="stylesheet" href="{css}">')
         page.write_text(html)

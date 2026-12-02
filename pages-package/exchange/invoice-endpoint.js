@@ -1,0 +1,2 @@
+const invoiceSerialEndpoint = "https://rclmncdvyyvuebzxxrdj.supabase.co/functions/v1/saad-invoice-serial";
+const invoicePublicKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjbG1uY2R2eXl2dWVienh4cmRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3MTA3MjgsImV4cCI6MjExMDI4NjcyOH0.D5wUVE8ASG0L1LekyrozH8chq-BIE7lqhngFVCbzy_4";

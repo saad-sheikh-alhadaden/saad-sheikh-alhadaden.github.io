@@ -69,7 +69,7 @@ function renderOrderInvoice(invoice) {
   </main></html>`;
 }
 
-function previewCartInvoice() {
+function cartInvoiceData() {
   const value = id => document.getElementById(id).value.trim();
   const items = cart.map(item => {
     const product = products[itemProduct(item)];
@@ -84,14 +84,7 @@ function previewCartInvoice() {
       image: product.images?.[item.color],
     };
   });
-  const preview = window.open("", "_blank");
-  if (!preview) {
-    alert("اسمح بفتح نافذة المعاينة لعرض الفاتورة.");
-    return;
-  }
-  preview.opener = null;
-  preview.document.open();
-  preview.document.write(renderOrderInvoice({
+  return {
     number: "معاينة قبل إصدار الفاتورة",
     date: new Intl.DateTimeFormat("en-GB", {timeZone: "Asia/Damascus"}).format(new Date()),
     name: value("customer-name") || "—",
@@ -102,6 +95,17 @@ function previewCartInvoice() {
     shamCash: useShamCash(),
     items,
     draft: true,
-  }));
+  };
+}
+
+function previewCartInvoice() {
+  const preview = window.open("", "_blank");
+  if (!preview) {
+    alert("اسمح بفتح نافذة المعاينة لعرض الفاتورة.");
+    return;
+  }
+  preview.opener = null;
+  preview.document.open();
+  preview.document.write(renderOrderInvoice(cartInvoiceData()));
   preview.document.close();
 }
