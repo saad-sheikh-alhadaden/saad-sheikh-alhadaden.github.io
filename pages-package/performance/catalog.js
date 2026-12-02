@@ -11,6 +11,13 @@ function catalogLink(id, product, attribute) {
   link.href = product.listPath;
   link.textContent = (attribute === 'saved' && product.favoriteLabel) || product.listLabel || product.name;
   link.dataset[attribute] = id;
+  if (/^java-(aura|nova)-/.test(id)) {
+    const source = attribute === 'saved' ? 'favorites' : 'search';
+    const target = new URL(link.href);
+    target.searchParams.set('from', source);
+    link.href = target.href;
+    link.addEventListener('click', event => rememberCatalogReturn(event, target, source));
+  }
   return link;
 }
 
@@ -78,3 +85,44 @@ function renderCatalogSearch() {
   result.replaceChildren(items, noMatch);
   result.hidden = !value;
 }
+
+const catalogReturnKey = 'saad-catalog-list-return';
+
+function plainCatalogClick(event) {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
+function rememberCatalogReturn(event, target, source) {
+  if (event.defaultPrevented || !plainCatalogClick(event)) return;
+  const state = { source, target: target.href, page: location.href, top: scrollY, text: query.value };
+  try { history.replaceState({...history.state, catalogListReturn: state}, ''); } catch {}
+  try { sessionStorage.setItem(catalogReturnKey, JSON.stringify(state)); } catch {}
+}
+
+window.addEventListener('pageshow', () => {
+  const state = history.state?.catalogListReturn;
+  if (state?.page === location.href) {
+    if (state.source === 'search') {
+      query.value = state.text;
+      renderCatalogSearch();
+    }
+    requestAnimationFrame(() => scrollTo({top: state.top, behavior: 'instant'}));
+  }
+
+  const source = new URLSearchParams(location.search).get('from');
+  if (!/^\/java-mix\/(aura|nova)\/[a-z-]+\/$/.test(location.pathname)
+      || (source !== 'search' && source !== 'favorites')) return;
+  const back = document.getElementById('back');
+  let previous;
+  try { previous = JSON.parse(sessionStorage.getItem(catalogReturnKey)); } catch {}
+  const canReturn = history.length > 1 && previous?.target === location.href && document.referrer
+    && new URL(previous.page).href.split('#')[0] === document.referrer;
+  back.href = source === 'favorites' ? '/#favorites' : '/#home';
+  back.textContent = 'رجوع';
+  back.setAttribute('aria-label', source === 'favorites' ? 'الرجوع للمفضّلة' : 'الرجوع لنتائج البحث');
+  back.onclick = event => {
+    if (!canReturn || !plainCatalogClick(event)) return;
+    event.preventDefault();
+    history.back();
+  };
+});

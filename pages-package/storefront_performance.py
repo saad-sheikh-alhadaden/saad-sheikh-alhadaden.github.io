@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from home_showcase import asset
+from java_search_pages import product_path
 from image_policy import PageImages
 from card_text_direction import isolate_card_text
 from kitchen_rows import HANDLES, RETURN_SCRIPT, apply_rows, kitchen_rows
@@ -57,6 +58,10 @@ def catalog_script(source, lists):
         favorite_path, favorite_label = favorites[key]
         if path != favorite_path:
             raise ValueError(f'Inconsistent product path for {key}')
+        legacy = re.fullmatch(r'/java-mix/(aura|nova)/#java-\1-([a-z-]+)', path)
+        if legacy:
+            edition, model = legacy.groups()
+            path = product_path(edition, '', model)
         extras = {'listOrder': index[key], 'listPath': path}
         name = re.match(r'\s*(?:"name"|name):\s*("(?:\\.|[^"\\])*")', match.string[match.end():match.end() + 700])
         if not name or json.loads(name[1]) != label:
