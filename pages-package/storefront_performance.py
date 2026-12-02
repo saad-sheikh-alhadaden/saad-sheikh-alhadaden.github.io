@@ -147,7 +147,7 @@ DEFERRED_GALLERIES = {
     "/decorative-vessel-basins/index.html": ("decorative-vessel-basins", 2),
     "/bathroom-fittings/index.html": ("bathroom-fittings", 2),
     "/wall-toilets/index.html": ("wall-toilets", 2),
-    "/porcelain/index.html": ("porcelain", 2),
+    "/porcelain/index.html": ("porcelain", 4),
 }
 CARD_IMAGE = re.compile(r'<img\b[^>]*>')
 IMAGE_SOURCE = re.compile(r'\bsrc="([^"]+)"')
@@ -169,10 +169,10 @@ def defer_gallery_images(page, screen, eager_count):
 
     content = CARD_IMAGE.sub(defer, content)
     page = section.sub(lambda _: opening + ' data-deferred-card-images' + content, page, count=1)
-    return page.replace('</head>', '<noscript><style>'
+    return page.replace('</title>', '</title><noscript><style>'
         '[data-deferred-card-images] img[data-deferred-card-src]{display:none!important}'
         '[data-deferred-card-images] noscript{display:contents}'
-        '</style></noscript>\n</head>', 1)
+        '</style></noscript>\n', 1)
 
 
 def finalize_storefront(output):
@@ -301,6 +301,11 @@ def finalize_storefront(output):
         page = isolate_card_text(audit.apply(page))
         if route in DEFERRED_GALLERIES:
             page = defer_gallery_images(page, *DEFERRED_GALLERIES[route])
-            page = page.replace('</head>', f'<link rel="stylesheet" href="{card_styles}">\n</head>', 1)
-            page += f'\n<script src="{card_images}" defer></script>\n'
+            if route == "/porcelain/index.html":
+                placeholder_css = (SOURCE / "card-images.css").read_text()
+                page = page.replace('</title>', f'</title><style>{placeholder_css}</style>\n'
+                                    f'<script src="{card_images}" defer></script>\n', 1)
+            else:
+                page = page.replace('</head>', f'<link rel="stylesheet" href="{card_styles}">\n</head>', 1)
+                page += f'\n<script src="{card_images}" defer></script>\n'
         file.write_text(page)
