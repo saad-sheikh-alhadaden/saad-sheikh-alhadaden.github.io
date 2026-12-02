@@ -12,7 +12,7 @@ async function invoiceImage(source) {
   }
 }
 
-async function makeInvoiceFile(data) {
+async function makeInvoicePages(data) {
   const size = {width: 794, height: 1123};
   const pageSize = 6;
   const logo = await invoiceImage("/assets/saad-copper-mark-7fe00566ff1e.webp");
@@ -42,18 +42,20 @@ async function makeInvoiceFile(data) {
     fill(copper, 0, 0, 794, 5);
     if (logo) ctx.drawImage(logo, 373, 28, 48, 48 * logo.height / logo.width);
     label("شركة سعد شيخ الحدادين", 397, 108, "700 26px " + sans, "center");
-    label("منذ 1910", 397, 130, "13px " + sans, "center", "rtl", 680, copper);
+    label("EST. 1910", 397, 130, "13px " + sans, "center", "ltr", 680, copper);
     fill("#bea58b", 48, 149, 698, 1);
-    label("فاتورة", 746, 192, "700 34px " + sans);
-    label(data.number, 48, 177, "700 18px " + sans, "left", "ltr");
+    label(data.draft ? "معاينة الفاتورة" : "فاتورة", 746, 192, "700 34px " + sans);
+    if (!data.draft) label(data.number, 48, 177, "700 18px " + sans, "left", "ltr");
     label(data.date, 48, 197, "13px " + sans, "left", "ltr");
-    fill("#f7f3ed", 48, 216, 698, 93);
-    label("بيانات الزبون والتوصيل", 730, 238, "700 14px " + sans);
-    label("اسم الزبون: " + data.name, 730, 260, "14px " + sans, "right", "rtl", 340);
-    label(data.phone, 64, 260, "14px " + sans, "left", "ltr", 160);
-    label("رقم الموبايل", 234, 260, "13px " + sans, "left", "rtl", 120);
-    label("المحافظة: " + data.governorate, 730, 280, "14px " + sans);
-    label("العنوان: " + data.address.replace(/\s+/g, " "), 730, 300, "14px " + sans, "right", "rtl", 665);
+    if (!data.draft) {
+      fill("#f7f3ed", 48, 216, 698, 93);
+      label("بيانات الزبون والتوصيل", 730, 238, "700 14px " + sans);
+      label("اسم الزبون: " + data.name, 730, 260, "14px " + sans, "right", "rtl", 340);
+      label(data.phone, 64, 260, "14px " + sans, "left", "ltr", 160);
+      label("رقم الموبايل", 234, 260, "13px " + sans, "left", "rtl", 120);
+      label("المحافظة: " + data.governorate, 730, 280, "14px " + sans);
+      label("العنوان: " + data.address.replace(/\s+/g, " "), 730, 300, "14px " + sans, "right", "rtl", 665);
+    }
     fill("#302923", 48, 324, 698, 35);
     for (const [title, x] of [["المنتج والتشطيب", 730], ["الكمية", 346], ["سعر القطعة", 223], ["المجموع", 109]]) {
       label(title, x, 346, "700 13px " + sans, x === 730 ? "right" : "center", "rtl", 300, "#fff");
@@ -89,7 +91,7 @@ async function makeInvoiceFile(data) {
     if (!jpeg) throw new Error("Invoice rendering failed");
     pages.push(new Uint8Array(await jpeg.arrayBuffer()));
   }
-  return new File([invoicePdf(pages, size.width * 2, size.height * 2)], data.number + ".pdf", {type:"application/pdf"});
+  return {pages, pixelWidth:size.width * 2, pixelHeight:size.height * 2};
 }
 
 function invoicePdf(pages, pixelWidth, pixelHeight) {
@@ -129,19 +131,92 @@ function invoicePdf(pages, pixelWidth, pixelHeight) {
   return new Blob(parts, {type:"application/pdf"});
 }
 
+function addInvoiceImageLinks(container, pages, name, urls, className) {
+  pages.forEach((bytes, index) => {
+    const suffix = pages.length === 1 ? "" : "-" + (index + 1);
+    const file = new File([bytes], name + suffix + ".jpg", {type:"image/jpeg"});
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(file);
+    urls.push(url);
+    link.className = className;
+    link.href = url;
+    link.download = file.name;
+    link.textContent = pages.length === 1 ? "حفظ الصورة" : "حفظ صورة الصفحة " + (index + 1);
+    link.addEventListener("click", event => {
+      if (!navigator.canShare?.({files:[file]})) return;
+      event.preventDefault();
+      navigator.share({files:[file]}).catch(error => {
+        if (error.name === "AbortError") return;
+        const fallback = document.createElement("a");
+        fallback.href = url;
+        fallback.download = file.name;
+        container.append(fallback);
+        fallback.click();
+        fallback.remove();
+      });
+    });
+    container.append(link);
+  });
+}
+
+function invoiceWhatsAppUrl(invoice) {
+  const payment = invoice.shamCash ? "شام كاش" : "الدفع عند الاستلام";
+  const text = [
+    "مرحباً فريق SAAD،",
+    "",
+    "أودّ تأكيد طلبي عبر متجركم الإلكتروني.",
+    "",
+    "رقم الفاتورة: " + invoice.number,
+    "إجمالي الطلب: " + invoice.total,
+    "طريقة الدفع: " + payment,
+    "عنوان التوصيل: " + invoice.governorate + "، " + invoice.address,
+    "",
+    "يرجى تأكيد استلام الطلب وإفادتي بموعد التوصيل. شكرًا لكم.",
+  ].join("\n");
+  const url = new URL("https://wa.me/963944881127");
+  url.searchParams.set("text", text);
+  return url.href;
+}
+
 const invoiceDelivery = document.getElementById("invoice-delivery");
 const invoiceStatus = document.getElementById("invoice-delivery-status");
 const invoiceDownload = document.getElementById("invoice-download");
+const invoiceImageOptions = document.getElementById("invoice-image-options");
+const invoiceSaveConfirmed = document.getElementById("invoice-save-confirmed");
+const invoiceSaveNote = document.getElementById("invoice-save-note");
+const invoiceWhatsApp = document.getElementById("invoice-whatsapp");
 const invoiceReadyNumber = document.getElementById("invoice-ready-number");
 document.getElementById("invoice-delivery-close").addEventListener("click", () => invoiceDelivery.close());
 invoiceDelivery.addEventListener("close", () => sendOrder.focus({preventScroll:true}));
 let invoiceRequest;
-let invoiceObjectUrl;
+let preparedInvoice;
+const invoiceUrls = [];
+function updateInvoiceWhatsApp() {
+  const ready = Boolean(preparedInvoice && invoiceSaveConfirmed.checked);
+  invoiceWhatsApp.setAttribute("aria-disabled", String(!ready));
+  if (ready) invoiceWhatsApp.href = invoiceWhatsAppUrl(preparedInvoice);
+  else invoiceWhatsApp.removeAttribute("href");
+}
+invoiceSaveConfirmed.addEventListener("change", updateInvoiceWhatsApp);
+function invoiceSaveAttempted() {
+  invoiceSaveConfirmed.disabled = false;
+  invoiceSaveNote.textContent = "بعد الحفظ، أكّد حفظ الفاتورة. " +
+    (preparedInvoice?.shamCash ? "أرفق الفاتورة وإيصال التحويل داخل واتساب." : "أرفق الفاتورة داخل واتساب.");
+}
+invoiceDownload.addEventListener("click", () => {
+  invoiceSaveAttempted();
+  if (preparedInvoice) invoiceSaveNote.textContent =
+    "إذا فتح الـPDF بالمعاينة، احفظه من قائمة المشاركة أو اختر حفظ الصورة. " +
+    (preparedInvoice.shamCash ? "أرفق إيصال التحويل أيضًا." : "");
+});
+invoiceImageOptions.addEventListener("click", event => {
+  if (event.target.closest("a[download]")) invoiceSaveAttempted();
+});
 
 async function prepareInvoiceDelivery() {
   const snapshot = cartInvoiceData();
   const version = JSON.stringify(snapshot);
-  if (invoiceObjectUrl && invoiceRequest?.version === version) {
+  if (preparedInvoice && invoiceRequest?.version === version) {
     invoiceDelivery.showModal();
     return;
   }
@@ -165,14 +240,19 @@ async function prepareInvoiceDelivery() {
     }
     const number = "SAAD-" + String(serial).padStart(6, "0");
     const date = new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Damascus"}).format(new Date(issuedAt));
-    const file = await makeInvoiceFile({...snapshot, number, date, draft:false});
+    const invoice = {...snapshot, number, date, draft:false};
+    const {pages, pixelWidth, pixelHeight} = await makeInvoicePages(invoice);
     if (JSON.stringify(cartInvoiceData()) !== version) {
       invoiceStatus.textContent = "تغيّر الطلب. اضغط لتجهيز الفاتورة المحدّثة.";
       return;
     }
-    invoiceObjectUrl = URL.createObjectURL(file);
-    invoiceDownload.href = invoiceObjectUrl;
-    invoiceDownload.download = file.name;
+    const pdf = invoicePdf(pages, pixelWidth, pixelHeight);
+    const pdfUrl = URL.createObjectURL(pdf);
+    invoiceUrls.push(pdfUrl);
+    invoiceDownload.href = pdfUrl;
+    invoiceDownload.download = number + ".pdf";
+    addInvoiceImageLinks(invoiceImageOptions, pages, number, invoiceUrls, "action");
+    preparedInvoice = invoice;
     invoiceReadyNumber.textContent = number;
     invoiceStatus.textContent = "";
   } catch {
@@ -180,14 +260,21 @@ async function prepareInvoiceDelivery() {
   } finally {
     sendOrder.disabled = false;
   }
-  if (invoiceObjectUrl) invoiceDelivery.showModal();
+  if (preparedInvoice) invoiceDelivery.showModal();
 }
 
 function invalidateInvoiceDelivery() {
-  if (!invoiceObjectUrl) return;
+  if (!preparedInvoice) return;
   if (invoiceDelivery.open) invoiceDelivery.close();
-  URL.revokeObjectURL(invoiceObjectUrl);
-  invoiceObjectUrl = undefined;
+  for (const url of invoiceUrls.splice(0)) URL.revokeObjectURL(url);
+  preparedInvoice = undefined;
   invoiceDownload.removeAttribute("href");
+  invoiceImageOptions.replaceChildren();
+  invoiceSaveConfirmed.checked = false;
+  invoiceSaveConfirmed.disabled = true;
+  invoiceSaveNote.textContent = "";
+  updateInvoiceWhatsApp();
 }
-document.getElementById("checkout").addEventListener("input", invalidateInvoiceDelivery);
+document.getElementById("checkout").addEventListener("input", event => {
+  if (!invoiceDelivery.contains(event.target)) invalidateInvoiceDelivery();
+});

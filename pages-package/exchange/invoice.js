@@ -54,7 +54,7 @@ function renderOrderInvoice(invoice) {
   thead{display:table-header-group}}
   </style><main>
   <header><img src="/assets/saad-copper-mark-7fe00566ff1e.webp" alt="" width="48" height="43">
-  <strong>شركة سعد شيخ الحدادين</strong><div class="since">منذ <bdi dir="ltr">1910</bdi></div></header>
+  <strong>شركة سعد شيخ الحدادين</strong><div class="since" lang="en" dir="ltr">EST. 1910</div></header>
   <div class="intro"><h1>${invoice.draft ? "معاينة الفاتورة" : "فاتورة"}</h1><div class="meta">${invoice.draft ? "" : `رقم الفاتورة<strong><bdi dir="ltr">${escapeText(invoice.number)}</bdi></strong>`}<bdi dir="ltr">${escapeText(invoice.date)}</bdi></div></div>
   ${invoice.draft ? "" : `<section class="customer"><h2>بيانات الزبون والتوصيل</h2><dl>
   ${field("اسم الزبون", invoice.name)}${field("رقم الموبايل", invoice.phone, "ltr")}
@@ -111,11 +111,12 @@ function previewCartInvoice(event) {
   });
   const host = document.createElement("div");
   const content = host.attachShadow({mode: "open"});
-  const preview = new DOMParser().parseFromString(renderOrderInvoice(cartInvoiceData()), "text/html");
+  const snapshot = cartInvoiceData();
+  const preview = new DOMParser().parseFromString(renderOrderInvoice(snapshot), "text/html");
   const style = document.createElement("style");
   style.textContent = preview.querySelector("style").textContent.replaceAll("body{", ":host{") + `
     :host{display:block}
-    .invoice-toolbar{position:sticky;top:0;z-index:1;display:flex;justify-content:flex-start;
+    .invoice-toolbar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;
       padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:#f7f3ed;
       border-bottom:1px solid #bea58b}
     .invoice-close{display:inline-flex;align-items:center;gap:8px;min-height:44px;
@@ -132,7 +133,18 @@ function previewCartInvoice(event) {
   close.className = "invoice-close";
   close.innerHTML = '<span aria-hidden="true">×</span> إغلاق الفاتورة';
   close.addEventListener("click", () => dialog.close());
-  toolbar.append(close);
+  const imageOptions = document.createElement("div");
+  imageOptions.style.cssText = "display:flex;flex-wrap:wrap;gap:6px";
+  const urls = [];
+  imageOptions.textContent = "جارٍ تجهيز خيار حفظ الصورة…";
+  toolbar.append(close, imageOptions);
+  makeInvoicePages(snapshot).then(({pages}) => {
+    if (!dialog.open) return;
+    imageOptions.textContent = "";
+    addInvoiceImageLinks(imageOptions, pages, "SAAD-Invoice-Preview", urls, "invoice-close");
+  }).catch(() => {
+    imageOptions.textContent = "تعذّر تجهيز صورة المعاينة.";
+  });
   content.append(style, toolbar, preview.querySelector("main"));
   content.addEventListener("contextmenu", event => {
     if (event.target instanceof HTMLImageElement) event.preventDefault();
@@ -143,6 +155,7 @@ function previewCartInvoice(event) {
   dialog.append(host);
   document.body.append(dialog);
   dialog.addEventListener("close", () => {
+    for (const url of urls) URL.revokeObjectURL(url);
     dialog.remove();
     trigger.focus({preventScroll: true});
   }, {once: true});
