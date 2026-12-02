@@ -132,16 +132,23 @@ function invoicePdf(pages, pixelWidth, pixelHeight) {
 const invoiceDelivery = document.getElementById("invoice-delivery");
 const invoiceStatus = document.getElementById("invoice-delivery-status");
 const invoiceDownload = document.getElementById("invoice-download");
+const invoiceReadyNumber = document.getElementById("invoice-ready-number");
+document.getElementById("invoice-delivery-close").addEventListener("click", () => invoiceDelivery.close());
+invoiceDelivery.addEventListener("close", () => sendOrder.focus({preventScroll:true}));
 let invoiceRequest;
 let invoiceObjectUrl;
 
 async function prepareInvoiceDelivery() {
   const snapshot = cartInvoiceData();
   const version = JSON.stringify(snapshot);
+  if (invoiceObjectUrl && invoiceRequest?.version === version) {
+    invoiceDelivery.showModal();
+    return;
+  }
   if (!invoiceRequest || invoiceRequest.version !== version) {
+    invalidateInvoiceDelivery();
     invoiceRequest = {version, id: crypto.randomUUID()};
   }
-  invoiceDelivery.hidden = true;
   invoiceStatus.textContent = "جارٍ تجهيز الفاتورة…";
   sendOrder.disabled = true;
   try {
@@ -163,23 +170,24 @@ async function prepareInvoiceDelivery() {
       invoiceStatus.textContent = "تغيّر الطلب. اضغط لتجهيز الفاتورة المحدّثة.";
       return;
     }
-    if (invoiceObjectUrl) URL.revokeObjectURL(invoiceObjectUrl);
     invoiceObjectUrl = URL.createObjectURL(file);
     invoiceDownload.href = invoiceObjectUrl;
     invoiceDownload.download = file.name;
-    invoiceDelivery.hidden = false;
-    invoiceStatus.textContent = "الفاتورة " + number + " جاهزة.";
+    invoiceReadyNumber.textContent = number;
+    invoiceStatus.textContent = "";
   } catch {
     invoiceStatus.textContent = "تعذّر تجهيز الفاتورة. جرّب مرة ثانية.";
   } finally {
     sendOrder.disabled = false;
   }
+  if (invoiceObjectUrl) invoiceDelivery.showModal();
 }
 
 function invalidateInvoiceDelivery() {
-  if (!invoiceDelivery.hidden) {
-    invoiceDelivery.hidden = true;
-    invoiceStatus.textContent = "";
-  }
+  if (!invoiceObjectUrl) return;
+  if (invoiceDelivery.open) invoiceDelivery.close();
+  URL.revokeObjectURL(invoiceObjectUrl);
+  invoiceObjectUrl = undefined;
+  invoiceDownload.removeAttribute("href");
 }
 document.getElementById("checkout").addEventListener("input", invalidateInvoiceDelivery);
