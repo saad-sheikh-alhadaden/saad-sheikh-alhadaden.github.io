@@ -186,6 +186,25 @@ def defer_gallery_images(page, screen, eager_count):
         '</style></noscript>\n', 1)
 
 
+def separate_storefront_text(page):
+    page = page.replace('</span><small class="brand-since"', '</span> <small class="brand-since"')
+    page = page.replace('>Top 10</span><small>', '>Top 10</span> <small lang="ar">')
+    page = re.sub(
+        r'(<a class="hero mixer-product" href="/led-mirror-[^"]+/">.*?<div class="mixer-product-copy">)(.*?)(</div></a>)',
+        lambda card: re.sub(r'(<img\b[^>]*?\balt=)"[^"]*"', r'\1""', card[1], count=1)
+        + card[2].replace('</strong><small', '</strong> <small')
+        .replace('</small><span', '</small> <span') + card[3],
+        page,
+        flags=re.S,
+    )
+    return re.sub(
+        r'(<nav class="nav"[^>]*>)(.*?)(</nav>)',
+        lambda nav: nav[1] + nav[2].replace('</span>', '</span> ').replace('</a><a', '</a> <a') + nav[3],
+        page,
+        flags=re.S,
+    )
+
+
 def finalize_storefront(output):
     home = (output / 'index.html').read_text()
     main_path = MAIN.search(home)[1]
@@ -324,7 +343,7 @@ def finalize_storefront(output):
         audit = PageImages(page, route, images, logo)
         if audit.h1_count != 1:
             raise ValueError(f'Expected one H1 on {route}, got {audit.h1_count}')
-        page = isolate_card_text(audit.apply(page))
+        page = separate_storefront_text(isolate_card_text(audit.apply(page)))
         if route in DEFERRED_GALLERIES:
             page = defer_gallery_images(page, *DEFERRED_GALLERIES[route])
             if route in ("/porcelain/index.html", "/bathroom-accessories/index.html", "/smart-showers/index.html", "/washbasins/index.html", "/freestanding-pedestal-basins/index.html", "/grohe/index.html"):
