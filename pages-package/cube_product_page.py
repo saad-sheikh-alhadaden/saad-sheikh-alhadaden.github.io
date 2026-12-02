@@ -1,9 +1,9 @@
-"""Trim unrelated collection markup from the pilot product page."""
+"""Trim unrelated collection markup from the pilot storefront pages."""
 from hashlib import sha256
 import json
 import re
 
-PILOT = 'java-mix-cube-kitchen-mixer'
+PILOTS = ('java-mix-cube-kitchen-mixer', 'kitchen-mixers')
 COLLECTIONS = (
     'decorative-vessel-basins', 'cabinet-luxury', 'porcelain', 'granite',
     'concealed-accessory', 'wall-toilets', 'stand-toilets', 'grohe',
@@ -11,7 +11,11 @@ COLLECTIONS = (
 
 
 def slim_cube_product_page(output):
-    target = output / PILOT / 'index.html'
+    for route in PILOTS:
+        trim_collections(output, output / route / 'index.html')
+
+
+def trim_collections(output, target):
     page = target.read_text()
     home = (output / 'index.html').read_text()
     for section in COLLECTIONS:
