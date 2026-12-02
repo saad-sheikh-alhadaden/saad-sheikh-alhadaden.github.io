@@ -149,7 +149,9 @@ def leadership_markup(portrait):
 <p class="vision-executive" lang="en" dir="ltr"><strong>Ahmad Sheikh Alhadaden</strong><span>CEO</span></p>"""
 
 
-def latest_release(cover):
+def latest_release(cover, mobile_covers):
+    srcset = ", ".join(f"{url} {width}w" for width, url in mobile_covers)
+    srcset += f", {cover} 790w"
     return f"""<div class="block latest-release">
   <h2>أحدث الإصدارات</h2>
   <a class="latest-release-link" href="{edition_url("aura")}">
@@ -158,7 +160,8 @@ def latest_release(cover):
       <span>أحدث إصدارات <bdi lang="en" dir="ltr">JAVA MIX</bdi></span>
       <span class="latest-release-cta">اكتشف التشكيلة</span>
     </span>
-    <img src="{cover}" alt="" width="790" height="988" loading="lazy" decoding="async">
+    <img src="{cover}" srcset="{srcset}" sizes="(max-width: 600px) 136px, 790px"
+         alt="" width="790" height="988" loading="lazy" decoding="async">
   </a>
 </div>"""
 
@@ -201,7 +204,11 @@ def install_showcase(output, aura_cover):
     )
     cards, exhibit = picks_markup(output), exhibition_cards()
     latest_cover = asset(output, "aura-home-cover.webp", (SOURCE / "aura-home-cover.webp").read_bytes())
-    latest = latest_release(latest_cover)
+    mobile_covers = []
+    for width in (208, 272, 408):
+        name = f"aura-home-cover-{width}w.webp"
+        mobile_covers.append((width, asset(output, name, (SOURCE / name).read_bytes())))
+    latest = latest_release(latest_cover, mobile_covers)
     leadership = leadership_markup(owner)
 
     def replace_home(match):
