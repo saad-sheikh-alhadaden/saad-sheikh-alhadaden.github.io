@@ -43,7 +43,20 @@ def card(href, photo, title, model, price):
             f'<span dir="ltr">{price}</span></div></a>')
 
 
-def kitchen_rows(output):
+def cube_brushed_gold(catalog, product_id):
+    """Read the exact finish data used by the product page and cart."""
+    start = catalog.index("const products = {")
+    end = catalog.index("\n};", start)
+    line, = re.findall(r'^\s*"' + re.escape(product_id) + r'": (\{[^\n]*\}),?$', catalog[start:end], re.M)
+    product = json.loads(line)
+    finish = "Brushed Gold"
+    price = product.get("prices", {}).get(finish)
+    if price is None:
+        raise ValueError(f"Missing Brushed Gold price for {product_id}")
+    return product["images"][finish], price
+
+
+def kitchen_rows(output, catalog):
     source = (output / "kitchen-mixers/index.html").read_text()
     cards = {match[1]: match[0] for match in CARD.finditer(source)}
     rows = {slug: "" for slug in ST}
@@ -64,8 +77,7 @@ def kitchen_rows(output):
         ):
             path = "/" + cube + "/" if edition == "cube" else product_path(edition, original, model)
             if edition == "cube":
-                photo = f"/assets/{cube}-brushed-gold-01.webp"
-                price = 90
+                photo, price = cube_brushed_gold(catalog, cube)
             else:
                 page = (output / path.strip("/") / "index.html").read_text()
                 schemas = re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', page, re.S)

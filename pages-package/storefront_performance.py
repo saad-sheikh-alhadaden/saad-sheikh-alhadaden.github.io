@@ -136,7 +136,7 @@ def finalize_storefront(output):
 """.replace("JOYOU_HANDLES", json.dumps(HANDLES))
     marker = '  if (id === "cascata-oro-concealed-toilet" && requestedFinish === "chrome")'
     main = once(main, marker, joyou_selection + marker)
-    rows = kitchen_rows(output)
+    rows = kitchen_rows(output, main)
     return_script = asset(output, "kitchen-return.js", RETURN_SCRIPT.encode())
     replacements = {main_path: asset(output, 'storefront-catalog.js', main.encode())}
     # These are bundled scripts. Write updated, fingerprinted assets before replacing their references.
