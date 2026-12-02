@@ -98,14 +98,47 @@ function cartInvoiceData() {
   };
 }
 
-function previewCartInvoice() {
-  const preview = window.open("", "_blank");
-  if (!preview) {
-    alert("اسمح بفتح نافذة المعاينة لعرض الفاتورة.");
-    return;
-  }
-  preview.opener = null;
-  preview.document.open();
-  preview.document.write(renderOrderInvoice(cartInvoiceData()));
-  preview.document.close();
+function previewCartInvoice(event) {
+  const trigger = event.currentTarget;
+  const dialog = document.createElement("dialog");
+  dialog.setAttribute("aria-label", "معاينة الفاتورة");
+  dialog.dir = "rtl";
+  Object.assign(dialog.style, {
+    position: "fixed", inset: "0", width: "100%", height: "100%",
+    maxWidth: "none", maxHeight: "none", boxSizing: "border-box", padding: "0",
+    margin: "0", border: "0", background: "#f7f3ed", overflow: "auto",
+    overscrollBehavior: "contain",
+  });
+  const host = document.createElement("div");
+  const content = host.attachShadow({mode: "open"});
+  const preview = new DOMParser().parseFromString(renderOrderInvoice(cartInvoiceData()), "text/html");
+  const style = document.createElement("style");
+  style.textContent = preview.querySelector("style").textContent.replaceAll("body{", ":host{") + `
+    :host{display:block}
+    .invoice-toolbar{position:sticky;top:0;z-index:1;display:flex;justify-content:flex-start;
+      padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:#f7f3ed;
+      border-bottom:1px solid #bea58b}
+    .invoice-close{display:inline-flex;align-items:center;gap:8px;min-height:44px;
+      padding:6px 15px;border:1px solid #c8a576;border-radius:999px;
+      background:#302923;color:#fff;font:700 14px system-ui;cursor:pointer}
+    .invoice-close span{font-size:23px;line-height:1}
+    .invoice-close:focus-visible{outline:2px solid #79553e;outline-offset:3px}
+    @media print{.invoice-toolbar{display:none}}`;
+  const toolbar = document.createElement("div");
+  toolbar.className = "invoice-toolbar";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "invoice-close";
+  close.innerHTML = '<span aria-hidden="true">×</span> إغلاق الفاتورة';
+  close.addEventListener("click", () => dialog.close());
+  toolbar.append(close);
+  content.append(style, toolbar, preview.querySelector("main"));
+  dialog.append(host);
+  document.body.append(dialog);
+  dialog.addEventListener("close", () => {
+    dialog.remove();
+    trigger.focus({preventScroll: true});
+  }, {once: true});
+  dialog.showModal();
+  close.focus({preventScroll: true});
 }
