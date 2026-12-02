@@ -178,6 +178,8 @@ def finalize_storefront(output):
     if not lists[0]:
         raise ValueError('Missing storefront catalog')
     main = catalog_script((output / main_path[1:]).read_text(), lists)
+    main = once(main, 'defaultColor: "Chrome",\n    images: {"Gold": "/assets/cobra-finish-1.webp"',
+                'defaultColor: "Rose gold",\n    images: {"Gold": "/assets/cobra-finish-1.webp"')
     joyou_selection = """
   if (id === "joyou-kitchen-mixer") {
     const handles = JOYOU_HANDLES;
@@ -273,6 +275,18 @@ def finalize_storefront(output):
             title = re.search(r'<title>([^<]+)</title>', page)[1]
             page = once(page, '<a href=', f'<h1 hidden>{title}</h1><a href=')
         route = '/' + file.relative_to(output).as_posix()
+        page = re.sub(
+            r'<img id="cobra-product-image"[^>]*>',
+            '<img id="cobra-product-image" width="608" height="760" src="/assets/cobra-finish-3.webp" '
+            'alt="خلاط مغسلة كوبرا بلس بتشطيب روز غولد">',
+            page,
+        )
+
+        def cobra_selection(match):
+            options = re.sub(r'(data-color="Chrome"[^>]*?aria-pressed=)"true"', r'\1"false"', match[0])
+            return re.sub(r'(data-color="Rose gold"[^>]*?aria-pressed=)"false"', r'\1"true"', options)
+
+        page = re.sub(r'<div class="options" id="color-options">.*?</div>', cobra_selection, page, count=1)
         audit = PageImages(page, route, images, logo)
         if audit.h1_count != 1:
             raise ValueError(f'Expected one H1 on {route}, got {audit.h1_count}')
