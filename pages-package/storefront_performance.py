@@ -45,6 +45,27 @@ def stabilize_home_layout(page, output):
     return page
 
 
+def prioritize_home_cover(output):
+    target = output / 'index.html'
+    page = target.read_text()
+    # Inline the existing card layout at its original position in the cascade.
+    collection_style, = re.finditer(r'<link rel="stylesheet" href="(/assets/store-collections-[a-f0-9]+\.css)">', page)
+    css = (output / collection_style[1].lstrip('/')).read_text()
+    if re.search(r'url\s*\(|@import|</style', css, re.I):
+        raise ValueError('Homepage card stylesheet requires its original resource URL')
+    page = once(page, collection_style[0], f'<style>{css}</style>')
+
+    # Match the image's srcset and sizes so the browser reuses the preloaded response.
+    cover, = re.findall(r'<img\b[^>]+srcset="[^"]*aura-home-cover[^"]*"[^>]*>', page)
+    srcset, = re.findall(r'\bsrcset="([^"]+)"', cover)
+    sizes, = re.findall(r'\bsizes="([^"]+)"', cover)
+    hint = (f'<link rel="preload" as="image" fetchpriority="high" '
+            f'imagesrcset="{srcset}" imagesizes="{sizes}">')
+    # Place the hint after the inline opening artwork.
+    insert = page.index('<link rel="stylesheet"')
+    target.write_text(page[:insert] + hint + '\n' + page[insert:])
+
+
 def catalog_script(source, lists):
     search, favorites = lists
     if list(search) != list(favorites):

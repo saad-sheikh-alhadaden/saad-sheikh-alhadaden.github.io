@@ -22,7 +22,7 @@ from milano import align_milano_branding
 from optimize import optimize_pages
 from stand_toilets import add_stand_toilets
 from store_collections import install_collections
-from storefront_performance import finalize_storefront
+from storefront_performance import finalize_storefront, prioritize_home_cover
 
 package = Path(__file__).resolve().parent
 repo = package.parent
@@ -82,5 +82,6 @@ optimize_branches(output)
 slim_cube_product_page(output)
 publish_collections(output)
 publish_image_filenames(output)
+prioritize_home_cover(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
