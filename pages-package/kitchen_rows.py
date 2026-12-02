@@ -105,6 +105,14 @@ def apply_rows(page, rows, return_script):
 
 RETURN_SCRIPT = """(() => {
   const params = new URLSearchParams(location.search);
+  const screen = document.documentElement.dataset.screen;
+  if (screen === 'java-mix-cube-kitchen-mixer' || screen === 'java-mix-cube-wall-kitchen-mixer') {
+    document.addEventListener('DOMContentLoaded', () => {
+      const color = javaMixFinishes[params.get('color')];
+      const choices = document.getElementById(screen).querySelectorAll('button[data-color]');
+      Array.from(choices).find(button => button.dataset.color.toUpperCase() === color)?.click();
+    });
+  }
   if (params.get('from') !== 'kitchen') return;
   const back = document.getElementById('back');
   if (!back) return;
@@ -117,11 +125,6 @@ RETURN_SCRIPT = """(() => {
     back.textContent = 'للموديلات';
     back.setAttribute('aria-label', 'الرجوع لخلاطات المجلى');
   }
-  document.addEventListener('DOMContentLoaded', () => {
-    if (params.get('color') === 'brushed-gold') {
-      document.querySelector('section:not([hidden]) [data-color="Brushed Gold"]')?.click();
-    }
-  });
   window.addEventListener('pageshow', configureReturn);
   back.addEventListener('click', event => {
     if (source && source.origin === location.origin &&

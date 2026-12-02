@@ -200,6 +200,10 @@ def finalize_storefront(output):
         (link.pathname === "/collections/" && activeTab === "collections"))""")
     main = once(main, 'back.href = (["java-mix",', 'back.href = parent === "collections" ? "/collections/" : (["java-mix",')
     main = kitchen_finish_script(main)
+    main = once(main, '      syncOrder();\n      for (const button of choices) button.setAttribute',
+                '      for (const button of choices) button.setAttribute')
+    main = once(main, '        image.alt = choice.dataset.photoLabel || `${product.name} · ${color}`;\n      }',
+                '        image.alt = choice.dataset.photoLabel || `${product.name} · ${color}`;\n      }\n      syncOrder();')
     rows = kitchen_rows(output, main)
     return_script = asset(output, "kitchen-return.js", RETURN_SCRIPT.encode())
     replacements = {main_path: asset(output, 'storefront-catalog.js', main.encode())}
