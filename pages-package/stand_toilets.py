@@ -8,6 +8,8 @@ from pathlib import Path
 import re
 from shutil import copyfile
 
+from home_showcase import asset
+
 SOFA = "floor-toilet-sofa"
 HOST = "https://saad1910.com"
 BATHROOM_ACCESSORIES = "bathroom-accessories"
@@ -15,6 +17,10 @@ BATHROOM_FITTINGS = "bathroom-fittings"
 BATHROOM_MIRRORS = "bathroom-mirrors"
 JACUZZI_GROUP = "jacuzzis-bathtubs"
 JACUZZI_SOURCE = Path(__file__).with_name(JACUZZI_GROUP)
+
+
+def jacuzzi_styles(output):
+    return asset(output, "jacuzzi-layout.css", (JACUZZI_SOURCE / "layout.css").read_bytes())
 COLORS = {"GOLD & GLOSSY BLACK": "دهبي وأسود لامع", "Granit Shiny": "غرانيت لامع", "MATT BLACK": "أسود مت", "IVORE": "بيج عاجي", "GLOSSY BLACK & GOLD": "أسود لامع ودهبي", "GLOSSY BLACK": "أسود لامع", "BLUE": "أزرق", "RED": "أحمر", "YELLOW": "أصفر", "ROSE GOLD": "روز غولد", "BLACK & GOLD": "أسود ودهبي", "GOLD & BLACK": "دهبي وأسود", "WHITE & GOLD": "أبيض ودهبي", "CHROME": "كروم", "PINK": "زهري", "WHITE": "أبيض", "GRAY": "رمادي", "BLACK": "أسود", "GOLD": "دهبي", "BRUSHED GOLD": "دهبي براش"}
 
 
@@ -272,19 +278,17 @@ def add_stand_toilets(output):
                 panel = re.sub(r'<div class="options"[^>]*>.*?</div>', '', panel, count=1)
         if category == JACUZZI_GROUP:
             panel = panel.replace('/#stand-toilets">تواليتات أرضية', '/jacuzzis-bathtubs/">جاكوزي وأحواض استحمام')
-            panel = panel.replace(' data-toilet-chair', '')
+            panel = panel.replace(' data-toilet-chair', ' data-jacuzzi-product')
             panel = re.sub(r'<div class="options"[^>]*>.*?</div>', '', panel, count=1)
-            head = head.replace('</head>', """<style>
-.jacuzzi-origin {
-    display: inline-block;
-    margin-block: 8px 14px;
-    padding: 7px 12px;
-    border-block: 1px solid #ac8d61;
-    color: #dec08d;
-    font: 600 0.75rem/1.4 Georgia, serif;
-    letter-spacing: 0.19em;
-}
-</style></head>""", 1)
+            panel = re.sub(
+                r'<p class="price-tag"[^>]*>.*?</p>',
+                lambda price_tag: ('<div class="jacuzzi-price" data-featured-unit-price aria-live="polite">'
+                                   '<span>سعر القطعة</span>' + price_tag[0] + '</div>'),
+                panel, count=1,
+            )
+            title_tag = '<title>'
+            assert head.count(title_tag) == 1
+            head = head.replace(title_tag, f'<link rel="stylesheet" href="{jacuzzi_styles(output)}">{title_tag}', 1)
         if size_prices:
             sizes = "".join(
                 f'<button class="option" type="button" data-diameter="{size}" data-size-label="{size} cm" '
@@ -598,9 +602,12 @@ def add_stand_toilets(output):
   addButton.classList.add("product-purchase-button");
   quantityControls.before(purchaseCard);
   purchaseCard.append(purchaseRow, addButton);
-  purchaseRow.append(priceBlock, quantityBlock);
+  if (!priceParent.hasAttribute("data-featured-unit-price")) {
+    purchaseRow.append(priceBlock);
+    priceBlock.append(priceLabel, unitPriceOutput);
+  }
+  purchaseRow.append(quantityBlock);
   quantityBlock.append(quantityLabel, quantityControls);
-  priceBlock.append(priceLabel, unitPriceOutput);
   unitPriceOutput.classList.add("product-unit-price");""")
     updated = updated.replace(sync_start, sync_start + """
     const priceText = pendingPrice ? "السعر قيد التحديث" : money(unitPrice(product, orderColor()));

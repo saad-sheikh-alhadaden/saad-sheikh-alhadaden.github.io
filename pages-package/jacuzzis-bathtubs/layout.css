@@ -1,0 +1,69 @@
+.jacuzzi-price {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .75rem;
+    margin-block: .85rem 1rem;
+    padding: .5rem .85rem .55rem;
+    border: 1px solid #9a764b;
+    border-radius: .6rem;
+    background: #261e18;
+    color: #f0d7ae;
+}
+
+.jacuzzi-price > span {
+    font-size: .75rem;
+    color: #dfc7a6;
+}
+
+.jacuzzi-price .price-tag,
+.jacuzzi-models .jacuzzi-card-price {
+    margin: 0 !important;
+    color: inherit;
+    font: 600 clamp(1.7rem, 8vw, 2.45rem)/1.12 Georgia, serif;
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+}
+
+.jacuzzi-models {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+    margin-block-start: 1.15rem;
+}
+
+.jacuzzi-models > a {
+    max-width: 24rem;
+}
+
+.jacuzzi-models .mixer-product-copy {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.jacuzzi-models .jacuzzi-card-price {
+    padding-block-start: .55rem;
+    border-block-start: 1px solid #b68b5c55;
+    color: #efc992;
+    font-size: clamp(1.55rem, 6vw, 1.9rem);
+    justify-self: start;
+}
+
+.jacuzzi-origin {
+    display: inline-block;
+    margin-block: 8px 14px;
+    padding: 7px 12px;
+    border-block: 1px solid #ac8d61;
+    color: #725735;
+    font: 600 .75rem/1.4 Georgia, serif;
+    letter-spacing: .19em;
+}
+
+@media (max-width: 699px) {
+    html:has([data-jacuzzi-product]:not([hidden])) {
+        overscroll-behavior-y: none;
+        scroll-padding-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .app:has([data-jacuzzi-product]:not([hidden])) {
+        padding-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+}

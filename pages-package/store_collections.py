@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 from home_showcase import HOME, SOURCE, asset
-from stand_toilets import JACUZZI_GROUP, JACUZZI_SOURCE, bilingual_card_name, catalog_card
+from stand_toilets import JACUZZI_GROUP, JACUZZI_SOURCE, bilingual_card_name, catalog_card, jacuzzi_styles
 
 BRANDING = Path(__file__).with_name("branding")
 SITE_URL = "https://saad1910.com"
@@ -151,6 +151,7 @@ def write_new_group(output, group, styles, mark, icons, share_image):
     style_tags = "\n".join(f'<link rel="stylesheet" href="{style}">' for style in styles)
     content = '<p>قريباً بتلاقوا موديلات هالمجموعة هون.</p><a href="/#contact" class="action">تواصل معنا</a>'
     if slug == JACUZZI_GROUP:
+        style_tags += f'\n<link rel="stylesheet" href="{jacuzzi_styles(output)}">'
         products = json.loads((JACUZZI_SOURCE / "products.json").read_text())
         cards = []
         for product in products:
@@ -159,9 +160,9 @@ def write_new_group(output, group, styles, mark, icons, share_image):
             cards.append(catalog_card(
                 f"/{model}/", f"/assets/{model}.webp", product["ar"],
                 bilingual_card_name(product["ar"], product["en"]),
-                f'<span dir="ltr">${price}</span>',
+                f'<bdi class="jacuzzi-card-price" dir="ltr">${price}</bdi>',
             ))
-        content = '<div class="cabinet-gallery" style="max-width:24rem;margin-block-start:18px">' + "".join(cards) + '</div>'
+        content = '<div class="jacuzzi-models">' + "".join(cards) + '</div>'
     folder = output / slug
     folder.mkdir(exist_ok=True)
     (folder / "index.html").write_text(f"""<!doctype html>
