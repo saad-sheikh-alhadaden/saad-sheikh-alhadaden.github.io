@@ -81,8 +81,13 @@ function renderCatalogSearch() {
       if (terms.every(term => searchable.includes(term))) items.append(catalogLink(id, product, 'searchProduct'));
     }
   }
-  noMatch.hidden = !value || items.childElementCount > 0;
-  result.replaceChildren(items, noMatch);
+  if (value && !items.childElementCount) {
+    const noMatch = document.createElement('p');
+    noMatch.id = 'no-match';
+    noMatch.textContent = 'ما في نتائج مطابقة.';
+    items.append(noMatch);
+  }
+  result.replaceChildren(items);
   result.hidden = !value;
 }
 

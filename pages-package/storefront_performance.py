@@ -78,6 +78,7 @@ def catalog_script(source, lists):
         raise ValueError(f'Products missing list metadata: {set(search) - found}')
     source = source[:start] + data + source[end:]
     source = (SOURCE / 'catalog.js').read_text() + '\n' + source[source.index('function openLinkedProduct('):]
+    source = once(source, 'const noMatch = document.querySelector("#no-match");\n', '')
     source = once(source, 'const cartKey =', (SOURCE / 'product-schema.js').read_text() + '\nconst cartKey =')
     source = once(source, '    const priceText = pendingPrice', '''    selectedPrices.set(id, {price: pendingPrice ? null : unitPrice(product, orderColor())});
     if (!screen.hidden) renderProductSchema(screen);
@@ -298,6 +299,7 @@ def finalize_storefront(output):
             if catalog_lists(page) != lists:
                 raise ValueError(f'Unexpected catalog links on {file}')
             page = LIST_LINK.sub('', page)
+            page = once(page, '<p id="no-match" hidden>ما في نتائج مطابقة.</p>', '')
             for original, updated in replacements.items():
                 page = once(page, f'src="{original}"', f'src="{updated}"')
             page = once(page, f'<script src="{replacements[main_path]}">', f'<script defer src="{priority}"></script><script src="{replacements[main_path]}">')
