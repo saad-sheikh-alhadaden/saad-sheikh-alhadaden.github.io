@@ -11,6 +11,33 @@ CART_CONTROLS = """<div id="cart-currency"><label>عرض الأسعار
 <a href="https://liraty.com/" target="_blank" rel="noreferrer" hidden>المصدر · ليرتي</a>
 <button type="button" hidden>إعادة المحاولة</button></div>"""
 
+PAYMENT_CONTROLS = """<fieldset class="cart-payment">
+<legend>طريقة الدفع</legend>
+<label><input type="radio" name="cart-payment" value="delivery" checked> الدفع عند الاستلام</label>
+<label><input type="radio" name="cart-payment" value="sham-cash" aria-describedby="cart-sham-cash-note"> شام كاش</label>
+<p id="cart-sham-cash-note" hidden>بعد إرسال الطلب، منأكدلك التوفّر والمبلغ النهائي ومنبعتلك تعليمات التحويل على واتساب. حوّل بس بعد التأكيد.</p>
+</fieldset>"""
+
+PAYMENT_SCRIPT = """
+const paymentControls = document.querySelector(".cart-payment");
+const useShamCash = () => paymentControls.querySelector('input[value="sham-cash"]').checked;
+const shamCashNote = document.querySelector("#cart-sham-cash-note");
+function updatePaymentNote() {
+  shamCashNote.hidden = !useShamCash();
+}
+paymentControls.addEventListener("change", updatePaymentNote);
+window.addEventListener("pageshow", updatePaymentNote);
+updatePaymentNote();
+"""
+
+PAYMENT_STYLE = """
+.cart-payment{margin:0 0 16px;padding:12px;border:1px solid #aa8f6470;border-radius:12px}
+.cart-payment legend{padding-inline:6px;font-weight:700}
+.cart-payment label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.cart-payment input{accent-color:#a47e48}
+.cart-payment p{margin:8px 0 0;font-size:.9em;line-height:1.55}
+"""
+
 
 def current_setting(directory):
     versions = sorted(p for p in directory.glob("*.txt") if re.fullmatch(r"\d{8}\.txt", p.name))
@@ -52,11 +79,15 @@ def install_currency(output):
     details.append(colorLine, qtyLine, unitLine, priceLine);""")
     js = replace_once(js, 'cart.length ? `الإجمالي: ${money(total)}` : ""',
                       'cart.length ? `الإجمالي: ${cartMoney(total)}` : ""')
+    order_hook = 'document.querySelector("#send-order").addEventListener'
+    js = replace_once(js, order_hook, PAYMENT_SCRIPT + order_hook)
+    js = replace_once(js, '"يرجى تأكيد الطلب والتوصيل."].join', """useShamCash() ? "طريقة الدفع: شام كاش" : "طريقة الدفع: الدفع عند الاستلام",
+    useShamCash() ? "يرجى تأكيد الطلب والمبلغ وإرسال تعليمات التحويل عبر شام كاش." : "يرجى تأكيد الطلب والتوصيل."].join""")
     main = asset("storefront", "js", js)
     setting = current_setting(SOURCE / "settings")
     rate = asset("exchange-rate", "js", (SOURCE / "rate.js").read_text().replace(
         "__STORE_EXCHANGE_SETTING__", json.dumps(setting)))
-    css = asset("exchange", "css", (SOURCE / "style.css").read_text())
+    css = asset("exchange", "css", (SOURCE / "style.css").read_text() + PAYMENT_STYLE)
     admin = asset("exchange-admin", "js", (SOURCE / "admin.js").read_text())
 
     style_anchor = re.search(r'<link rel="stylesheet" href="/assets/storefront-shared-[a-f0-9]+\.css">', template)[0]
@@ -65,6 +96,8 @@ def install_currency(output):
         if script not in html:
             continue
         html = replace_once(html, '<div id="cart-items">', CART_CONTROLS + '<div id="cart-items">')
+        html = replace_once(html, '<button type="button" class="action" id="send-order"',
+                            PAYMENT_CONTROLS + '<button type="button" class="action" id="send-order"')
         html = replace_once(html, f'<script src="{script}">', f'<script src="{rate}"></script><script src="{main}">')
         html = replace_once(html, style_anchor, style_anchor + f'<link rel="stylesheet" href="{css}">')
         page.write_text(html)
