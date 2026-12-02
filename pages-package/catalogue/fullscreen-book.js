@@ -4,6 +4,7 @@ const reader=byId('reader');
 const javaLinks=links;
 const editions={
  java:{name:'جافا ميكس',folder:'pages',pdf:'SAAD-JAVA-MIX.pdf',pages:javaLinks},
+ kitchen:{name:'خلاطات المجلى',folder:'kitchen-mixers',pdf:'SAAD-Kitchen-Mixers.pdf',pages:kitchenLinks},
  shower:{name:'الشاورات الذكية',folder:'smart-shower',pdf:'SAAD-Smart-Shower.pdf',pages:Array.from({length:14},()=>[])}
 };
 const paper=new Audio('paper-turn.mp3');
