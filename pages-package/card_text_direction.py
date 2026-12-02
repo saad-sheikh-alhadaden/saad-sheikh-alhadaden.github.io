@@ -1,4 +1,5 @@
 """Isolate model codes, measurements and prices embedded in Arabic card copy."""
+from functools import lru_cache
 from html import escape, unescape
 import re
 
@@ -17,28 +18,33 @@ LTR_RUN = re.compile(
 )
 
 
-def isolate_card_text(page):
-    def isolate_field(match):
-        value = unescape(match[3])
-        if not ARABIC.search(value):
-            return match[0]
-        parts = []
-        end = 0
-        for token in LTR_RUN.finditer(value):
-            text = token[0]
-            unit = re.search(r'\s*سم$', text)
-            if unit:
-                formatted = ('<span class="product-measure"><bdi dir="ltr">'
-                             + escape(text[:unit.start()], quote=False) + '</bdi>'
-                             + escape(unit[0], quote=False) + '</span>')
-            else:
-                measure = ' class="product-measure"' if '×' in text or text.startswith('Ø') else ''
-                formatted = '<bdi dir="ltr"' + measure + '>' + escape(text, quote=False) + '</bdi>'
-            parts.extend((escape(value[end:token.start()], quote=False), formatted))
-            end = token.end()
-        if not parts:
-            return match[0]
-        return match[1] + ''.join(parts) + escape(value[end:], quote=False) + match[4]
+def isolate_field(match):
+    value = unescape(match[3])
+    if not ARABIC.search(value):
+        return match[0]
+    parts = []
+    end = 0
+    for token in LTR_RUN.finditer(value):
+        text = token[0]
+        unit = re.search(r'\s*سم$', text)
+        if unit:
+            formatted = ('<span class="product-measure"><bdi dir="ltr">'
+                         + escape(text[:unit.start()], quote=False) + '</bdi>'
+                         + escape(unit[0], quote=False) + '</span>')
+        else:
+            measure = ' class="product-measure"' if '×' in text or text.startswith('Ø') else ''
+            formatted = '<bdi dir="ltr"' + measure + '>' + escape(text, quote=False) + '</bdi>'
+        parts.extend((escape(value[end:token.start()], quote=False), formatted))
+        end = token.end()
+    if not parts:
+        return match[0]
+    return match[1] + ''.join(parts) + escape(value[end:], quote=False) + match[4]
 
-    page = CARD.sub(lambda card: FIELD.sub(isolate_field, card[0]), page)
+@lru_cache(maxsize=4096)
+def isolate_card(markup):
+    return FIELD.sub(isolate_field, markup)
+
+
+def isolate_card_text(page):
+    page = CARD.sub(lambda card: isolate_card(card[0]), page)
     return MEASURE_HEADING.sub(isolate_field, page)
