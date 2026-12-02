@@ -14,15 +14,15 @@ STYLE = """<style>
 #kitchen .kitchen-trio{direction:rtl;grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1vw,12px);align-content:center;flex:0 0 min(100%,800px);min-width:0}
 #kitchen .kitchen-trio .mixer-product{display:flex;flex-direction:column;margin:0;min-width:0;height:auto}
 #kitchen .kitchen-trio .mixer-product img{width:100%;height:auto;max-height:none;aspect-ratio:4/5;object-fit:contain}
-#kitchen .cabinet-gallery a.mixer-product .mixer-product-copy{
+#kitchen .cabinet-gallery a.hero.mixer-product > .mixer-product-copy{
   display:flex;flex-direction:column;align-items:center;text-align:center;
   gap:.28rem;flex:1;padding:.55rem .18rem .62rem;border-bottom:1px solid #9d7d4c40
 }
-#kitchen .cabinet-gallery a.mixer-product .mixer-product-copy > small{
+#kitchen .cabinet-gallery a.hero.mixer-product > .mixer-product-copy > small{
   display:block;min-block-size:0;text-align:center;line-height:1.35;overflow-wrap:normal
 }
-#kitchen .cabinet-gallery a.mixer-product .mixer-product-copy > span:last-child{
-  display:block;border:0;padding:0;margin-block-start:auto;text-align:center;color:#e3c698
+#kitchen .cabinet-gallery a.hero.mixer-product > .mixer-product-copy > span:last-child{
+  display:block;border-block-start:0;padding:0;margin-block-start:auto;text-align:center;color:#e3c698
 }
 #kitchen .kitchen-trio .mixer-product-copy strong{font-size:clamp(12px,2.9vw,18px)}
 #kitchen .kitchen-trio .mixer-product-copy small{font-size:clamp(11px,2.6vw,15px);white-space:nowrap}
