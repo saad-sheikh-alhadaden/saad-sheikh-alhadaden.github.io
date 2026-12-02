@@ -243,6 +243,10 @@ def install_showcase(output, aura_cover):
         html = STYLESHEET.sub(async_styles, html)
         paint = opening_paint + first_paint if page == output / "index.html" else first_paint
         html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + paint, 1)
+        if page == output / "index.html":
+            html = html.replace(
+                '<body>\n', '<body>\n<button type="button" class="saad-opening-skip">تخطّي</button>\n', 1
+            )
         page.write_text(html)
 
     home = (output / "index.html").read_text()

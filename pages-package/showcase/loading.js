@@ -18,8 +18,10 @@
   let navigationTimer;
   let fallbackTimer;
   let openingVideo;
+  let openingTimer;
 
   function closeOpening() {
+    clearTimeout(openingTimer);
     root.removeAttribute('data-store-intro');
     root.removeAttribute('data-store-film-playing');
     if (openingVideo) {
@@ -40,6 +42,12 @@
     if (introComplete && parsed && !document.querySelector(pending)) hide();
   }
 
+  function completeOpening() {
+    introComplete = true;
+    closeOpening();
+    finish();
+  }
+
   function onStyle(event) {
     const link = event.target;
     if (link instanceof HTMLLinkElement && link.matches(pending)) {
@@ -58,12 +66,15 @@
     root.setAttribute('data-store-intro', '');
     // Start the minimum duration after the browser has had a chance to paint.
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      setTimeout(() => {
-        introComplete = true;
-        closeOpening();
-        finish();
-      }, 3000);
+      if (!introComplete) openingTimer = setTimeout(completeOpening, 3000);
     }));
+  }
+  if (openingHome) {
+    document.addEventListener('click', event => {
+      if (event.target instanceof Element && event.target.closest('.saad-opening-skip')) {
+        completeOpening();
+      }
+    });
   }
   document.addEventListener('load', onStyle, true);
   document.addEventListener('error', onStyle, true);
