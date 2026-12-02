@@ -14,6 +14,7 @@ from catalogue_home import install_catalogue
 from category_pages import build_category_pages
 from collections_page import publish_collections
 from currency import install_currency
+from image_filenames import publish_image_filenames
 from home_showcase import asset, install_showcase
 from java_editions import update_java_editions
 from java_search_pages import install_java_search_pages
@@ -80,5 +81,6 @@ install_catalogue(output, package)
 optimize_branches(output)
 slim_cube_product_page(output)
 publish_collections(output)
+publish_image_filenames(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
