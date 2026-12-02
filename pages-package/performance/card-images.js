@@ -12,13 +12,15 @@
   }
 
   const carousel = panel.querySelector('.kitchen-marquee');
+  const vanityResults = panel.querySelector('[data-vanity-results]');
+  const rootMargin = vanityResults ? '0px' : '340px 0px';
   const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
       if (!isIntersecting) continue;
       observer.unobserve(target);
       load(target);
     }
-  }, {rootMargin: '340px 0px', scrollMargin: '0px 220px'}) : null;
+  }, {rootMargin, scrollMargin: '0px 220px'}) : null;
 
   function observeImages() {
     for (const image of panel.querySelectorAll(selector)) {
@@ -30,5 +32,6 @@
   }
 
   observeImages();
-  if (carousel) new MutationObserver(observeImages).observe(carousel, {childList:true});
+  const dynamicCards = carousel || vanityResults;
+  if (dynamicCards) new MutationObserver(observeImages).observe(dynamicCards, {childList:true});
 })();

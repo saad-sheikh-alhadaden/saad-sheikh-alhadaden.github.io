@@ -150,6 +150,7 @@ DEFERRED_GALLERIES = {
     "/porcelain/index.html": ("porcelain", 4),
     "/bathroom-accessories/index.html": ("bathroom-accessories", 4),
     "/smart-showers/index.html": ("showers", 4),
+    "/washbasins/index.html": ("washbasins", 2),
 }
 CARD_IMAGE = re.compile(r'<img\b[^>]*>')
 IMAGE_SOURCE = re.compile(r'\bsrc="([^"]+)"')
@@ -206,6 +207,20 @@ def finalize_storefront(output):
         (link.pathname === "/collections/" && activeTab === "collections"))""")
     main = once(main, 'back.href = (["java-mix",', 'back.href = parent === "collections" ? "/collections/" : (["java-mix",')
     main = kitchen_finish_script(main)
+    main = once(main, '    output.replaceChildren(...matches.map(card => card.cloneNode(true)));', """    output.replaceChildren(...matches.map(card => {
+      if (!output.closest('[data-deferred-card-images]')) return card.cloneNode(true);
+      // An inert template keeps a copied image from starting its request before insertion.
+      const template = document.createElement('template');
+      template.innerHTML = card.outerHTML;
+      const copy = template.content.firstElementChild;
+      const image = copy.querySelector('img[src]');
+      if (image) {
+        image.dataset.deferredCardSrc = image.getAttribute('src');
+        image.removeAttribute('src');
+        image.removeAttribute('fetchpriority');
+      }
+      return copy;
+    }));""")
     main = once(main, '      syncOrder();\n      for (const button of choices) button.setAttribute',
                 '      for (const button of choices) button.setAttribute')
     main = once(main, '        image.alt = choice.dataset.photoLabel || `${product.name} · ${color}`;\n      }',
@@ -303,7 +318,7 @@ def finalize_storefront(output):
         page = isolate_card_text(audit.apply(page))
         if route in DEFERRED_GALLERIES:
             page = defer_gallery_images(page, *DEFERRED_GALLERIES[route])
-            if route in ("/porcelain/index.html", "/bathroom-accessories/index.html", "/smart-showers/index.html"):
+            if route in ("/porcelain/index.html", "/bathroom-accessories/index.html", "/smart-showers/index.html", "/washbasins/index.html"):
                 placeholder_css = (SOURCE / "card-images.css").read_text()
                 page = page.replace('</title>', f'</title><style>{placeholder_css}</style>\n'
                                     f'<script src="{card_images}" defer></script>\n', 1)
