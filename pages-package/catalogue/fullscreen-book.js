@@ -4,7 +4,7 @@ const reader=byId('reader');
 const javaLinks=links;
 const editions={
  java:{name:'جافا ميكس',folder:'pages',pdf:'SAAD-JAVA-MIX.pdf',pages:javaLinks},
- kitchen:{name:'خلاطات المجلى',folder:'kitchen-mixers',pdf:'SAAD-Kitchen-Mixers.pdf',pages:kitchenLinks},
+ kitchen:{name:'خلاطات المجلى',folder:'kitchen-mixers-edition',pdf:'SAAD-Kitchen-Mixers-Edition.pdf',pages:kitchenLinks},
  shower:{name:'الشاورات الذكية',folder:'smart-shower',pdf:'SAAD-Smart-Shower.pdf',pages:Array.from({length:14},()=>[])}
 };
 const paper=new Audio('paper-turn.mp3');
@@ -120,7 +120,7 @@ function render(img,advanceGroup=false){
  for(const item of edition.pages[current]){
   const a=document.createElement('a'),[x,y,r,b]=item.box;
   a.className='hit';Object.assign(a.style,{left:x+'%',top:y+'%',width:r-x+'%',height:b-y+'%'});a.href=item.url||('#'+(item.page+1));
-  a.setAttribute('aria-label',item.url?(item.url.includes('wa.me')?'اطلب عبر واتساب':'افتح الموقع'):'انتقل إلى صفحة '+(item.page+1));
+  a.setAttribute('aria-label',item.url?(item.url.startsWith('tel:')?'اتصال مباشر':item.url.includes('wa.me')?'تواصل عبر واتساب':'افتح الموقع'):'انتقل إلى صفحة '+(item.page+1));
   if(!item.url)a.onclick=e=>{e.preventDefault();go(item.page,true)};sheet.append(a);
  }
  byId('count').textContent=(current+1)+' / '+edition.pages.length;
