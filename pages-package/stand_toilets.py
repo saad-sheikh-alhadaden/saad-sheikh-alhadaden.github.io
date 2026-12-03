@@ -718,6 +718,7 @@ def add_stand_toilets(output):
         html = html.replace(
             '<h2 data-screen-heading>إكسسوار الحمام</h2>',
             '<h2 data-screen-heading>إكسسوار الحمام</h2>'
+            + f'<p class="mirror-category-link"><a class="action" href="#{BATHROOM_MIRRORS}">تصفّح المرايا</a></p>'
             + '<div class="cabinet-gallery">' + "".join(accessory_cards) + '</div>',
         )
         for attr, entries in (("data-saved", favorites), ("data-search-product", searches)):

@@ -87,6 +87,9 @@
 :is(#bathroom-accessories, #bathroom-fittings, #bathroom-mirrors) .cabinet-gallery > a.mixer-product > .mixer-product-copy > span:last-child {
   color: var(--gold);
 }
+#bathroom-accessories > .mirror-category-link {
+  margin-block: 0 1rem;
+}
 .bathroom-fittings-layout {
   display: grid;
   gap: 10px;
