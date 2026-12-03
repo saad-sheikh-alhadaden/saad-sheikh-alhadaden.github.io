@@ -528,6 +528,9 @@ def add_stand_toilets(output):
     drain_slugs = ("hidden-floor-drain-15cm", "hidden-floor-drain-20cm", "hidden-linear-shower-drain")
     fitting_cards_by_slug = dict(zip((p["slug"] for p in fitting_products), fitting_product_cards, strict=True))
     drain_cards = [fitting_cards_by_slug.pop(slug) for slug in drain_slugs]
+    fitting_cards.extend(fitting_cards_by_slug.pop(slug) for slug in (
+        "shower-bar-double-cube", "shower-bar-double-round",
+    ))
     oval_mirror_cover = "led-mirror-oval-front-cover.webp"
     copyfile(mirror_source / oval_mirror_cover, assets / oval_mirror_cover)
     mirror_entry = category_tiles([
@@ -536,7 +539,7 @@ def add_stand_toilets(output):
     ])
     fittings_list = (
         '<div class="bathroom-fittings-layout"><div class="cabinet-gallery">' + "".join(fitting_cards)
-        + '</div>' + mirror_entry + '<div class="cabinet-gallery drain-row">' + "".join(drain_cards)
+        + '</div><div class="cabinet-gallery drain-row">' + "".join(drain_cards)
         + '</div><div class="cabinet-gallery">' + "".join(fitting_cards_by_slug.values()) + '</div></div>'
     )
     mirror_options = escape(json.dumps([
@@ -556,7 +559,7 @@ def add_stand_toilets(output):
     updated = updated.replace('new Set(["bathroom-accessories", "bathroom-fittings"])',
                               'new Set(["bathroom-accessories", "bathroom-fittings", "bathroom-mirrors"])', 1)
     updated = updated.replace(' : accessoryScreens.has(active) ? "accessories"',
-                              ' : active === "bathroom-mirrors" ? "bathroom-fittings"'
+                              ' : active === "bathroom-mirrors" ? "bathroom-accessories"'
                               ' : accessoryScreens.has(active) ? "accessories"', 1)
     parent_link = 'back.href = parent === "java-mix" ? "/java-mix/" : "#" + parent;'
     assert updated.count(parent_link) == 1
@@ -717,7 +720,7 @@ def add_stand_toilets(output):
         html = html.replace(
             '<h2 data-screen-heading>إكسسوار الحمام</h2>',
             '<h2 data-screen-heading>إكسسوار الحمام</h2>'
-            + '<div class="cabinet-gallery">' + "".join(accessory_cards) + '</div>',
+            + mirror_entry + '<div class="cabinet-gallery">' + "".join(accessory_cards) + '</div>',
         )
         for attr, entries in (("data-saved", favorites), ("data-search-product", searches)):
             marker = f'<a href="/{SOFA}/" {attr}='

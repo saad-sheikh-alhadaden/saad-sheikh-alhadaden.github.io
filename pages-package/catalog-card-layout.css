@@ -91,14 +91,14 @@
   display: grid;
   gap: 10px;
 }
-#bathroom-fittings .bathroom-fittings-layout > .toilet-choices {
+#bathroom-accessories > .toilet-choices {
   grid-template-columns: minmax(0, 1fr);
 }
-#bathroom-fittings .bathroom-fittings-layout .category-cover-pair {
+#bathroom-accessories > .toilet-choices .category-cover-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-#bathroom-fittings .bathroom-fittings-layout .category-cover-pair img {
+#bathroom-accessories > .toilet-choices .category-cover-pair img {
   aspect-ratio: 790 / 988;
 }
 #bathroom-fittings .cabinet-gallery.drain-row {
