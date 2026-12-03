@@ -22,5 +22,22 @@
       "التجهيزات": "خلاط مياه، دش يدوي، ومخرج تصريف.",
       "الملحقات": "مساند رأس سوداء وحامل مناشف."
     }
+  },
+  {
+    "slug": "luxury-freestanding-bathtub",
+    "ar": "بانيو ديكور فري ستاندينغ",
+    "en": "Luxury Freestanding Bathtub",
+    "color": "BLACK AND WHITE",
+    "price": 1000,
+    "size": "170 × 70",
+    "origin": "China",
+    "description": "بانيو مستقل من الأكريليك، بخطوط بيضاوية وانحناءات ناعمة. يمنح الأسود المطفي السطح الخارجي عمقاً، فيما يعكس الأبيض اللامع في الداخل الضوء ويُبرز انسيابية الحوض. تباين يلفت النظر بهدوء ويجعل البانيو محور تصميم الحمّام.",
+    "gallery": [
+      "luxury-freestanding-bathtub-high-angle.webp",
+      "luxury-freestanding-bathtub-front.webp"
+    ],
+    "specifications": {
+      "الخامة": "أكريليك"
+    }
   }
 ]

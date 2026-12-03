@@ -1,8 +1,41 @@
 .jacuzzi-price {
-    display: inline-flex;
-    align-items: baseline;
-    gap: .75rem;
+    display: grid;
+    justify-items: end;
+    gap: .18rem;
     margin-block: .85rem 1rem;
+    color: #745530;
+}
+
+.jacuzzi-price > span {
+    font-size: .82rem;
+    color: #69543d;
+}
+
+.jacuzzi-price .price-tag {
+    margin: 0 !important;
+}
+
+.jacuzzi-price .price-tag,
+.jacuzzi-models .jacuzzi-card-price {
+    display: block;
+    padding: 0;
+    color: inherit;
+    font: 400 clamp(1.9rem, 7vw, 2.45rem)/1.15 "Inter", system-ui, sans-serif;
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: .035em;
+    white-space: nowrap;
+}
+
+.jacuzzi-price .price-tag:not(.price-pending)::first-letter,
+.jacuzzi-models .jacuzzi-card-price::first-letter {
+    font-size: .68em;
+}
+
+[data-jacuzzi-product] .jacuzzi-size {
+    width: fit-content;
+    box-sizing: border-box;
+    max-width: 100%;
+    margin-left: auto;
     padding: .5rem .85rem .55rem;
     border: 1px solid #9a764b;
     border-radius: .6rem;
@@ -10,18 +43,9 @@
     color: #f0d7ae;
 }
 
-.jacuzzi-price > span {
-    font-size: .75rem;
-    color: #dfc7a6;
-}
-
-.jacuzzi-price .price-tag,
-.jacuzzi-models .jacuzzi-card-price {
-    margin: 0 !important;
-    color: inherit;
-    font: 600 clamp(1.7rem, 8vw, 2.45rem)/1.12 Georgia, serif;
-    font-variant-numeric: lining-nums tabular-nums;
-    white-space: nowrap;
+.jacuzzi-color bdi {
+    margin-inline-start: .45rem;
+    letter-spacing: .07em;
 }
 
 .jacuzzi-models {
@@ -40,10 +64,9 @@
 }
 
 .jacuzzi-models .jacuzzi-card-price {
-    padding-block-start: .55rem;
-    border-block-start: 1px solid #b68b5c55;
-    color: #efc992;
-    font-size: clamp(1.55rem, 6vw, 1.9rem);
+    margin-block-start: .3rem;
+    color: #e4c49a;
+    font-size: clamp(1.35rem, 5vw, 1.7rem);
     justify-self: start;
 }
 

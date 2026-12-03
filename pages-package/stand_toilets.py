@@ -122,7 +122,8 @@ def add_stand_toilets(output):
     entries.extend((p, JACUZZI_GROUP, JACUZZI_SOURCE, []) for p in jacuzzis)
     for p, category, image_dir, category_cards in entries:
         slug, ar, en, color, price = (p[key] for key in ("slug", "ar", "en", "color", "price"))
-        color_label = "قياسي" if color == "STANDARD" else COLORS[color]
+        color_label = ("أسود وأبيض" if category == JACUZZI_GROUP and color == "BLACK AND WHITE"
+                       else "قياسي" if color == "STANDARD" else COLORS[color])
         title = f"{en} — {ar}"
         path = f"/{slug}/"
         finish_images = {finish: f"/assets/{filename}" for finish, filename in p.get("finishes", {}).items()}
@@ -283,7 +284,8 @@ def add_stand_toilets(output):
             panel = re.sub(
                 r'<p class="price-tag"[^>]*>.*?</p>',
                 lambda price_tag: ('<div class="jacuzzi-price" data-featured-unit-price aria-live="polite">'
-                                   '<span>سعر القطعة</span>' + price_tag[0] + '</div>'),
+                                   '<span>سعر القطعة</span>'
+                                   + price_tag[0].replace(f'${price}</p>', f'${price:,}</p>') + '</div>'),
                 panel, count=1,
             )
             title_tag = '<title>'
@@ -323,6 +325,10 @@ def add_stand_toilets(output):
             specs = size_and_options(p["size"])
         elif category not in {BATHROOM_ACCESSORIES, BATHROOM_FITTINGS}:
             specs = size_and_options(p["size"], p.get("internal_bidet"))
+            if category == JACUZZI_GROUP:
+                specs = specs.replace('class="toilet-size"', 'class="toilet-size jacuzzi-size"', 1)
+                if color != "STANDARD":
+                    specs += f'<p class="jacuzzi-color">اللون <bdi lang="en" dir="ltr">{escape(color)}</bdi></p>'
             if "specifications" in p:
                 specs += '<div class="toilet-specifications"><h2>المواصفات</h2><dl>' + "".join(
                     f'<dt>{escape(label)}</dt><dd>{escape(value)}</dd>'
