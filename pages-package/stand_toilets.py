@@ -371,8 +371,13 @@ def add_stand_toilets(output):
                 if not p.get("bundle"):
                     match_name += f' <bdi>{escape(match["en"].split()[-1])}</bdi>' 
                 match_detail = ""
+            match_href = f"/{match_slug}/"
+            match_origin = ""
+            if p.get("bundle"):
+                match_href += f"?pairFrom={slug}"
+                match_origin = f' data-paired-model="{escape(match_slug, quote=True)}"'
             match_card = (
-                f'<a class="toilet-matching-product" href="/{escape(match_slug)}/">'
+                f'<a class="toilet-matching-product" href="{escape(match_href, quote=True)}"{match_origin}>'
                 f'<img src="{match_photo}" alt="" width="790" height="988" loading="lazy" decoding="async">'
                 f'<span class="toilet-matching-copy"><small>{match_label}</small>'
                 f'<strong>{match_name}</strong>{match_detail}'
@@ -717,6 +722,27 @@ def add_stand_toilets(output):
     (assets / new_js).write_text(updated)
     nav_file = re.search(r'src="/assets/(storefront-navigation-[a-f0-9]+\.js)"', template)[1]
     nav = (assets / nav_file).read_text()
+    pair_anchor = '    const product = products[model];'
+    assert nav.count(pair_anchor) == 1
+    nav = nav.replace(pair_anchor, pair_anchor + '''
+    const pair = product.bundleId && section.querySelector('a[data-paired-model]');
+    if (pair) {
+      // Carry the original listing, not the current piece, when crossing between the two pages.
+      const source = query.get("pairFrom");
+      const sourceProduct = (source === model || source === pair.dataset.pairedModel) && products[source];
+      const originGroup = sourceProduct?.category;
+      const origin = sourceProduct?.bundleId === product.bundleId &&
+        (originGroup === "stand-toilets" || originGroup === "porcelain") ? source : null;
+      const pairedUrl = new URL(pair.href, location.origin);
+      pairedUrl.searchParams.set("pairFrom", origin || model);
+      pair.href = pairedUrl.href;
+      if (origin) {
+        returnLink.href = "/" + originGroup + "/?model=" + encodeURIComponent(origin);
+        returnLink.setAttribute("aria-label", originGroup === "stand-toilets"
+          ? "الرجوع إلى التواليتات الأرضية" : "الرجوع إلى مغاسل البورسلان");
+        return;
+      }
+    }''', 1)
     anchor_nav = '    const filtered = group === "cabinet-luxury" && bandButton;'
     assert nav.count(anchor_nav) == 1
     nav = nav.replace(anchor_nav, """    if (group === "bathroom-fittings" || (from === "bathroom-fittings" &&
