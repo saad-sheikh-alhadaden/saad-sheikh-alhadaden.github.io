@@ -14,6 +14,7 @@ BRAND_NAME = "شركة سعد شيخ الحدادين"
 
 GROUPS = (
     ("mixers", "خلاطات فاخرة", "Trend of Mixers"),
+    ("basin-mixers", "خلاطات مغسلة", "Basin Mixers"),
     ("java-mix", 'أطقم خلاطات <bdi lang="en" dir="ltr">JAVA MIX</bdi>', "Mixer Sets"),
     ("encastre", "خلاطات دفن", "Encastre"),
     ("kitchen-mixers", "خلاطات مجلى", "Kitchen Mixers"),
