@@ -509,7 +509,7 @@ def add_stand_toilets(output):
     copyfile(accessory_source / accessory_cover, assets / accessory_cover)
     accessory_landing = heading("إكسسوار حمام", "Bathroom accessory") + category_tiles([
         ("bathroom-fittings", "ملحقات الحمام", "Bathroom Fittings", (fitting_cover,), (1506, 1044)),
-        (BATHROOM_ACCESSORIES, "إكسسوار الحمام", "Bathroom Accessories", (accessory_cover,), (1536, 961)),
+        (BATHROOM_ACCESSORIES, "إكسسوار الحمام", "Bathroom Accessories", (fitting_cover,), (1506, 1044)),
     ])
     accessory_landing_pattern = re.compile(r'(<section\b[^>]*\bid="accessories"[^>]*>).*?</section>', re.S)
     fitting_cards = []
