@@ -7,6 +7,7 @@ from pathlib import Path
 from shutil import copyfile
 from zipfile import ZipFile
 
+from android_download import publish_android_download
 from branches_page import optimize_branches
 from cube_product_page import slim_cube_product_page
 from catalog_search import install_catalog_search
@@ -83,5 +84,6 @@ slim_cube_product_page(output)
 publish_collections(output)
 publish_image_filenames(output)
 prioritize_home_cover(output)
+publish_android_download(output, repo / "android-releases" / "saad-store.apk")
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
