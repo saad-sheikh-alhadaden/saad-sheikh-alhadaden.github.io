@@ -759,7 +759,8 @@ def add_stand_toilets(output):
             sofa_panel = sofa_panel.replace('dir="auto">Floor toilet sofa',
                                              'lang="en" dir="ltr">' + SOFA_WHITE_EN, 1)
             sofa_panel = sofa_panel.replace('<bdi>WHITE</bdi>', '<bdi>White</bdi>', 1)
-            sofa_panel = sofa_panel.replace('<div class="qty">', size_and_options("65×47") + '<div class="qty">', 1)
+            warranty = '<div class="toilet-warranty"><strong>كفالة ثبات اللون</strong><span>خمس سنوات</span></div>'
+            sofa_panel = sofa_panel.replace('<div class="qty">', warranty + size_and_options("65×47") + '<div class="qty">', 1)
             html = section_pattern.sub(lambda _: sofa_panel, html, count=1)
             if page.parent.name == SOFA:
                 html = html.replace(description, escape(SOFA_2027_DESCRIPTION))
