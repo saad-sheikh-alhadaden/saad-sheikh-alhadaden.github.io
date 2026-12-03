@@ -229,8 +229,8 @@ def separate_storefront_text(page):
 SYRIA_FLAG = '<span class="holiday-flag" aria-hidden="true"><i></i><i></i><i></i></span>'
 HOLIDAY_BANNER = f'''<aside class="holiday-banner" data-holiday-banner dir="rtl" aria-label="عرض عيد تحرير سوريا" hidden>
 <span class="holiday-banner-title">{SYRIA_FLAG}<strong>عيد التحرير</strong>{SYRIA_FLAG}</span>
-<span class="holiday-banner-message"><span class="holiday-banner-occasion">عيد تحرير سوريا · </span>حسم <bdi dir="ltr">٢٠٪</bdi><span class="holiday-banner-scope"> على جميع منتجات سعد</span></span>
-<small class="holiday-banner-date">حتى نهاية ١٠ كانون الأول</small>
+<span class="holiday-banner-message"><bdi class="holiday-banner-percent" dir="ltr">٢٠٪</bdi><span class="holiday-banner-scope">حسم على جميع منتجات سعد</span></span>
+<small class="holiday-banner-date">حتى نهاية الخميس <time datetime="2026-12-10" dir="ltr">10/12/2026</time></small>
 </aside>'''
 HOLIDAY_CART_LINE = ('<div class="holiday-cart-line" id="holiday-cart-line" hidden>'
                      '<span>حسم عيد تحرير سوريا (٢٠٪)</span><bdi dir="ltr"></bdi></div>')

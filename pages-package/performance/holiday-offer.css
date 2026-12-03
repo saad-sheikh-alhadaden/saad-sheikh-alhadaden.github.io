@@ -1,42 +1,58 @@
 .holiday-banner[hidden], .holiday-cart-line[hidden] { display: none; }
 header.top[data-holiday-active] { flex-wrap: wrap; row-gap: 4px; }
 .holiday-banner {
-  --holiday-title-size: clamp(1.25rem, 5.3vw, 1.65rem);
-  --holiday-message-size: clamp(.88rem, 3.75vw, 1.04rem);
-  --holiday-flag-width: clamp(1.8rem, 8vw, 2.45rem);
+  --holiday-title-size: clamp(1.02rem, 4.65vw, 1.4rem);
+  --holiday-message-size: clamp(.78rem, 3.35vw, .98rem);
+  --holiday-percent-size: clamp(1.45rem, 6vw, 1.95rem);
+  --holiday-flag-width: clamp(1.18rem, 5vw, 1.55rem);
   box-sizing: border-box;
   flex: 0 0 100%;
-  margin: 0 0 3px;
-  padding: .48rem .6rem .58rem;
-  border: 1px solid #6c5739;
-  border-radius: .55rem;
-  background: linear-gradient(110deg, #201a14, #322619 50%, #201a14);
+  margin: 0 0 4px;
+  padding: .5rem .55rem;
+  border-block: 1px solid #6e5a3e;
+  background: radial-gradient(ellipse at 50% 0, #2c241b 0, #1d1914 55%, #191713 100%);
   color: #f5eee2;
   text-align: center;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 .app:has(#home:not([hidden])) .holiday-banner {
-  --holiday-title-size: clamp(1.7rem, 7.8vw, 2.55rem);
-  --holiday-message-size: clamp(1rem, 4.8vw, 1.32rem);
-  --holiday-flag-width: clamp(2.2rem, 10.5vw, 3.25rem);
-  margin-bottom: .28rem;
-  padding: .85rem .65rem .9rem;
-  border-color: #9c7e4f;
-  border-radius: .75rem;
-  background: linear-gradient(110deg, #211a13, #3a2a19 50%, #211a13);
+  --holiday-title-size: clamp(1.35rem, 6.1vw, 2rem);
+  --holiday-message-size: clamp(.92rem, 3.9vw, 1.14rem);
+  --holiday-percent-size: clamp(1.95rem, 8.6vw, 2.85rem);
+  --holiday-flag-width: clamp(1.52rem, 6.55vw, 2rem);
+  margin-bottom: .35rem;
+  padding: .8rem .65rem .75rem;
+  border-block-color: #9c8058;
 }
-.holiday-banner-title {
+.holiday-banner-title, .holiday-banner-message {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: clamp(.45rem, 3vw, 1.15rem);
-  margin-bottom: .2rem;
-  color: #efd0a0;
-  font-size: var(--holiday-title-size);
-  line-height: 1.32;
 }
-.holiday-banner-title strong { white-space: nowrap; }
-.holiday-banner bdi { color: #efd0a0; font-size: 1.2em; font-weight: 750; }
+.holiday-banner-title {
+  gap: clamp(.55rem, 2.7vw, .94rem);
+  color: #ead4ae;
+  font-size: var(--holiday-title-size);
+}
+.holiday-banner-title strong { font-weight: 650; white-space: nowrap; }
+.holiday-banner-message {
+  gap: .65rem;
+  margin-block: .2rem .28rem;
+  font-size: var(--holiday-message-size);
+  font-weight: 600;
+}
+.holiday-banner-percent {
+  color: #f0d2a0;
+  font-size: var(--holiday-percent-size);
+  font-weight: 720;
+  line-height: 1;
+  white-space: nowrap;
+}
+.holiday-banner-scope {
+  border-inline-start: 1px solid #b49a705c;
+  padding-inline-start: .65rem;
+  text-align: start;
+}
 .holiday-flag {
   display: inline-flex;
   flex: none;
@@ -55,10 +71,22 @@ header.top[data-holiday-active] { flex-wrap: wrap; row-gap: 4px; }
   background: #ce1126;
   clip-path: polygon(50% 0, 62% 35%, 100% 38%, 70% 61%, 80% 98%, 50% 76%, 20% 98%, 30% 61%, 0 38%, 38% 35%);
 }
-.holiday-banner-occasion { display: none; }
-.holiday-banner-message { font-size: var(--holiday-message-size); font-weight: 650; }
-.holiday-banner-date { display: block; color: #ddccaf; font-size: .75rem; }
-.app:has(#home:not([hidden])) .holiday-banner-date { margin-top: .13rem; font-size: .82rem; }
+.holiday-banner-date {
+  display: inline-flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .1rem .42rem;
+  color: #d7c6ad;
+  font-size: .73rem;
+}
+.holiday-banner-date time {
+  color: #efe1c9;
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+.app:has(#home:not([hidden])) .holiday-banner-date { font-size: .81rem; }
 .holiday-product-note {
   display: block;
   margin-top: .24rem;
