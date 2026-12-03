@@ -1,20 +1,63 @@
 .holiday-banner[hidden], .holiday-cart-line[hidden] { display: none; }
+header.top[data-holiday-active] { flex-wrap: wrap; row-gap: 4px; }
 .holiday-banner {
   box-sizing: border-box;
-  margin: 0 0 1rem;
-  padding: .65rem .85rem;
+  flex: 0 0 100%;
+  margin: 0 0 3px;
+  padding: .32rem .45rem;
   border: 1px solid #6c5739;
-  border-radius: .7rem;
+  border-radius: .55rem;
   background: #211c16;
   color: #f5eee2;
   text-align: center;
-  line-height: 1.5;
+  font-size: .79rem;
+  line-height: 1.4;
 }
-.holiday-banner > span, .holiday-banner > strong, .holiday-banner > small { display: block; }
-.holiday-banner > span { font-size: .79rem; }
-.holiday-banner > strong { font-size: clamp(.95rem, 3.8vw, 1.15rem); font-weight: 700; }
-.holiday-banner > small { color: #d3c4af; font-size: .75rem; }
-.holiday-banner bdi { color: #e5c595; font-size: 1.14em; }
+.holiday-banner-title, .holiday-banner-scope, .holiday-banner-date { display: none; }
+.holiday-banner bdi { color: #efd0a0; font-size: 1.13em; font-weight: 750; }
+.app:has(#home:not([hidden])) .holiday-banner {
+  padding: .48rem .6rem .58rem;
+  background: linear-gradient(110deg, #201a14, #322619 50%, #201a14);
+}
+.app:has(#home:not([hidden])) .holiday-banner-title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(.55rem, 3vw, 1.15rem);
+  margin-bottom: .14rem;
+  color: #efd0a0;
+  font-size: clamp(1.25rem, 5.3vw, 1.65rem);
+  line-height: 1.35;
+}
+.holiday-flag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-evenly;
+  width: clamp(1.8rem, 8vw, 2.45rem);
+  aspect-ratio: 3 / 2;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #e3cda54d;
+  background: linear-gradient(to bottom, #007a3d 0 33.333%, #fff 33.333% 66.667%, #000 66.667% 100%);
+}
+.holiday-flag i {
+  width: 14%;
+  aspect-ratio: 1;
+  background: #ce1126;
+  clip-path: polygon(50% 0, 62% 35%, 100% 38%, 70% 61%, 80% 98%, 50% 76%, 20% 98%, 30% 61%, 0 38%, 38% 35%);
+}
+.app:has(#home:not([hidden])) .holiday-banner-occasion { display: none; }
+.app:has(#home:not([hidden])) .holiday-banner-message { font-size: clamp(.88rem, 3.75vw, 1.04rem); font-weight: 650; }
+.app:has(#home:not([hidden])) .holiday-banner-scope { display: inline; }
+.app:has(#home:not([hidden])) .holiday-banner-date { display: block; color: #ddccaf; font-size: .72rem; }
+.holiday-product-note {
+  display: block;
+  margin-top: .24rem;
+  font-size: .76rem;
+  line-height: 1.4;
+  font-weight: 700;
+}
 .holiday-price-pair {
   display: inline-flex;
   flex-direction: row-reverse;

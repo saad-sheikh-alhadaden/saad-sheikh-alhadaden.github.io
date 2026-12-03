@@ -226,10 +226,11 @@ def separate_storefront_text(page):
     )
 
 
-HOLIDAY_BANNER = '''<aside class="holiday-banner" data-holiday-banner dir="rtl" aria-label="عرض عيد تحرير سوريا" hidden>
-<span>بمناسبة عيد تحرير سوريا</span>
-<strong>حسم <bdi dir="ltr">٢٠٪</bdi> على جميع منتجات سعد</strong>
-<small>من ٥ حتى نهاية ١٠ كانون الأول</small>
+SYRIA_FLAG = '<span class="holiday-flag" aria-hidden="true"><i></i><i></i><i></i></span>'
+HOLIDAY_BANNER = f'''<aside class="holiday-banner" data-holiday-banner dir="rtl" aria-label="عرض عيد تحرير سوريا" hidden>
+<span class="holiday-banner-title">{SYRIA_FLAG}<strong>عيد التحرير</strong>{SYRIA_FLAG}</span>
+<span class="holiday-banner-message"><span class="holiday-banner-occasion">عيد تحرير سوريا · </span>حسم <bdi dir="ltr">٢٠٪</bdi><span class="holiday-banner-scope"> على جميع منتجات سعد</span></span>
+<small class="holiday-banner-date">حتى نهاية ١٠ كانون الأول</small>
 </aside>'''
 HOLIDAY_CART_LINE = ('<div class="holiday-cart-line" id="holiday-cart-line" hidden>'
                      '<span>حسم عيد تحرير سوريا (٢٠٪)</span><bdi dir="ltr"></bdi></div>')
@@ -273,20 +274,22 @@ installHolidayOffer(() => {
 '''
 
 
-def publish_standalone_holiday_offer(output):
+def publish_holiday_offer(output):
     css = asset(output, "holiday-offer.css", (SOURCE / "holiday-offer.css").read_bytes())
     standalone = ('(() => {\nconst money = value => "$" + value.toLocaleString("en-US");\n'
                   + (SOURCE / "holiday-offer.js").read_text() + '\ninstallHolidayOffer();\n})();')
     script = asset(output, "holiday-offer.js", standalone.encode())
-    for route in ("collections", "jacuzzis-bathtubs"):
-        path = output / route / "index.html"
+    header = re.compile(r'(<header class="top"[^>]*>.*?)(</header>)', re.S)
+    for path in output.rglob("index.html"):
         page = path.read_text()
-        page = once(page, '</head>', f'<link rel="stylesheet" href="{css}">\n</head>')
-        if route == "collections" and "data-holiday-banner" not in page:
-            page = re.sub(r'(<section\b[^>]*\bid="collections"[^>]*>)',
-                          lambda match: match[0] + HOLIDAY_BANNER, page, count=1)
-        path.write_text(once(page, '</body>', f'<script defer src="{script}"></script>\n</body>'))
-
+        if not header.search(page):
+            continue
+        page = header.sub(lambda match: match[1] + HOLIDAY_BANNER + match[2], page, count=1)
+        assets = f'<link rel="stylesheet" href="{css}">'
+        if '/assets/storefront-catalog-' not in page:
+            assets += f'<script defer src="{script}"></script>'
+        page = page.replace('</title>', '</title>\n' + assets, 1)
+        path.write_text(page)
 
 
 def finalize_storefront(output):
@@ -338,7 +341,6 @@ def finalize_storefront(output):
                 '        image.alt = choice.dataset.photoLabel || `${product.name} · ${color}`;\n      }\n      syncOrder();')
     rows = kitchen_rows(output, main)
     main = install_holiday_pricing(main)
-    holiday_css = asset(output, "holiday-offer.css", (SOURCE / "holiday-offer.css").read_bytes())
     return_script = asset(output, "kitchen-return.js", RETURN_SCRIPT.encode())
     replacements = {main_path: asset(output, 'storefront-catalog.js', main.encode())}
     # These are bundled scripts. Write updated, fingerprinted assets before replacing their references.
@@ -404,10 +406,7 @@ def finalize_storefront(output):
             if catalog_lists(page) != lists:
                 raise ValueError(f'Unexpected catalog links on {file}')
             page = LIST_LINK.sub('', page)
-            page = page.replace('</title>', f'</title>\n<link rel="stylesheet" href="{holiday_css}">', 1)
             page = once(page, '<p class="cart-total" id="cart-total">', HOLIDAY_CART_LINE + '<p class="cart-total" id="cart-total">')
-            page = re.sub(r'(<section\b[^>]*\bid="(?:home|collections)"[^>]*>)',
-                          lambda match: match[0] + HOLIDAY_BANNER, page)
             page = once(page, '<p id="no-match" hidden>ما في نتائج مطابقة.</p>', '')
             for original, updated in replacements.items():
                 page = once(page, f'src="{original}"', f'src="{updated}"')

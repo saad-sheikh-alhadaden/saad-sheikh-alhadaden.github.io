@@ -1,5 +1,5 @@
-// The advertised dates are inclusive in Damascus (UTC+03:00 in December).
-const holidayStart = Date.parse("2026-12-05T00:00:00+03:00");
+// The online offer opens early and ends after 10 December in Damascus (UTC+03:00).
+const holidayStart = Date.parse("2026-12-03T17:00:00+03:00");
 const holidayEnd = Date.parse("2026-12-11T00:00:00+03:00");
 const holidayLabel = "حسم عيد تحرير سوريا (٢٠٪)";
 const holidayPriceChange = "saad-holiday-price-change";
@@ -26,14 +26,25 @@ function holidayMoneyPair(original, current) {
 }
 
 function paintHolidayUnitPrice(output, text, original) {
-  if (holidayPricingActive && Number.isFinite(original) && original > 0) {
+  const discounted = holidayPricingActive && Number.isFinite(original) && original > 0;
+  let note = output.nextElementSibling;
+  if (!note?.matches(".holiday-product-note")) note = null;
+  if (discounted) {
+    if (!note) {
+      note = document.createElement("small");
+      note.className = "holiday-product-note";
+      note.dir = "rtl";
+      note.textContent = "حسم ٢٠٪ بمناسبة عيد التحرير";
+      output.after(note);
+    }
     const before = money(original);
     if (output.firstElementChild?.matches(".holiday-price-pair") &&
         output.querySelector("del").textContent === before &&
         output.querySelector("strong").textContent === text) return;
     output.replaceChildren(holidayMoneyPair(before, text));
-  } else if (output.firstElementChild || output.textContent !== text) {
-    output.textContent = text;
+  } else {
+    note?.remove();
+    if (output.firstElementChild || output.textContent !== text) output.textContent = text;
   }
 }
 
@@ -76,7 +87,10 @@ function paintHolidayCards() {
 function installHolidayOffer(onPriceChange = () => {}) {
   let timer;
   function paint() {
-    for (const banner of document.querySelectorAll("[data-holiday-banner]")) banner.hidden = !holidayPricingActive;
+    for (const banner of document.querySelectorAll("[data-holiday-banner]")) {
+      banner.hidden = !holidayPricingActive;
+      banner.parentElement.toggleAttribute("data-holiday-active", holidayPricingActive);
+    }
     paintHolidayCards();
   }
 
