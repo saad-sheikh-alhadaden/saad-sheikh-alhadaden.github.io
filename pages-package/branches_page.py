@@ -20,6 +20,16 @@ def optimize_branches(output):
     before, main = page.split('<main>', 1)
     content, after = main.split('</main>', 1)
     contact, = CONTACT.findall(content)
+    contact, link_count = re.subn(
+        r'href="https://maps\.google\.com/\?cid=2144353980955415821"([^>]*?)'
+        r'aria-label="موقع فرع عين ترما على الخريطة"(><svg[^>]*>.*?</svg>)الخريطة</a>',
+        r'href="https://www.google.com/maps/dir/?api=1&amp;destination=33.5121373%2C36.3516427"\1'
+        r'aria-label="الاتجاهات إلى فرع عين ترما"\2الاتجاهات</a>',
+        contact,
+        flags=re.S,
+    )
+    if link_count != 1:
+        raise ValueError("Expected one Ain Tarma map link in the branch directory.")
     page = before + '<main>' + contact + '</main>' + after
 
     def share_options(match):
