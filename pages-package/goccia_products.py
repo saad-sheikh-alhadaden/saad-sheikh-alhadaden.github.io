@@ -7,6 +7,7 @@ from xml.etree import ElementTree as ET
 from home_showcase import asset
 from meccanica_product import BASE, CATALOG, SCHEMA, TEAM, dump, replace_once
 
+HEAD_ANCHOR = '<meta charset="utf-8">'
 COLLECTION = "basin-mixers"
 AR = "خلاطات مغسلة"
 EN = "Basin Mixers"
@@ -18,7 +19,60 @@ COLORS = (
     ("gold", "GOLD", "ذهبي لامع", "linear-gradient(135deg,#8b5810,#ffd277,#ad6c14)"),
     ("rose-gold", "ROSE GOLD", "روز غولد لامع", "linear-gradient(135deg,#9c5847,#ffc4a5,#a76350)"),
 )
-DEFAULT = COLORS[0][1]
+# Keep saved cart keys stable; only the customer's label changes.
+LABELS = {"MATT BLACK": "BLACK"}
+FINISH_AR = {label: name for _, label, name, _ in COLORS}
+COVERS = {"tall-goccia": ("ROSE GOLD", 4), "goccia": ("GOLD", 5)}
+
+SWATCH_CSS = """
+.product-info > .goccia-finish-heading {
+  margin: 15px 0 7px;
+  font-weight: 700;
+}
+.product-info .goccia-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 430px;
+  margin: 0 0 17px;
+  padding: 0;
+}
+.product-info .goccia-swatch {
+  appearance: none;
+  min-height: 60px;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.product-info .goccia-dot {
+  display: block;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  border: 1px solid #6f5b44;
+  background: var(--store-finish);
+}
+.product-info .goccia-swatch > bdi {
+  font-size: clamp(.58rem, 2.8vw, .75rem);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.product-info .goccia-swatch[aria-pressed="true"] .goccia-dot {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.product-info .goccia-swatch[aria-pressed="true"] > bdi { font-weight: 800; }
+.product-info .goccia-swatch:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+"""
 MODELS = (
     ("tall-goccia", "خلاط مغسلة توب غوتشيا", "Tall Mixer Goccia", 75, (2, 3, 4),
      "قوسٌ عالٍ ينتهي بقطرة، ومقبضٌ رفيع يحافظ على خفّة التصميم. صُمّم بارتفاع يناسب المغاسل التي تُركّب فوق السطح، ويمنح مساحة أوسع بين مخرج الماء وحافة الحوض."),
@@ -59,12 +113,12 @@ def personalize_head(document, route, title, description, schemas, photo=None):
         head, n = re.subn(pattern, lambda m: m[1]+escape(value, quote=True)+'"', head)
         if not n:
             attr = "property" if key.startswith("og:") else "name"
-            head = head.replace("</head>", f'<meta {attr}="{key}" content="{escape(value, quote=True)}">\n</head>', 1)
+            head = head.replace(HEAD_ANCHOR, HEAD_ANCHOR + f'\n<meta {attr}="{key}" content="{escape(value, quote=True)}">', 1)
     head = re.sub(r'(<link rel="canonical" href=")[^"]+"', lambda m:m[1]+BASE+route+'"', head, count=1)
     if photo:
         head = re.sub(r'(<link rel="preload" as="image" href=")[^"]+"', lambda m:m[1]+photo+'"',head,count=1)
     head = SCHEMA.sub("", head)
-    return head.replace("</head>", schemas+"\n</head>", 1)+sep+body
+    return head.replace(HEAD_ANCHOR, HEAD_ANCHOR+"\n"+schemas, 1)+sep+body
 
 
 def install_goccia(out):
@@ -74,19 +128,26 @@ def install_goccia(out):
     catalog_path, = CATALOG.findall(starter)
     source = (out / catalog_path.lstrip("/")).read_text()
     media = {}
+    swatch_css = asset(out, "goccia-swatches.css", SWATCH_CSS.encode())
     share = {COLLECTION: {"path": COLLECTION_URL, "title": f"{AR} | {TEAM}", "label": "مشاركة القسم"}}
     records = {}
     for position, (slug, ar, en, price, angles, description) in enumerate(MODELS):
         route = f"/{slug}/"
-        media[slug] = {label: [asset(out, f"{slug}-{k}-{pos+1}.webp",
-                                    (MEDIA / f"{k}-{angle:02}.webp").read_bytes())
-                               for pos, angle in enumerate(angles)]
-                       for k, label, _, _ in COLORS}
+        default, cover_angle = COVERS[slug]
+        if cover_angle not in angles:
+            raise ValueError(f"{slug} cover must belong to its own model")
+        media[slug] = {}
+        for k, label, _, _ in COLORS:
+            paths = {angle: asset(out, f"{slug}-{k}-{pos+1}.webp",
+                                  (MEDIA / f"{k}-{angle:02}.webp").read_bytes())
+                     for pos, angle in enumerate(angles)}
+            order = (cover_angle, *(a for a in angles if a != cover_angle)) if label == default else angles
+            media[slug][label] = [paths[a] for a in order]
         images = {label: paths[0] for label, paths in media[slug].items()}
         records[slug] = {"listOrder": 0.1+position/10, "listPath": route, "listLabel": f"{ar} · {en}",
                          "name": f"{ar} · {en}", "search": f"{AR} {ar} {en.lower()} كروم أسود ذهبي روز غولد chrome matt black gold rose gold",
-                         "category": COLLECTION, "price": price, "defaultColor": DEFAULT, "images": images,
-                         "favoriteKey": f"saad-{slug}-favorite"}
+                         "category": COLLECTION, "price": price, "defaultColor": default, "images": images,
+                         "colorLabels": LABELS, "favoriteKey": f"saad-{slug}-favorite"}
         share[slug] = {"path": route, "title": f"{ar} | {TEAM}", "label": "مشاركة المنتج"}
     record_lines = "".join(f'\n  "{slug}": {dump(record)},' for slug, record in records.items())
     source = replace_once(source, "const products = {", "const products = {"+record_lines)
@@ -103,9 +164,10 @@ def install_goccia(out):
 
     cards = []
     for slug, ar, en, price, *_ in MODELS:
-        cover = media[slug][DEFAULT][0]
+        default, _ = COVERS[slug]
+        cover = media[slug][default][0]
         cards.append(f'<a class="hero mixer-product" href="/{slug}/"><img width="790" height="988" '
-                     f'src="{cover}" alt="{ar} بالكروم" decoding="async" loading="lazy">'
+                     f'src="{cover}" alt="{ar} · {FINISH_AR[default]}" decoding="async" loading="lazy">'
                      f'<div class="mixer-product-copy"><strong>{ar}</strong>'
                      f'<small><bdi lang="en" dir="ltr">{en}</bdi></small> <span dir="ltr">${price}</span></div></a>')
     category = (f'<section class="panel" id="{COLLECTION}"><header class="cabinet-heading">'
@@ -126,8 +188,9 @@ def install_goccia(out):
     orig = get_panel(template, "solaris")
     for slug, ar, en, price, _, description in MODELS:
         route = f"/{slug}/"
-        photo = media[slug][DEFAULT][0]
-        cover_label = f"{ar} · كروم · 1"
+        default, _ = COVERS[slug]
+        photo = media[slug][default][0]
+        cover_label = f"{ar} · {FINISH_AR[default]} · 1"
         panel = orig.replace('id="solaris"', f'id="{slug}"').replace("خلاط مغسلة سيلاريس", ar)
         panel = panel.replace("Solaris Basin Mixer", en).replace("$200", f"${price}")
         panel = re.sub(r'<img\b[^>]*fetchpriority="high">', f'<img width="790" height="988" src="{photo}" '
@@ -135,25 +198,35 @@ def install_goccia(out):
         panel = re.sub(r'<span class="velato-origin"[^>]*>.*?</span>|<div class="milano-price-row">.*?</div>', "", panel, flags=re.S)
         thumbs = "".join(
             f'<button type="button" data-gallery-color="{label}" data-gallery-src="{path}" data-width="790" data-height="988" '
-            f'aria-label="{ar} · {name} · {i+1}" aria-pressed="{str(label==DEFAULT and i==0).lower()}"'
-            f'{" hidden" if label!=DEFAULT else ""}><img width="790" height="988" src="{path}" alt="" loading="lazy" decoding="async"></button>'
+            f'aria-label="{ar} · {name} · {i+1}" aria-pressed="{str(label==default and i==0).lower()}"'
+            f'{" hidden" if label!=default else ""}><img width="790" height="988" src="{path}" alt="" loading="lazy" decoding="async"></button>'
             for _,label,name,_ in COLORS for i,path in enumerate(media[slug][label]))
         panel = re.sub(r'(<div class="product-gallery"[^>]*>).*?(</div>)',lambda m:m[1]+thumbs+m[2],panel,count=1,flags=re.S)
         panel = re.sub(r'<nav class="catalog-trail"[^>]*>.*?</nav>',"",panel,count=1,flags=re.S)
         panel = replace_once(panel, '<p class="category">خلاطات المغاسل</p>', f'<p class="category"><a href="{COLLECTION_URL}">{AR}</a></p>')
         panel = re.sub(r'<p class="product-description">.*?</p>', "", panel,count=1,flags=re.S)
-        panel = replace_once(panel, f'<p class="price-tag">${price}</p>', f'<p class="price-tag">${price}</p>'
-                             f'<p class="product-description">{escape(description)}</p>')
+        panel, desc_inserted = re.subn(
+            r'(</div>\s*</section>)$', lambda m: f'<p class="product-description">{escape(description)}</p>' + m[1],
+            panel, count=1)
+        if desc_inserted != 1:
+            raise ValueError("Missing Goccia description location")
+        panel = replace_once(panel, '<p>اختر اللون</p>',
+            '<p class="goccia-finish-heading" id="goccia-finishes">الألوان المتاحة</p>')
         swatches = "".join(
-            f'<button type="button" class="option" data-color="{label}" style="--store-finish:{finish}" '
-            f'aria-pressed="{str(label==DEFAULT).lower()}"><bdi lang="en" dir="ltr">{label}</bdi></button>'
+            f'<button type="button" class="goccia-swatch" data-color="{label}" style="--store-finish:{finish}" '
+            f'aria-pressed="{str(label==default).lower()}"><span class="goccia-dot" aria-hidden="true"></span>'
+            f'<bdi lang="en" dir="ltr">{LABELS.get(label, label)}</bdi></button>'
             for _,label,_,finish in COLORS)
-        panel = re.sub(r'(<div class="options"[^>]*>).*?</div>',lambda m:m[1]+swatches+'</div>',panel,count=1,flags=re.S)
+        panel = re.sub(r'<div class="options"[^>]*>.*?</div>',
+            lambda _: '<div class="goccia-swatches" role="group" aria-labelledby="goccia-finishes">'+swatches+'</div>',
+            panel,count=1,flags=re.S)
         product = {"@type":"Product","url":BASE+route,"name":ar,"alternateName":en,"description":description,
-                   "color":list(media[slug]),"image":[BASE+path for p in media[slug].values() for path in p],
+                   "color":[LABELS.get(c, c) for c in media[slug]],
+                   "image":[BASE+photo, *(BASE+path for p in media[slug].values() for path in p if path != photo)],
                    "offers":{"@type":"Offer","url":BASE+route,"price":price,"priceCurrency":"USD"}}
         document = personalize_head(replace_once(template,orig,panel),route,f"{ar} | {TEAM}",description,
                            schema_tag(product)+breadcrumb((AR,COLLECTION_URL),(ar,route)),photo)
+        document = document.replace(HEAD_ANCHOR, HEAD_ANCHOR + f'\n<link rel="stylesheet" href="{swatch_css}">', 1)
         (out / slug).mkdir(exist_ok=True)
         (out / slug / "index.html").write_text(document)
 
