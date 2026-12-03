@@ -1,7 +1,7 @@
 // The online offer opens early and ends after 10 December in Damascus (UTC+03:00).
 const holidayStart = Date.parse("2026-12-03T17:00:00+03:00");
 const holidayEnd = Date.parse("2026-12-11T00:00:00+03:00");
-const holidayLabel = "حسم عيد تحرير سوريا (٢٠٪)";
+const holidayLabel = "حسم عيد تحرير سوريا (20%)";
 const holidayPriceChange = "saad-holiday-price-change";
 let holidayPricingActive = Date.now() >= holidayStart && Date.now() < holidayEnd;
 
@@ -34,7 +34,7 @@ function paintHolidayUnitPrice(output, text, original) {
       note = document.createElement("small");
       note.className = "holiday-product-note";
       note.dir = "rtl";
-      note.textContent = "حسم ٢٠٪ بمناسبة عيد التحرير";
+      note.textContent = "حسم 20% بمناسبة عيد التحرير";
       output.after(note);
     }
     const before = money(original);

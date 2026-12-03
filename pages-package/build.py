@@ -23,7 +23,7 @@ from milano import align_milano_branding
 from optimize import optimize_pages
 from stand_toilets import add_stand_toilets
 from store_collections import install_collections
-from storefront_performance import finalize_storefront, prioritize_home_cover, publish_holiday_offer
+from storefront_performance import finalize_storefront, prioritize_home_cover, publish_holiday_offer, publish_western_digits
 
 package = Path(__file__).resolve().parent
 repo = package.parent
@@ -86,6 +86,7 @@ publish_holiday_offer(output)
 publish_image_filenames(output)
 prioritize_home_cover(output)
 publish_android_download(output, repo / "android-releases" / "saad-store.apk")
+publish_western_digits(output)
 
 asset_links = output / ".well-known" / "assetlinks.json"
 asset_links.parent.mkdir(exist_ok=True)

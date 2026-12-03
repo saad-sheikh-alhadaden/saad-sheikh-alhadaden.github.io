@@ -11,6 +11,8 @@ from card_text_direction import isolate_card_text
 from kitchen_rows import HANDLES, RETURN_SCRIPT, apply_rows, kitchen_rows
 
 SOURCE = Path(__file__).with_name('performance')
+WESTERN_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٪", "01234567890123456789%")
+INLINE_CODE = re.compile(r'(<(?:script|style)\b[^>]*>.*?</(?:script|style)\s*>)', re.I | re.S)
 LIST_LINK = re.compile(r'<a href="([^"]*)" data-(search-product|saved)="([^"]+)" hidden>([^<]*)</a>')
 MAIN = re.compile(r'<script src="(/assets/java-storefront-[a-f0-9]+-[a-f0-9]+\.js)">')
 SCHEMA = re.compile(r'<script type="application/ld\+json">([^<]+)</script>')
@@ -97,7 +99,7 @@ def catalog_script(source, lists):
     data = re.sub(r'^ {0,2}"([^"]+)": \{', add_fields, source[start:end], flags=re.M)
     if found != set(search):
         raise ValueError(f'Products missing list metadata: {set(search) - found}')
-    source = source[:start] + data + source[end:]
+    source = source[:start] + data.translate(WESTERN_DIGITS) + source[end:]
     source = (SOURCE / 'catalog.js').read_text() + '\n' + source[source.index('function openLinkedProduct('):]
     source = once(source, 'const noMatch = document.querySelector("#no-match");\n', '')
     source = once(source, 'const cartKey =', (SOURCE / 'product-schema.js').read_text() + '\nconst cartKey =')
@@ -229,11 +231,11 @@ def separate_storefront_text(page):
 SYRIA_FLAG = '<span class="holiday-flag" aria-hidden="true"><i></i><i></i><i></i></span>'
 HOLIDAY_BANNER = f'''<aside class="holiday-banner" data-holiday-banner dir="rtl" aria-label="عرض عيد تحرير سوريا" hidden>
 <span class="holiday-banner-title">{SYRIA_FLAG}<strong>عيد التحرير</strong>{SYRIA_FLAG}</span>
-<span class="holiday-banner-message"><bdi class="holiday-banner-percent" dir="ltr">٢٠٪</bdi><span class="holiday-banner-scope">حسم على جميع منتجات سعد</span></span>
+<span class="holiday-banner-message"><bdi class="holiday-banner-percent" dir="ltr">20%</bdi><span class="holiday-banner-scope">حسم على جميع منتجات سعد</span></span>
 <small class="holiday-banner-date">حتى نهاية الخميس <time datetime="2026-12-10" dir="ltr">10/12/2026</time></small>
 </aside>'''
 HOLIDAY_CART_LINE = ('<div class="holiday-cart-line" id="holiday-cart-line" hidden>'
-                     '<span>حسم عيد تحرير سوريا (٢٠٪)</span><bdi dir="ltr"></bdi></div>')
+                     '<span>حسم عيد تحرير سوريا (20%)</span><bdi dir="ltr"></bdi></div>')
 
 
 def install_holiday_pricing(main):
@@ -290,6 +292,21 @@ def publish_holiday_offer(output):
             assets += f'<script defer src="{script}"></script>'
         page = page.replace('</title>', '</title>\n' + assets, 1)
         path.write_text(page)
+
+
+def publish_western_digits(output):
+    for path in output.rglob("*.html"):
+        page = path.read_text()
+        if page == page.translate(WESTERN_DIGITS):
+            continue
+        chunks = INLINE_CODE.split(page)
+        for index, chunk in enumerate(chunks):
+            if index % 2 == 0 or 'type="application/ld+json"' in chunk.partition(">")[0]:
+                chunks[index] = chunk.translate(WESTERN_DIGITS)
+        normalized = "".join(chunks)
+        if normalized != page:
+            path.write_text(normalized)
+
 
 
 def finalize_storefront(output):
