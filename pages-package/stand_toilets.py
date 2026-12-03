@@ -532,6 +532,12 @@ def add_stand_toilets(output):
     fitting_cards_by_slug = dict(zip((p["slug"] for p in fitting_products), fitting_product_cards, strict=True))
     drain_cards = [fitting_cards_by_slug.pop(slug) for slug in drain_slugs]
     fitting_cards.extend(fitting_cards_by_slug.pop(slug) for slug in DOUBLE_SHOWER_BARS)
+    oval_mirror_cover = "led-mirror-oval-front-cover.webp"
+    copyfile(mirror_source / oval_mirror_cover, assets / oval_mirror_cover)
+    mirror_entry = category_tiles([
+        (BATHROOM_MIRRORS, "مرايا", "Mirror", (oval_mirror_cover,
+                                             "led-mirror-rectangular-80x60.webp"), (790, 988)),
+    ])
     fittings_list = (
         '<div class="bathroom-fittings-layout"><div class="cabinet-gallery">' + "".join(fitting_cards)
         + '</div><div class="cabinet-gallery drain-row">' + "".join(drain_cards)
@@ -718,8 +724,7 @@ def add_stand_toilets(output):
         html = html.replace(
             '<h2 data-screen-heading>إكسسوار الحمام</h2>',
             '<h2 data-screen-heading>إكسسوار الحمام</h2>'
-            + f'<p class="mirror-category-link"><a class="action" href="#{BATHROOM_MIRRORS}">تصفّح المرايا</a></p>'
-            + '<div class="cabinet-gallery">' + "".join(accessory_cards) + '</div>',
+            + mirror_entry + '<div class="cabinet-gallery">' + "".join(accessory_cards) + '</div>',
         )
         for attr, entries in (("data-saved", favorites), ("data-search-product", searches)):
             marker = f'<a href="/{SOFA}/" {attr}='

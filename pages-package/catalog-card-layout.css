@@ -87,8 +87,16 @@
 :is(#bathroom-accessories, #bathroom-fittings, #bathroom-mirrors) .cabinet-gallery > a.mixer-product > .mixer-product-copy > span:last-child {
   color: var(--gold);
 }
-#bathroom-accessories > .mirror-category-link {
-  margin-block: 0 1rem;
+#bathroom-accessories > .toilet-choices {
+  grid-template-columns: minmax(0, 1fr);
+  margin-block-end: 1rem;
+}
+#bathroom-accessories > .toilet-choices .category-cover-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#bathroom-accessories > .toilet-choices .category-cover-pair img {
+  aspect-ratio: 790 / 988;
 }
 .bathroom-fittings-layout {
   display: grid;
