@@ -20,23 +20,6 @@ def optimize_branches(output):
     before, main = page.split('<main>', 1)
     content, after = main.split('</main>', 1)
     contact, = CONTACT.findall(content)
-    branch_directions = (
-        ('https://maps.app.goo.gl/ATzzUQw2CAZLy3iN7?g_st=ic',
-         'موقع فرع المناخلية على الخريطة', 'الاتجاهات إلى المقر الرئيسي', '33.5137215%2C36.3034844'),
-        ('https://maps.google.com/?cid=2144353980955415821',
-         'موقع فرع عين ترما على الخريطة', 'الاتجاهات إلى فرع عين ترما', '33.5121373%2C36.3516427'),
-    )
-    for map_url, map_label, directions_label, destination in branch_directions:
-        contact, link_count = re.subn(
-            rf'href="{re.escape(map_url)}"([^>]*?)'
-            rf'aria-label="{re.escape(map_label)}"(><svg[^>]*>.*?</svg>)الخريطة</a>',
-            rf'href="https://www.google.com/maps/dir/?api=1&amp;destination={destination}"\1'
-            rf'aria-label="{directions_label}"\2الاتجاهات</a>',
-            contact,
-            flags=re.S,
-        )
-        if link_count != 1:
-            raise ValueError(f"Expected one branch map link labelled {map_label!r}.")
     page = before + '<main>' + contact + '</main>' + after
 
     def share_options(match):
