@@ -1,5 +1,35 @@
 [
   {
+    "color": "Black and Gold",
+    "price": 700,
+    "bundle": "floor-toilet-sofa-black-gold",
+    "bundle_name": "طقم كنباية أسود وذهبي (كرسي أرضي ومغسلة معلّقة)",
+    "slug": "wall-basin-sofa-black-gold",
+    "en": "Wall-Mounted Basin Black and Gold",
+    "ar": "مغسلة معلّقة أسود وذهبي",
+    "description": "مغسلة بورسلان معلّقة بتشطيب أسود وذهبي، تتناسق مع كرسي الكنباية من الطقم نفسه.",
+    "matching_product": "floor-toilet-sofa-black-gold",
+    "gallery": [
+      "wall-basin-sofa-black-gold-02.webp",
+      "sofa-black-gold-set.webp"
+    ]
+  },
+  {
+    "color": "Gray and Gold",
+    "price": 700,
+    "bundle": "floor-toilet-sofa-gray-gold",
+    "bundle_name": "طقم كنباية رمادي وذهبي (كرسي أرضي ومغسلة معلّقة)",
+    "slug": "wall-basin-sofa-gray-gold",
+    "en": "Wall-Mounted Basin Gray and Gold",
+    "ar": "مغسلة معلّقة رمادي وذهبي",
+    "description": "مغسلة بورسلان معلّقة بتشطيب رمادي وذهبي، تتناسق مع كرسي الكنباية من الطقم نفسه.",
+    "matching_product": "floor-toilet-sofa-gray-gold",
+    "gallery": [
+      "wall-basin-sofa-gray-gold-02.webp",
+      "sofa-gray-gold-set.webp"
+    ]
+  },
+  {
     "slug": "wall-basin-2002",
     "en": "Wall basin 2002",
     "ar": "مغسلة معلقة نفخ",

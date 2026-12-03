@@ -165,6 +165,10 @@ def install_currency(output):
     js = (output / script.lstrip("/")).read_text()
     js = replace_once(js, "function renderCart() {", (SOURCE / "cart.js").read_text() + PAYMENT_SCRIPT + "\nfunction renderCart() {")
     js = replace_once(js, "priceValue.textContent = money(subtotal);", "priceValue.textContent = cartMoney(subtotal);")
+    js = js.replace('name.textContent = product.name;', 'name.textContent = product.bundleName || product.name;')
+    js = js.replace('product.legacyOptions ? "إجمالي القطع: " : "إجمالي هذا اللون: "',
+                    'product.bundleId ? "إجمالي الأطقم: " : product.legacyOptions ? "إجمالي القطع: " : "إجمالي هذا اللون: "')
+
     js = replace_once(js, """const qtyValue = document.createElement("bdi");
     qtyValue.textContent = String(item.qty);""", """const qtyControls = cartQuantityControls(item, index, product);""")
     js = replace_once(js, 'qtyLine.append("الكمية: ", qtyValue);',
@@ -172,7 +176,7 @@ def install_currency(output):
     js = replace_once(js, "details.append(colorLine, qtyLine, priceLine);", """const unitLine = document.createElement("div");
     const unitAmount = document.createElement("bdi");
     unitAmount.textContent = cartMoney(unitPrice(product, item.color));
-    unitLine.append("سعر القطعة: ", unitAmount);
+    unitLine.append(product.bundleId ? "سعر الطقم: " : "سعر القطعة: ", unitAmount);
     details.append(colorLine, qtyLine, unitLine, priceLine);""")
     js = replace_once(js, 'cart.length ? `الإجمالي: ${money(total)}` : ""',
                       'cart.length ? `الإجمالي: ${cartMoney(total)}` : ""')

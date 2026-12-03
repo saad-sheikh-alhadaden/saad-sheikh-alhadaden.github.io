@@ -82,7 +82,7 @@ function cartInvoiceData() {
     const price = unitPrice(product, item.color);
     original += originalUnitPrice(product, item.color) * item.qty;
     return {
-      name: product.listLabel || product.name,
+      name: product.bundleName || product.listLabel || product.name,
       option: itemColorLabel(product, item.color),
       quantity: item.qty,
       price: money(price),

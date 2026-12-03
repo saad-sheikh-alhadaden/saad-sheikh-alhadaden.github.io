@@ -11,6 +11,9 @@ from shutil import copyfile
 from home_showcase import asset
 
 SOFA = "floor-toilet-sofa"
+SOFA_WHITE_AR = "كرسي أرضي كنباية أبيض"
+SOFA_WHITE_EN = "Floor Toilet Sofa White"
+SOFA_2027_DESCRIPTION = "تصميم فاخر 2027 بنظام دفع من دون كهرباء. بكبسة زر، تضخّ المضخّة المدمجة المياه من الخزان السفلي إلى الحوض من دون توصيل كهربائي. ويأتي الحوض بنظام Rimless من دون حافة داخلية، ما يسهّل التنظيف ويقلّل أماكن تراكم الأوساخ. الغطاء مصنوع من الميلامين المقاوم للكسر."
 HOST = "https://saad1910.com"
 BATHROOM_ACCESSORIES = "bathroom-accessories"
 BATHROOM_FITTINGS = "bathroom-fittings"
@@ -49,7 +52,7 @@ def add_stand_toilets(output):
     fitting_products = json.loads((fitting_source / "products.json").read_text())
     mirror_source = source.parent / BATHROOM_MIRRORS
     mirror_products = json.loads((mirror_source / "products.json").read_text())
-    matching_products = {p["slug"]: p for p in [*wall_products, *porcelain_products, *fitting_products]}
+    matching_products = {p["slug"]: p for p in [*products, *wall_products, *porcelain_products, *fitting_products]}
     color_trio = {"wall-toilet-blue", "wall-toilet-red", "wall-toilet-yellow"}
     bubbles = [item for item in wall_products if item["slug"].startswith("wall-toilet-bubbles-")]
     italian_colors = [item for item in wall_products if item["slug"] in color_trio]
@@ -86,6 +89,7 @@ def add_stand_toilets(output):
 
     wall_cards = []
     porcelain_cards = []
+    porcelain_bundle_cards = []
     accessory_cards = []
     fitting_product_cards = []
     mirror_cards = []
@@ -115,7 +119,8 @@ def add_stand_toilets(output):
 
     entries = [(p, "stand-toilets", source, cards) for p in products]
     entries.extend((p, "wall-toilets", wall_source, wall_cards) for p in wall_products)
-    entries.extend((p, "porcelain", porcelain_source, porcelain_cards) for p in porcelain_products)
+    entries.extend((p, "porcelain", porcelain_source, porcelain_bundle_cards if p.get("bundle") else porcelain_cards)
+                   for p in porcelain_products)
     entries.extend((p, BATHROOM_ACCESSORIES, accessory_source, accessory_cards) for p in accessory_products)
     entries.extend((p, BATHROOM_FITTINGS, fitting_source, fitting_product_cards) for p in fitting_products)
     entries.extend((p, BATHROOM_MIRRORS, mirror_source, mirror_cards) for p in mirror_products)
@@ -124,7 +129,7 @@ def add_stand_toilets(output):
     for p, category, image_dir, category_cards in entries:
         slug, ar, en, color, price = (p[key] for key in ("slug", "ar", "en", "color", "price"))
         color_label = ("أسود وأبيض" if category == JACUZZI_GROUP and color == "BLACK AND WHITE"
-                       else "قياسي" if color == "STANDARD" else COLORS[color])
+                       else "قياسي" if color == "STANDARD" else color if p.get("bundle") else COLORS[color])
         title = f"{en} — {ar}"
         path = f"/{slug}/"
         finish_images = {finish: f"/assets/{filename}" for finish, filename in p.get("finishes", {}).items()}
@@ -147,7 +152,8 @@ def add_stand_toilets(output):
         photos = [image]
         for filename in p.get("gallery", []):
             photo = f"/assets/{filename}"
-            copyfile(image_dir / filename, output / photo.lstrip("/"))
+            photo_source = source if p.get("bundle") and filename.endswith("-set.webp") else image_dir
+            copyfile(photo_source / filename, output / photo.lstrip("/"))
             photos.append(photo)
         schema_photos = list(finish_images.values()) or photos
         if "cover_finish" in p:
@@ -167,10 +173,10 @@ def add_stand_toilets(output):
         head = schema_pattern.sub(lambda m: m[1] + json.dumps(schema, ensure_ascii=False) + m[3], header, count=1)
 
         def personalize(fragment, photo=image):
-            return (fragment.replace(description, escape(p["description"]))
-                    .replace("تواليت أرضي كنباية — Floor toilet sofa", escape(title))
-                    .replace("/assets/floor-toilet-sofa-white-01.webp", photo)
-                    .replace(SOFA, slug))
+            branded = (fragment.replace(description, escape(p["description"]))
+                       .replace("تواليت أرضي كنباية — Floor toilet sofa", escape(title))
+                       .replace("/assets/floor-toilet-sofa-white-01.webp", photo))
+            return re.sub(r"(?<![a-z0-9-])floor-toilet-sofa(?![a-z0-9-])", slug, branded)
 
         panel = re.sub(r'<button type="button" data-gallery-src="[^"]+-0[234]\.webp".*?</button>', '', detail)
         photo_label = "باللون " + color_label if color != "STANDARD" else ""
@@ -327,7 +333,7 @@ def add_stand_toilets(output):
         if category == BATHROOM_MIRRORS:
             specs = size_and_options(p["size"])
         elif category not in {BATHROOM_ACCESSORIES, BATHROOM_FITTINGS}:
-            specs = size_and_options(p["size"], p.get("internal_bidet"))
+            specs = size_and_options(p["size"], p.get("internal_bidet")) if p.get("size") else ""
             if category == JACUZZI_GROUP:
                 specs = specs.replace('class="toilet-size"', 'class="toilet-size jacuzzi-size"', 1)
                 if color != "STANDARD":
@@ -340,9 +346,12 @@ def add_stand_toilets(output):
             elif category == "porcelain":
                 specs += f'<p>اللون <bdi lang="en" dir="ltr">{escape(color)}</bdi></p>'
             else:
-                specs = features + specs
+                specs = ('' if p.get("bundle") else features) + specs
         if category == JACUZZI_GROUP and p.get("origin") == "China":
             specs += '<p class="jacuzzi-origin" lang="en" dir="ltr">MADE IN CHINA</p>'
+        if p.get("bundle"):
+            specs += '<p class="toilet-features"><strong>يُباع كطقم فقط:</strong> كرسي أرضي ومغسلة معلّقة.</p>'
+            panel = panel.replace("أضف إلى السلة", "أضف الطقم إلى السلة", 1)
         panel = panel.replace('<div class="qty">', specs + '<div class="qty">', 1)
         if "matching_product" in p:
             match = matching_products[p["matching_product"]]
@@ -359,7 +368,8 @@ def add_stand_toilets(output):
                 match_price = min(prices.values()) if prices else match["price"]
                 match_detail = f'<span>{price_label}<bdi dir="ltr">${match_price}</bdi></span>'
             else:
-                match_name += f' <bdi>{escape(match["en"].split()[-1])}</bdi>'
+                if not p.get("bundle"):
+                    match_name += f' <bdi>{escape(match["en"].split()[-1])}</bdi>' 
                 match_detail = ""
             match_card = (
                 f'<a class="toilet-matching-product" href="/{escape(match_slug)}/">'
@@ -384,6 +394,8 @@ def add_stand_toilets(output):
         (dest / "index.html").write_text(page)
         if category in {"wall-toilets", BATHROOM_ACCESSORIES, BATHROOM_FITTINGS, BATHROOM_MIRRORS}:
             card_name = bilingual_card_name(ar, en)
+        elif p.get("bundle"):
+            card_name = bilingual_card_name(ar, en) + f'<small><bdi lang="en" dir="ltr">{escape(color)}</bdi> · يُباع كطقم</small>'
         elif category == "porcelain":
             card_name = (
                 f'<strong>{escape(ar)}</strong><bdi class="basin-model-code" lang="en" dir="ltr">{escape(en)}</bdi>'
@@ -405,6 +417,8 @@ def add_stand_toilets(output):
                        colorLabels={finish: (color_label if finish == color else COLORS[finish])
                                     for finish in (finish_images or {color: image})},
                        images=finish_images or {color: image}, favoriteKey="saad-saved-" + slug)
+        if p.get("bundle"):
+            product.update(bundleId=p["bundle"], bundleName=p["bundle_name"])
         if p.get("internal_bidet"):
             option = color + "-BIDET"
             product["prices"] = {option: price + bidet_extra}
@@ -434,7 +448,7 @@ def add_stand_toilets(output):
         urls.append(f"<url><loc>{HOST}{path}</loc></url>")
         image_entries = "".join(
             f"<image:image><image:loc>{HOST}{photo}</image:loc></image:image>"
-            for photo in (finish_images.values() or [image])
+            for photo in (finish_images.values() or photos)
         )
         images.append(f"<url><loc>{HOST}{path}</loc>{image_entries}</url>")
 
@@ -557,6 +571,9 @@ def add_stand_toilets(output):
     anchor = '  "floor-toilet-sofa": {'
     assert script.count(anchor) == 1
     updated = script.replace(anchor, ",\n".join(catalog) + ",\n" + anchor)
+    updated = updated.replace(
+        'تواليت أرضي كنباية — Floor toilet sofa', SOFA_WHITE_AR + ' — ' + SOFA_WHITE_EN
+    )
     updated = updated.replace('new Set(["bathroom-accessories", "bathroom-fittings"])',
                               'new Set(["bathroom-accessories", "bathroom-fittings", "bathroom-mirrors"])', 1)
     updated = updated.replace(' : accessoryScreens.has(active) ? "accessories"',
@@ -596,7 +613,7 @@ def add_stand_toilets(output):
   priceBlock.className = "product-purchase-price";
   priceBlock.setAttribute("aria-live", "polite");
   const priceLabel = document.createElement("span");
-  priceLabel.textContent = "سعر القطعة";
+  priceLabel.textContent = product.bundleId ? "سعر الطقم" : "سعر القطعة";
   const quantityBlock = document.createElement("div");
   quantityBlock.className = "product-purchase-quantity";
   const quantityLabel = quantityControls.querySelector(":scope > span:not([data-quantity])")
@@ -640,7 +657,7 @@ def add_stand_toilets(output):
         updated = updated.replace(line, "")
     cart_text = '    addButton.textContent = `${product.category === "concealed-sets" ? "أضف الطقم للسلة" : "أضف إلى السلة"} — ${money(quantity * unitPrice(product, orderColor()))}`;'
     assert updated.count(cart_text) == 1
-    updated = updated.replace(cart_text, """    cartLabel.textContent = product.category === "concealed-sets" ? "أضف الطقم للسلة" : "أضف إلى السلة";
+    updated = updated.replace(cart_text, """    cartLabel.textContent = product.bundleId || product.category === "concealed-sets" ? "أضف الطقم للسلة" : "أضف إلى السلة";
     cartTotal.textContent = money(quantity * unitPrice(product, orderColor()));
     if (!addButton.contains(cartTotal)) addButton.replaceChildren(cartLabel, cartTotal);""")
     add_cart_start = '  addButton.addEventListener("click", () => {'
@@ -661,6 +678,40 @@ def add_stand_toilets(output):
     updated = updated.replace('  box?.addEventListener("change", syncOrder);',
                               '  box?.addEventListener("change", syncOrder);\n  bidet?.addEventListener("change", syncOrder);\n'
                               '  reservoirPicker?.addEventListener("change", syncOrder);')
+    add_item = 'function addCatalogItem(id, color, quantity) {'
+    assert updated.count(add_item) == 1
+    updated = updated.replace(add_item, add_item + """
+  const bundleId = products[id]?.bundleId;
+  if (bundleId) {
+    id = bundleId;
+    color = products[id].defaultColor;
+    const existing = cart.find(item => itemProduct(item) === id && item.color === color);
+    if (existing) {
+      const previous = existing.qty;
+      existing.qty = Math.max(existing.qty, quantity);
+      persistCart();
+      renderCart();
+      return {product: products[id], color, quantity: existing.qty, alreadyPresent: previous === existing.qty};
+    }
+    cart.push({product: id, color, qty: quantity});
+    persistCart();
+    renderCart();
+    return {product: products[id], color, quantity, alreadyPresent: false};
+  }""", 1)
+    updated = updated.replace(
+        '    addCatalogItem(id, orderColor(), quantity);\n    confirmation.show(product, orderColor(), quantity);',
+        '    const bundled = addCatalogItem(id, orderColor(), quantity);\n'
+        '    if (bundled) confirmation.show(bundled.product, bundled.color, bundled.quantity, bundled.alreadyPresent);\n'
+        '    else confirmation.show(product, orderColor(), quantity);', 1)
+    updated = updated.replace('function show(product, variant, quantity) {',
+                              'function show(product, variant, quantity, alreadyPresent = false) {', 1)
+    updated = updated.replace('heading.textContent = "أُضيف إلى السلة";',
+                              'heading.textContent = alreadyPresent ? "الطقم موجود بالسلة" : "أُضيف إلى السلة";', 1)
+    updated = updated.replace('name.textContent = product.name;', 'name.textContent = product.bundleName || product.name;')
+    updated = updated.replace('label.textContent = "السعر";',
+                              'label.textContent = product.bundleId ? "إجمالي الأطقم" : "السعر";', 1)
+    updated = updated.replace('if (quantity === 2) label', 'if (!product.bundleId && quantity === 2) label', 1)
+    updated = updated.replace('if (quantity > 2) label', 'if (!product.bundleId && quantity > 2) label', 1)
     updated += "\n" + (mirror_source / "gallery.js").read_text()
     new_js = "storefront-" + sha256(updated.encode()).hexdigest()[:12] + ".js"
     (assets / new_js).write_text(updated)
@@ -690,6 +741,9 @@ def add_stand_toilets(output):
     new_nav = "storefront-navigation-" + sha256(nav.encode()).hexdigest()[:12] + ".js"
     (assets / new_nav).write_text(nav)
     card = re.search(r'<a class="hero mixer-product" href="/floor-toilet-sofa/".*?</a>', template)[0]
+    white_card = catalog_card(f"/{SOFA}/", "/assets/floor-toilet-sofa-white-01.webp",
+                              SOFA_WHITE_AR, bilingual_card_name(SOFA_WHITE_AR, SOFA_WHITE_EN),
+                              '<span dir="ltr">$250</span>')
     wall_grid = []
     for grouped, items in groupby(zip(wall_products, wall_cards), key=lambda item: card_rows.get(item[0]["slug"])):
         content = "".join(card_html for _, card_html in items)
@@ -699,10 +753,21 @@ def add_stand_toilets(output):
         if old_js not in html:
             continue
         if section_pattern.search(html):
-            sofa_panel = detail.replace(description, description.split(" غطاؤه")[0])
-            sofa_panel = sofa_panel.replace('<div class="qty">', features + size_and_options("65×47") + '<div class="qty">' , 1)
+            sofa_panel = detail.replace(description, escape(SOFA_2027_DESCRIPTION))
+            sofa_panel = sofa_panel.replace('data-screen-heading>تواليت أرضي كنباية',
+                                             'data-screen-heading lang="ar" dir="rtl">' + SOFA_WHITE_AR, 1)
+            sofa_panel = sofa_panel.replace('dir="auto">Floor toilet sofa',
+                                             'lang="en" dir="ltr">' + SOFA_WHITE_EN, 1)
+            sofa_panel = sofa_panel.replace('<bdi>WHITE</bdi>', '<bdi>White</bdi>', 1)
+            sofa_panel = sofa_panel.replace('<div class="qty">', size_and_options("65×47") + '<div class="qty">', 1)
             html = section_pattern.sub(lambda _: sofa_panel, html, count=1)
-        html = html.replace(old_js, new_js).replace(nav_file, new_nav).replace(card, card + "".join(cards))
+            if page.parent.name == SOFA:
+                html = html.replace(description, escape(SOFA_2027_DESCRIPTION))
+                html = schema_pattern.sub(lambda m: m[1] + json.dumps(
+                    dict(original_schema, name=SOFA_WHITE_AR + " — " + SOFA_WHITE_EN,
+                         description=SOFA_2027_DESCRIPTION), ensure_ascii=False) + m[3], html, count=1)
+        html = html.replace(old_js, new_js).replace(nav_file, new_nav).replace(card, white_card + "".join(cards))
+        html = html.replace('تواليت أرضي كنباية — Floor toilet sofa', SOFA_WHITE_AR + ' — ' + SOFA_WHITE_EN)
         html = re.sub(r'(<link rel="stylesheet" href="/assets/[^"]+"[^>]*>)',
                       lambda m: m[1] + f'<link rel="stylesheet" href="/assets/{css_name}">', html, count=1)
         html = html.replace('<div class="app">',
@@ -717,6 +782,11 @@ def add_stand_toilets(output):
         wall_heading = heading("تواليتات معلقة", "Wall toilets")
         html = html.replace(wall_heading, wall_heading + '<div class="cabinet-gallery" data-toilet-cards>'
                             + "".join(wall_grid) + "</div>")
+        html = html.replace(
+            '<a class="hero mixer-product" href="/st-b809-b-porcelain-basin/">',
+            "".join(porcelain_bundle_cards) + '<a class="hero mixer-product" href="/st-b809-b-porcelain-basin/">',
+            1,
+        )
         html = html.replace(
             '<a class="hero mixer-product" href="/st-d809-g-porcelain-basin/">',
             "".join(porcelain_cards) + '<a class="hero mixer-product" href="/st-d809-g-porcelain-basin/">',

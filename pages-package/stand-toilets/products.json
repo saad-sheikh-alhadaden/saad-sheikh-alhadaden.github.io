@@ -27,6 +27,37 @@
     }
   },
   {
+    "color": "Black and Gold",
+    "price": 700,
+    "bundle": "floor-toilet-sofa-black-gold",
+    "bundle_name": "طقم كنباية أسود وذهبي (كرسي أرضي ومغسلة معلّقة)",
+    "slug": "floor-toilet-sofa-black-gold",
+    "en": "Floor Toilet Sofa Black and Gold",
+    "ar": "كرسي أرضي كنباية أسود وذهبي",
+    "description": "تصميم فاخر 2027 بنظام دفع من دون كهرباء. بكبسة زر، تضخّ المضخّة المدمجة المياه من الخزان السفلي إلى الحوض من دون توصيل كهربائي. ويأتي الحوض بنظام Rimless من دون حافة داخلية، ما يسهّل التنظيف ويقلّل أماكن تراكم الأوساخ. الغطاء مصنوع من الميلامين المقاوم للكسر.",
+    "matching_product": "wall-basin-sofa-black-gold",
+    "size": "65×47",
+    "gallery": [
+      "floor-toilet-sofa-black-gold-02.webp",
+      "sofa-black-gold-set.webp"
+    ]
+  },
+  {
+    "color": "Gray and Gold",
+    "price": 700,
+    "bundle": "floor-toilet-sofa-gray-gold",
+    "bundle_name": "طقم كنباية رمادي وذهبي (كرسي أرضي ومغسلة معلّقة)",
+    "slug": "floor-toilet-sofa-gray-gold",
+    "en": "Floor Toilet Sofa Gray and Gold",
+    "ar": "كرسي أرضي كنباية رمادي وذهبي",
+    "description": "تصميم فاخر 2027 بنظام دفع من دون كهرباء. بكبسة زر، تضخّ المضخّة المدمجة المياه من الخزان السفلي إلى الحوض من دون توصيل كهربائي. ويأتي الحوض بنظام Rimless من دون حافة داخلية، ما يسهّل التنظيف ويقلّل أماكن تراكم الأوساخ. الغطاء مصنوع من الميلامين المقاوم للكسر.",
+    "matching_product": "wall-basin-sofa-gray-gold",
+    "gallery": [
+      "floor-toilet-sofa-gray-gold-02.webp",
+      "sofa-gray-gold-set.webp"
+    ]
+  },
+  {
     "slug": "floor-toilet-versace-gold",
     "en": "Floor toilet Versace Gold",
     "ar": "تواليت أرضي فيرزاتشي دهبي",
