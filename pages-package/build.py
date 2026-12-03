@@ -22,6 +22,7 @@ from home_showcase import asset, install_showcase
 from java_editions import update_java_editions
 from java_search_pages import install_java_search_pages
 from milano import align_milano_branding
+from meccanica_product import install_meccanica
 from search_metadata import install_search_metadata
 from optimize import optimize_pages
 from stand_toilets import add_stand_toilets
@@ -137,6 +138,7 @@ for route in (
     if url not in existing_locations:
         ET.SubElement(ET.SubElement(root, f"{{{namespace}}}url"), loc_tag).text = url
 tree.write(sitemap, encoding="utf-8", xml_declaration=True)
+install_meccanica(output)
 install_search_metadata(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
