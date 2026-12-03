@@ -15,16 +15,23 @@ BRAND_NAME = "شركة سعد شيخ الحدادين"
 GROUPS = (
     ("mixers", "خلاطات فاخرة", "Trend of Mixers"),
     ("basin-mixers", "خلاطات مغسلة", "Basin Mixers"),
-    ("java-mix", 'أطقم خلاطات <bdi lang="en" dir="ltr">JAVA MIX</bdi>', "Mixer Sets"),
+    ("java-mix", "أطقم خلاطات JAVA MIX", "Mixer Sets"),
     ("encastre", "خلاطات دفن", "Encastre"),
-    ("kitchen-mixers", "خلاطات مجلى", "Kitchen Mixers"),
     ("washbasins", "المغاسل والكبائن", "Basins & Vanities"),
     ("smart-showers", "الشاورات الذكية", "Smart Shower"),
+    ("kitchen-mixers", "خلاطات مجلى", "Kitchen Mixers"),
+    ("kitchen-sinks", "مجالي مطبخ", "Kitchen Sinks"),
     ("toilets", "كراسي تواليت", "Toilets"),
     ("jacuzzis-bathtubs", "جاكوزي وأحواض استحمام", "Jacuzzis & Bathtubs"),
-    ("kitchen-sinks", "مجالي مطبخ", "Kitchen Sinks"),
     ("accessories", "إكسسوار حمام", "Bathroom Accessories"),
 )
+CARD_LABELS = {
+    "basin-mixers": "خلاطات المغسلة",
+    "kitchen-mixers": "خلاطات المجلى",
+    "kitchen-sinks": "أحواض مجلى",
+    "jacuzzis-bathtubs": "جاكوزي وأحواض حمام",
+    "accessories": "إكسسوارات الحمام",
+}
 NEW_GROUPS = {"jacuzzis-bathtubs", "kitchen-sinks"}
 
 HOME_GRID_HEADING = '<div class="block"><h2>المجموعات</h2>'
@@ -71,6 +78,35 @@ COLLECTION_CSS = """
   line-height: 1.35;
 }
 .category-list.collection-groups > a::after { content: none; }
+.category-list.collection-groups > .collection-brand-card {
+  gap: 3px;
+  border-color: #9c79555e;
+}
+.collection-brand-card .collection-brand-title {
+  color: #f0c992;
+  font-size: clamp(1.02rem, 3.8vw, 1.48rem);
+  line-height: 1.16;
+}
+.collection-brand-card--trend .collection-brand-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+}
+.collection-brand-card--java .collection-brand-title {
+  font-weight: 800;
+  letter-spacing: .075em;
+}
+.collection-brand-card .collection-brand-caption {
+  color: #f3ebdd;
+  font-size: .79rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.collection-brand-card .collection-brand-detail {
+  color: #d7be98;
+  font-size: .72rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
 .collection-groups .collection-english, .collection-title-en {
   color: var(--muted);
   font-size: .875rem;
@@ -108,13 +144,29 @@ COLLECTION_CSS = """
 """
 
 
+def collection_card(slug, arabic, english):
+    href = f"/{slug}/"
+    if slug == "mixers":
+        return (
+            f'<a href="{href}" class="collection-brand-card collection-brand-card--trend">'
+            '<strong class="collection-brand-title"><bdi lang="en" dir="ltr">TREND Of MIXER</bdi></strong>'
+            '<small class="collection-brand-caption" lang="ar">الخلاطات الفاخرة</small></a>'
+        )
+    if slug == "java-mix":
+        return (
+            f'<a href="{href}" class="collection-brand-card collection-brand-card--java">'
+            '<strong class="collection-brand-title"><bdi lang="en" dir="ltr">JAVA MIX</bdi></strong>'
+            '<small class="collection-brand-caption" lang="ar">أطقم خلاطات للبيت كامل</small>'
+            '<small class="collection-brand-detail" lang="ar"><bdi dir="ltr">5</bdi> قطع بكل موديل</small></a>'
+        )
+    label = escape(CARD_LABELS.get(slug, arabic))
+    return (f'<a href="{href}"><strong>{label}</strong>'
+            f'<small class="collection-english"><bdi lang="en" dir="ltr">'
+            f'{escape(english)}</bdi></small></a>')
+
+
 def collection_grid(match):
-    cards = "\n".join(
-        f'<a href="/{slug}/"><strong>{arabic}</strong>'
-        f'<small class="collection-english"><bdi lang="en" dir="ltr">'
-        f'{escape(english)}</bdi></small></a>'
-        for slug, arabic, english in GROUPS
-    )
+    cards = "\n".join(collection_card(*group) for group in GROUPS)
     heading = match[1]
     if heading == HOME_GRID_HEADING:
         heading = '<div class="block"><h2>اكتشف عالم <bdi lang="en" dir="ltr">SAAD</bdi></h2>'
