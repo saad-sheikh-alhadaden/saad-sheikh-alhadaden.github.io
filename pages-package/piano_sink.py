@@ -19,6 +19,7 @@ EN = "Piano Kitchen Sink with Phone Holder (2027 Edition)"
 PRICE = 200
 COLOR = "BLACK"
 BADGE = "CHROME 304"
+SIZE = "75x45 cm"
 FEATURES = (
     "قاعدة موبايل مدمجة لمتابعة الوصفة أثناء التحضير.",
     "لوح تقطيع، وسلّة للفواكه، وسلّة للخضار.",
@@ -31,6 +32,14 @@ DESCRIPTION = " ".join(FEATURES)
 INTRO = "تعرّف على حوض مجلى بيانو إصدار 2027، مع قاعدة موبايل وخيارات متعددة لتدفّق الماء."
 PHOTO_LABELS = ("أثناء غسل الخضار", "تدفّق الشلّالين", "ملحقات التحضير", "شطف الخضار", "تفاصيل الشلّال")
 CSS = BASIN_PRICE_CSS.replace("#basin-mixers",f"#{COLLECTION}") + """
+#piano-sink-2027 .piano-size { margin: .85rem 0 1rem; }
+#piano-sink-2027 .piano-size bdi {
+  display: inline-flex; align-items: baseline; gap: .38em;
+  padding: .38em .7em; color: #4a3418; background: #f7eedc;
+  border: 1px solid #a68a56; border-radius: .38rem;
+  font-size: 1rem; font-variant-numeric: tabular-nums;
+}
+#piano-sink-2027 .piano-size strong { font-weight: 750; }
 #piano-sink-2027 .piano-finish { display: flex; align-items: center; gap: .55rem; margin-block: .9rem; }
 #piano-sink-2027 .piano-finish i { background: #222; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 1px solid #6f5b44; }
 #piano-sink-2027 .piano-features { border-block-start: 1px solid #b9a485; margin-block-start: 1.3rem; padding-block-start: 1rem; }
@@ -95,6 +104,8 @@ def install_piano_sink(out):
     orig = get_panel(template, "tall-goccia")
     panel = orig.replace('id="tall-goccia"', f'id="{SLUG}"').replace("خلاط مغسلة توب غوتشيا", AR)
     panel = panel.replace("Tall Mixer Goccia", EN).replace("$75", f"${PRICE}")
+    panel = replace_once(panel, '<p class="price-tag">',
+        f'<p class="piano-size"><bdi lang="en" dir="ltr">Size: <strong>{SIZE}</strong></bdi></p><p class="price-tag">')
     panel = re.sub(r'<img\b[^>]*fetchpriority="high">', f'<img width="790" height="988" src="{cover}" '
                    f'alt="{AR} · {PHOTO_LABELS[0]}" decoding="async" fetchpriority="high">', panel, count=1)
     thumbs = "".join(
@@ -118,7 +129,7 @@ def install_piano_sink(out):
     if n != 1:
         raise ValueError("Missing product description")
     product_schema = schema_tag({"@type":"Product","url":BASE+ROUTE,"name":AR,"alternateName":EN,
-        "description":DESCRIPTION,"color":COLOR,"image":[BASE+path for path in photos],
+        "description":DESCRIPTION,"color":COLOR,"size":SIZE,"image":[BASE+path for path in photos],
         "additionalProperty":{"@type":"PropertyValue","name":"Material marking","value":BADGE},
         "offers":{"@type":"Offer","url":BASE+ROUTE,"price":PRICE,"priceCurrency":"USD"}})
     dest = out / SLUG
