@@ -78,7 +78,11 @@ async function makeInvoicePages(data) {
     if (page === pageCount - 1) {
       const y = 378 + Math.min(pageSize, data.items.length - start) * 90;
       fill("#f2e9dd", 48, y, 698, 73);
-      label("الإجمالي بالدولار الأميركي", 730, y + 21, "13px " + sans);
+      label(data.saving ? "الإجمالي بعد الحسم (USD)" : "الإجمالي بالدولار الأميركي", 730, y + 21, "13px " + sans);
+      if (data.saving) {
+        label(holidayLabel, 405, y + 26, "13px " + sans, "center");
+        label("−" + data.saving, 405, y + 49, "700 17px " + sans, "center", "ltr");
+      }
       label(data.total, 730, y + 58, "700 32px " + sans, "right", "ltr");
       label("التوصيل مجاني", 64, y + 30, "700 16px " + sans, "left");
       label(data.governorate === "دمشق" ? "خلال 24 ساعة داخل دمشق" : "خلال 7 أيام خارج دمشق", 64, y + 52, "13px " + sans, "left");
@@ -167,7 +171,8 @@ function invoiceWhatsAppUrl(invoice) {
     "أودّ تأكيد طلبي عبر متجركم الإلكتروني.",
     "",
     "رقم الفاتورة: " + invoice.number,
-    "إجمالي الطلب: " + invoice.total,
+    ...(invoice.saving ? [holidayLabel + ": −" + invoice.saving] : []),
+    (invoice.saving ? "الإجمالي بعد الحسم: " : "إجمالي الطلب: ") + invoice.total,
     "طريقة الدفع: " + payment,
     "عنوان التوصيل: " + invoice.governorate + "، " + invoice.address,
     "",

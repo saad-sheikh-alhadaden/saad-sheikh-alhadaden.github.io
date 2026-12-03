@@ -1,0 +1,45 @@
+.holiday-banner[hidden], .holiday-cart-line[hidden] { display: none; }
+.holiday-banner {
+  box-sizing: border-box;
+  margin: 0 0 1rem;
+  padding: .65rem .85rem;
+  border: 1px solid #6c5739;
+  border-radius: .7rem;
+  background: #211c16;
+  color: #f5eee2;
+  text-align: center;
+  line-height: 1.5;
+}
+.holiday-banner > span, .holiday-banner > strong, .holiday-banner > small { display: block; }
+.holiday-banner > span { font-size: .79rem; }
+.holiday-banner > strong { font-size: clamp(.95rem, 3.8vw, 1.15rem); font-weight: 700; }
+.holiday-banner > small { color: #d3c4af; font-size: .75rem; }
+.holiday-banner bdi { color: #e5c595; font-size: 1.14em; }
+.holiday-price-pair {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: .4em;
+  max-width: 100%;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+.holiday-price-pair del {
+  font-size: .72em;
+  font-weight: 400;
+  opacity: .8;
+  text-decoration-thickness: 1px;
+}
+.holiday-price-pair strong { font: inherit; font-weight: 700; }
+.holiday-cart-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .3rem 1rem;
+  color: #ead0a4;
+  margin-block: .65rem .25rem;
+  font-size: .95rem;
+}
+.holiday-cart-line bdi { white-space: nowrap; font-variant-numeric: tabular-nums; }

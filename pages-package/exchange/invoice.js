@@ -43,6 +43,8 @@ function renderOrderInvoice(invoice) {
   .item{display:flex;align-items:center;text-align:right;gap:10px}.item img{width:66px;height:82px;object-fit:cover;border-radius:4px}
   .finish{display:block;font-size:12px;color:#514943}
   .summary{margin-top:20px;padding:12px 15px;background:#f2e9dd;border-inline-start:3px solid #a47759}
+  .summary .holiday-invoice-saving{display:block;color:#614633;font-size:12px;margin-bottom:3px}
+  .summary .holiday-invoice-saving bdi{display:inline;font:inherit}
   .summary bdi{display:block;font:bold 36px/1.1 Georgia,serif}.delivery strong{display:block;color:#614633}
   .payment{padding:10px 0;font-size:12px;flex-wrap:wrap}.issue-status{color:#665a50}
   footer{border-top:1px solid #bea58b;padding-top:10px;margin-top:12px;color:#665a50;font-size:11px}
@@ -61,7 +63,7 @@ function renderOrderInvoice(invoice) {
   ${field("المحافظة", invoice.governorate || "—")}${field("العنوان التفصيلي", invoice.address)}
   </dl></section>`}
   <table><thead><tr><th>المنتج والتشطيب</th><th>الكمية</th><th>سعر القطعة</th><th>المجموع</th></tr></thead><tbody>${lines}</tbody></table>
-  <div class="summary"><div>الإجمالي بالدولار الأميركي<bdi dir="ltr">${escapeText(invoice.total)}</bdi></div><div class="delivery">
+  <div class="summary"><div>${invoice.saving ? `<span class="holiday-invoice-saving">${holidayLabel} <bdi dir="ltr">−${escapeText(invoice.saving)}</bdi></span>` : ""}${invoice.saving ? "الإجمالي بعد الحسم" : "الإجمالي بالدولار الأميركي"}<bdi dir="ltr">${escapeText(invoice.total)}</bdi></div><div class="delivery">
   <strong>التوصيل مجاني</strong>${!invoice.governorate ? "خلال 24 ساعة داخل دمشق و7 أيام خارجها" : invoice.governorate === "دمشق" ? "خلال 24 ساعة داخل دمشق" : "خلال 7 أيام خارج دمشق"}</div></div>
   <div class="payment"><span><strong>طريقة الدفع</strong> · ${invoice.shamCash ? "شام كاش" : "الدفع عند الاستلام"}</span>
   <span class="issue-status">${invoice.draft ? "معاينة قبل إرسال الطلب" : invoice.shamCash ? "بانتظار التحقق من التحويل" : "الدفع عند التسليم"}</span></div>
@@ -71,9 +73,11 @@ function renderOrderInvoice(invoice) {
 
 function cartInvoiceData() {
   const value = id => document.getElementById(id).value.trim();
+  let original = 0;
   const items = cart.map(item => {
     const product = products[itemProduct(item)];
     const price = unitPrice(product, item.color);
+    original += originalUnitPrice(product, item.color) * item.qty;
     return {
       name: product.listLabel || product.name,
       option: itemColorLabel(product, item.color),
@@ -84,6 +88,8 @@ function cartInvoiceData() {
       image: product.images?.[item.color],
     };
   });
+  const total = items.reduce((sum, item) => sum + item.amount, 0);
+  const savings = holidaySavings(original, total);
   return {
     number: "معاينة قبل إصدار الفاتورة",
     date: new Intl.DateTimeFormat("en-GB", {timeZone: "Asia/Damascus"}).format(new Date()),
@@ -91,7 +97,8 @@ function cartInvoiceData() {
     phone: value("customer-phone") || "—",
     governorate: value("customer-governorate"),
     address: value("customer-address") || "—",
-    total: money(items.reduce((sum, item) => sum + item.amount, 0)),
+    total: money(total),
+    saving: savings > 0 ? money(savings) : null,
     shamCash: useShamCash(),
     items,
     draft: true,

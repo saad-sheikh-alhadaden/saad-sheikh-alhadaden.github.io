@@ -226,6 +226,69 @@ def separate_storefront_text(page):
     )
 
 
+HOLIDAY_BANNER = '''<aside class="holiday-banner" data-holiday-banner dir="rtl" aria-label="عرض عيد تحرير سوريا" hidden>
+<span>بمناسبة عيد تحرير سوريا</span>
+<strong>حسم <bdi dir="ltr">٢٠٪</bdi> على جميع منتجات سعد</strong>
+<small>من ٥ حتى نهاية ١٠ كانون الأول</small>
+</aside>'''
+HOLIDAY_CART_LINE = ('<div class="holiday-cart-line" id="holiday-cart-line" hidden>'
+                     '<span>حسم عيد تحرير سوريا (٢٠٪)</span><bdi dir="ltr"></bdi></div>')
+
+
+def install_holiday_pricing(main):
+    original_price = '''function unitPrice(product, color) {
+  return product.prices?.[color] ?? product.price;
+}'''
+    main = once(main, original_price, (SOURCE / "holiday-offer.js").read_text() + "\n"
+                + original_price.replace("function unitPrice", "function originalUnitPrice") + '''
+function unitPrice(product, color) {
+  return holidayUnitPrice(originalUnitPrice(product, color));
+}''')
+    main = once(main, '  let total = 0, count = 0;', '  let total = 0, original = 0, count = 0;')
+    main = once(main, '    total += subtotal;', '''    total += subtotal;
+    original += originalUnitPrice(product, item.color) * item.qty;''')
+    main = once(main, '  document.querySelector("#cart-total").textContent = cart.length ? `الإجمالي: ${cartMoney(total)}` : "";', '''  const savings = holidaySavings(original, total);
+  const savingLine = document.getElementById("holiday-cart-line");
+  savingLine.hidden = savings <= 0;
+  savingLine.querySelector("bdi").textContent = savings > 0 ? "−" + cartMoney(savings) : "";
+  const totalLabel = savings > 0 ? "الإجمالي بعد الحسم" : "الإجمالي";
+  document.querySelector("#cart-total").textContent = cart.length ? `${totalLabel}: ${cartMoney(total)}` : "";''')
+    main = once(main, '    if (unitPriceOutput.textContent !== priceText) unitPriceOutput.textContent = priceText;',
+                '    paintHolidayUnitPrice(unitPriceOutput, priceText, pendingPrice ? null : originalUnitPrice(product, orderColor()));')
+    main = once(main, '  syncOrder();\n  addButton.addEventListener("click",', '''  syncOrder();
+  window.addEventListener(holidayPriceChange, syncOrder);
+  addButton.addEventListener("click",''')
+    main = once(main, 'money(product.prices[optionKey]);', 'money(unitPrice(product, optionKey));')
+    main = once(main, '  for (const group of groups) group.addEventListener("change", update);',
+                '  window.addEventListener(holidayPriceChange, update);\n'
+                '  for (const group of groups) group.addEventListener("change", update);')
+    main = once(main, '    price.textContent = money(unit);', '''    paintHolidayUnitPrice(price, money(unit), originalUnitPrice(products[model.id], color));''')
+    main = once(main, '  function showPhoto() {', '  window.addEventListener(holidayPriceChange, updateOrder);\n\n  function showPhoto() {')
+    return main + '''
+installHolidayOffer(() => {
+  dismissCartNotice();
+  window.dispatchEvent(new Event(holidayPriceChange));
+  renderCart();
+});
+'''
+
+
+def publish_standalone_holiday_offer(output):
+    css = asset(output, "holiday-offer.css", (SOURCE / "holiday-offer.css").read_bytes())
+    standalone = ('(() => {\nconst money = value => "$" + value.toLocaleString("en-US");\n'
+                  + (SOURCE / "holiday-offer.js").read_text() + '\ninstallHolidayOffer();\n})();')
+    script = asset(output, "holiday-offer.js", standalone.encode())
+    for route in ("collections", "jacuzzis-bathtubs"):
+        path = output / route / "index.html"
+        page = path.read_text()
+        page = once(page, '</head>', f'<link rel="stylesheet" href="{css}">\n</head>')
+        if route == "collections" and "data-holiday-banner" not in page:
+            page = re.sub(r'(<section\b[^>]*\bid="collections"[^>]*>)',
+                          lambda match: match[0] + HOLIDAY_BANNER, page, count=1)
+        path.write_text(once(page, '</body>', f'<script defer src="{script}"></script>\n</body>'))
+
+
+
 def finalize_storefront(output):
     home = (output / 'index.html').read_text()
     main_path = MAIN.search(home)[1]
@@ -274,6 +337,8 @@ def finalize_storefront(output):
     main = once(main, '        image.alt = choice.dataset.photoLabel || `${product.name} · ${color}`;\n      }',
                 '        image.alt = choice.dataset.photoLabel || `${product.name} · ${color}`;\n      }\n      syncOrder();')
     rows = kitchen_rows(output, main)
+    main = install_holiday_pricing(main)
+    holiday_css = asset(output, "holiday-offer.css", (SOURCE / "holiday-offer.css").read_bytes())
     return_script = asset(output, "kitchen-return.js", RETURN_SCRIPT.encode())
     replacements = {main_path: asset(output, 'storefront-catalog.js', main.encode())}
     # These are bundled scripts. Write updated, fingerprinted assets before replacing their references.
@@ -339,6 +404,10 @@ def finalize_storefront(output):
             if catalog_lists(page) != lists:
                 raise ValueError(f'Unexpected catalog links on {file}')
             page = LIST_LINK.sub('', page)
+            page = page.replace('</title>', f'</title>\n<link rel="stylesheet" href="{holiday_css}">', 1)
+            page = once(page, '<p class="cart-total" id="cart-total">', HOLIDAY_CART_LINE + '<p class="cart-total" id="cart-total">')
+            page = re.sub(r'(<section\b[^>]*\bid="(?:home|collections)"[^>]*>)',
+                          lambda match: match[0] + HOLIDAY_BANNER, page)
             page = once(page, '<p id="no-match" hidden>ما في نتائج مطابقة.</p>', '')
             for original, updated in replacements.items():
                 page = once(page, f'src="{original}"', f'src="{updated}"')

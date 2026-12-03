@@ -5,6 +5,21 @@ const initialProductId = document.documentElement.dataset.javaModel || document.
 let productSchemaNode = initialProductSchema;
 const selectedPrices = new Map();
 
+function holidaySchemaPrices(value) {
+  if (Array.isArray(value)) return value.map(holidaySchemaPrices);
+  if (!value || typeof value !== 'object') return value;
+  const data = {...value};
+  for (const key of ['price', 'lowPrice', 'highPrice']) {
+    if (data[key] != null && Number.isFinite(Number(data[key]))) {
+      data[key] = holidayUnitPrice(Number(data[key]));
+    }
+  }
+  for (const key of ['offers', 'hasVariant', 'priceSpecification']) {
+    if (data[key]) data[key] = holidaySchemaPrices(data[key]);
+  }
+  return data;
+}
+
 function renderProductSchema(screen) {
   const product = products[screen?.id];
   if (!product) {
@@ -22,7 +37,8 @@ function renderProductSchema(screen) {
     url.hash = '';
   }
   const state = selectedPrices.get(screen.id);
-  const data = matchesInitial ? { ...initialProductData } : {
+  const data = matchesInitial
+    ? (holidayPricingActive ? holidaySchemaPrices(initialProductData) : {...initialProductData}) : {
     '@context': 'https://schema.org', '@type': 'Product', sku: screen.id, url: url.href,
     name: product.name
   };

@@ -1,0 +1,100 @@
+// The advertised dates are inclusive in Damascus (UTC+03:00 in December).
+const holidayStart = Date.parse("2026-12-05T00:00:00+03:00");
+const holidayEnd = Date.parse("2026-12-11T00:00:00+03:00");
+const holidayLabel = "حسم عيد تحرير سوريا (٢٠٪)";
+const holidayPriceChange = "saad-holiday-price-change";
+let holidayPricingActive = Date.now() >= holidayStart && Date.now() < holidayEnd;
+
+function holidayUnitPrice(price) {
+  return holidayPricingActive && Number.isFinite(price) ? Math.round(price * 80) / 100 : price;
+}
+
+function holidaySavings(original, total) {
+  return holidayPricingActive ? Math.round((original - total) * 100) / 100 : 0;
+}
+
+function holidayMoneyPair(original, current) {
+  const pair = document.createElement("span");
+  pair.className = "holiday-price-pair";
+  pair.dir = "ltr";
+  const before = document.createElement("del");
+  const after = document.createElement("strong");
+  before.textContent = original;
+  after.textContent = current;
+  pair.append(before, after);
+  return pair;
+}
+
+function paintHolidayUnitPrice(output, text, original) {
+  if (holidayPricingActive && Number.isFinite(original) && original > 0) {
+    const before = money(original);
+    if (output.firstElementChild?.matches(".holiday-price-pair") &&
+        output.querySelector("del").textContent === before &&
+        output.querySelector("strong").textContent === text) return;
+    output.replaceChildren(holidayMoneyPair(before, text));
+  } else if (output.firstElementChild || output.textContent !== text) {
+    output.textContent = text;
+  }
+}
+
+function paintHolidayCards() {
+  const cardPrices = "main :is(.mixer-product-copy, .java-finish-copy, .aura-finish-copy, .concealed-accessory-price, .jacuzzi-card-price, .velato-card, .toilet-matching-product)";
+  if (!holidayPricingActive) {
+    for (const pair of document.querySelectorAll("[data-holiday-card-price]")) {
+      pair.replaceWith(document.createTextNode(pair.querySelector("del").textContent));
+    }
+    return;
+  }
+  for (const price of document.querySelectorAll(cardPrices)) {
+    const walker = document.createTreeWalker(price, NodeFilter.SHOW_TEXT);
+    const amounts = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.parentElement.closest(".holiday-price-pair") && /\$\d/.test(node.data)) amounts.push(node);
+    }
+    for (const node of amounts) {
+      const fragment = document.createDocumentFragment();
+      for (const part of node.data.split(/(\$\d+(?:,\d{3})*(?:\.\d+)?)/g)) {
+        if (!part.startsWith("$")) {
+          fragment.append(part);
+          continue;
+        }
+        const original = Number(part.slice(1).replaceAll(",", ""));
+        if (!Number.isFinite(original) || original <= 0) {
+          fragment.append(part);
+          continue;
+        }
+        const pair = holidayMoneyPair(part, money(holidayUnitPrice(original)));
+        pair.dataset.holidayCardPrice = "";
+        fragment.append(pair);
+      }
+      node.replaceWith(fragment);
+    }
+  }
+}
+
+function installHolidayOffer(onPriceChange = () => {}) {
+  let timer;
+  function paint() {
+    for (const banner of document.querySelectorAll("[data-holiday-banner]")) banner.hidden = !holidayPricingActive;
+    paintHolidayCards();
+  }
+
+  function refresh() {
+    window.clearTimeout(timer);
+    const now = Date.now();
+    const active = now >= holidayStart && now < holidayEnd;
+    if (active !== holidayPricingActive) {
+      holidayPricingActive = active;
+      onPriceChange();
+      paint();
+    }
+    const next = now < holidayStart ? holidayStart : active ? holidayEnd : null;
+    if (next !== null) timer = window.setTimeout(refresh, Math.min(next - now, 2147483647));
+  }
+
+  paint();
+  refresh();
+  window.addEventListener("pageshow", refresh);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+}
