@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from shutil import copyfile
 from zipfile import ZipFile
+from xml.etree import ElementTree as ET
 
 from android_download import publish_android_download
 from branches_page import optimize_branches
@@ -91,5 +92,29 @@ publish_western_digits(output)
 asset_links = output / ".well-known" / "assetlinks.json"
 asset_links.parent.mkdir(exist_ok=True)
 copyfile(package / "assetlinks.json", asset_links)
+
+# Add public landing pages only after every generator has finished.
+# Keep duplicate product aliases and the catalogue reader out of the sitemap.
+sitemap = output / "sitemap.xml"
+namespace = "http://www.sitemaps.org/schemas/sitemap/0.9"
+ET.register_namespace("", namespace)
+tree = ET.parse(sitemap)
+root = tree.getroot()
+loc_tag = f"{{{namespace}}}loc"
+existing_locations = {entry.text for entry in root.iter(loc_tag)}
+for route in (
+    "catalogue/",
+    "exhibitions/project-syria-2026/",
+    "exhibitions/syria-build-2025/",
+    "jacuzzis-bathtubs/",
+    "kitchen-sinks/",
+):
+    url = f"https://saad1910.com/{route}"
+    page = output / route / "index.html"
+    if f'<link rel="canonical" href="{url}">' not in page.read_text(encoding="utf-8"):
+        raise ValueError(f"Cannot index a page without its canonical URL: {route}")
+    if url not in existing_locations:
+        ET.SubElement(ET.SubElement(root, f"{{{namespace}}}url"), loc_tag).text = url
+tree.write(sitemap, encoding="utf-8", xml_declaration=True)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

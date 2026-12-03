@@ -105,7 +105,7 @@ def product_name(key, data):
     return label
 
 
-def product_details(key, data, panel, granite):
+def product_details(key, data, panel, granite, catalog_source):
     colors = finishes(data)
     name = product_name(key, data)
     choices = [(unescape(value), clean(text)) for value, text in CHOICES.findall(panel)]
@@ -123,6 +123,14 @@ def product_details(key, data, panel, granite):
         prices = [granite[key]['prices'][value] for value, label in choices if DIMENSION.fullmatch(label)]
         if prices:
             data['offers'].update(lowPrice=min(prices), highPrice=max(prices), offerCount=len(prices))
+    offer = data.get('offers')
+    if isinstance(offer, dict) and offer.get('@type') == 'AggregateOffer' and 'offerCount' not in offer:
+        row = re.search(r'^\s*"' + re.escape(key) + r'": (\{[^\n]*\}),?$', catalog_source, re.M)
+        if row:
+            variant_prices = [price for price in json.loads(row[1]).get('prices', {}).values()
+                              if type(price) in (int, float) and price > 0]
+            if variant_prices and (min(variant_prices), max(variant_prices)) == (offer['lowPrice'], offer['highPrice']):
+                offer['offerCount'] = len(variant_prices)
     title = name
     if len(colors) == 1 and colors[0] not in name.replace('دهبي', 'ذهبي') and ARABIC.search(colors[0]):
         title += ' – ' + colors[0]
@@ -211,7 +219,7 @@ def install_catalog_search(output):
     members = {}
     for key, (_, data, panel) in records.items():
         if data['@type'] == 'Product':
-            details[key] = product_details(key, data, panel, granite)
+            details[key] = product_details(key, data, panel, granite, source)
         else:
             title, desc = COLLECTIONS.get(key, (data['name'], data.get('description', '')))
             details[key] = (title, desc, title)

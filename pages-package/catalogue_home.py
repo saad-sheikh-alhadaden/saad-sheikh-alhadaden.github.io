@@ -81,6 +81,8 @@ def install_catalogue(output, package):
             old = f'href="catalogs/{filename}" target="_blank" rel="noopener">فتح الكتالوج PDF</a>'
             new = f'href="/catalogue/read?edition={edition}">اقرأ الكتالوج</a>'
             updated = updated.replace(old, new)
+        for filename in ("bathroom-accessory.pdf", "saad-encastre.pdf"):
+            updated = updated.replace(f'href="catalogs/{filename}"', f'href="/catalogs/{filename}"')
         if updated != source:
             page.write_text(updated, encoding="utf-8")
     catalogue = output / "catalogue"
