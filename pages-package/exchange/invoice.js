@@ -1,3 +1,6 @@
+const orderSummaryTitle = "ملخّص الطلب";
+const orderSummaryNotice = "معاينة قبل التأكيد · ليست فاتورة نهائية";
+
 function renderOrderInvoice(invoice) {
   function escapeText(value) {
     return String(value ?? "").replace(/[&<>"']/g, char =>
@@ -23,7 +26,7 @@ function renderOrderInvoice(invoice) {
   </tr>`).join("");
   return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>فاتورة ${escapeText(invoice.number)}</title>
+  <title>${invoice.draft ? orderSummaryTitle : "فاتورة " + escapeText(invoice.number)}</title>
   <style>
   *{box-sizing:border-box}body{margin:0;color:#242321;background:#f7f3ed;font:14px/1.6 "Noto Sans Arabic",system-ui,sans-serif}
   main{width:min(100%,210mm);min-height:297mm;margin:auto;padding:10mm 14mm 9mm;background:white;border-top:5px solid #755441}
@@ -57,7 +60,7 @@ function renderOrderInvoice(invoice) {
   </style><main>
   <header><img src="/assets/saad-copper-mark-7fe00566ff1e.webp" alt="" width="48" height="43">
   <strong>شركة سعد شيخ الحدادين</strong><div class="since" lang="en" dir="ltr">EST. 1910</div></header>
-  <div class="intro"><h1>${invoice.draft ? "معاينة الفاتورة" : "فاتورة"}</h1><div class="meta">${invoice.draft ? "" : `رقم الفاتورة<strong><bdi dir="ltr">${escapeText(invoice.number)}</bdi></strong>`}<bdi dir="ltr">${escapeText(invoice.date)}</bdi></div></div>
+  <div class="intro"><h1>${invoice.draft ? orderSummaryTitle : "فاتورة"}</h1><div class="meta">${invoice.draft ? "" : `رقم الفاتورة<strong><bdi dir="ltr">${escapeText(invoice.number)}</bdi></strong>`}<bdi dir="ltr">${escapeText(invoice.date)}</bdi></div></div>
   ${invoice.draft ? "" : `<section class="customer"><h2>بيانات الزبون والتوصيل</h2><dl>
   ${field("اسم الزبون", invoice.name)}${field("رقم الموبايل", invoice.phone, "ltr")}
   ${field("المحافظة", invoice.governorate || "—")}${field("العنوان التفصيلي", invoice.address)}
@@ -66,7 +69,7 @@ function renderOrderInvoice(invoice) {
   <div class="summary"><div>${invoice.saving ? `<span class="holiday-invoice-saving">${holidayLabel} <bdi dir="ltr">−${escapeText(invoice.saving)}</bdi></span>` : ""}${invoice.saving ? "الإجمالي بعد الحسم" : "الإجمالي بالدولار الأميركي"}<bdi dir="ltr">${escapeText(invoice.total)}</bdi></div><div class="delivery">
   <strong>التوصيل مجاني</strong>${!invoice.governorate ? "خلال 24 ساعة داخل دمشق و7 أيام خارجها" : invoice.governorate === "دمشق" ? "خلال 24 ساعة داخل دمشق" : "خلال 7 أيام خارج دمشق"}</div></div>
   <div class="payment"><span><strong>طريقة الدفع</strong> · ${invoice.shamCash ? "شام كاش" : "الدفع عند الاستلام"}</span>
-  <span class="issue-status">${invoice.draft ? "معاينة قبل إرسال الطلب" : invoice.shamCash ? "بانتظار التحقق من التحويل" : "الدفع عند التسليم"}</span></div>
+  <span class="issue-status">${invoice.draft ? orderSummaryNotice : invoice.shamCash ? "بانتظار التحقق من التحويل" : "الدفع عند التسليم"}</span></div>
   <footer><bdi dir="ltr">SAAD1910.COM</bdi></footer>
   </main></html>`;
 }
@@ -108,7 +111,7 @@ function cartInvoiceData() {
 function previewCartInvoice(event) {
   const trigger = event.currentTarget;
   const dialog = document.createElement("dialog");
-  dialog.setAttribute("aria-label", "معاينة الفاتورة");
+  dialog.setAttribute("aria-label", orderSummaryTitle);
   dialog.dir = "rtl";
   Object.assign(dialog.style, {
     position: "fixed", inset: "0", width: "100%", height: "100%",
@@ -118,7 +121,7 @@ function previewCartInvoice(event) {
   });
   const host = document.createElement("div");
   const content = host.attachShadow({mode: "open"});
-  const snapshot = cartInvoiceData();
+  const snapshot = {...cartInvoiceData(), number:"", name:"", phone:"", governorate:"", address:""};
   const preview = new DOMParser().parseFromString(renderOrderInvoice(snapshot), "text/html");
   const style = document.createElement("style");
   style.textContent = preview.querySelector("style").textContent.replaceAll("body{", ":host{") + `
@@ -138,19 +141,19 @@ function previewCartInvoice(event) {
   const close = document.createElement("button");
   close.type = "button";
   close.className = "invoice-close";
-  close.innerHTML = '<span aria-hidden="true">×</span> إغلاق الفاتورة';
+  close.innerHTML = '<span aria-hidden="true">×</span> إغلاق الملخّص';
   close.addEventListener("click", () => dialog.close());
   const imageOptions = document.createElement("div");
   imageOptions.style.cssText = "display:flex;flex-wrap:wrap;gap:6px";
   const urls = [];
-  imageOptions.textContent = "جارٍ تجهيز خيار حفظ الصورة…";
+  imageOptions.textContent = "جارٍ تجهيز حفظ ملخّص الطلب…";
   toolbar.append(close, imageOptions);
   makeInvoicePages(snapshot).then(({pages}) => {
     if (!dialog.open) return;
     imageOptions.textContent = "";
-    addInvoiceImageLinks(imageOptions, pages, "SAAD-Invoice-Preview", urls, "invoice-close");
+    addInvoiceImageLinks(imageOptions, pages, "SAAD-Order-Summary", urls, "invoice-close", "حفظ ملخّص الطلب");
   }).catch(() => {
-    imageOptions.textContent = "تعذّر تجهيز صورة المعاينة.";
+    imageOptions.textContent = "تعذّر تجهيز صورة ملخّص الطلب.";
   });
   content.append(style, toolbar, preview.querySelector("main"));
   content.addEventListener("contextmenu", event => {

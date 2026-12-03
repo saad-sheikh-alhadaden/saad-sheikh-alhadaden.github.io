@@ -1,0 +1,9 @@
+img, video {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+a:has(img), button:has(img), a:has(video), button:has(video) {
+  -webkit-touch-callout: none;
+}

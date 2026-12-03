@@ -44,8 +44,9 @@ async function makeInvoicePages(data) {
     label("شركة سعد شيخ الحدادين", 397, 108, "700 26px " + sans, "center");
     label("EST. 1910", 397, 130, "13px " + sans, "center", "ltr", 680, copper);
     fill("#bea58b", 48, 149, 698, 1);
-    label(data.draft ? "معاينة الفاتورة" : "فاتورة", 746, 192, "700 34px " + sans);
-    if (!data.draft) label(data.number, 48, 177, "700 18px " + sans, "left", "ltr");
+    label(data.draft ? orderSummaryTitle : "فاتورة", 746, 192, "700 34px " + sans);
+    if (data.draft) label(orderSummaryNotice, 746, 222, "14px " + sans, "right", "rtl", 680, copper);
+    else label(data.number, 48, 177, "700 18px " + sans, "left", "ltr");
     label(data.date, 48, 197, "13px " + sans, "left", "ltr");
     if (!data.draft) {
       fill("#f7f3ed", 48, 216, 698, 93);
@@ -85,7 +86,7 @@ async function makeInvoicePages(data) {
       }
       label(data.total, 730, y + 58, "700 32px " + sans, "right", "ltr");
       label("التوصيل مجاني", 64, y + 30, "700 16px " + sans, "left");
-      label(data.governorate === "دمشق" ? "خلال 24 ساعة داخل دمشق" : "خلال 7 أيام خارج دمشق", 64, y + 52, "13px " + sans, "left");
+      label(data.draft ? "حسب منطقة التوصيل" : data.governorate === "دمشق" ? "خلال 24 ساعة داخل دمشق" : "خلال 7 أيام خارج دمشق", 64, y + 52, "13px " + sans, "left");
       label(data.shamCash ? "شام كاش · بانتظار التحقق من التحويل" : "الدفع عند الاستلام", 746, y + 98, "13px " + sans);
     }
     fill("#bea58b", 48, 1073, 698, 1);
@@ -135,7 +136,7 @@ function invoicePdf(pages, pixelWidth, pixelHeight) {
   return new Blob(parts, {type:"application/pdf"});
 }
 
-function addInvoiceImageLinks(container, pages, name, urls, className) {
+function addInvoiceImageLinks(container, pages, name, urls, className, summaryLabel) {
   pages.forEach((bytes, index) => {
     const suffix = pages.length === 1 ? "" : "-" + (index + 1);
     const file = new File([bytes], name + suffix + ".jpg", {type:"image/jpeg"});
@@ -145,7 +146,8 @@ function addInvoiceImageLinks(container, pages, name, urls, className) {
     link.className = className;
     link.href = url;
     link.download = file.name;
-    link.textContent = pages.length === 1 ? "حفظ الصورة" : "حفظ صورة الصفحة " + (index + 1);
+    link.textContent = summaryLabel ? (pages.length === 1 ? summaryLabel : summaryLabel + " · صفحة " + (index + 1))
+      : (pages.length === 1 ? "حفظ الصورة" : "حفظ صورة الصفحة " + (index + 1));
     link.addEventListener("click", event => {
       if (!navigator.canShare?.({files:[file]})) return;
       event.preventDefault();

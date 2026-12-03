@@ -197,7 +197,7 @@ def install_currency(output):
       const invoice = document.createElement("button");
       invoice.type = "button";
       invoice.className = "cart-invoice-button";
-      invoice.textContent = "عرض الفاتورة";
+      invoice.textContent = "عرض ملخّص الطلب";
       invoice.addEventListener("click", previewCartInvoice);
       actions.append(invoice);
     }

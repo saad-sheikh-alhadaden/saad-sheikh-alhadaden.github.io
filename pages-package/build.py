@@ -3,6 +3,7 @@
 from hashlib import sha256
 from io import BytesIO
 import json
+import re
 from pathlib import Path
 from shutil import copyfile
 from zipfile import ZipFile
@@ -88,6 +89,25 @@ publish_image_filenames(output)
 prioritize_home_cover(output)
 publish_android_download(output, repo / "android-releases" / "saad-store.apk")
 publish_western_digits(output)
+
+# Apply the media controls to storefront and catalogue pages, including future uploads.
+media_guard = asset(output, "media-protection.js", (package / "media-protection.js").read_bytes())
+media_style = asset(output, "media-protection.css", (package / "media-protection.css").read_bytes())
+media_tags = f'<link rel="stylesheet" href="{media_style}">\n<script defer src="{media_guard}"></script>\n'
+for page in output.rglob("*.html"):
+    if page.relative_to(output).parts[0] == "admin":
+        continue
+    html = page.read_text(encoding="utf-8")
+    updated, replacements = re.subn(
+        r'<script defer src="/assets/storefront-photos-[a-f0-9]+\.js"></script>', lambda _: media_tags, html
+    )
+    if not replacements and media_guard not in html:
+        if "</head>" in html:
+            updated = html.replace("</head>", media_tags + "</head>", 1)
+        elif '<meta charset="utf-8">' in html:
+            updated = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + media_tags, 1)
+    if updated != html:
+        page.write_text(updated, encoding="utf-8")
 
 asset_links = output / ".well-known" / "assetlinks.json"
 asset_links.parent.mkdir(exist_ok=True)
