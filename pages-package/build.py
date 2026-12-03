@@ -86,4 +86,8 @@ publish_image_filenames(output)
 prioritize_home_cover(output)
 publish_android_download(output, repo / "android-releases" / "saad-store.apk")
 
+asset_links = output / ".well-known" / "assetlinks.json"
+asset_links.parent.mkdir(exist_ok=True)
+copyfile(package / "assetlinks.json", asset_links)
+
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

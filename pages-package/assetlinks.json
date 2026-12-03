@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.saad1910.store",
+      "sha256_cert_fingerprints": [
+        "8D:37:68:76:A3:EE:D2:FC:D3:2B:76:E7:D9:CC:11:7A:4B:9F:3B:53:E1:91:AF:3A:80:5D:25:FD:A5:B9:60:5A"
+      ]
+    }
+  }
+]
