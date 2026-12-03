@@ -24,6 +24,33 @@ LABELS = {"MATT BLACK": "BLACK"}
 FINISH_AR = {label: name for _, label, name, _ in COLORS}
 COVERS = {"tall-goccia": ("ROSE GOLD", 4), "goccia": ("GOLD", 5)}
 
+BASIN_PRICE_CSS = """
+#basin-mixers .mixer-product-copy > .basin-card-price {
+  color: #ffe0aa;
+  font-size: clamp(1.13rem, 5.2vw, 1.4rem);
+  line-height: 1.25;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+#basin-mixers .basin-card-price > .holiday-price-pair {
+  color: inherit;
+  font: inherit;
+  column-gap: .35em;
+}
+#basin-mixers .basin-card-price .holiday-price-pair > strong {
+  color: inherit;
+  font: inherit;
+}
+#basin-mixers .basin-card-price .holiday-price-pair > del {
+  color: #e4d6c3;
+  font-size: clamp(.88rem, 3.8vw, 1.02rem);
+  font-weight: 600;
+  opacity: 1;
+  text-decoration-thickness: 1px;
+  white-space: nowrap;
+}
+"""
+
 SWATCH_CSS = """
 .product-info > .goccia-finish-heading {
   margin: 15px 0 7px;
@@ -169,7 +196,7 @@ def install_goccia(out):
         cards.append(f'<a class="hero mixer-product" href="/{slug}/"><img width="790" height="988" '
                      f'src="{cover}" alt="{ar} · {FINISH_AR[default]}" decoding="async" loading="lazy">'
                      f'<div class="mixer-product-copy"><strong>{ar}</strong>'
-                     f'<small><bdi lang="en" dir="ltr">{en}</bdi></small> <span dir="ltr">${price}</span></div></a>')
+                     f'<small><bdi lang="en" dir="ltr">{en}</bdi></small> <span class="basin-card-price" dir="ltr">${price}</span></div></a>')
     category = (f'<section class="panel" id="{COLLECTION}"><header class="cabinet-heading">'
                 f'<h1 data-screen-heading>{AR}</h1><p lang="en" dir="ltr">{EN}</p></header>'
                 f'<div class="cabinet-gallery">{"".join(cards)}</div></section>')
@@ -181,6 +208,9 @@ def install_goccia(out):
     document = replace_once(document, get_panel(document, "mixers"), category)
     document = personalize_head(document, COLLECTION_URL, f"{AR} | {TEAM}", INTRO,
                                 collection_schema+breadcrumb((AR,COLLECTION_URL)))
+    price_css = asset(out, "basin-card-prices.css", BASIN_PRICE_CSS.encode())
+    document = document.replace(HEAD_ANCHOR, HEAD_ANCHOR +
+                                f'\n<link rel="stylesheet" href="{price_css}">', 1)
     (out / COLLECTION).mkdir(exist_ok=True)
     (out / COLLECTION / "index.html").write_text(document)
 
