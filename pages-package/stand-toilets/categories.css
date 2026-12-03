@@ -275,6 +275,18 @@
   text-align: right;
   white-space: nowrap;
 }
+[data-double-shower-bar] .product-purchase-price {
+  justify-items: center;
+}
+[data-double-shower-bar] .product-purchase-row .product-unit-price:not(.price-pending) {
+  color: #825223;
+  font: 500 clamp(1.75rem, 7.5vw, 2.45rem)/1.08 system-ui, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: .025em;
+}
+[data-double-shower-bar] .product-unit-price[data-usd-price]::first-letter {
+  font-size: .68em;
+}
 .product-purchase-row .price-pending {
   font-size: .9rem;
   white-space: normal;

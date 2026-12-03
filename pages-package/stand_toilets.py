@@ -15,6 +15,7 @@ HOST = "https://saad1910.com"
 BATHROOM_ACCESSORIES = "bathroom-accessories"
 BATHROOM_FITTINGS = "bathroom-fittings"
 BATHROOM_MIRRORS = "bathroom-mirrors"
+DOUBLE_SHOWER_BARS = ("shower-bar-double-cube", "shower-bar-double-round")
 JACUZZI_GROUP = "jacuzzis-bathtubs"
 JACUZZI_SOURCE = Path(__file__).with_name(JACUZZI_GROUP)
 
@@ -259,6 +260,8 @@ def add_stand_toilets(output):
         if category == BATHROOM_FITTINGS:
             panel = panel.replace('/#stand-toilets">تواليتات أرضية', '/#bathroom-fittings">ملحقات الحمام')
             panel = panel.replace(' data-toilet-chair', '')
+        if slug in DOUBLE_SHOWER_BARS:
+            panel = panel.replace(f'id="{slug}"', f'id="{slug}" data-double-shower-bar', 1)
         if included := p.get("included_accessory"):
             filename = included["image"]
             copyfile(image_dir / filename, output / "assets" / filename)
@@ -528,15 +531,7 @@ def add_stand_toilets(output):
     drain_slugs = ("hidden-floor-drain-15cm", "hidden-floor-drain-20cm", "hidden-linear-shower-drain")
     fitting_cards_by_slug = dict(zip((p["slug"] for p in fitting_products), fitting_product_cards, strict=True))
     drain_cards = [fitting_cards_by_slug.pop(slug) for slug in drain_slugs]
-    fitting_cards.extend(fitting_cards_by_slug.pop(slug) for slug in (
-        "shower-bar-double-cube", "shower-bar-double-round",
-    ))
-    oval_mirror_cover = "led-mirror-oval-front-cover.webp"
-    copyfile(mirror_source / oval_mirror_cover, assets / oval_mirror_cover)
-    mirror_entry = category_tiles([
-        (BATHROOM_MIRRORS, "مرايا", "Mirror", (oval_mirror_cover,
-                                             "led-mirror-rectangular-80x60.webp"), (790, 988)),
-    ])
+    fitting_cards.extend(fitting_cards_by_slug.pop(slug) for slug in DOUBLE_SHOWER_BARS)
     fittings_list = (
         '<div class="bathroom-fittings-layout"><div class="cabinet-gallery">' + "".join(fitting_cards)
         + '</div><div class="cabinet-gallery drain-row">' + "".join(drain_cards)
@@ -621,6 +616,9 @@ def add_stand_toilets(output):
     updated = updated.replace(sync_start, sync_start + """
     const priceText = pendingPrice ? "السعر قيد التحديث" : money(unitPrice(product, orderColor()));
     if (unitPriceOutput.textContent !== priceText) unitPriceOutput.textContent = priceText;
+    if (screen.hasAttribute("data-double-shower-bar")) {
+      unitPriceOutput.toggleAttribute("data-usd-price", priceText.startsWith("$"));
+    }
     unitPriceOutput.dir = pendingPrice ? "rtl" : "ltr";
     unitPriceOutput.classList.toggle("price-pending", pendingPrice);""")
     remove_price_updates = (
@@ -720,7 +718,7 @@ def add_stand_toilets(output):
         html = html.replace(
             '<h2 data-screen-heading>إكسسوار الحمام</h2>',
             '<h2 data-screen-heading>إكسسوار الحمام</h2>'
-            + mirror_entry + '<div class="cabinet-gallery">' + "".join(accessory_cards) + '</div>',
+            + '<div class="cabinet-gallery">' + "".join(accessory_cards) + '</div>',
         )
         for attr, entries in (("data-saved", favorites), ("data-search-product", searches)):
             marker = f'<a href="/{SOFA}/" {attr}='

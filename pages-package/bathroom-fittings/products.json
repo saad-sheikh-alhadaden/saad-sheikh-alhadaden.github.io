@@ -326,7 +326,7 @@
     "slug": "shower-bar-double-round",
     "ar": "بار دوش دبل دائري",
     "en": "Shower Bar Double Round",
-    "color": "ROSE GOLD",
+    "color": "GOLD",
     "price": 75,
     "description": "بار دوش جداري مصنوع من النحاس، يجمع رأس دش علوي دائرياً ودشاً يدوياً بانحناءات متناسقة. تنساب خطوطه على الجدار بهدوء، وتمنحك التشطيبات الستة حرية تنسيقه مع الخلاطات والإكسسوارات.",
     "finishes": {
@@ -345,6 +345,6 @@
       "BRUSHED GOLD": 100,
       "GRAY": 100
     },
-    "cover_finish": "ROSE GOLD"
+    "cover_finish": "GOLD"
   }
 ]
