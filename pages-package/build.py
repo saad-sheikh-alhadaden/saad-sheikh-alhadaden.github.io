@@ -24,6 +24,7 @@ from java_search_pages import install_java_search_pages
 from milano import align_milano_branding
 from meccanica_product import install_meccanica, install_solaris
 from goccia_products import install_goccia
+from piano_sink import install_piano_sink
 from search_metadata import install_search_metadata
 from optimize import optimize_pages
 from stand_toilets import add_stand_toilets
@@ -142,6 +143,7 @@ tree.write(sitemap, encoding="utf-8", xml_declaration=True)
 install_meccanica(output)
 install_solaris(output)
 install_goccia(output)
+install_piano_sink(output)
 install_search_metadata(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
