@@ -146,4 +146,30 @@ install_goccia(output)
 install_kitchen_sinks(output)
 install_search_metadata(output)
 
+# Customize only the homepage share card. Keep its browser title, search
+# description, canonical URL, company name and cover image unchanged.
+homepage = output / "index.html"
+home_html = homepage.read_text(encoding="utf-8")
+for field, text in (("title", "متجر سعد الإلكتروني"), ("description", "شيخ الحدادين")):
+    home_html, count = re.subn(
+        rf'<meta property="og:{field}" content="[^"]*">',
+        lambda _: f'<meta property="og:{field}" content="{text}">',
+        home_html,
+    )
+    if count != 1:
+        raise ValueError(f"Expected exactly one homepage og:{field} tag")
+    home_html, count = re.subn(
+        rf'<meta name="twitter:{field}" content="[^"]*">',
+        lambda _: f'<meta name="twitter:{field}" content="{text}">',
+        home_html,
+    )
+    if not count:
+        og_tag = f'<meta property="og:{field}" content="{text}">'
+        home_html = home_html.replace(
+            og_tag, og_tag + f'\n<meta name="twitter:{field}" content="{text}">', 1
+        )
+    elif count != 1:
+        raise ValueError(f"Expected at most one homepage twitter:{field} tag")
+homepage.write_text(home_html, encoding="utf-8")
+
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
