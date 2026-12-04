@@ -90,27 +90,58 @@ header.top[data-holiday-active] { flex-wrap: wrap; row-gap: 4px; }
 .holiday-product-note {
   display: block;
   margin-top: .24rem;
+  color: #705739;
   font-size: .76rem;
   line-height: 1.4;
-  font-weight: 700;
+  font-weight: 650;
 }
 .holiday-price-pair {
+  --sale-current: #785321;
+  --sale-original: #6a5a49;
+  --sale-current-size: clamp(1.65rem, 6.8vw, 2.15rem);
+  --sale-original-size: clamp(.88rem, 3.8vw, 1.05rem);
   display: inline-flex;
-  flex-direction: row-reverse;
   align-items: baseline;
   flex-wrap: wrap;
-  column-gap: .4em;
-  max-width: 100%;
+  gap: .12rem .5rem;
+  max-inline-size: 100%;
   unicode-bidi: isolate;
-  font-variant-numeric: tabular-nums;
+  font-family: inherit;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: normal;
+  vertical-align: baseline;
 }
-.holiday-price-pair del {
-  font-size: .72em;
-  font-weight: 400;
-  opacity: .8;
+:is(.holiday-price-pair[data-holiday-card-price], .mirror-unit-price .holiday-price-pair) {
+  --sale-current: #f0d2a0;
+  --sale-original: #cbbba4;
+  --sale-current-size: clamp(1rem, 4.5vw, 1.35rem);
+  --sale-original-size: clamp(.76rem, 3.3vw, .95rem);
+  column-gap: .35rem;
+}
+.mirror-unit-price .holiday-product-note { color: #d7c2a3; }
+.holiday-price-pair > :is(strong, del) {
+  display: inline-block;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  white-space: nowrap;
+}
+.holiday-price-pair > strong,
+main .holiday-price-pair[data-holiday-card-price] > strong[dir="ltr"] {
+  color: var(--sale-current);
+  font-size: var(--sale-current-size);
+  font-weight: 800;
+  line-height: 1.12;
+}
+.holiday-price-pair > del {
+  color: var(--sale-original);
+  font-size: var(--sale-original-size);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: line-through;
   text-decoration-thickness: 1px;
 }
-.holiday-price-pair strong { font: inherit; font-weight: 700; }
 .holiday-cart-line {
   display: flex;
   justify-content: space-between;

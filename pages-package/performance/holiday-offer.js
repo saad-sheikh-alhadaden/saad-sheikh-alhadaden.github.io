@@ -16,12 +16,14 @@ function holidaySavings(original, total) {
 function holidayMoneyPair(original, current) {
   const pair = document.createElement("span");
   pair.className = "holiday-price-pair";
-  pair.dir = "ltr";
+  pair.dir = "rtl";
   const before = document.createElement("del");
   const after = document.createElement("strong");
+  before.dir = "ltr";
+  after.dir = "ltr";
   before.textContent = original;
   after.textContent = current;
-  pair.append(before, after);
+  pair.append(after, before);
   return pair;
 }
 
@@ -34,7 +36,10 @@ function paintHolidayUnitPrice(output, text, original) {
       note = document.createElement("small");
       note.className = "holiday-product-note";
       note.dir = "rtl";
-      note.textContent = "حسم 20% بمناسبة عيد التحرير";
+      const percent = document.createElement("bdi");
+      percent.dir = "ltr";
+      percent.textContent = "20%";
+      note.append("حسم ", percent, " بمناسبة عيد التحرير");
       output.after(note);
     }
     const before = money(original);

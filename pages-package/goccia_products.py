@@ -32,23 +32,6 @@ BASIN_PRICE_CSS = """
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
-#basin-mixers .basin-card-price > .holiday-price-pair {
-  color: inherit;
-  font: inherit;
-  column-gap: .35em;
-}
-#basin-mixers .basin-card-price .holiday-price-pair > strong {
-  color: inherit;
-  font: inherit;
-}
-#basin-mixers .basin-card-price .holiday-price-pair > del {
-  color: #e4d6c3;
-  font-size: clamp(.88rem, 3.8vw, 1.02rem);
-  font-weight: 600;
-  opacity: 1;
-  text-decoration-thickness: 1px;
-  white-space: nowrap;
-}
 """
 
 SWATCH_CSS = """

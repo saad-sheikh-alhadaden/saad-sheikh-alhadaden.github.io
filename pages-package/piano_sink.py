@@ -91,38 +91,6 @@ CSS = BASIN_PRICE_CSS.replace("#basin-mixers",f"#{COLLECTION}") + """
 """
 
 
-SMART_PRICE_CSS = """
-#smart-sink-2027 .product-purchase-price .holiday-price-pair {
-  align-items: center;
-  gap: .3rem .55rem;
-}
-#smart-sink-2027 .product-purchase-price .holiday-price-pair > strong {
-  padding: .14em .28em;
-  border: 1px solid #afcab8;
-  border-radius: .28em;
-  background: #e3efe6;
-  color: #174b35;
-  font-size: clamp(1.7rem, 7.4vw, 2.2rem);
-  font-weight: 850;
-  line-height: 1.05;
-  white-space: nowrap;
-}
-#smart-sink-2027 .product-purchase-price .holiday-price-pair > del {
-  color: #555955;
-  font-size: clamp(.9rem, 4vw, 1.13rem);
-  font-weight: 600;
-  opacity: 1;
-  text-decoration-color: #666b66;
-  text-decoration-thickness: 1px;
-  white-space: nowrap;
-}
-#smart-sink-2027 .product-purchase-price .holiday-product-note { color: #315a46; }
-#smart-sink-2027 .product-purchase-card:has(.holiday-price-pair) .product-purchase-button > bdi {
-  color: #d7eddd;
-}
-"""
-
-
 def install_kitchen_sinks(out):
     start = out / "tall-goccia/index.html"
     catalog_path, = CATALOG.findall(start.read_text())
@@ -230,9 +198,6 @@ def install_kitchen_sinks(out):
         dest.mkdir(exist_ok=True)
         page = head(replace_once(template,orig,panel),m.route,m.ar,description,
                     product_schema+breadcrumb((COLLECTION_AR,COLLECTION_URL),(m.ar,m.route)),cover,m.dimensions[0])
-        if m.slug == "smart-sink-2027":
-            price_sheet = asset(out, "smart-sink-prices.css", SMART_PRICE_CSS.encode())
-            page = page.replace(HEAD_ANCHOR, HEAD_ANCHOR+f'\n<link rel="stylesheet" href="{price_sheet}">', 1)
         (dest / "index.html").write_text(page)
 
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
