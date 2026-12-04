@@ -37,7 +37,7 @@ PRICES_SEVEN = {"CHROME": 400, "BLACK": 425, "GRAY": 425, "GOLD": 450, "ROSE GOL
 SEVEN_DEFAULT = "GOLD"
 VARIANTS = {FIVE: (FIVE_DEFAULT, PRICES), PIANO_304: ("CHROME", PRICES_304), SEVEN: (SEVEN_DEFAULT, PRICES_SEVEN)}
 LARGE_MODELS = {PIANO_304, SEVEN}
-INTRO = "تعرّف على أحواض مجلى سمارت وبيانو، بمقاسات وتشطيبات متعددة، ومنها حوض مجلى سمارت بـ7 مفاتيح 304."
+INTRO = "تعرّف على أحواض مجلى سمارت وبيانو، بمقاسات وتشطيبات متعددة، ومنها حوض مجلى سمارت 7 مفاتيح 304."
 
 
 @dataclass(frozen=True)
@@ -94,7 +94,7 @@ SINKS = (
     ),
     Sink(
         FIVE,
-        "حوض مجلى بيانو بـ5 مفاتيح",
+        "حوض مجلى بيانو 5 مفاتيح",
         "Piano Kitchen Sink with 5 Control Buttons",
         PRICES[FIVE_DEFAULT],
         "piano-five-media",
@@ -128,7 +128,7 @@ SINKS = (
     ),
     Sink(
         SEVEN,
-        "حوض مجلى سمارت بـ7 مفاتيح 304",
+        "حوض مجلى سمارت 7 مفاتيح 304",
         "Smart Kitchen Sink with 7 Control Buttons (304 Stainless Steel)",
         PRICES_SEVEN[SEVEN_DEFAULT],
         "smart-seven-media",
