@@ -7,6 +7,7 @@ from xml.etree import ElementTree as ET
 
 from goccia_products import BASIN_PRICE_CSS, COLORS, HEAD_ANCHOR, breadcrumb, get_panel, personalize_head, schema_tag
 from home_showcase import asset
+from industrial_sinks import FINISHES as STEEL_FINISHES, GRADES, GRADE_CSS, STAINLESS
 from meccanica_product import BASE, CATALOG, TEAM, dump, replace_once
 
 COLLECTION = "kitchen-sinks"
@@ -37,7 +38,7 @@ PRICES_SEVEN = {"CHROME": 400, "BLACK": 425, "GRAY": 425, "GOLD": 450, "ROSE GOL
 SEVEN_DEFAULT = "GOLD"
 VARIANTS = {FIVE: (FIVE_DEFAULT, PRICES), PIANO_304: ("CHROME", PRICES_304), SEVEN: (SEVEN_DEFAULT, PRICES_SEVEN)}
 LARGE_MODELS = {PIANO_304, SEVEN}
-INTRO = "تعرّف على أحواض مجلى سمارت وبيانو، بمقاسات وتشطيبات متعددة، ومنها حوض مجلى سمارت 7 مفاتيح 304."
+INTRO = "تسوّق أحواض مجلى سمارت وبيانو، ومجالي ستانلس صناعي بدرجتَي 201 و304 بمقاسات وألوان متعددة."
 
 
 @dataclass(frozen=True)
@@ -146,7 +147,52 @@ SINKS = (
     ),
 )
 
+SINKS += tuple(
+    Sink(
+        slug,
+        f"حوض مجلى صناعي ستانلس {'بحوضين ' if size == '85x50' else ''}\u2066{size.replace('x', '×')}\u2069 سم",
+        f"Industrial {'Double-Bowl' if size == '85x50' else 'Single-Bowl'} Stainless Steel Kitchen Sink · {size} cm",
+        prices[f"201|{cover}"],
+        "industrial-sink-media",
+        (
+            "حوضان منفصلان داخل المجلى." if size == "85x50" else "حوض واحد بتصميم مستطيل.",
+            "متوفر بدرجتَي ستانلس 201 و304، بخمسة ألوان لكل درجة.",
+            "يأتي المجلى مع صبّابَي تصريف وتوصيلات الصرف اللازمة للتركيب."
+            if size == "85x50" else "يأتي المجلى مع صبّاب التصريف وتوصيلات الصرف اللازمة للتركيب.",
+        ),
+        ("الحوض كاملاً",),
+        ((1122, 1402),),
+    )
+    for slug, (size, cover, prices) in STAINLESS.items()
+)
+
+
+def model_finishes(model):
+    if model.slug in STAINLESS:
+        return STEEL_FINISHES
+    return SEVEN_FINISHES if model.slug == SEVEN else FINISHES
+
+
+def model_media(model, key, i):
+    path = Path(__file__).with_name(model.directory)
+    if model.slug in STAINLESS:
+        return path / f"{STAINLESS[model.slug][0].split('x')[0]}-{key}-{i}.jpg"
+    return path / f"{key}-{i}.jpg"
+
+
+def grade_picker(model):
+    controls = "".join(
+        f'<label><input type="radio" name="{model.slug}-grade" data-steel-grade value="{grade}"'
+        f'{" checked" if grade == GRADES[0] else ""}><span class="steel-grade-face">'
+        f'{MATERIAL_ICON}<bdi lang="en" dir="ltr">{grade}</bdi></span></label>'
+        for grade in GRADES
+    )
+    return '<fieldset class="steel-grade-picker"><legend>درجة الستانلس</legend><div class="steel-grade-choices">' + controls + '</div></fieldset>'
+
+
 def sink_material(model):
+    if model.slug in STAINLESS:
+        return "201 / 304"
     return "CHROME 201" if model.slug == FIVE else BADGE
 
 
@@ -210,24 +256,25 @@ def install_kitchen_sinks(out):
         m.slug: [asset(out, f"{m.slug}-{i}.jpg",
                        (Path(__file__).with_name(m.directory) / f"{i}.jpg").read_bytes())
                  for i in range(1, len(m.labels) + 1)]
-        for m in SINKS if m.slug not in VARIANTS
+        for m in SINKS if m.slug not in VARIANTS and m.slug not in STAINLESS
     }
     multi_media = {}
     for model in SINKS:
-        if model.slug not in VARIANTS:
+        if model.slug not in VARIANTS and model.slug not in STAINLESS:
             continue
         multi_media[model.slug] = {
             label: (
                 [asset(out, "smart-seven-gray-no-photo.svg", GRAY_PLACEHOLDER.encode())]
-                if key == "gray" and not (Path(__file__).with_name(model.directory) / "gray-1.jpg").is_file()
+                if model.slug == SEVEN and key == "gray" and not model_media(model, key, 1).is_file()
                 else [asset(out, f"{model.slug}-{key}-{i}.jpg",
-                            (Path(__file__).with_name(model.directory) / f"{key}-{i}.jpg").read_bytes())
+                            model_media(model, key, i).read_bytes())
                       for i in range(1, len(model.labels) + 1)]
             )
-            for key, label, _, _ in (SEVEN_FINISHES if model.slug == SEVEN else FINISHES)
+            for key, label, _, _ in model_finishes(model)
         }
-        media[model.slug] = multi_media[model.slug][VARIANTS[model.slug][0]]
-    sheet = asset(out, "kitchen-sinks.css", CSS.encode())
+        cover = STAINLESS[model.slug][1] if model.slug in STAINLESS else VARIANTS[model.slug][0]
+        media[model.slug] = multi_media[model.slug][cover]
+    sheet = asset(out, "kitchen-sinks.css", (CSS + GRADE_CSS).encode())
     records = {}
     share = {COLLECTION: {"path": COLLECTION_URL, "title": f"{COLLECTION_AR} | {TEAM}",
                           "label": "مشاركة القسم"}}
@@ -238,7 +285,17 @@ def install_kitchen_sinks(out):
             "category": COLLECTION, "price": m.price, "defaultColor": COLOR,
             "images": {COLOR: media[m.slug][0]}, "favoriteKey": f"saad-{m.slug}-favorite",
         }
-        if m.slug in VARIANTS:
+        if m.slug in STAINLESS:
+            size, default, prices = STAINLESS[m.slug]
+            images = {label: paths[0] for label, paths in multi_media[m.slug].items()}
+            images.update({k: images[k.split("|", 1)[1]] for k in prices})
+            labels = {label: arabic for _, label, arabic, _ in STEEL_FINISHES}
+            labels = {k: f"ستانلس {grade} · {labels[label]}" for k in prices
+                      for grade, label in [k.split("|", 1)]}
+            records[m.slug].update(defaultColor=default, prices=prices, images=images,
+                defaultGrade=GRADES[0], colorLabels=labels,
+                search=f"{COLLECTION_AR} مجلى صناعي ستينلس ستالس ستانلس {m.ar} {m.en} 201 304 {size} كروم رمادي اسود ذهبي روز غولد chrome gray black gold rose gold")
+        elif m.slug in VARIANTS:
             default, prices = VARIANTS[m.slug]
             dims = "80x50" if m.slug in LARGE_MODELS else "75x45"
             search_finishes = "كروم اسود ذهبي روز غولد chrome black gold rose gold"
@@ -253,6 +310,16 @@ def install_kitchen_sinks(out):
     source = replace_once(source, 'const categoryScreens = new Set([', f'const categoryScreens = new Set(["{COLLECTION}", ')
     source = replace_once(source, '"jacuzzis-bathtubs", "basin-mixers"].includes(parent)',
                           f'"jacuzzis-bathtubs", "basin-mixers", "{COLLECTION}"].includes(parent)')
+    source = replace_once(source, '  const orderColor = () => {', """  const gradePicker = screen.querySelector('.steel-grade-picker');
+  const orderColor = () => {
+    if (product.defaultGrade) return (gradePicker.querySelector('[data-steel-grade]:checked')?.value || product.defaultGrade) + '|' + color;""")
+    source = replace_once(source, '  box?.addEventListener("change", syncOrder);',
+                          '  gradePicker?.addEventListener("change", syncOrder);\n  box?.addEventListener("change", syncOrder);')
+    source = replace_once(source, '      products[itemProduct(item)].prices?.[item.color] !== null &&',
+                          '''      products[itemProduct(item)].prices?.[item.color] !== null &&
+      (!products[itemProduct(item)].defaultGrade || Object.hasOwn(products[itemProduct(item)].prices, item.color)) &&''')
+    source = replace_once(source, 'colorLine.append(product.legacyOptions ?', 'colorLine.append(product.legacyOptions || product.defaultGrade ?')
+    source = replace_once(source, 'product.legacyOptions ? "إجمالي القطع:', 'product.legacyOptions || product.defaultGrade ? "إجمالي القطع:')
     new_catalog = asset(out, "storefront-catalog.js", source.encode())
     share_entries = escape(dump(share)[1:-1], quote=True)
     for page in out.rglob("index.html"):
@@ -275,13 +342,21 @@ def install_kitchen_sinks(out):
     for m in SINKS:
         w, h = m.dimensions[0]
         alt_color = {FIVE: "روز غولد", PIANO_304: "كروم", SEVEN: "ذهبي"}.get(m.slug, "أسود")
-        cards.append(f'<a class="hero mixer-product" href="{m.route}"><img width="{w}" height="{h}" '
+        steel = STAINLESS.get(m.slug)
+        from_label, card_price = "", m.price
+        if steel:
+            _, cover_color, steel_prices = steel
+            alt_color = next(ar for _, label, ar, _ in STEEL_FINISHES if label == cover_color)
+            from_label = '<bdi class="steel-from" dir="rtl">ابتداءً من</bdi>'
+            card_price = min(steel_prices.values())
+        card_class = " hero-industrial-sink" if steel else ""
+        cards.append(f'<a class="hero mixer-product{card_class}" href="{m.route}"><img width="{w}" height="{h}" '
                      f'src="{media[m.slug][0]}" alt="{m.ar} · {alt_color}" decoding="async" loading="eager">'
                      f'<div class="mixer-product-copy"><strong>{m.ar}</strong>'
                      f'<small><bdi lang="en" dir="ltr">{m.en}</bdi></small>'
                      f'<span class="sink-card-meta" dir="ltr">'
                      f'<span class="sink-card-material" lang="en">{MATERIAL_ICON}{sink_material(m)}</span>'
-                     f'<span class="basin-card-price" dir="ltr">${m.price}</span></span></div></a>')
+                     f'<span class="basin-card-price" dir="ltr">{from_label}${card_price}</span></span></div></a>')
     category = (f'<section class="panel" id="{COLLECTION}"><header class="cabinet-heading">'
                 f'<h1 data-screen-heading>{COLLECTION_AR}</h1><p lang="en" dir="ltr">{COLLECTION_EN}</p></header>'
                 f'<div class="cabinet-gallery">{"".join(cards)}</div></section>')
@@ -304,6 +379,10 @@ def install_kitchen_sinks(out):
         description = " ".join(m.features)
         selected, prices = VARIANTS.get(m.slug, (COLOR, None))
         size = "80x50 cm" if m.slug in LARGE_MODELS else SIZE
+        steel = STAINLESS.get(m.slug)
+        if steel:
+            dimensions, selected, prices = steel
+            size = f"{dimensions} cm"
         material = sink_material(m)
         variant_photos = multi_media.get(m.slug, {COLOR: photos})
         panel = orig.replace('id="tall-goccia"', f'id="{m.slug}"').replace("خلاط مغسلة توب غوتشيا", m.ar)
@@ -312,6 +391,8 @@ def install_kitchen_sinks(out):
                  f'<bdi lang="en" dir="ltr">{material}</bdi></span>')
         panel = replace_once(panel, '<p class="price-tag">',
             f'<p class="piano-size"><bdi lang="en" dir="ltr">Size: <strong>{size}</strong></bdi>{badge}</p><p class="price-tag">')
+        if steel:
+            panel = replace_once(panel, '<p class="goccia-finish-heading"', grade_picker(m) + '<p class="goccia-finish-heading"')
         panel = re.sub(r'<img\b[^>]*fetchpriority="high">', f'<img width="{w}" height="{h}" src="{cover}" '
                        f'alt="{m.ar} · {m.labels[0]}" decoding="async" fetchpriority="high">', panel, count=1)
         def captions(label):
@@ -336,7 +417,7 @@ def install_kitchen_sinks(out):
                 f'<button type="button" class="goccia-swatch" data-color="{label}" style="--store-finish:{paint}" '
                 f'aria-pressed="{str(label==selected).lower()}"><span class="goccia-dot" aria-hidden="true"></span>'
                 f'<bdi lang="en" dir="ltr">{label}</bdi></button>'
-                for _,label,_,paint in (SEVEN_FINISHES if m.slug == SEVEN else FINISHES))
+                for _,label,_,paint in model_finishes(m))
             panel,n = re.subn(r'(<div class="goccia-swatches"[^>]*>).*?</div>',
                               lambda match: match[1]+swatches+'</div>',panel,count=1,flags=re.S)
         else:
@@ -359,6 +440,14 @@ def install_kitchen_sinks(out):
                                                                   for path in paths if path != cover and path.endswith(".jpg")],
                            offers=[{"@type":"Offer","name":label,"url":BASE+m.route,
                                     "price":price,"priceCurrency":"USD"} for label, price in prices.items()])
+        if steel:
+            product["color"] = [finish[1] for finish in STEEL_FINISHES]
+            product["additionalProperty"] = {"@type": "PropertyValue", "name": "Stainless steel grades", "value": "201 / 304"}
+            product["offers"] = [
+                {"@type": "Offer", "name": f"Stainless steel {grade} · {label}",
+                 "url": BASE+m.route, "price": amount, "priceCurrency": "USD"}
+                for k, amount in prices.items() for grade, label in [k.split("|", 1)]
+            ]
         product_schema = schema_tag(product)
         dest = out / m.slug
         dest.mkdir(exist_ok=True)
