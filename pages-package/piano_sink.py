@@ -18,14 +18,25 @@ BADGE = "CHROME 304"
 SIZE = "75x45 cm"
 FIVE = "piano-five-key-sink"
 PIANO_304 = "piano-five-function-304"
+SEVEN = "smart-seven-key-sink-304"
 FINISHES = tuple((key, "BLACK" if key == "black" else label,
                   {"chrome": "كروم", "black": "أسود", "gold": "ذهبي", "rose-gold": "روز غولد"}[key], paint)
                  for key, label, _, paint in COLORS)
 PRICES = {"CHROME": 125, "BLACK": 125, "GOLD": 150, "ROSE GOLD": 150}
 FIVE_DEFAULT = "ROSE GOLD"
 PRICES_304 = {"CHROME": 200, "BLACK": 225, "GOLD": 250, "ROSE GOLD": 250}
-VARIANTS = {FIVE: (FIVE_DEFAULT, PRICES), PIANO_304: ("CHROME", PRICES_304)}
-INTRO = "تعرّف على أحواض مجلى سمارت وبيانو إصدار 2027، ومجلى بيانو بـ5 مفاتيح، ومجلى بيانو 5 حركات 304 بأربعة ألوان."
+SEVEN_FINISHES = (*FINISHES[:2], ("gray", "GRAY", "رمادي", "#666769"), *FINISHES[2:])
+GRAY_PLACEHOLDER = """<svg xmlns="http://www.w3.org/2000/svg" width="1122" height="1402" viewBox="0 0 1122 1402">
+<rect width="1122" height="1402" fill="#22201d"/>
+<circle cx="561" cy="602" r="44" fill="#666769" stroke="#b89967" stroke-width="2"/>
+<text x="561" y="730" text-anchor="middle" fill="#f3e3c9" font-family="sans-serif" font-size="54" letter-spacing="3">GRAY</text>
+<text x="561" y="810" text-anchor="middle" fill="#e1cfb4" font-family="sans-serif" font-size="42" direction="rtl">لا توجد صور لهذا اللون حالياً</text>
+</svg>"""
+GRAY_CAPTION = "لا توجد صور لهذا اللون حالياً"
+PRICES_SEVEN = {"CHROME": 400, "BLACK": 425, "GRAY": 425, "GOLD": 450, "ROSE GOLD": 450}
+VARIANTS = {FIVE: (FIVE_DEFAULT, PRICES), PIANO_304: ("CHROME", PRICES_304), SEVEN: ("CHROME", PRICES_SEVEN)}
+LARGE_MODELS = {PIANO_304, SEVEN}
+INTRO = "تعرّف على أحواض مجلى سمارت وبيانو، بمقاسات وتشطيبات متعددة، ومنها حوض مجلى سمارت بـ7 مفاتيح 304."
 
 
 @dataclass(frozen=True)
@@ -82,7 +93,7 @@ SINKS = (
     ),
     Sink(
         FIVE,
-        "مجلى بيانو بـ5 مفاتيح",
+        "حوض مجلى بيانو بـ5 مفاتيح",
         "Piano Kitchen Sink with 5 Control Buttons",
         PRICES[FIVE_DEFAULT],
         "piano-five-media",
@@ -99,7 +110,7 @@ SINKS = (
     ),
     Sink(
         PIANO_304,
-        "مجلى بيانو 5 حركات 304",
+        "حوض مجلى بيانو 5 حركات 304",
         "Piano Kitchen Sink with 5 Functions (304 Stainless Steel)",
         PRICES_304["CHROME"],
         "piano-304-media",
@@ -113,6 +124,24 @@ SINKS = (
         ),
         ("الحوض مع الشلّالين والسلال", "الشلّالان داخل الحوض", "تفاصيل قاعدة غسل الكاسات وموزّع سائل الجلي", "أثناء غسل الخضار"),
         ((1122, 1402),) * 4,
+    ),
+    Sink(
+        SEVEN,
+        "حوض مجلى سمارت بـ7 مفاتيح 304",
+        "Smart Kitchen Sink with 7 Control Buttons (304 Stainless Steel)",
+        PRICES_SEVEN["CHROME"],
+        "smart-seven-media",
+        (
+            "امتياز إيطالي.",
+            "7 مفاتيح تحكّم، لكل وظيفة مفتاح مستقل، بالإضافة إلى شلّالين متحرّكين.",
+            "خلاط مجلى برأس قابل للسحب، وحنفية منفصلة لمياه الشرب.",
+            "شاشة رقمية وإضاءة LED تعملان بتدفّق الماء من دون توصيل كهربائي.",
+            "كبسة لموزّع سائل الجلي وقاعدة لغسل الكاسات.",
+            "سلّة للخضار، وسلّة للفواكه، ولوح تقطيع خضروات.",
+        ),
+        ("الحوض مع الشلّال والسلال", "لقطة أمامية للحوض", "ملحقات التحضير ولوح التقطيع",
+         "شطف الصحون بالشلّال", "تفاصيل المفاتيح وتدفّق الماء"),
+        ((1122, 1402),) * 5,
     ),
 )
 
@@ -155,20 +184,20 @@ CSS = BASIN_PRICE_CSS.replace("#basin-mixers",f"#{COLLECTION}").replace(
 #kitchen-sinks .sink-card-meta > .sink-card-material { grid-column: 1; grid-row: 1; }
 #kitchen-sinks .sink-card-meta > .basin-card-price { display: block; grid-column: 1; grid-row: 2; white-space: nowrap; }
 
-:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304) .piano-size { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .45rem; margin: .85rem 0 1rem; direction: rtl; }
-:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304) .piano-size > :is(bdi, .piano-material) {
+:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304, #smart-seven-key-sink-304) .piano-size { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .45rem; margin: .85rem 0 1rem; direction: rtl; }
+:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304, #smart-seven-key-sink-304) .piano-size > :is(bdi, .piano-material) {
   display: inline-flex; align-items: baseline; gap: .38em;
   padding: .38em .7em; color: #4a3418; background: #f7eedc;
   border: 1px solid #a68a56; border-radius: .38rem;
   font-size: clamp(.85rem, 3.8vw, 1rem); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304) .piano-size strong { font-weight: 750; }
-:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304) .piano-finish { display: flex; align-items: center; gap: .55rem; margin-block: .9rem; }
-:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304) .piano-finish i { background: #222; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 1px solid #6f5b44; }
-:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304) .piano-features { border-block-start: 1px solid #b9a485; margin-block-start: 1.3rem; padding-block-start: 1rem; }
-:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304) .piano-features h2 { font-size: 1.18rem; margin: 0 0 .55rem; }
-:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304) .piano-features ul { padding-inline-start: 1.2rem; margin: .85rem 0 0; line-height: 1.75; }
-:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304) .piano-size > .piano-material { align-items: center; font-weight: 750; }
+:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304, #smart-seven-key-sink-304) .piano-size strong { font-weight: 750; }
+:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304, #smart-seven-key-sink-304) .piano-finish { display: flex; align-items: center; gap: .55rem; margin-block: .9rem; }
+:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304, #smart-seven-key-sink-304) .piano-finish i { background: #222; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 1px solid #6f5b44; }
+:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304, #smart-seven-key-sink-304) .piano-features { border-block-start: 1px solid #b9a485; margin-block-start: 1.3rem; padding-block-start: 1rem; }
+:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304, #smart-seven-key-sink-304) .piano-features h2 { font-size: 1.18rem; margin: 0 0 .55rem; }
+:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304, #smart-seven-key-sink-304) .piano-features ul { padding-inline-start: 1.2rem; margin: .85rem 0 0; line-height: 1.75; }
+:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304, #smart-seven-key-sink-304) .piano-size > .piano-material { align-items: center; font-weight: 750; }
 """
 
 
@@ -187,10 +216,14 @@ def install_kitchen_sinks(out):
         if model.slug not in VARIANTS:
             continue
         multi_media[model.slug] = {
-            label: [asset(out, f"{model.slug}-{key}-{i}.jpg",
-                          (Path(__file__).with_name(model.directory) / f"{key}-{i}.jpg").read_bytes())
-                    for i in range(1, len(model.labels) + 1)]
-            for key, label, _, _ in FINISHES
+            label: (
+                [asset(out, "smart-seven-gray-no-photo.svg", GRAY_PLACEHOLDER.encode())]
+                if key == "gray" and not (Path(__file__).with_name(model.directory) / "gray-1.jpg").is_file()
+                else [asset(out, f"{model.slug}-{key}-{i}.jpg",
+                            (Path(__file__).with_name(model.directory) / f"{key}-{i}.jpg").read_bytes())
+                      for i in range(1, len(model.labels) + 1)]
+            )
+            for key, label, _, _ in (SEVEN_FINISHES if model.slug == SEVEN else FINISHES)
         }
         media[model.slug] = multi_media[model.slug][VARIANTS[model.slug][0]]
     sheet = asset(out, "kitchen-sinks.css", CSS.encode())
@@ -206,10 +239,13 @@ def install_kitchen_sinks(out):
         }
         if m.slug in VARIANTS:
             default, prices = VARIANTS[m.slug]
-            dims = "80x50" if m.slug == PIANO_304 else "75x45"
+            dims = "80x50" if m.slug in LARGE_MODELS else "75x45"
+            search_finishes = "كروم اسود ذهبي روز غولد chrome black gold rose gold"
+            if "GRAY" in prices:
+                search_finishes += " رمادي gray"
             records[m.slug].update(defaultColor=default, prices=prices,
                                    images={label: paths[0] for label, paths in multi_media[m.slug].items()},
-                                   search=f"{COLLECTION_AR} {m.ar} {m.en} كروم اسود ذهبي روز غولد chrome black gold rose gold {dims}")
+                                   search=f"{COLLECTION_AR} {m.ar} {m.en} {search_finishes} {dims}")
         share[m.slug] = {"path": m.route, "title": f"{m.ar} | {TEAM}", "label": "مشاركة المنتج"}
     record_lines = "".join(f'\n  "{slug}": {dump(record)},' for slug, record in records.items())
     source = replace_once(source, "const products = {", "const products = {" + record_lines)
@@ -237,7 +273,7 @@ def install_kitchen_sinks(out):
     cards = []
     for m in SINKS:
         w, h = m.dimensions[0]
-        alt_color = {FIVE: "روز غولد", PIANO_304: "كروم"}.get(m.slug, "أسود")
+        alt_color = {FIVE: "روز غولد", PIANO_304: "كروم", SEVEN: "كروم"}.get(m.slug, "أسود")
         cards.append(f'<a class="hero mixer-product" href="{m.route}"><img width="{w}" height="{h}" '
                      f'src="{media[m.slug][0]}" alt="{m.ar} · {alt_color}" decoding="async" loading="eager">'
                      f'<div class="mixer-product-copy"><strong>{m.ar}</strong>'
@@ -266,7 +302,7 @@ def install_kitchen_sinks(out):
         w, h = m.dimensions[0]
         description = " ".join(m.features)
         selected, prices = VARIANTS.get(m.slug, (COLOR, None))
-        size = "80x50 cm" if m.slug == PIANO_304 else SIZE
+        size = "80x50 cm" if m.slug in LARGE_MODELS else SIZE
         material = sink_material(m)
         variant_photos = multi_media.get(m.slug, {COLOR: photos})
         panel = orig.replace('id="tall-goccia"', f'id="{m.slug}"').replace("خلاط مغسلة توب غوتشيا", m.ar)
@@ -278,6 +314,8 @@ def install_kitchen_sinks(out):
         panel = re.sub(r'<img\b[^>]*fetchpriority="high">', f'<img width="{w}" height="{h}" src="{cover}" '
                        f'alt="{m.ar} · {m.labels[0]}" decoding="async" fetchpriority="high">', panel, count=1)
         def captions(label):
+            if m.slug == SEVEN and label == "GRAY" and len(variant_photos[label]) == 1:
+                return (GRAY_CAPTION,)
             if m.slug == FIVE and label != FIVE_DEFAULT:
                 return (m.labels[1], m.labels[0], *m.labels[2:])
             return m.labels
@@ -289,7 +327,7 @@ def install_kitchen_sinks(out):
             f'{" hidden" if label != selected else ""}><img width="{w}" height="{h}" '
             f'src="{path}" alt="" loading="lazy" decoding="async"></button>'
             for label, paths in variant_photos.items()
-            for i,(path,caption,(w,h)) in enumerate(zip(paths,captions(label),m.dimensions,strict=True)))
+            for i,(path,caption,(w,h)) in enumerate(zip(paths,captions(label),m.dimensions[:len(paths)],strict=True)))
         panel = re.sub(r'(<div class="product-gallery"[^>]*>).*?(</div>)', lambda m:m[1]+thumbs+m[2],panel,count=1,flags=re.S)
         panel = replace_once(panel, '<a href="/basin-mixers/">خلاطات مغسلة</a>', f'<a href="{COLLECTION_URL}">{COLLECTION_AR}</a>')
         if prices:
@@ -297,7 +335,7 @@ def install_kitchen_sinks(out):
                 f'<button type="button" class="goccia-swatch" data-color="{label}" style="--store-finish:{paint}" '
                 f'aria-pressed="{str(label==selected).lower()}"><span class="goccia-dot" aria-hidden="true"></span>'
                 f'<bdi lang="en" dir="ltr">{label}</bdi></button>'
-                for _,label,_,paint in FINISHES)
+                for _,label,_,paint in (SEVEN_FINISHES if m.slug == SEVEN else FINISHES))
             panel,n = re.subn(r'(<div class="goccia-swatches"[^>]*>).*?</div>',
                               lambda match: match[1]+swatches+'</div>',panel,count=1,flags=re.S)
         else:
@@ -317,7 +355,7 @@ def install_kitchen_sinks(out):
             "offers":{"@type":"Offer","url":BASE+m.route,"price":m.price,"priceCurrency":"USD"}}
         if prices:
             product.update(color=list(prices), image=[BASE+cover]+[BASE+path for paths in variant_photos.values()
-                                                                  for path in paths if path != cover],
+                                                                  for path in paths if path != cover and path.endswith(".jpg")],
                            offers=[{"@type":"Offer","name":label,"url":BASE+m.route,
                                     "price":price,"priceCurrency":"USD"} for label, price in prices.items()])
         product_schema = schema_tag(product)
