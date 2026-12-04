@@ -34,7 +34,8 @@ GRAY_PLACEHOLDER = """<svg xmlns="http://www.w3.org/2000/svg" width="1122" heigh
 </svg>"""
 GRAY_CAPTION = "لا توجد صور لهذا اللون حالياً"
 PRICES_SEVEN = {"CHROME": 400, "BLACK": 425, "GRAY": 425, "GOLD": 450, "ROSE GOLD": 450}
-VARIANTS = {FIVE: (FIVE_DEFAULT, PRICES), PIANO_304: ("CHROME", PRICES_304), SEVEN: ("CHROME", PRICES_SEVEN)}
+SEVEN_DEFAULT = "GOLD"
+VARIANTS = {FIVE: (FIVE_DEFAULT, PRICES), PIANO_304: ("CHROME", PRICES_304), SEVEN: (SEVEN_DEFAULT, PRICES_SEVEN)}
 LARGE_MODELS = {PIANO_304, SEVEN}
 INTRO = "تعرّف على أحواض مجلى سمارت وبيانو، بمقاسات وتشطيبات متعددة، ومنها حوض مجلى سمارت بـ7 مفاتيح 304."
 
@@ -129,7 +130,7 @@ SINKS = (
         SEVEN,
         "حوض مجلى سمارت بـ7 مفاتيح 304",
         "Smart Kitchen Sink with 7 Control Buttons (304 Stainless Steel)",
-        PRICES_SEVEN["CHROME"],
+        PRICES_SEVEN[SEVEN_DEFAULT],
         "smart-seven-media",
         (
             "امتياز إيطالي.",
@@ -273,7 +274,7 @@ def install_kitchen_sinks(out):
     cards = []
     for m in SINKS:
         w, h = m.dimensions[0]
-        alt_color = {FIVE: "روز غولد", PIANO_304: "كروم", SEVEN: "كروم"}.get(m.slug, "أسود")
+        alt_color = {FIVE: "روز غولد", PIANO_304: "كروم", SEVEN: "ذهبي"}.get(m.slug, "أسود")
         cards.append(f'<a class="hero mixer-product" href="{m.route}"><img width="{w}" height="{h}" '
                      f'src="{media[m.slug][0]}" alt="{m.ar} · {alt_color}" decoding="async" loading="eager">'
                      f'<div class="mixer-product-copy"><strong>{m.ar}</strong>'
