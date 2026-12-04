@@ -392,6 +392,11 @@ def install_kitchen_sinks(out):
         panel = replace_once(panel, '<p class="price-tag">',
             f'<p class="piano-size"><bdi lang="en" dir="ltr">Size: <strong>{size}</strong></bdi>{badge}</p><p class="price-tag">')
         if steel:
+            panel, count = re.subn(r'(<p class="price-tag">.*?</p>)',
+                r'<div class="steel-price-block" data-featured-unit-price aria-live="polite">\g<1></div>',
+                panel, count=1, flags=re.S)
+            if count != 1:
+                raise ValueError(f"Missing featured price for {m.slug}")
             panel = replace_once(panel, '<p class="goccia-finish-heading"', grade_picker(m) + '<p class="goccia-finish-heading"')
         panel = re.sub(r'<img\b[^>]*fetchpriority="high">', f'<img width="{w}" height="{h}" src="{cover}" '
                        f'alt="{m.ar} · {m.labels[0]}" decoding="async" fetchpriority="high">', panel, count=1)

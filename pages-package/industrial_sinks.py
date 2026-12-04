@@ -29,7 +29,7 @@ STAINLESS = {slug(size): (size, cover, product_prices(rows))
 
 GRADE_CSS = """
 .steel-grade-picker { border:0; margin:.9rem 0 1rem; padding:0; min-inline-size:0; }
-.steel-grade-picker legend { padding:0; margin:0 0 .55rem; font-size:.93rem; font-weight:650; color:#e7d8c0; }
+.steel-grade-picker legend { padding:0; margin:0 0 .55rem; font-size:.93rem; font-weight:650; color:#614c34; }
 .steel-grade-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
 .steel-grade-choices label { position:relative; cursor:pointer; display:block; min-inline-size:0; }
 .steel-grade-choices input { position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
@@ -40,6 +40,18 @@ GRADE_CSS = """
 .steel-grade-choices input:checked + .steel-grade-face { border-color:#c49a65;
   background:linear-gradient(125deg,#2c2118,#211a14); color:#f4dfbb; }
 .steel-grade-choices input:focus-visible + .steel-grade-face { outline:2px solid #f4dfbb; outline-offset:3px; }
+[id^="industrial-stainless-steel-sink-"] .piano-size { display:flex; flex-wrap:wrap; gap:.45rem;
+  justify-content:space-between; align-items:center; margin:.9rem 0 .7rem; }
+[id^="industrial-stainless-steel-sink-"] .piano-size > :is(bdi,.piano-material) { display:inline-flex; gap:.38em;
+  align-items:center; padding:.32rem .62rem; color:#4a3418; background:#f7eedc;
+  border:1px solid #a68a56; border-radius:.42rem; font-size:.86rem; white-space:nowrap; }
+[id^="industrial-stainless-steel-sink-"] .piano-features { border-block-start:1px solid #b9a485;
+  margin-block-start:1.3rem; padding-block-start:1rem; }
+[id^="industrial-stainless-steel-sink-"] .piano-features h2 { font-size:1.18rem; margin:0 0 .55rem; }
+[id^="industrial-stainless-steel-sink-"] .piano-features ul { padding-inline-start:1.2rem; line-height:1.75; }
+[id^="industrial-stainless-steel-sink-"] .product-info .goccia-swatches { grid-template-columns:repeat(5,minmax(0,1fr)); }
+[id^="industrial-stainless-steel-sink-"] .product-info .goccia-swatch > bdi { font-size:clamp(.53rem,2.4vw,.68rem); }
+.steel-price-block .price-tag { margin:.2rem 0; }
 #kitchen-sinks .steel-from { color:#e2caaa; font-size:.75rem; margin-inline-start:.35em; }
 #kitchen-sinks .hero-industrial-sink .mixer-product-copy small { color:#b9a891; }
 """
