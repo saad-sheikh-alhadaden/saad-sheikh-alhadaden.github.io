@@ -33,12 +33,18 @@ GRADE_CSS = """
 .steel-grade-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
 .steel-grade-choices label { position:relative; cursor:pointer; display:block; min-inline-size:0; }
 .steel-grade-choices input { position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
-.steel-grade-face { min-height:46px; display:flex; align-items:center; justify-content:center; gap:.45rem;
-  border:1px solid #62523f; border-radius:11px; background:#1b1814; color:#d5c8b6; }
-.steel-grade-face svg { opacity:.7; }
-.steel-grade-face bdi { font-weight:700; letter-spacing:.075em; font-variant-numeric:tabular-nums; }
-.steel-grade-choices input:checked + .steel-grade-face { border-color:#c49a65;
-  background:linear-gradient(125deg,#2c2118,#211a14); color:#f4dfbb; }
+.steel-grade-face { position:relative; min-height:50px; display:flex; align-items:center;
+  justify-content:center; gap:.4rem; box-sizing:border-box; padding:0 1.65rem; border:1px solid #aa9578;
+  border-radius:12px; background:#f6eee1; color:#614b36; }
+.steel-grade-face svg { opacity:.8; flex:none; }
+.steel-grade-face bdi { font-weight:750; letter-spacing:.075em; font-variant-numeric:tabular-nums; }
+.steel-grade-face::after { content:""; position:absolute; inset-inline-end:.65rem; width:15px; height:15px;
+  box-sizing:border-box; border:1px solid #a68d70; border-radius:50%; pointer-events:none; }
+.steel-grade-choices input:checked + .steel-grade-face { border:2px solid #c28a49;
+  box-shadow:0 0 0 1px #8b5a2a; background:#322418; color:#ffe6bb; }
+.steel-grade-choices input:checked + .steel-grade-face::after { content:"✓"; display:grid; place-items:center;
+  border-color:#efd19b; background:#efd19b; color:#332115; font:800 11px/1 system-ui,sans-serif; }
+.steel-grade-choices label:focus-within .steel-grade-face { position:relative; }
 .steel-grade-choices input:focus-visible + .steel-grade-face { outline:2px solid #f4dfbb; outline-offset:3px; }
 [id^="industrial-stainless-steel-sink-"] .piano-size { display:flex; flex-wrap:wrap; gap:.45rem;
   justify-content:space-between; align-items:center; margin:.9rem 0 .7rem; }
