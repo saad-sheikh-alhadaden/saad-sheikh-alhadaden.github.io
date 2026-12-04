@@ -97,12 +97,12 @@ SINKS = (
 )
 
 CSS = BASIN_PRICE_CSS.replace("#basin-mixers",f"#{COLLECTION}") + """
-:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink) .piano-size { margin: .85rem 0 1rem; }
-:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink) .piano-size bdi {
+:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink) .piano-size { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .45rem; margin: .85rem 0 1rem; direction: rtl; }
+:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink) .piano-size > :is(bdi, .piano-material) {
   display: inline-flex; align-items: baseline; gap: .38em;
   padding: .38em .7em; color: #4a3418; background: #f7eedc;
   border: 1px solid #a68a56; border-radius: .38rem;
-  font-size: 1rem; font-variant-numeric: tabular-nums;
+  font-size: clamp(.85rem, 3.8vw, 1rem); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 :is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink) .piano-size strong { font-weight: 750; }
 :is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink) .piano-finish { display: flex; align-items: center; gap: .55rem; margin-block: .9rem; }
@@ -110,7 +110,7 @@ CSS = BASIN_PRICE_CSS.replace("#basin-mixers",f"#{COLLECTION}") + """
 :is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink) .piano-features { border-block-start: 1px solid #b9a485; margin-block-start: 1.3rem; padding-block-start: 1rem; }
 :is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink) .piano-features h2 { font-size: 1.18rem; margin: 0 0 .55rem; }
 :is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink) .piano-features ul { padding-inline-start: 1.2rem; margin: .85rem 0 0; line-height: 1.75; }
-:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink) .piano-material { display: inline-flex; gap: .35rem; align-items: center; padding: .2rem .55rem; border: 1px solid #8e785b; border-radius: .4rem; color: #5a452b; font-size: .79rem; font-weight: 750; }
+:is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink) .piano-size > .piano-material { align-items: center; font-weight: 750; }
 """
 
 
@@ -205,8 +205,11 @@ def install_kitchen_sinks(out):
         variant_photos = five_media if m.slug == FIVE else {COLOR: photos}
         panel = orig.replace('id="tall-goccia"', f'id="{m.slug}"').replace("خلاط مغسلة توب غوتشيا", m.ar)
         panel = panel.replace("Tall Mixer Goccia", m.en).replace("$75", f"${m.price}")
+        badge = (f'<span class="piano-material"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" '
+                 f'fill="none" stroke="currentColor"><path d="M8 1.5 14 4v4c0 3-3 5.2-6 6.5C5 13.2 2 11 2 8V4z"/></svg>'
+                 f'<bdi lang="en" dir="ltr">{material}</bdi></span>')
         panel = replace_once(panel, '<p class="price-tag">',
-            f'<p class="piano-size"><bdi lang="en" dir="ltr">Size: <strong>{SIZE}</strong></bdi></p><p class="price-tag">')
+            f'<p class="piano-size"><bdi lang="en" dir="ltr">Size: <strong>{SIZE}</strong></bdi>{badge}</p><p class="price-tag">')
         panel = re.sub(r'<img\b[^>]*fetchpriority="high">', f'<img width="{w}" height="{h}" src="{cover}" '
                        f'alt="{m.ar} · {m.labels[0]}" decoding="async" fetchpriority="high">', panel, count=1)
         def captions(label):
@@ -239,10 +242,7 @@ def install_kitchen_sinks(out):
         if n != 1:
             raise ValueError("Missing color picker")
         items = "".join(f"<li>{escape(item)}</li>" for item in m.features)
-        badge = (f'<span class="piano-material"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" '
-                 f'fill="none" stroke="currentColor"><path d="M8 1.5 14 4v4c0 3-3 5.2-6 6.5C5 13.2 2 11 2 8V4z"/></svg>'
-                 f'<bdi lang="en" dir="ltr">{material}</bdi></span>')
-        features = f'<div class="piano-features"><h2>المواصفات والملحقات</h2>{badge}<ul>{items}</ul></div>'
+        features = f'<div class="piano-features"><h2>المواصفات والملحقات</h2><ul>{items}</ul></div>'
         panel,n = re.subn(r'<p class="product-description">.*?</p>', features,panel,count=1,flags=re.S)
         if n != 1:
             raise ValueError("Missing product description")
