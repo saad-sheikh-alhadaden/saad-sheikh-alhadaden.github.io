@@ -116,7 +116,45 @@ SINKS = (
     ),
 )
 
-CSS = BASIN_PRICE_CSS.replace("#basin-mixers",f"#{COLLECTION}") + """
+def sink_material(model):
+    return "CHROME 201" if model.slug == FIVE else BADGE
+
+
+MATERIAL_ICON = (
+    '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" '
+    'fill="none" stroke="currentColor"><path d="M8 1.5 14 4v4c0 3-3 5.2-6 6.5C5 13.2 2 11 2 8V4z"/></svg>'
+)
+
+
+CSS = BASIN_PRICE_CSS.replace("#basin-mixers",f"#{COLLECTION}").replace(
+    "> .basin-card-price", "> .sink-card-meta > .basin-card-price"
+) + """
+#kitchen-sinks .mixer-product-copy > .sink-card-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: row;
+  justify-items: start;
+  gap: .4rem;
+  padding-block-start: .45rem;
+}
+#kitchen-sinks .sink-card-meta > .sink-card-material {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  border: 1px solid #a68a5680;
+  border-radius: .32rem;
+  padding: .18rem .42rem;
+  color: #e6ca98;
+  background: #d7ae5e16;
+  font-size: clamp(.61rem, 2.8vw, .73rem);
+  line-height: 1.2;
+  letter-spacing: .045em;
+  font-weight: 750;
+  white-space: nowrap;
+}
+#kitchen-sinks .sink-card-meta > .sink-card-material { grid-column: 1; grid-row: 1; }
+#kitchen-sinks .sink-card-meta > .basin-card-price { display: block; grid-column: 1; grid-row: 2; white-space: nowrap; }
+
 :is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304) .piano-size { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .45rem; margin: .85rem 0 1rem; direction: rtl; }
 :is(#piano-sink-2027, #smart-sink-2027, #piano-five-key-sink, #piano-five-function-304) .piano-size > :is(bdi, .piano-material) {
   display: inline-flex; align-items: baseline; gap: .38em;
@@ -204,7 +242,9 @@ def install_kitchen_sinks(out):
                      f'src="{media[m.slug][0]}" alt="{m.ar} · {alt_color}" decoding="async" loading="eager">'
                      f'<div class="mixer-product-copy"><strong>{m.ar}</strong>'
                      f'<small><bdi lang="en" dir="ltr">{m.en}</bdi></small>'
-                     f'<span class="basin-card-price" dir="ltr">${m.price}</span></div></a>')
+                     f'<span class="sink-card-meta" dir="ltr">'
+                     f'<span class="sink-card-material" lang="en">{MATERIAL_ICON}{sink_material(m)}</span>'
+                     f'<span class="basin-card-price" dir="ltr">${m.price}</span></span></div></a>')
     category = (f'<section class="panel" id="{COLLECTION}"><header class="cabinet-heading">'
                 f'<h1 data-screen-heading>{COLLECTION_AR}</h1><p lang="en" dir="ltr">{COLLECTION_EN}</p></header>'
                 f'<div class="cabinet-gallery">{"".join(cards)}</div></section>')
@@ -227,12 +267,11 @@ def install_kitchen_sinks(out):
         description = " ".join(m.features)
         selected, prices = VARIANTS.get(m.slug, (COLOR, None))
         size = "80x50 cm" if m.slug == PIANO_304 else SIZE
-        material = "CHROME 201" if m.slug == FIVE else BADGE
+        material = sink_material(m)
         variant_photos = multi_media.get(m.slug, {COLOR: photos})
         panel = orig.replace('id="tall-goccia"', f'id="{m.slug}"').replace("خلاط مغسلة توب غوتشيا", m.ar)
         panel = panel.replace("Tall Mixer Goccia", m.en).replace("$75", f"${m.price}")
-        badge = (f'<span class="piano-material"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" '
-                 f'fill="none" stroke="currentColor"><path d="M8 1.5 14 4v4c0 3-3 5.2-6 6.5C5 13.2 2 11 2 8V4z"/></svg>'
+        badge = (f'<span class="piano-material">{MATERIAL_ICON}'
                  f'<bdi lang="en" dir="ltr">{material}</bdi></span>')
         panel = replace_once(panel, '<p class="price-tag">',
             f'<p class="piano-size"><bdi lang="en" dir="ltr">Size: <strong>{size}</strong></bdi>{badge}</p><p class="price-tag">')
