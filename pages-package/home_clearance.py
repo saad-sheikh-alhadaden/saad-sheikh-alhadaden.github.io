@@ -39,15 +39,15 @@ CSS = """#home .saad-clearance-teaser {
 def install_home_clearance(output):
     page = output / "index.html"
     document = page.read_text(encoding="utf-8")
-    anchor = '</a><div class="block latest-release">'
+    anchor = '<aside class="heritage-preview" aria-labelledby="heritage-preview-title">'
+    home_start = document.index('<section id="home">')
+    home_end = document.index('<section class="panel" id="collections"')
     if (document.count(anchor) != 1
+        or anchor not in document[home_start:home_end]
         or document.count('</head>') != 1
         or 'id="clearance-preview"' in document):
-        raise ValueError("Expected one homepage teaser insertion point")
-    section = document[document.index('<section id="home">'):document.index('<section class="panel" id="collections"')]
-    if anchor not in section or not section.split(anchor, 1)[0].rstrip().endswith('</span>') or 'class="top-ten-entry"' not in section:
-        raise ValueError("Expected the homepage Top 10 before the insertion point")
+        raise ValueError("Expected one heritage preview on the homepage")
     css = asset(output, "home-clearance-teaser.css", CSS.encode())
     document = document.replace('</head>', f'<link rel="stylesheet" href="{css}" data-clearance-teaser-css>\n</head>', 1)
-    document = document.replace(anchor, '</a>\n' + CARD + '\n<div class="block latest-release">', 1)
+    document = document.replace(anchor, CARD + '\n    ' + anchor, 1)
     page.write_text(document, encoding="utf-8")
