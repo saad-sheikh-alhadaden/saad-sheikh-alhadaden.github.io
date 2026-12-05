@@ -344,6 +344,11 @@ def add_stand_toilets(output):
                 specs = specs.replace('class="toilet-size"', 'class="toilet-size jacuzzi-size"', 1)
                 if color != "STANDARD":
                     specs += f'<p class="jacuzzi-color">اللون <bdi lang="en" dir="ltr">{escape(color)}</bdi></p>'
+            if category == JACUZZI_GROUP and p.get("orientation"):
+                jacuzzi_details += '<div class="toilet-specifications"><dl>' + "".join(
+                    f'<dt lang="en" dir="ltr">{escape(label)}</dt><dd>{escape(value)}</dd>'
+                    for label, value in p["orientation"].items()
+                ) + '</dl></div>'
             if "specifications" in p:
                 specification_list = '<div class="toilet-specifications"><h2>المواصفات</h2><dl>' + "".join(
                     f'<dt>{escape(label)}</dt><dd>{escape(value)}</dd>'
