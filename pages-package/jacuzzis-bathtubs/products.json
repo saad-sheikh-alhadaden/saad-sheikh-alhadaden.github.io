@@ -24,6 +24,26 @@
     }
   },
   {
+    "slug": "lumina-corner-jacuzzi",
+    "ar": "جاكوزي زاوية لومينا",
+    "en": "Lumina Corner Jacuzzi",
+    "color": "STANDARD",
+    "price": 1900,
+    "size": "135 × 135",
+    "origin": "China",
+    "description": "يجمع جاكوزي لومينا بين التدليك المائي بمضخّتين وفقاعات الهواء، فيما تُبرز الإضاءة الداخلية حركة الماء وتمنح لحظات الاسترخاء أجواءً هادئة.",
+    "gallery": [
+      "lumina-corner-jacuzzi-hydromassage.webp",
+      "lumina-corner-jacuzzi-fittings.webp",
+      "lumina-corner-jacuzzi-front-window.webp"
+    ],
+    "specifications": {
+      "نظام التدليك": "مضخّتان ونظام فقاعات هواء.",
+      "الإضاءة": "إضاءة داخلية.",
+      "الملحقات المشمولة": "خلاط مياه، وطقم تصريف، ووسادة مسند للرأس."
+    }
+  },
+  {
     "slug": "luxury-freestanding-bathtub",
     "ar": "بانيو ديكور فري ستاندينغ",
     "en": "Luxury Freestanding Bathtub",
