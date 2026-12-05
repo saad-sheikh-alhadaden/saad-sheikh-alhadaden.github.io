@@ -1,6 +1,7 @@
 [
   {
     "slug": "jacuzzi-aurelia-double-corner",
+    "card_cover": "jacuzzi-aurelia-double-corner-card-cover.webp",
     "ar": "جاكوزي مزدوج زاوية أوريلا",
     "en": "Jacuzzi Aurelia Double Corner",
     "color": "WHITE",
@@ -26,6 +27,7 @@
   },
   {
     "slug": "jacuzzi-arco-double",
+    "card_cover": "jacuzzi-arco-double-card-cover.webp",
     "ar": "جاكوزي مزدوج أركو بواجهة زجاجية منحنية",
     "en": "Jacuzzi Arco Double with Curved Glass Front",
     "color": "WHITE",
@@ -54,6 +56,7 @@
   },
   {
     "slug": "jacuzzi-viva-double",
+    "card_cover": "jacuzzi-viva-double-card-cover.webp",
     "ar": "جاكوزي مزدوج فيفا",
     "en": "Jacuzzi Viva Double",
     "color": "WHITE",
@@ -79,6 +82,7 @@
   },
   {
     "slug": "jacuzzi-valor-single",
+    "card_cover": "jacuzzi-valor-single-card-cover.webp",
     "ar": "جاكوزي مفرد فالور بواجهة زجاجية",
     "en": "Jacuzzi Valor Single with Glass Front",
     "color": "WHITE",
@@ -103,6 +107,7 @@
   },
   {
     "slug": "jacuzzi-sereno-waterfall",
+    "card_cover": "jacuzzi-sereno-waterfall-card-cover.webp",
     "ar": "جاكوزي سيرينو بشلال",
     "en": "Jacuzzi Sereno with Waterfall",
     "color": "WHITE",
@@ -128,6 +133,7 @@
   },
   {
     "slug": "jacuzzi-majesty-double-corner",
+    "card_cover": "jacuzzi-majesty-double-corner-card-cover.webp",
     "ar": "جاكوزي مزدوج زاوية ماجستي",
     "en": "Jacuzzi Majesty Double Corner",
     "color": "WHITE",

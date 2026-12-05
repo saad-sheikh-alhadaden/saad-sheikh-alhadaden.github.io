@@ -221,8 +221,11 @@ def write_new_group(output, group, styles, mark, icons, share_image):
             price_label = f'<bdi class="jacuzzi-card-price" dir="ltr">${price}</bdi>'
             if amounts:
                 price_label = '<span class="jacuzzi-starting-price">ابتداءً من</span>' + price_label
+            card_image = f"/assets/{model}.webp"
+            if card_cover := product.get("card_cover"):
+                card_image = asset(output, card_cover, (JACUZZI_SOURCE / card_cover).read_bytes())
             card = catalog_card(
-                f"/{model}/", f"/assets/{model}.webp", product["ar"],
+                f"/{model}/", card_image, product["ar"],
                 bilingual_card_name(product["ar"], product["en"]), price_label,
             )
             if row := product.get("card_row"):
