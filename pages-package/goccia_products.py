@@ -1,5 +1,6 @@
 """Publish the separate tall and short Goccia basin mixers."""
-from html import escape
+from html import escape, unescape
+import json
 from pathlib import Path
 import re
 from xml.etree import ElementTree as ET
@@ -34,30 +35,45 @@ BASIN_PRICE_CSS = """
 }
 """
 
-BASIN_HEIGHT_GROUP_CSS = """
-#basin-mixers .basin-height-group {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  min-inline-size: 0;
-  gap: 9px;
+BASIN_CATEGORY_CSS = """
+#basin-mixers .basin-category-choices {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:13px;
+  max-width:620px; margin:0 auto 20px;
 }
-#basin-mixers .basin-height-heading {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  text-align: center;
-  font-size: clamp(.85rem, 3.8vw, 1.05rem);
-  line-height: 1.3;
-  color: #f3e5d4;
+#basin-mixers .basin-category-card {
+  display:block; min-width:0; overflow:hidden; border:1px solid #6d553c;
+  border-radius:15px; background:#211c17; color:#f3e5d4; text-decoration:none;
 }
-#basin-mixers .basin-height-heading bdi {
-  color: #ddbf8c;
-  font-size: clamp(.73rem, 3.2vw, .875rem);
-  font-weight: 500;
+#basin-mixers .basin-category-card:focus-visible {outline:2px solid #e6c499; outline-offset:3px;}
+#basin-mixers .basin-category-card img {
+  display:block; width:100%; height:auto; aspect-ratio:6/5; object-fit:cover;
+  object-position:center 35%; background:#211c17;
 }
-#basin-mixers .basin-height-group > .cabinet-gallery {
-  grid-template-columns: minmax(0, 1fr);
+#basin-mixers .basin-category-card:last-child img {object-position:center 25%;}
+#basin-mixers .basin-category-copy {
+  display:grid; grid-template-columns:minmax(0,1fr) max-content; gap:4px 12px;
+  align-items:center; padding:11px 14px; border-top:1px solid #6d553c;
 }
+#basin-mixers .basin-category-copy strong {font-size:clamp(.89rem,3.8vw,1.08rem); line-height:1.35;}
+#basin-mixers .basin-category-copy bdi {color:#dfbf90; font-size:clamp(.69rem,3.15vw,.91rem);}
+#basin-mixers .basin-category-copy bdi::after {content:" ←"; margin-inline-start:.35em; color:#d5a974;}
+"""
+
+BASIN_RETURN_JS = """
+(() => {
+  const section = document.querySelector("[data-basin-height-parent]");
+  const back = document.getElementById("back");
+  if (!section || !back) return;
+  const sync = () => {
+    if (!section.hidden) {
+      back.href = section.dataset.basinHeightParent;
+      back.setAttribute("aria-label", "العودة لخلاطات المغسلة");
+    }
+  };
+  sync();
+  addEventListener("hashchange", sync);
+  addEventListener("pageshow", sync);
+})();
 """
 
 BASIN_HEIGHT_GROUPS = (
@@ -214,29 +230,71 @@ def install_goccia(out):
     listed_slugs = [slug for _, _, _, slugs in BASIN_HEIGHT_GROUPS for slug in slugs]
     if len(listed_slugs) != len(cards) or set(listed_slugs) != set(cards):
         raise ValueError("Each basin mixer must belong to exactly one height group")
-    groups = "".join(
-        f'<div class="basin-height-group" role="region" aria-labelledby="{key}-basin-mixer">'
-        f'<h2 id="{key}-basin-mixer" class="basin-height-heading">{ar}'
-        f'<bdi lang="en" dir="ltr">{en}</bdi></h2>'
-        f'<div class="cabinet-gallery">{"".join(cards[slug] for slug in slugs)}</div></div>'
-        for key, ar, en, slugs in BASIN_HEIGHT_GROUPS
-    )
-    category = (f'<section class="panel" id="{COLLECTION}"><header class="cabinet-heading">'
-                f'<h1 data-screen-heading>{AR}</h1><p lang="en" dir="ltr">{EN}</p></header>'
-                f'<div class="cabinet-gallery">{groups}</div></section>')
-    collection_schema = schema_tag({"@type":"CollectionPage","url":BASE+COLLECTION_URL,
-        "name":AR,"alternateName":EN,"description":INTRO,
-        "mainEntity":{"@type":"ItemList","numberOfItems":len(cards),"itemListElement":[
-            {"@type":"ListItem","position":i,"url":BASE+f"/{m[0]}/"} for i,m in enumerate(MODELS,1)]}})
-    document = collection_source.read_text()
-    document = replace_once(document, get_panel(document, "mixers"), category)
-    document = personalize_head(document, COLLECTION_URL, f"{AR} | {TEAM}", INTRO,
-                                collection_schema+breadcrumb((AR,COLLECTION_URL)))
-    price_css = asset(out, "basin-card-prices.css", (BASIN_PRICE_CSS + BASIN_HEIGHT_GROUP_CSS).encode())
-    document = document.replace(HEAD_ANCHOR, HEAD_ANCHOR +
-                                f'\n<link rel="stylesheet" href="{price_css}">', 1)
-    (out / COLLECTION).mkdir(exist_ok=True)
-    (out / COLLECTION / "index.html").write_text(document)
+    def header(ar, en):
+        return (f'<header class="cabinet-heading"><h1 data-screen-heading>{ar}</h1>'
+                f'<p lang="en" dir="ltr">{en}</p></header>')
+
+    def collection_data(route, name, en, description, paths):
+        return schema_tag({"@type":"CollectionPage","url":BASE+route,"name":name,
+            "alternateName":en,"description":description,
+            "mainEntity":{"@type":"ItemList","numberOfItems":len(paths),"itemListElement":[
+                {"@type":"ListItem","position":i,"url":BASE+path}
+                for i,path in enumerate(paths,1)]}})
+
+    def category_page(route, panel, ar, description, schemas, photo, css_path):
+        document = collection_source.read_text()
+        document = replace_once(document, get_panel(document, "mixers"), panel)
+        document = personalize_head(document, route, f"{ar} | {TEAM}", description, schemas, photo)
+        if route != COLLECTION_URL:
+            document = replace_once(document, f'data-screen="{route.strip("/")}"', f'data-screen="{COLLECTION}"')
+        document = document.replace(HEAD_ANCHOR, HEAD_ANCHOR+
+                                    f'\n<link rel="stylesheet" href="{css_path}">', 1)
+        destination = out / route.strip("/") / "index.html"
+        destination.parent.mkdir(exist_ok=True, parents=True)
+        return destination, document
+
+    group_routes = {key:f"{COLLECTION_URL}{key}/" for key, *_ in BASIN_HEIGHT_GROUPS}
+    product_parents = {slug:group_routes[key] for key, _, _, slugs in BASIN_HEIGHT_GROUPS for slug in slugs}
+    price_css = asset(out, "basin-card-prices.css", BASIN_PRICE_CSS.encode())
+    category_css = asset(out, "basin-category-choices.css", BASIN_CATEGORY_CSS.encode())
+    return_js = asset(out, "basin-section-return.js", BASIN_RETURN_JS.encode())
+    return_tag = f'<script defer src="{return_js}"></script>\n'
+    choices = []
+    for key, ar, en, slugs in BASIN_HEIGHT_GROUPS:
+        route = group_routes[key]
+        cover_slug = slugs[0]
+        cover = media[cover_slug][COVERS[cover_slug][0]][0]
+        loading = 'fetchpriority="high"' if key == "tall" else 'loading="lazy"'
+        choices.append(
+            f'<a class="basin-category-card" href="{route}"><img width="790" height="988" '
+            f'src="{cover}" alt="" decoding="async" {loading}>'
+            f'<span class="basin-category-copy"><strong>{ar}</strong>'
+            f'<bdi lang="en" dir="ltr">{en}</bdi></span></a>'
+        )
+        description = f"تصفّح {ar} من متجر سعد، وقارن الموديلات والألوان والأسعار."
+        panel = (f'<section class="panel" id="{COLLECTION}" data-basin-height-parent="{COLLECTION_URL}">'
+                 f'{header(ar,en)}<div class="cabinet-gallery">'
+                 f'{"".join(cards[slug] for slug in slugs)}</div></section>')
+        schemas = (collection_data(route,ar,en,description,[f"/{slug}/" for slug in slugs])+
+                   breadcrumb((AR,COLLECTION_URL),(ar,route)))
+        dest, document = category_page(route,panel,ar,description,schemas,cover,price_css)
+        def section_share(match):
+            options = json.loads(unescape(match[1]))
+            options[COLLECTION] = {"path":route,"title":f"{ar} | {TEAM}","label":"مشاركة القسم"}
+            return 'data-share-pages="' + escape(dump(options), quote=True) + '"'
+        document, count = re.subn(r'data-share-pages="([^"]*)"', section_share, document, count=1)
+        if count != 1:
+            raise ValueError("Missing basin section share menu")
+        # Shared storefront code sets the default back target; override it only on this section.
+        document = document.replace("</body>", return_tag+"</body>", 1) if "</body>" in document else document + return_tag
+        dest.write_text(document)
+
+    category = (f'<section class="panel" id="{COLLECTION}">{header(AR,EN)}'
+                f'<div class="basin-category-choices">{"".join(choices)}</div></section>')
+    collection_schema = (collection_data(COLLECTION_URL,AR,EN,INTRO,list(group_routes.values()))+
+                         breadcrumb((AR,COLLECTION_URL)))
+    dest, document = category_page(COLLECTION_URL,category,AR,INTRO,collection_schema,None,category_css)
+    dest.write_text(document)
 
     template = product_source.read_text()
     orig = get_panel(template, "solaris")
@@ -245,7 +303,7 @@ def install_goccia(out):
         default, _ = COVERS[slug]
         photo = media[slug][default][0]
         cover_label = f"{ar} · {FINISH_AR[default]} · 1"
-        panel = orig.replace('id="solaris"', f'id="{slug}"').replace("خلاط مغسلة سيلاريس", ar)
+        panel = orig.replace('id="solaris"', f'id="{slug}" data-basin-height-parent="{product_parents[slug]}"').replace("خلاط مغسلة سيلاريس", ar)
         panel = panel.replace("Solaris Basin Mixer", en).replace("$200", f"${price}")
         panel = re.sub(r'<img\b[^>]*fetchpriority="high">', f'<img width="790" height="988" src="{photo}" '
                        f'alt="{cover_label}" decoding="async" fetchpriority="high">', panel, count=1)
@@ -282,12 +340,13 @@ def install_goccia(out):
                            schema_tag(product)+breadcrumb((AR,COLLECTION_URL),(ar,route)),photo)
         document = document.replace(HEAD_ANCHOR, HEAD_ANCHOR + f'\n<link rel="stylesheet" href="{swatch_css}">', 1)
         (out / slug).mkdir(exist_ok=True)
+        document = document.replace("</body>", return_tag+"</body>", 1) if "</body>" in document else document + return_tag
         (out / slug / "index.html").write_text(document)
 
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", ns)
     sitemap = out / "sitemap.xml"
     tree = ET.parse(sitemap)
-    for route in [COLLECTION_URL, *(f"/{m[0]}/" for m in MODELS)]:
+    for route in [COLLECTION_URL, *group_routes.values(), *(f"/{m[0]}/" for m in MODELS)]:
         ET.SubElement(ET.SubElement(tree.getroot(), f"{{{ns}}}url"), f"{{{ns}}}loc").text=BASE+route
     tree.write(sitemap,encoding="utf-8",xml_declaration=True)
