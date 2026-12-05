@@ -75,6 +75,21 @@ def arrange_collection_cards(section):
     return section
 
 
+HOME_GRID_START = '<div class="block"><h2>اكتشف عالم <bdi lang="en" dir="ltr">SAAD</bdi></h2>'
+HOME_GRID = re.compile(re.escape(HOME_GRID_START) + GRID.pattern, re.S)
+HOME_LAYOUT_CSS = LAYOUT_CSS.replace("#collections .collection-groups", "#home .block > .collection-groups")
+
+
+def arrange_home_collection_cards(document):
+    document, count = HOME_GRID.subn(
+        lambda match: HOME_GRID_START + arrange_collection_cards(match[0][len(HOME_GRID_START):]),
+        document,
+    )
+    if count != 1:
+        raise ValueError("Expected one visible homepage collection grid")
+    return document.replace("</head>", f"<style>{HOME_LAYOUT_CSS}</style>\n</head>", 1)
+
+
 def publish_collections(output):
     home = (output / "index.html").read_text()
     head, body = home.split("</head>", 1)
@@ -141,6 +156,8 @@ def publish_collections(output):
                 document = document.replace("</body>", tag + "</body>", 1)
             else:
                 document += tag
+        if file == output / "index.html":
+            document = arrange_home_collection_cards(document)
         if document != original:
             file.write_text(document)
 
