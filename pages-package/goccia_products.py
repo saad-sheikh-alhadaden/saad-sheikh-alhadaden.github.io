@@ -34,6 +34,37 @@ BASIN_PRICE_CSS = """
 }
 """
 
+BASIN_HEIGHT_GROUP_CSS = """
+#basin-mixers .basin-height-group {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-inline-size: 0;
+  gap: 9px;
+}
+#basin-mixers .basin-height-heading {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(.85rem, 3.8vw, 1.05rem);
+  line-height: 1.3;
+  color: #f3e5d4;
+}
+#basin-mixers .basin-height-heading bdi {
+  color: #ddbf8c;
+  font-size: clamp(.73rem, 3.2vw, .875rem);
+  font-weight: 500;
+}
+#basin-mixers .basin-height-group > .cabinet-gallery {
+  grid-template-columns: minmax(0, 1fr);
+}
+"""
+
+BASIN_HEIGHT_GROUPS = (
+    ("tall", "خلاطات مغسلة مرتفعة", "Tall Basin Mixer", ("tall-goccia",)),
+    ("short", "خلاطات مغسلة قصيرة", "Short Basin Mixer", ("goccia",)),
+)
+
 SWATCH_CSS = """
 .product-info > .goccia-finish-heading {
   margin: 15px 0 7px;
@@ -172,17 +203,27 @@ def install_goccia(out):
             revised = document.replace(catalog_path, new_catalog).replace('data-share-pages="{', 'data-share-pages="{'+share_entries+',', 1)
             page.write_text(revised)
 
-    cards = []
+    cards = {}
     for slug, ar, en, price, *_ in MODELS:
         default, _ = COVERS[slug]
         cover = media[slug][default][0]
-        cards.append(f'<a class="hero mixer-product" href="/{slug}/"><img width="790" height="988" '
+        cards[slug] = (f'<a class="hero mixer-product" href="/{slug}/"><img width="790" height="988" '
                      f'src="{cover}" alt="{ar} · {FINISH_AR[default]}" decoding="async" loading="lazy">'
                      f'<div class="mixer-product-copy"><strong>{ar}</strong>'
                      f'<small><bdi lang="en" dir="ltr">{en}</bdi></small> <span class="basin-card-price" dir="ltr">${price}</span></div></a>')
+    listed_slugs = [slug for _, _, _, slugs in BASIN_HEIGHT_GROUPS for slug in slugs]
+    if len(listed_slugs) != len(cards) or set(listed_slugs) != set(cards):
+        raise ValueError("Each basin mixer must belong to exactly one height group")
+    groups = "".join(
+        f'<div class="basin-height-group" role="region" aria-labelledby="{key}-basin-mixer">'
+        f'<h2 id="{key}-basin-mixer" class="basin-height-heading">{ar}'
+        f'<bdi lang="en" dir="ltr">{en}</bdi></h2>'
+        f'<div class="cabinet-gallery">{"".join(cards[slug] for slug in slugs)}</div></div>'
+        for key, ar, en, slugs in BASIN_HEIGHT_GROUPS
+    )
     category = (f'<section class="panel" id="{COLLECTION}"><header class="cabinet-heading">'
                 f'<h1 data-screen-heading>{AR}</h1><p lang="en" dir="ltr">{EN}</p></header>'
-                f'<div class="cabinet-gallery">{"".join(cards)}</div></section>')
+                f'<div class="cabinet-gallery">{groups}</div></section>')
     collection_schema = schema_tag({"@type":"CollectionPage","url":BASE+COLLECTION_URL,
         "name":AR,"alternateName":EN,"description":INTRO,
         "mainEntity":{"@type":"ItemList","numberOfItems":len(cards),"itemListElement":[
@@ -191,7 +232,7 @@ def install_goccia(out):
     document = replace_once(document, get_panel(document, "mixers"), category)
     document = personalize_head(document, COLLECTION_URL, f"{AR} | {TEAM}", INTRO,
                                 collection_schema+breadcrumb((AR,COLLECTION_URL)))
-    price_css = asset(out, "basin-card-prices.css", BASIN_PRICE_CSS.encode())
+    price_css = asset(out, "basin-card-prices.css", (BASIN_PRICE_CSS + BASIN_HEIGHT_GROUP_CSS).encode())
     document = document.replace(HEAD_ANCHOR, HEAD_ANCHOR +
                                 f'\n<link rel="stylesheet" href="{price_css}">', 1)
     (out / COLLECTION).mkdir(exist_ok=True)
