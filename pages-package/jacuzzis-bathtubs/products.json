@@ -91,6 +91,29 @@
     }
   },
   {
+    "slug": "jacuzzi-double-semicircular-corner",
+    "ar": "جاكوزي مزدوج زاوية نصف دائري",
+    "en": "Jacuzzi Double Corner with Semicircular Front",
+    "color": "WHITE",
+    "price": 2100,
+    "size": "150 × 150",
+    "origin": "China",
+    "description": "جاكوزي أبيض مزدوج بتصميم زاوية نصف دائري، يجمع بين تدليك فقاعات الهواء وإضاءة داخلية تُبرز حركة الماء، مع مساند للرأس لمزيد من الراحة.",
+    "gallery": [
+      "jacuzzi-double-semicircular-corner-faucet.webp",
+      "jacuzzi-double-semicircular-corner-hand-shower.webp",
+      "jacuzzi-double-semicircular-corner-interior.webp",
+      "jacuzzi-double-semicircular-corner-front.webp"
+    ],
+    "specifications": {
+      "التدليك بفقاعات الهواء": "نظام يضخّ فقاعات الهواء داخل الماء لتدليك الجسم.",
+      "الإضاءة": "إضاءة داخلية مدمجة.",
+      "المحرّكات والتشغيل": "محركان منفصلان، وتشغيل كهربائي أحادي الطور. من دون لوحة تحكّم أو راديو.",
+      "التجهيزات": "طقم خلاط مع دش يدوي، وطقم تصريف يشمل البلوعة والهرّاب.",
+      "الملحقات": "مساند للرأس."
+    }
+  },
+  {
     "slug": "jacuzzi-double-waterfall-glass-front",
     "ar": "جاكوزي مزدوج شلال بواجهة زجاجية",
     "en": "Jacuzzi Double with Waterfall and Glass Front",
