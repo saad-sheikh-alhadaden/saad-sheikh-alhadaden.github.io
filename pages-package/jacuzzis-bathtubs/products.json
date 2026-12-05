@@ -181,6 +181,28 @@
     ]
   },
   {
+    "slug": "jacuzzi-capri",
+    "ar": "جاكوزي كابري",
+    "en": "Jacuzzi Capri",
+    "color": "WHITE",
+    "price": 2000,
+    "size": "135 × 135",
+    "description": "جاكوزي زاوية أبيض بواجهة زجاجية منحنية ومساند رأس سوداء، مع مساج مائي وإضاءة مدمجة تحت الماء.",
+    "specifications": {
+      "المساج المائي": "12 نفاثة مائية: 4 كبيرة و8 صغيرة.",
+      "المضخة": "مضخة مياه للمساج المائي، بدون مضخة هواء.",
+      "الإضاءة والتحكّم": "إضاءة تحت الماء ولوحة تحكّم.",
+      "التجهيزات": "خلاط مياه، دش يدوي، مخرج مياه وحامل مناشف.",
+      "الملحقات": "مساند رأس سوداء."
+    },
+    "gallery": [
+      "jacuzzi-capri-02.webp",
+      "jacuzzi-capri-03.webp",
+      "jacuzzi-capri-04.webp",
+      "jacuzzi-capri-05.webp"
+    ]
+  },
+  {
     "slug": "jacuzzi-aqua-view-single",
     "ar": "جاكوزي مفرد شلال أكوا فيو",
     "en": "Jacuzzi Aqua View Single with Waterfall",
