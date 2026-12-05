@@ -15,6 +15,66 @@ URL = "https://saad1910.com/collections/"
 TITLE = "المجموعات | شركة سعد شيخ الحدادين"
 
 
+GRID = re.compile(r'(<div class="collections category-list collection-groups">)(.*?)</div>', re.S)
+CARD = re.compile(r'<a href="/([a-z-]+)/"[^>]*>.*?</a>', re.S)
+LAYOUT_CSS = """
+#collections .collection-groups > .collection-divider { border:0; grid-column:1/-1; height:1px; margin:9px 2px 6px; background:linear-gradient(to left,#a47e4912,#a47e4975,#a47e4912); }
+#collections .collection-groups > .collection-label {
+ grid-column:1/-1; display:flex; align-items:center; gap:11px; margin:9px 0 1px;
+ color:#dfbf90; font-size:12px; font-weight:650; line-height:1.55; padding-inline:2px; min-width:0;
+}
+
+#collections .collection-groups > .collection-kitchen {
+ margin:12px 0 3px; justify-content:center; gap:13px;
+ color:#dfbf90; font-family:Georgia,"Times New Roman",serif;
+ font-size:clamp(14px,4vw,17px); font-weight:400; letter-spacing:.24em; line-height:1.3;
+}
+#collections .collection-groups > .collection-kitchen span {display:block;text-indent:.24em;}
+#collections .collection-groups > .collection-kitchen::before,
+#collections .collection-groups > .collection-kitchen::after {
+ content:""; height:1px; flex:1 1 0; min-width:0;
+ background:linear-gradient(to right,#a47e4912,#a47e4980);
+}
+#collections .collection-groups > .collection-kitchen::after {transform:scaleX(-1);}
+
+#collections .collection-groups > a:nth-of-type(n+5) {margin-top:0;}
+#collections .collection-groups > a.collection-wide {
+ grid-column:1/-1; min-height:53px; height:auto; padding:9px 17px;
+ text-align:start; align-items:flex-start; border-color:#614c31; position:relative;
+ background:linear-gradient(105deg,#1c1a17,#252019); padding-inline-end:47px;
+}
+#collections .collection-groups > a.collection-wide::after {
+ content:"←"; position:absolute; inset-inline-end:17px; top:50%; transform:translateY(-50%); font-size:18px; color:#cfa979;
+}
+"""
+
+
+def arrange_collection_cards(section):
+    def arrange(match):
+        cards = {card[1]: card[0] for card in CARD.finditer(match[2])}
+        mix = ("mixers", "java-mix", "basin-mixers", "encastre")
+        bath = ("washbasins", "smart-showers", "toilets", "accessories")
+        kitchen = ("kitchen-mixers", "kitchen-sinks")
+        if set(cards) != set((*mix, *bath, "jacuzzis-bathtubs", *kitchen)):
+            raise ValueError("Unexpected cards in the standalone collection grid")
+        jacuzzi = cards["jacuzzis-bathtubs"].replace(
+            "<a href=", '<a class="collection-wide" href=', 1
+        )
+        return match[1] + "\n" + "\n".join((
+            *(cards[key] for key in mix),
+            '<hr class="collection-divider" aria-hidden="true">',
+            *(cards[key] for key in bath),
+            jacuzzi,
+            '<h2 class="collection-label collection-kitchen" lang="en" dir="ltr"><span>KITCHEN</span></h2>',
+            *(cards[key] for key in kitchen),
+        )) + "\n</div>"
+
+    section, count = GRID.subn(arrange, section)
+    if count != 1:
+        raise ValueError("Expected one standalone collection grid")
+    return section
+
+
 def publish_collections(output):
     home = (output / "index.html").read_text()
     head, body = home.split("</head>", 1)
@@ -22,6 +82,7 @@ def publish_collections(output):
     section = section.replace('href="#top-10"', 'href="/#top-10"')
     section = section.replace('<h2 data-screen-heading>المجموعات</h2>',
                               '<h1 data-screen-heading>المجموعات</h1>', 1)
+    section = arrange_collection_cards(section)
     header = HEADER.search(body)[0]
     options = json.loads(unescape(SHARE_OPTIONS.search(header)[1]))
     share_options = {"collections": {"path": "/collections/", "title": TITLE, "label": "مشاركة المجموعات"}}
@@ -61,7 +122,7 @@ def publish_collections(output):
     dialog, = re.findall(r'<dialog\b[^>]*data-share-dialog[^>]*>.*?</dialog>', body, re.S)
     header = header.replace('href="#home"', 'href="/#home"')
     nav = re.sub(r'href="#(home|favorites|cart)"', r'href="/#\1"', nav)
-    page = (head + '</head>\n<body>\n<div class="app">' + header
+    page = (head + f'<style>{LAYOUT_CSS}</style>\n' + '</head>\n<body>\n<div class="app">' + header
             + '<main>' + section + '</main>' + nav + '</div>' + dialog
             + f'<script defer src="{index_script}"></script>\n</body>\n</html>\n')
 
