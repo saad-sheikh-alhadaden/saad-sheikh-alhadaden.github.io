@@ -205,6 +205,8 @@ def write_new_group(output, group, styles, mark, icons, share_image):
     content = '<p>قريباً بتلاقوا موديلات هالمجموعة هون.</p><a href="/#contact" class="action">تواصل معنا</a>'
     if slug == JACUZZI_GROUP:
         style_tags += f'\n<link rel="stylesheet" href="{jacuzzi_styles(output)}">'
+        position_script = asset(output, "jacuzzi-return.js", (JACUZZI_SOURCE / "return.js").read_bytes())
+        style_tags += f'\n<script defer src="{position_script}"></script>'
         products = json.loads((JACUZZI_SOURCE / "products.json").read_text())
         cards = []
         paired_cards = []

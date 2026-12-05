@@ -143,3 +143,9 @@
         letter-spacing: 0;
     }
 }
+
+[data-jacuzzi-product] .product-summary {
+    margin-block-start: 1.15rem;
+    padding-block-start: .9rem;
+    border-block-start: 1px solid #9a764b40;
+}

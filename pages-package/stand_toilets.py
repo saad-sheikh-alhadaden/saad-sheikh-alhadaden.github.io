@@ -289,6 +289,13 @@ def add_stand_toilets(output):
         if category == JACUZZI_GROUP:
             panel = panel.replace('/#stand-toilets">تواليتات أرضية', '/jacuzzis-bathtubs/">جاكوزي وأحواض استحمام')
             panel = panel.replace(' data-toilet-chair', ' data-jacuzzi-product')
+            summary_pattern = re.compile(r'<div class="product-summary"><p class="product-description"[^>]*>[^<]*</p></div>')
+            summary, = summary_pattern.findall(panel)
+            panel = summary_pattern.sub('', panel, count=1)
+            panel, moved = re.subn(r'(<button\b[^>]*\bdata-add-cart[^>]*>.*?</button>)',
+                                   lambda button: button[0] + '\n            ' + summary, panel, count=1, flags=re.S)
+            if moved != 1:
+                raise ValueError(f"Missing purchase action for {slug}")
             panel = re.sub(r'<div class="options"[^>]*>.*?</div>', '', panel, count=1)
             panel = re.sub(
                 r'<p class="price-tag"[^>]*>.*?</p>',
@@ -750,7 +757,12 @@ def add_stand_toilets(output):
     }''', 1)
     anchor_nav = '    const filtered = group === "cabinet-luxury" && bandButton;'
     assert nav.count(anchor_nav) == 1
-    nav = nav.replace(anchor_nav, """    if (group === "bathroom-fittings" || (from === "bathroom-fittings" &&
+    nav = nav.replace(anchor_nav, """    if (group === "jacuzzis-bathtubs") {
+      returnLink.href = "/jacuzzis-bathtubs/?model=" + encodeURIComponent(model);
+      returnLink.setAttribute("aria-label", "الرجوع إلى جاكوزي وأحواض استحمام");
+      return;
+    }
+    if (group === "bathroom-fittings" || (from === "bathroom-fittings" &&
         Array.from(document.querySelectorAll("#bathroom-fittings a.mixer-product"))
           .some(card => card.pathname === productPath(model)))) {
       returnLink.href = "/bathroom-fittings/?model=" + encodeURIComponent(model);
