@@ -196,6 +196,21 @@ def guides_footer(match):
     return home.removesuffix("</section>") + footer + "</section>"
 
 
+def bath_card_dimensions(product):
+    raw_sizes = list(product.get("size_prices") or ())
+    if not raw_sizes and product.get("size"):
+        raw_sizes = [product["size"]]
+    if not raw_sizes:
+        return ""
+    sizes = [re.sub(r"\s*[xX×]\s*", " × ", size.strip()) for size in raw_sizes]
+    labels = "".join(f'<bdi lang="en" dir="ltr">{escape(size)} CM</bdi>' for size in sizes)
+    height = re.match(r"^(\d+) CM\b", product.get("specifications", {}).get("الارتفاع", ""))
+    if height:
+        labels += (f'<span class="bath-card-height" lang="ar" dir="rtl">ارتفاع '
+                   f'<bdi lang="en" dir="ltr">{height[1]} CM</bdi></span>')
+    return f'<div class="bath-card-dimensions" dir="ltr" role="group" aria-label="المقاسات">{labels}</div>'
+
+
 def write_new_group(output, group, styles, mark, icons, share_image):
     slug, arabic, english = group
     title = f"{arabic} | {BRAND_NAME}"
@@ -205,6 +220,8 @@ def write_new_group(output, group, styles, mark, icons, share_image):
     content = '<p>قريباً بتلاقوا موديلات هالمجموعة هون.</p><a href="/#contact" class="action">تواصل معنا</a>'
     if slug == JACUZZI_GROUP:
         style_tags += f'\n<link rel="stylesheet" href="{jacuzzi_styles(output)}">'
+        card_styles = asset(output, "bath-card-dimensions.css", (JACUZZI_SOURCE / "card-dimensions.css").read_bytes())
+        style_tags += f'\n<link rel="stylesheet" href="{card_styles}">'
         position_script = asset(output, "jacuzzi-return.js", (JACUZZI_SOURCE / "return.js").read_bytes())
         style_tags += f'\n<script defer src="{position_script}"></script>'
         products = json.loads((JACUZZI_SOURCE / "products.json").read_text())
@@ -226,7 +243,7 @@ def write_new_group(output, group, styles, mark, icons, share_image):
                 card_image = asset(output, card_cover, (JACUZZI_SOURCE / card_cover).read_bytes())
             card = catalog_card(
                 f"/{model}/", card_image, product["ar"],
-                bilingual_card_name(product["ar"], product["en"]), price_label,
+                bilingual_card_name(product["ar"], product["en"]) + bath_card_dimensions(product), price_label,
             )
             if row := product.get("card_row"):
                 paired_rows.setdefault(row, []).append(card)

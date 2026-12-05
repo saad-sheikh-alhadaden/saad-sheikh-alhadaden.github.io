@@ -1,0 +1,33 @@
+/* A quiet size line below the names, separate from the product photography. */
+.jacuzzi-models .mixer-product-copy:has(> .bath-card-dimensions) {
+    grid-template-rows: auto auto 1fr auto;
+}
+
+.jacuzzi-models .mixer-product-copy:has(> .bath-card-dimensions + .jacuzzi-starting-price) {
+    grid-template-rows: auto auto 1fr auto auto;
+}
+
+.jacuzzi-models .bath-card-dimensions {
+    justify-self: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .22rem .58rem;
+    min-width: 0;
+    margin-block: .16rem .04rem;
+    padding-inline-start: .45rem;
+    border-inline-start: 1px solid #bc946374;
+    color: #dec39f;
+    text-align: left;
+    font: 550 clamp(.71rem, 3vw, .86rem)/1.35 "Inter", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+.jacuzzi-models .bath-card-dimensions > :is(bdi, .bath-card-height) {
+    white-space: nowrap;
+}
+
+.jacuzzi-models .bath-card-height {
+    color: #c4ae92;
+    font-weight: 450;
+}
