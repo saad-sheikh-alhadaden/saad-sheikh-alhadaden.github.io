@@ -39,5 +39,19 @@
     "specifications": {
       "الخامة": "أكريليك"
     }
+  },
+  {
+    "slug": "quadrant-shower-enclosure",
+    "ar": "غرفة شاور زاوية نصف دائرية",
+    "en": "Quadrant Shower Enclosure with Acrylic Tray",
+    "color": "STANDARD",
+    "price": 350,
+    "size": "90 × 90",
+    "origin": "China",
+    "description": "غرفة شاور بتصميم زاوية منحنية وزجاج مغشّى للخصوصية أثناء الاستحمام، وتأتي مع أرضية بكدوش من الأكريليك.",
+    "specifications": {
+      "الزجاج": "زجاج مغشّى",
+      "أرضية البكدوش": "أكريليك"
+    }
   }
 ]
