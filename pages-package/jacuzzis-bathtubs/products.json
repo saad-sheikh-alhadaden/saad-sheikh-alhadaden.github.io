@@ -1,5 +1,29 @@
 [
   {
+    "slug": "jacuzzi-single-waterfall-glass-front",
+    "ar": "جاكوزي مفرد شلال بواجهة زجاجية",
+    "en": "Jacuzzi Single with Waterfall and Glass Front",
+    "color": "WHITE",
+    "price": 1950,
+    "size": "170 × 90",
+    "origin": "China",
+    "description": "جاكوزي أبيض مفرد بواجهة زجاجية أمامية تُبرز حركة الماء والفقاعات المضيئة، مع شلال مياه ينساب داخل الحوض.",
+    "gallery": [
+      "jacuzzi-single-waterfall-glass-front-fittings.webp",
+      "jacuzzi-single-waterfall-glass-front-glass-detail.webp",
+      "jacuzzi-single-waterfall-glass-front-waterfall.webp",
+      "jacuzzi-single-waterfall-glass-front-headrest.webp"
+    ],
+    "specifications": {
+      "LEFT / RIGHT": "متوفّر باتجاهين.",
+      "المحرّكات": "محركان بقدرة 1.5 حصان.",
+      "شلال المياه": "مصبّ مياه بتدفّق شلالي.",
+      "فقاعات الهواء والإضاءة": "نظام فقاعات هواء بإضاءة مدمجة.",
+      "التجهيزات": "خلاط مياه وطقم تصريف.",
+      "الملحقات": "وسادة للرأس."
+    }
+  },
+  {
     "slug": "corner-jacuzzi-blue-window",
     "ar": "جاكوزي زاوية بنافذة أمامية زرقاء",
     "en": "Jacuzzi equipped with a hydromassage system and a blue front window",
