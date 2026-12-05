@@ -1,5 +1,28 @@
 [
   {
+    "slug": "jacuzzi-aqua-view-single",
+    "ar": "جاكوزي مفرد شلال أكوا فيو",
+    "en": "Jacuzzi Aqua View Single with Waterfall",
+    "color": "WHITE",
+    "price": 1850,
+    "size": "150 × 78",
+    "origin": "China",
+    "description": "جاكوزي أبيض مفرد يجمع بين انسياب شلال المياه والفقاعات المضيئة داخل الحوض، مع مسند للرأس لمزيد من الراحة.",
+    "gallery": [
+      "jacuzzi-aqua-view-single-fittings.webp",
+      "jacuzzi-aqua-view-single-headrest.webp",
+      "jacuzzi-aqua-view-single-front.webp"
+    ],
+    "specifications": {
+      "LEFT / RIGHT": "متوفّر باتجاهين.",
+      "المحرّكات": "محركان بقدرة 1 حصان.",
+      "شلال المياه": "مصبّ بتدفّق شلالي داخل الحوض.",
+      "فقاعات الهواء والإضاءة": "نظام فقاعات هواء بإضاءة مدمجة.",
+      "التجهيزات": "خلاط مياه وطقم تصريف.",
+      "الملحقات": "وسادة مسند للرأس."
+    }
+  },
+  {
     "slug": "jacuzzi-single-waterfall-glass-front",
     "ar": "جاكوزي مفرد شلال بواجهة زجاجية",
     "en": "Jacuzzi Single with Waterfall and Glass Front",
