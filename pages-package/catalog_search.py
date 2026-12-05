@@ -110,6 +110,10 @@ def product_details(key, data, panel, granite, catalog_source):
     name = product_name(key, data)
     choices = [(unescape(value), clean(text)) for value, text in CHOICES.findall(panel)]
     sizes = [text for _, text in choices if DIMENSION.fullmatch(text)]
+    if not sizes and "data-jacuzzi-product" in panel:
+        size_options = (unescape(label) for label in re.findall(r'data-size-label="([^"]+)"', panel))
+        sizes = list(dict.fromkeys(re.sub(r"\s*[xX×]\s*", " × ", label)
+                                   for label in size_options if DIMENSION.fullmatch(label)))
     if not sizes:
         raw = data.get('size', [])
         sizes = raw if isinstance(raw, list) else [raw]

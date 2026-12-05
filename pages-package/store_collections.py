@@ -215,6 +215,11 @@ def write_new_group(output, group, styles, mark, icons, share_image):
     slug, arabic, english = group
     title = f"{arabic} | {BRAND_NAME}"
     description = f"مجموعة {arabic} لدى {BRAND_NAME}."
+    search_title, search_description = title, description
+    if slug == JACUZZI_GROUP:
+        search_title = "جاكوزي وغرف شاور وأحواض استحمام في دمشق | متجر سعد"
+        search_description = ("تصفّح جاكوزي مفرد ومزدوج، غرف شاور، بانيوهات وأرضيات شاور من متجر سعد في دمشق. "
+                              "قارن المقاسات والمواصفات والأسعار، واطلب مع شحن لجميع المحافظات السورية.")
     url = f"{SITE_URL}/{slug}/"
     style_tags = "\n".join(f'<link rel="stylesheet" href="{style}">' for style in styles)
     content = '<p>قريباً بتلاقوا موديلات هالمجموعة هون.</p><a href="/#contact" class="action">تواصل معنا</a>'
@@ -262,8 +267,8 @@ def write_new_group(output, group, styles, mark, icons, share_image):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(title)}</title>
-<meta name="description" content="{escape(description)}">
+<title>{escape(search_title)}</title>
+<meta name="description" content="{escape(search_description)}">
 <link rel="canonical" href="{url}">
 <link rel="icon" type="image/png" sizes="32x32" href="{icons['icon-32.png']}">
 <link rel="apple-touch-icon" sizes="180x180" href="{icons['touch-180.png']}">
