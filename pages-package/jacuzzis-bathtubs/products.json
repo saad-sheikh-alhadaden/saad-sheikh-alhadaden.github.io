@@ -105,5 +105,57 @@
       "الخامة": "صاج",
       "التركيب": "دفن ضمن إطار أو منصة مبلّطة"
     }
+  },
+  {
+    "slug": "square-acrylic-shower-tray",
+    "ar": "أرضية شاور أكريليك مربعة",
+    "en": "Square Acrylic Shower Tray",
+    "color": "WHITE",
+    "price": 85,
+    "origin": "China",
+    "description": "أرضية شاور مربّعة من الأكريليك الأبيض، تجمع بين الحواف المستقيمة والتفاصيل البارزة على السطح لتمنح مساحة الشاور مظهراً مرتباً. تُباع الأرضية وحدها، من دون صبّاب التصريف.",
+    "card_row": "acrylic-shower-trays",
+    "default_size": "90x90",
+    "size_prices": {
+      "90x90": {
+        "WHITE": 85
+      },
+      "80x80": {
+        "WHITE": 75
+      },
+      "70x70": {
+        "WHITE": 65
+      }
+    },
+    "specifications": {
+      "الخامة": "أكريليك",
+      "الشكل": "مربّعة بحواف مستقيمة"
+    }
+  },
+  {
+    "slug": "quadrant-acrylic-shower-tray",
+    "ar": "أرضية شاور أكريليك زاوية",
+    "en": "Quadrant Acrylic Shower Tray",
+    "color": "WHITE",
+    "price": 85,
+    "origin": "China",
+    "description": "أرضية شاور من الأكريليك الأبيض، مصمّمة للزاوية بواجهة منحنية تمنح مساحة الشاور خطوطاً انسيابية. تُباع الأرضية وحدها، من دون صبّاب التصريف.",
+    "card_row": "acrylic-shower-trays",
+    "default_size": "90x90",
+    "size_prices": {
+      "90x90": {
+        "WHITE": 85
+      },
+      "80x80": {
+        "WHITE": 75
+      },
+      "70x70": {
+        "WHITE": 65
+      }
+    },
+    "specifications": {
+      "الخامة": "أكريليك",
+      "الشكل": "زاوية بواجهة منحنية"
+    }
   }
 ]

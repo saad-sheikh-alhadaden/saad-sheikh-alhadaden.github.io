@@ -209,7 +209,11 @@ def write_new_group(output, group, styles, mark, icons, share_image):
         style_tags += f'\n<script defer src="{position_script}"></script>'
         products = json.loads((JACUZZI_SOURCE / "products.json").read_text())
         cards = []
-        paired_cards = []
+        paired_rows = {}
+        row_labels = {
+            "drop-in-bathtubs": "بانيو الأكريليك والصاج",
+            "acrylic-shower-trays": "أرضيتا الشاور المربّعة والزاوية",
+        }
         for product in products:
             model = product["slug"]
             amounts = [amount for options in product.get("size_prices", {}).values() for amount in options.values()]
@@ -221,14 +225,14 @@ def write_new_group(output, group, styles, mark, icons, share_image):
                 f"/{model}/", f"/assets/{model}.webp", product["ar"],
                 bilingual_card_name(product["ar"], product["en"]), price_label,
             )
-            if product.get("card_row") == "drop-in-bathtubs":
-                paired_cards.append(card)
+            if row := product.get("card_row"):
+                paired_rows.setdefault(row, []).append(card)
             else:
                 cards.append(card)
-        if paired_cards:
+        for row, paired_cards in paired_rows.items():
             if len(paired_cards) != 2:
-                raise ValueError("The drop-in bathtub comparison row needs both models.")
-            cards.append('<div class="jacuzzi-pair-row" role="group" aria-label="بانيو الأكريليك والصاج">'
+                raise ValueError(f"The comparison row {row} needs both models.")
+            cards.append(f'<div class="jacuzzi-pair-row" role="group" aria-label="{escape(row_labels[row])}">'
                          + "".join(paired_cards) + '</div>')
         content = '<div class="jacuzzi-models">' + "".join(cards) + '</div>'
     folder = output / slug
