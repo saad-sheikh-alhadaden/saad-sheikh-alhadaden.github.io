@@ -6,7 +6,7 @@ CARD = """<details class="saad-clearance-teaser" id="clearance-preview">
     <span class="saad-clearance-teaser__icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.2 12.8 20a1.6 1.6 0 0 1-2.2 0L4 13.4a1.6 1.6 0 0 1-.5-1.1V5a1.5 1.5 0 0 1 1.5-1.5h7.3a1.6 1.6 0 0 1 1.1.5L20 10.9a1.6 1.6 0 0 1 0 2.3Z"/><circle cx="8.1" cy="8.1" r="1.15"/></svg>
     </span>
-    <span class="saad-clearance-teaser__copy"><strong>تصفية مختارات سعد</strong><small>قيد التجهيز</small></span>
+    <span class="saad-clearance-teaser__copy"><strong>تصفية مختارات <bdi lang="en" dir="ltr">SAAD</bdi></strong><small>قيد التجهيز</small></span>
     <svg class="saad-clearance-teaser__chevron" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="m5 8 5 5 5-5"/></svg>
   </summary>
   <p>عم نجهّز لكم مختارات التصفية. المنتجات والأسعار رح تظهر عند افتتاح القسم.</p>
