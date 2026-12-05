@@ -83,6 +83,35 @@ def publish_collections(output):
         if document != original:
             file.write_text(document)
 
+    # The Jacuzzi collection has its own address and shares the standard storefront dialog.
+    jacuzzi = output / "jacuzzis-bathtubs" / "index.html"
+    if jacuzzi.exists():
+        jacuzzi_path = "/jacuzzis-bathtubs/"
+        share_label = "مشاركة قسم الجاكوزي وأحواض الاستحمام"
+        share_title = "جاكوزي وأحواض استحمام | شركة سعد شيخ الحدادين"
+        button, = re.findall(r'<button\b[^>]*data-share-page\s[^>]*>.*?</button>', header, re.S)
+        fixed_options = {"home": {"path": jacuzzi_path, "title": share_title, "label": share_label}}
+        button = SHARE_OPTIONS.sub(
+            f'data-share-pages="{escape(json.dumps(fixed_options, ensure_ascii=False), quote=True)}"',
+            button,
+            count=1,
+        ).replace('مشاركة المتجر', share_label)
+        css = re.search(r'<link rel="stylesheet" href="(/assets/storefront-share-[^"]+\.css)"', head)[1]
+        js = asset(output, "jacuzzi-collection-share.js", share.encode())
+        document = jacuzzi.read_text()
+        document, changed = re.subn(
+            r'<a\b[^>]*id="back"[^>]*>.*?</a>',
+            lambda m: '<div class="share-actions">' + button + m[0] + '</div>',
+            document,
+            count=1,
+        )
+        if changed != 1:
+            raise ValueError("Missing Jacuzzi collection back link")
+        document = document.replace("</head>", f'<link rel="stylesheet" href="{css}">\n</head>', 1)
+        dialog_markup = dialog.replace("مشاركة المتجر", share_label)
+        document = document.replace("</body>", f'{dialog_markup}\n<script defer src="{js}"></script>\n</body>', 1)
+        jacuzzi.write_text(document)
+
     destination = output / "collections" / "index.html"
     destination.parent.mkdir(exist_ok=True)
     destination.write_text(page)
