@@ -1,6 +1,7 @@
 [
   {
     "slug": "jacuzzi-aurelia-double-corner",
+    "origin": "China",
     "card_cover": "jacuzzi-aurelia-double-corner-card-cover.webp",
     "ar": "جاكوزي مزدوج زاوية أوريلا",
     "en": "Jacuzzi Aurelia Double Corner",
@@ -27,6 +28,7 @@
   },
   {
     "slug": "jacuzzi-arco-double",
+    "origin": "China",
     "card_cover": "jacuzzi-arco-double-card-cover.webp",
     "ar": "جاكوزي مزدوج أركو بواجهة زجاجية منحنية",
     "en": "Jacuzzi Arco Double with Curved Glass Front",
@@ -56,6 +58,7 @@
   },
   {
     "slug": "jacuzzi-viva-double",
+    "origin": "China",
     "card_cover": "jacuzzi-viva-double-card-cover.webp",
     "ar": "جاكوزي مزدوج فيفا",
     "en": "Jacuzzi Viva Double",
@@ -82,6 +85,7 @@
   },
   {
     "slug": "jacuzzi-valor-single",
+    "origin": "China",
     "card_cover": "jacuzzi-valor-single-card-cover.webp",
     "ar": "جاكوزي مفرد فالور بواجهة زجاجية",
     "en": "Jacuzzi Valor Single with Glass Front",
@@ -107,6 +111,7 @@
   },
   {
     "slug": "jacuzzi-sereno-waterfall",
+    "origin": "China",
     "card_cover": "jacuzzi-sereno-waterfall-card-cover.webp",
     "ar": "جاكوزي سيرينو بشلال",
     "en": "Jacuzzi Sereno with Waterfall",
@@ -133,6 +138,7 @@
   },
   {
     "slug": "jacuzzi-majesty-double-corner",
+    "origin": "China",
     "card_cover": "jacuzzi-majesty-double-corner-card-cover.webp",
     "ar": "جاكوزي مزدوج زاوية ماجستي",
     "en": "Jacuzzi Majesty Double Corner",
@@ -159,6 +165,7 @@
   },
   {
     "slug": "jacuzzi-aldo",
+    "origin": "China",
     "ar": "جاكوزي ألدو",
     "en": "Jacuzzi Aldo",
     "color": "WHITE",
@@ -182,6 +189,7 @@
   },
   {
     "slug": "jacuzzi-lago",
+    "origin": "China",
     "ar": "جاكوزي لاغو",
     "en": "Jacuzzi Lago",
     "color": "WHITE",
@@ -204,6 +212,7 @@
   },
   {
     "slug": "jacuzzi-capri",
+    "origin": "China",
     "ar": "جاكوزي كابري",
     "en": "Jacuzzi Capri",
     "color": "WHITE",
@@ -226,6 +235,7 @@
   },
   {
     "slug": "jacuzzi-montreux",
+    "origin": "China",
     "ar": "جاكوزي مونترو",
     "en": "Jacuzzi Montreux",
     "color": "WHITE",
@@ -443,6 +453,67 @@
     "specifications": {
       "الخامة": "أكريليك"
     }
+  },
+  {
+    "slug": "rectangular-shower-cabin-back-jets",
+    "ar": "غرفة شاور مستطيلة مع مساج للظهر",
+    "en": "Rectangular Shower Cabin with Back Jets",
+    "size": "120 × 80",
+    "price": 1650,
+    "color": "WHITE",
+    "origin": "China",
+    "description": "غرفة شاور مستطيلة بزجاج شفاف وإطار ألمنيوم أبيض، مع دش يدوي ونفاثات مياه مدمجة لمساج الظهر.",
+    "specifications": {
+      "الارتفاع": "215 CM",
+      "الزجاج": "زجاج شفاف مقسّى بسماكة 5 MM.",
+      "الإطار": "ألمنيوم باللون الأبيض.",
+      "الأرضية والسقف واللوح الخلفي": "مصنوعة من الأكريليك (PMMA) وABS.",
+      "تجهيزات الشاور": "خلاط مياه ودش يدوي.",
+      "مساج الظهر": "نفاثات مياه مدمجة في اللوح الخلفي."
+    },
+    "gallery": [
+      "rectangular-shower-cabin-back-jets-02.webp",
+      "rectangular-shower-cabin-back-jets-03.webp",
+      "rectangular-shower-cabin-back-jets-04.webp",
+      "rectangular-shower-cabin-back-jets-05.webp",
+      "rectangular-shower-cabin-back-jets-06.webp",
+      "rectangular-shower-cabin-back-jets-07.webp",
+      "rectangular-shower-cabin-back-jets-dimensions.webp"
+    ]
+  },
+  {
+    "slug": "square-shower-cabin-back-jets",
+    "ar": "غرفة شاور مربّعة مع مساج للظهر",
+    "en": "Square Shower Cabin with Back Jets",
+    "price": 1400,
+    "color": "WHITE",
+    "origin": "China",
+    "default_size": "90 × 90",
+    "size_prices": {
+      "90 × 90": {
+        "WHITE": 1400
+      },
+      "100 × 100": {
+        "WHITE": 1500
+      }
+    },
+    "description": "غرفة شاور مربّعة بإطار ألمنيوم أبيض ودش علوي ويدوي ونفاثات لمساج الظهر، متوفّرة بمقاسين.",
+    "specifications": {
+      "الارتفاع": "211 CM للمقاسين.",
+      "الزجاج": "زجاج شفاف مقسّى بسماكة 4 MM.",
+      "الإطار": "ألمنيوم باللون الأبيض.",
+      "الأرضية": "مصنوعة من الأكريليك (PMMA) وABS.",
+      "السقف والخلفية": "ألواح زجاج مطلية باللون الأبيض.",
+      "تجهيزات الشاور": "خلاط مياه ودش يدوي ودش علوي.",
+      "مساج الظهر": "نفاثات مياه مدمجة لمساج الظهر.",
+      "الرفّ": "رف زجاجي."
+    },
+    "gallery": [
+      "square-shower-cabin-back-jets-02.webp",
+      "square-shower-cabin-back-jets-03.webp",
+      "square-shower-cabin-back-jets-04.webp",
+      "square-shower-cabin-back-jets-05.webp"
+    ]
   },
   {
     "slug": "quadrant-shower-enclosure",
