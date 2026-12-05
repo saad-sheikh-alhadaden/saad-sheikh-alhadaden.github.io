@@ -289,13 +289,6 @@ def add_stand_toilets(output):
         if category == JACUZZI_GROUP:
             panel = panel.replace('/#stand-toilets">تواليتات أرضية', '/jacuzzis-bathtubs/">جاكوزي وأحواض استحمام')
             panel = panel.replace(' data-toilet-chair', ' data-jacuzzi-product')
-            summary_pattern = re.compile(r'<div class="product-summary"><p class="product-description"[^>]*>[^<]*</p></div>')
-            summary, = summary_pattern.findall(panel)
-            panel = summary_pattern.sub('', panel, count=1)
-            panel, moved = re.subn(r'(<button\b[^>]*\bdata-add-cart[^>]*>.*?</button>)',
-                                   lambda button: button[0] + '\n            ' + summary, panel, count=1, flags=re.S)
-            if moved != 1:
-                raise ValueError(f"Missing purchase action for {slug}")
             panel = re.sub(r'<div class="options"[^>]*>.*?</div>', '', panel, count=1)
             panel = re.sub(
                 r'<p class="price-tag"[^>]*>.*?</p>',
@@ -342,6 +335,7 @@ def add_stand_toilets(output):
                       '<div class="reservoir-options">' + "".join(choices_markup) + '</div></fieldset>')
             panel = panel.replace('<p class="price-tag"', picker + '<p class="price-tag"', 1)
         specs = ""
+        jacuzzi_details = ""
         if category == BATHROOM_MIRRORS:
             specs = size_and_options(p["size"])
         elif category not in {BATHROOM_ACCESSORIES, BATHROOM_FITTINGS}:
@@ -351,20 +345,32 @@ def add_stand_toilets(output):
                 if color != "STANDARD":
                     specs += f'<p class="jacuzzi-color">اللون <bdi lang="en" dir="ltr">{escape(color)}</bdi></p>'
             if "specifications" in p:
-                specs += '<div class="toilet-specifications"><h2>المواصفات</h2><dl>' + "".join(
+                specification_list = '<div class="toilet-specifications"><h2>المواصفات</h2><dl>' + "".join(
                     f'<dt>{escape(label)}</dt><dd>{escape(value)}</dd>'
                     for label, value in p["specifications"].items()
                 ) + '</dl></div>'
+                if category == JACUZZI_GROUP:
+                    jacuzzi_details += specification_list
+                else:
+                    specs += specification_list
             elif category == "porcelain":
                 specs += f'<p>اللون <bdi lang="en" dir="ltr">{escape(color)}</bdi></p>'
             else:
                 specs = ('' if p.get("bundle") else features) + specs
         if category == JACUZZI_GROUP and p.get("origin") == "China":
-            specs += '<p class="jacuzzi-origin" lang="en" dir="ltr">MADE IN CHINA</p>'
+            jacuzzi_details += '<p class="jacuzzi-origin" lang="en" dir="ltr">MADE IN CHINA</p>'
         if p.get("bundle"):
             specs += '<p class="toilet-features"><strong>يُباع كطقم فقط:</strong> كرسي أرضي ومغسلة معلّقة.</p>'
             panel = panel.replace("أضف إلى السلة", "أضف الطقم إلى السلة", 1)
         panel = panel.replace('<div class="qty">', specs + '<div class="qty">', 1)
+        if category == JACUZZI_GROUP:
+            summary_pattern = re.compile(r'<div class="product-summary"><p class="product-description"[^>]*>[^<]*</p></div>')
+            summary, = summary_pattern.findall(panel)
+            panel = summary_pattern.sub('', panel, count=1)
+            panel, moved = re.subn(r'(<button\b[^>]*\bdata-add-cart[^>]*>.*?</button>)',
+                                   lambda button: button[0] + '\n            ' + summary + jacuzzi_details, panel, count=1, flags=re.S)
+            if moved != 1:
+                raise ValueError(f"Missing purchase action for {slug}")
         if "matching_product" in p:
             match = matching_products[p["matching_product"]]
             match_slug = match["slug"]
