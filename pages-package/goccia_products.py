@@ -35,6 +35,32 @@ BASIN_PRICE_CSS = """
 }
 """
 
+BASIN_HEIGHT_GROUP_CSS = """
+#basin-mixers .basin-height-group {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-inline-size: 0;
+  gap: 9px;
+}
+#basin-mixers .basin-height-heading {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(.85rem, 3.8vw, 1.05rem);
+  line-height: 1.3;
+  color: #f3e5d4;
+}
+#basin-mixers .basin-height-heading bdi {
+  color: #ddbf8c;
+  font-size: clamp(.73rem, 3.2vw, .875rem);
+  font-weight: 500;
+}
+#basin-mixers .basin-height-group > .cabinet-gallery {
+  grid-template-columns: minmax(0, 1fr);
+}
+"""
+
 BASIN_CATEGORY_CSS = """
 #basin-mixers .basin-category-choices {
   display:grid; grid-template-columns:minmax(0,1fr); gap:13px;
@@ -294,7 +320,31 @@ def install_goccia(out):
     collection_schema = (collection_data(COLLECTION_URL,AR,EN,INTRO,list(group_routes.values()))+
                          breadcrumb((AR,COLLECTION_URL)))
     dest, document = category_page(COLLECTION_URL,category,AR,INTRO,collection_schema,None,category_css)
-    dest.write_text(document)
+    new_category = (dest, document)
+
+    groups = "".join(
+        f'<div class="basin-height-group" role="region" aria-labelledby="{key}-basin-mixer">'
+        f'<h2 id="{key}-basin-mixer" class="basin-height-heading">{ar}'
+        f'<bdi lang="en" dir="ltr">{en}</bdi></h2>'
+        f'<div class="cabinet-gallery">{"".join(cards[slug] for slug in slugs)}</div></div>'
+        for key, ar, en, slugs in BASIN_HEIGHT_GROUPS
+    )
+    category = (f'<section class="panel" id="{COLLECTION}"><header class="cabinet-heading">'
+                f'<h1 data-screen-heading>{AR}</h1><p lang="en" dir="ltr">{EN}</p></header>'
+                f'<div class="cabinet-gallery">{groups}</div></section>')
+    collection_schema = schema_tag({"@type":"CollectionPage","url":BASE+COLLECTION_URL,
+        "name":AR,"alternateName":EN,"description":INTRO,
+        "mainEntity":{"@type":"ItemList","numberOfItems":len(cards),"itemListElement":[
+            {"@type":"ListItem","position":i,"url":BASE+f"/{m[0]}/"} for i,m in enumerate(MODELS,1)]}})
+    document = collection_source.read_text()
+    document = replace_once(document, get_panel(document, "mixers"), category)
+    document = personalize_head(document, COLLECTION_URL, f"{AR} | {TEAM}", INTRO,
+                                collection_schema+breadcrumb((AR,COLLECTION_URL)))
+    price_css = asset(out, "basin-card-prices.css", (BASIN_PRICE_CSS + BASIN_HEIGHT_GROUP_CSS).encode())
+    document = document.replace(HEAD_ANCHOR, HEAD_ANCHOR +
+                                f'\n<link rel="stylesheet" href="{price_css}">', 1)
+    (out / COLLECTION).mkdir(exist_ok=True)
+    (out / COLLECTION / "index.html").write_text(document)
 
     template = product_source.read_text()
     orig = get_panel(template, "solaris")
@@ -303,7 +353,7 @@ def install_goccia(out):
         default, _ = COVERS[slug]
         photo = media[slug][default][0]
         cover_label = f"{ar} · {FINISH_AR[default]} · 1"
-        panel = orig.replace('id="solaris"', f'id="{slug}" data-basin-height-parent="{product_parents[slug]}"').replace("خلاط مغسلة سيلاريس", ar)
+        panel = orig.replace('id="solaris"', f'id="{slug}"').replace("خلاط مغسلة سيلاريس", ar)
         panel = panel.replace("Solaris Basin Mixer", en).replace("$200", f"${price}")
         panel = re.sub(r'<img\b[^>]*fetchpriority="high">', f'<img width="790" height="988" src="{photo}" '
                        f'alt="{cover_label}" decoding="async" fetchpriority="high">', panel, count=1)
@@ -340,7 +390,6 @@ def install_goccia(out):
                            schema_tag(product)+breadcrumb((AR,COLLECTION_URL),(ar,route)),photo)
         document = document.replace(HEAD_ANCHOR, HEAD_ANCHOR + f'\n<link rel="stylesheet" href="{swatch_css}">', 1)
         (out / slug).mkdir(exist_ok=True)
-        document = document.replace("</body>", return_tag+"</body>", 1) if "</body>" in document else document + return_tag
         (out / slug / "index.html").write_text(document)
 
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -350,3 +399,23 @@ def install_goccia(out):
     for route in [COLLECTION_URL, *group_routes.values(), *(f"/{m[0]}/" for m in MODELS)]:
         ET.SubElement(ET.SubElement(tree.getroot(), f"{{{ns}}}url"), f"{{{ns}}}loc").text=BASE+route
     tree.write(sitemap,encoding="utf-8",xml_declaration=True)
+
+    def finish_basin_sections():
+        # Kitchen sink pages reuse the original basin and Goccia page shells.
+        # Apply basin-only navigation after those independent pages are generated.
+        dest, document = new_category
+        current = dest.read_text()
+        # The kitchen build may have swapped the shared catalogue script meanwhile.
+        previous_catalog, = CATALOG.findall(document)
+        current_catalog, = CATALOG.findall(current)
+        document = document.replace(previous_catalog, current_catalog)
+        share_pattern = r'data-share-pages="[^"]*"'
+        current_share = re.search(share_pattern, current)[0]
+        dest.write_text(re.sub(share_pattern, lambda _:current_share, document, count=1))
+        for slug, parent in product_parents.items():
+            dest = out / slug / "index.html"
+            document = replace_once(dest.read_text(), f'id="{slug}"',
+                                    f'id="{slug}" data-basin-height-parent="{parent}"')
+            dest.write_text(document.replace("</body>", return_tag+"</body>", 1)
+                            if "</body>" in document else document + return_tag)
+    return finish_basin_sections

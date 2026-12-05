@@ -143,8 +143,9 @@ for route in (
 tree.write(sitemap, encoding="utf-8", xml_declaration=True)
 install_meccanica(output)
 install_solaris(output)
-install_goccia(output)
+finish_basin_sections = install_goccia(output)
 install_kitchen_sinks(output)
+finish_basin_sections()
 install_search_metadata(output)
 
 # Customize only the homepage share card. Keep its browser title, search
