@@ -109,8 +109,8 @@ def add_stand_toilets(output):
 
     bidet_extra = 15
 
-    def size_and_options(size, internal_bidet=False):
-        markup = f'<p class="toilet-size" lang="en" dir="ltr"><strong>Size:</strong> {escape(size)} cm</p>'
+    def size_and_options(size, internal_bidet=False, unit="cm"):
+        markup = f'<p class="toilet-size" lang="en" dir="ltr"><strong>Size:</strong> {escape(size)} {unit}</p>'
         if internal_bidet:
             markup += ('<label class="toilet-bidet"><img src="/assets/internal-bidet.webp" '
                        'width="64" height="64" alt=""><span>إضافة شطّاف داخلي</span>'
@@ -300,15 +300,16 @@ def add_stand_toilets(output):
             title_tag = '<title>'
             assert head.count(title_tag) == 1
             head = head.replace(title_tag, f'<link rel="stylesheet" href="{jacuzzi_styles(output)}">{title_tag}', 1)
+        size_unit = "CM" if category == JACUZZI_GROUP else "cm"
         if size_prices:
             sizes = "".join(
-                f'<button class="option" type="button" data-diameter="{size}" data-size-label="{size} cm" '
-                f'aria-pressed="{str(size == default_size).lower()}"><bdi>{size} cm</bdi></button>'
+                f'<button class="option" type="button" data-diameter="{size}" data-size-label="{size} {size_unit}" '
+                f'aria-pressed="{str(size == default_size).lower()}"><bdi>{size} {size_unit}</bdi></button>'
                 for size in size_prices
             )
             picker = (
                 '<fieldset class="product-size-picker"><legend>المقاس '
-                f'<bdi data-selected-diameter>{default_size} cm</bdi></legend>'
+                f'<bdi data-selected-diameter>{default_size} {size_unit}</bdi></legend>'
                 f'<div class="options">{sizes}</div></fieldset>'
             )
             if category == JACUZZI_GROUP:
@@ -339,7 +340,7 @@ def add_stand_toilets(output):
         if category == BATHROOM_MIRRORS:
             specs = size_and_options(p["size"])
         elif category not in {BATHROOM_ACCESSORIES, BATHROOM_FITTINGS}:
-            specs = size_and_options(p["size"], p.get("internal_bidet")) if p.get("size") else ""
+            specs = size_and_options(p["size"], p.get("internal_bidet"), size_unit) if p.get("size") else ""
             if category == JACUZZI_GROUP:
                 specs = specs.replace('class="toilet-size"', 'class="toilet-size jacuzzi-size"', 1)
                 if color != "STANDARD":
