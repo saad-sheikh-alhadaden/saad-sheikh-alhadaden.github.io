@@ -90,3 +90,56 @@
         padding-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
     }
 }
+
+.jacuzzi-pair-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(.55rem, 2.4vw, 1rem);
+    width: 100%;
+    max-width: 49rem;
+    margin-inline: auto;
+}
+
+.jacuzzi-pair-row > a {
+    min-width: 0;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.jacuzzi-pair-row .jacuzzi-starting-price {
+    display: block;
+    font-size: .75rem;
+    color: #d7bc99;
+}
+
+.built-in-bath-size-picker .options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.3rem, 2vw, .65rem);
+    max-width: 27rem;
+}
+
+.built-in-bath-size-picker .option {
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: .2rem;
+    font-size: clamp(.77rem, 2.7vw, .95rem);
+}
+
+.built-in-bath-size-picker .option[aria-pressed="true"] {
+    border: 2px solid #aa7a36;
+    background: #2a2018;
+    color: #f4e0b7;
+}
+
+@media (max-width: 540px) {
+    .jacuzzi-pair-row .mixer-product-copy {
+        padding-inline: .55rem;
+    }
+
+    .jacuzzi-pair-row .jacuzzi-card-price {
+        font-size: clamp(.95rem, 4vw, 1.25rem);
+        letter-spacing: 0;
+    }
+}

@@ -207,14 +207,27 @@ def write_new_group(output, group, styles, mark, icons, share_image):
         style_tags += f'\n<link rel="stylesheet" href="{jacuzzi_styles(output)}">'
         products = json.loads((JACUZZI_SOURCE / "products.json").read_text())
         cards = []
+        paired_cards = []
         for product in products:
             model = product["slug"]
-            price = f'{product["price"]:,}'
-            cards.append(catalog_card(
+            amounts = [amount for options in product.get("size_prices", {}).values() for amount in options.values()]
+            price = f'{min(amounts) if amounts else product["price"]:,}'
+            price_label = f'<bdi class="jacuzzi-card-price" dir="ltr">${price}</bdi>'
+            if amounts:
+                price_label = '<span class="jacuzzi-starting-price">ابتداءً من</span>' + price_label
+            card = catalog_card(
                 f"/{model}/", f"/assets/{model}.webp", product["ar"],
-                bilingual_card_name(product["ar"], product["en"]),
-                f'<bdi class="jacuzzi-card-price" dir="ltr">${price}</bdi>',
-            ))
+                bilingual_card_name(product["ar"], product["en"]), price_label,
+            )
+            if product.get("card_row") == "drop-in-bathtubs":
+                paired_cards.append(card)
+            else:
+                cards.append(card)
+        if paired_cards:
+            if len(paired_cards) != 2:
+                raise ValueError("The drop-in bathtub comparison row needs both models.")
+            cards.append('<div class="jacuzzi-pair-row" role="group" aria-label="بانيو الأكريليك والصاج">'
+                         + "".join(paired_cards) + '</div>')
         content = '<div class="jacuzzi-models">' + "".join(cards) + '</div>'
     folder = output / slug
     folder.mkdir(exist_ok=True)

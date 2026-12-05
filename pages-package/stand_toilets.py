@@ -311,7 +311,12 @@ def add_stand_toilets(output):
                 f'<bdi data-selected-diameter>{default_size} cm</bdi></legend>'
                 f'<div class="options">{sizes}</div></fieldset>'
             )
-            panel = panel.replace('<p class="price-tag"', picker + '<p class="price-tag"', 1)
+            if category == JACUZZI_GROUP:
+                picker = picker.replace('product-size-picker', 'product-size-picker built-in-bath-size-picker')
+                picker = picker.replace('<legend>المقاس ', '<legend><bdi lang="en" dir="ltr">Size:</bdi> ')
+                panel = panel.replace('<div class="jacuzzi-price"', picker + '<div class="jacuzzi-price"', 1)
+            else:
+                panel = panel.replace('<p class="price-tag"', picker + '<p class="price-tag"', 1)
         if reservoirs:
             choices_markup = []
             for index, reservoir in enumerate(reservoirs):
@@ -438,7 +443,7 @@ def add_stand_toilets(output):
                 for finish, amount in prices.items():
                     option = f"{finish} / {size} cm"
                     product["prices"][option] = amount
-                    product["images"][option] = finish_images[finish]
+                    product["images"][option] = finish_images.get(finish, image)
                     product["colorLabels"][option] = f"{COLORS[finish]} · {size} سم"
         if reservoirs:
             product["prices"] = {}

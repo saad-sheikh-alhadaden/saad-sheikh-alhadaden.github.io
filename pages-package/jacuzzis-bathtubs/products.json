@@ -53,5 +53,57 @@
       "الزجاج": "زجاج مغشّى",
       "أرضية البكدوش": "أكريليك"
     }
+  },
+  {
+    "slug": "acrylic-drop-in-bathtub",
+    "ar": "بانيو أكريليك",
+    "en": "Acrylic Drop-In Bathtub",
+    "color": "WHITE",
+    "price": 125,
+    "origin": "China",
+    "description": "بانيو أكريليك أبيض بحواف مستقيمة، مصمّم للتركيب ضمن إطار أو منصة مبلّطة. تلتقي حوافه النظيفة بخطوط البلاط ليبدو جزءاً من تصميم الحمّام.",
+    "card_row": "drop-in-bathtubs",
+    "default_size": "170x70",
+    "size_prices": {
+      "170x70": {
+        "WHITE": 125
+      },
+      "160x70": {
+        "WHITE": 120
+      },
+      "150x70": {
+        "WHITE": 115
+      }
+    },
+    "specifications": {
+      "الخامة": "أكريليك",
+      "التركيب": "دفن ضمن إطار أو منصة مبلّطة"
+    }
+  },
+  {
+    "slug": "steel-drop-in-bathtub",
+    "ar": "بانيو صاج",
+    "en": "Steel Drop-In Bathtub",
+    "color": "WHITE",
+    "price": 150,
+    "origin": "China",
+    "description": "بانيو صاج أبيض بحواف مستقيمة، مصمّم للتركيب ضمن إطار أو منصة مبلّطة. ينسجم خطّه المستقيم مع الكسوة المحيطة لمظهر معماري متناسق.",
+    "card_row": "drop-in-bathtubs",
+    "default_size": "170x70",
+    "size_prices": {
+      "170x70": {
+        "WHITE": 150
+      },
+      "150x70": {
+        "WHITE": 140
+      },
+      "120x70": {
+        "WHITE": 130
+      }
+    },
+    "specifications": {
+      "الخامة": "صاج",
+      "التركيب": "دفن ضمن إطار أو منصة مبلّطة"
+    }
   }
 ]
