@@ -71,6 +71,31 @@
     }
   },
   {
+    "slug": "jacuzzi-double-waterfall-glass-front",
+    "ar": "جاكوزي مزدوج شلال بواجهة زجاجية",
+    "en": "Jacuzzi Double with Waterfall and Glass Front",
+    "color": "WHITE",
+    "price": 2150,
+    "size": "182 × 120",
+    "origin": "China",
+    "description": "جاكوزي أبيض مزدوج بواجهة زجاجية أمامية تُبرز حركة الماء والفقاعات مع الإضاءة الداخلية.",
+    "gallery": [
+      "jacuzzi-double-waterfall-glass-front-interior.webp",
+      "jacuzzi-double-waterfall-glass-front-fittings.webp",
+      "jacuzzi-double-waterfall-glass-front-glass-front.webp",
+      "jacuzzi-double-waterfall-glass-front-headrests.webp"
+    ],
+    "specifications": {
+      "LEFT / RIGHT": "متوفّر باتجاهين.",
+      "المساج المائي": "نظام تدليك مائي بنفاثات داخل الحوض.",
+      "فقاعات الهواء والإضاءة": "نظام ضخّ فقاعات الهواء مع إضاءة مدمجة تظهر عبر الواجهة الزجاجية.",
+      "المحرّكات": "محركان لتشغيل أنظمة الدفع والمساج، وقدرة المحرّك 1.5 حصان.",
+      "الشلال": "مصبّ مياه بتدفّق شلالي.",
+      "التجهيزات": "خلاط مياه مع دش يدوي ومفاتيح تحكّم، وطقم تصريف مع هرّاب.",
+      "الملحقات": "مسندا رأس باللون الأسود."
+    }
+  },
+  {
     "slug": "lumina-corner-jacuzzi",
     "ar": "جاكوزي زاوية لومينا",
     "en": "Lumina Corner Jacuzzi",
@@ -111,31 +136,6 @@
       "المحرّكات والتشغيل": "محركان منفصلان، وتشغيل كهربائي أحادي الطور. من دون لوحة تحكّم أو راديو.",
       "التجهيزات": "طقم خلاط مع دش يدوي، وطقم تصريف يشمل البلوعة والهرّاب.",
       "الملحقات": "مساند للرأس."
-    }
-  },
-  {
-    "slug": "jacuzzi-double-waterfall-glass-front",
-    "ar": "جاكوزي مزدوج شلال بواجهة زجاجية",
-    "en": "Jacuzzi Double with Waterfall and Glass Front",
-    "color": "WHITE",
-    "price": 2150,
-    "size": "182 × 120",
-    "origin": "China",
-    "description": "جاكوزي أبيض مزدوج بواجهة زجاجية أمامية تُبرز حركة الماء والفقاعات مع الإضاءة الداخلية.",
-    "gallery": [
-      "jacuzzi-double-waterfall-glass-front-interior.webp",
-      "jacuzzi-double-waterfall-glass-front-fittings.webp",
-      "jacuzzi-double-waterfall-glass-front-glass-front.webp",
-      "jacuzzi-double-waterfall-glass-front-headrests.webp"
-    ],
-    "specifications": {
-      "LEFT / RIGHT": "متوفّر باتجاهين.",
-      "المساج المائي": "نظام تدليك مائي بنفاثات داخل الحوض.",
-      "فقاعات الهواء والإضاءة": "نظام ضخّ فقاعات الهواء مع إضاءة مدمجة تظهر عبر الواجهة الزجاجية.",
-      "المحرّكات": "محركان لتشغيل أنظمة الدفع والمساج، وقدرة المحرّك 1.5 حصان.",
-      "الشلال": "مصبّ مياه بتدفّق شلالي.",
-      "التجهيزات": "خلاط مياه مع دش يدوي ومفاتيح تحكّم، وطقم تصريف مع هرّاب.",
-      "الملحقات": "مسندا رأس باللون الأسود."
     }
   },
   {
