@@ -74,6 +74,28 @@
     }
   },
   {
+    "slug": "jacuzzi-ocean-single",
+    "ar": "جاكوزي مفرد آوشن",
+    "en": "Jacuzzi Ocean Single",
+    "color": "WHITE",
+    "price": 1950,
+    "size": "160 × 80",
+    "origin": "China",
+    "description": "جاكوزي أبيض مفرد يجمع بين انسياب الشلال وفقاعات الهواء المضيئة، مع إضاءة LED تبرز تفاصيل الواجهة الأمامية.",
+    "gallery": [
+      "jacuzzi-ocean-single-fittings.webp",
+      "jacuzzi-ocean-single-front.webp",
+      "jacuzzi-ocean-single-headrest.webp",
+      "jacuzzi-ocean-single-angle.webp"
+    ],
+    "specifications": {
+      "المضخّات والتدليك": "مضخّتان لتشغيل نظام التدليك المائي والهوائي.",
+      "الإضاءة": "إضاءة داخلية تُبرز فقاعات الهواء، وإضاءة LED في الواجهة الأمامية.",
+      "شلال المياه": "شلال مدمج ينساب داخل الحوض.",
+      "التجهيزات": "خلاط مياه وطقم تصريف كامل."
+    }
+  },
+  {
     "slug": "jacuzzi-double-waterfall-glass-front",
     "ar": "جاكوزي مزدوج شلال بواجهة زجاجية",
     "en": "Jacuzzi Double with Waterfall and Glass Front",
