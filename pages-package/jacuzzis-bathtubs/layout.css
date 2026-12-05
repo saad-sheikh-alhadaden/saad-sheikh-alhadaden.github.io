@@ -49,18 +49,44 @@
 }
 
 .jacuzzi-models {
+    --jacuzzi-card-gap: clamp(.55rem, 2.4vw, 1rem);
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--jacuzzi-card-gap);
+    max-width: 49rem;
+    margin-inline: auto;
     margin-block-start: 1.15rem;
 }
 
-.jacuzzi-models > a {
-    max-width: 24rem;
+.jacuzzi-models a.mixer-product {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.jacuzzi-models a.mixer-product > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 790 / 988;
+    object-fit: contain;
 }
 
 .jacuzzi-models .mixer-product-copy {
+    flex: 1;
+    min-width: 0;
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+}
+
+.jacuzzi-models .mixer-product-copy > :is(strong, small) {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .jacuzzi-models .jacuzzi-card-price {
@@ -68,6 +94,7 @@
     color: #e4c49a;
     font-size: clamp(1.35rem, 5vw, 1.7rem);
     justify-self: start;
+    align-self: end;
 }
 
 .jacuzzi-origin {
@@ -95,16 +122,7 @@
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(.55rem, 2.4vw, 1rem);
-    width: 100%;
-    max-width: 49rem;
-    margin-inline: auto;
-}
-
-.jacuzzi-pair-row > a {
-    min-width: 0;
-    height: 100%;
-    box-sizing: border-box;
+    gap: var(--jacuzzi-card-gap);
 }
 
 .jacuzzi-pair-row .jacuzzi-starting-price {
@@ -134,11 +152,11 @@
 }
 
 @media (max-width: 540px) {
-    .jacuzzi-pair-row .mixer-product-copy {
+    .jacuzzi-models .mixer-product-copy {
         padding-inline: .55rem;
     }
 
-    .jacuzzi-pair-row .jacuzzi-card-price {
+    .jacuzzi-models .jacuzzi-card-price {
         font-size: clamp(.95rem, 4vw, 1.25rem);
         letter-spacing: 0;
     }
