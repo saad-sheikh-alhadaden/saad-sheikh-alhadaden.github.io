@@ -177,6 +177,48 @@ def project_syria_finale(output):
 </section>"""
 
 
+def syria_build_story(output):
+    def photo(key):
+        name = f"syria-build-2025-{key}.webp"
+        return asset(output, name, (SOURCE / name).read_bytes())
+
+    return f"""<article class="syria25" aria-labelledby="syria25-title">
+  <header class="syria25-intro">
+    <p class="syria25-kicker">مدينة المعارض بدمشق</p>
+    <h2 id="syria25-title">عودةٌ إلى اللقاء</h2>
+    <p>توقّفت مشاركاتنا في المعارض لسنواتٍ خلال الثورة السورية. وبعد التحرير، عدنا من بوابة <bdi lang="en" dir="ltr">Syria Build 2025</bdi> في مدينة المعارض بدمشق. لم تكن العودة مجرّد عرضٍ لمنتجاتنا، بل فرصةً لنفتح جناح <bdi lang="en" dir="ltr">SAAD</bdi> من جديد ونلتقي بالناس وجهًا لوجه.</p>
+  </header>
+  <figure class="syria25-lead">
+    <div class="syria25-frame syria25-frame--lead">
+      <img src="{photo('booth')}" width="707" height="1536" decoding="async" alt="زوّار يقفون أمام مجموعة من الخلاطات داخل جناح SAAD">
+    </div>
+    <figcaption>من أرشيف جناح <bdi lang="en" dir="ltr">SAAD</bdi> في المعرض.</figcaption>
+  </figure>
+  <section class="syria25-details" aria-labelledby="syria25-details-title">
+    <h2 id="syria25-details-title">من داخل الجناح</h2>
+    <p>على الجدران الداكنة عرضنا الشاورات، وعلى منصّات الجناح وضعنا الخلاطات أمام الزوّار ليروها عن قرب.</p>
+    <div class="syria25-grid">
+      <figure class="syria25-frame syria25-frame--stand">
+        <img src="{photo('stand')}" width="707" height="1536" loading="lazy" decoding="async" alt="لقطة من استقبال الزوّار داخل جناح SAAD">
+      </figure>
+      <figure class="syria25-frame syria25-frame--display">
+        <img src="{photo('display')}" width="707" height="1536" loading="lazy" decoding="async" alt="شاورات ومغاسل معروضة على خلفية داكنة">
+      </figure>
+    </div>
+  </section>
+  <section class="syria25-finale" aria-labelledby="syria25-finale-title">
+    <div class="syria25-finale-copy">
+      <h2 id="syria25-finale-title">صورة من أيام العودة</h2>
+      <p>من أيام المعرض، بقيت لي هذه الصورة مع أخي وابني. خلفنا الجناح كما رآه الزوّار، وأمام العدسة لحظةٌ لنا.</p>
+    </div>
+    <a class="exhibition-finale-art syria25-portrait" href="{photo('portrait')}" aria-label="عرض الصورة كاملة">
+      <img src="{photo('portrait')}" width="1152" height="1536" loading="lazy" decoding="async" alt="صورة عائلية داخل جناح SAAD في سيريا بيلد">
+    </a>
+  </section>
+  <p class="syria25-next">في مشاركتنا التالية، لم نُرد أن نعود بنسخة أكبر من الجناح نفسه. <a class="exhibition-history-link" href="/exhibitions/project-syria-2026/"><bdi lang="en" dir="ltr">Project Syria 2026</bdi></a></p>
+</article>"""
+
+
 def write_exhibition_pages(output, core_style, nav_style, style, video, cover, concept_portrait):
     for slug, name, year in EXHIBITIONS:
         title = f"{name} {year}"
@@ -185,6 +227,16 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
         intro = f"<p>{description}</p>"
         back_control = '<a class="circle" id="back" href="/#home" aria-label="العودة للمتجر">رجوع</a>'
         header_actions, copy_script = back_control, ""
+        exhibition_style = ""
+        if slug == "syria-build-2025":
+            intro = syria_build_story(output)
+            chapter_uri = asset(output, "syria-build-2025.css", (SOURCE / "syria-build-2025.css").read_bytes())
+            exhibition_style = f'<link rel="stylesheet" href="{chapter_uri}">'
+            viewer_uri = asset(output, "exhibition-viewer.js", (SOURCE / "exhibition-viewer.js").read_bytes())
+            viewer_script = f'<script defer src="{viewer_uri}"></script>'
+            viewer = """<dialog class="exhibition-viewer" id="exhibition-viewer" aria-label="عرض الصورة">
+  <button type="button" class="exhibition-viewer-close" aria-label="إغلاق الصورة" autofocus>×</button>
+</dialog>"""
         if slug == "project-syria-2026":
             copy_uri = asset(output, "exhibition-copy-link.js", (SOURCE / "exhibition-copy-link.js").read_bytes())
             copy_script = f'<script defer src="{copy_uri}"></script>'
@@ -255,6 +307,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
 <link rel="stylesheet" href="{core_style}">
 <link rel="stylesheet" href="{nav_style}">
 <link rel="stylesheet" href="{style}">
+{exhibition_style}
 <script defer src="{back_script}"></script>
 {viewer_script}
 {opening_script}

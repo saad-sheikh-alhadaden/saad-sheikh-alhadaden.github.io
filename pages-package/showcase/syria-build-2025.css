@@ -1,0 +1,21 @@
+.syria25{max-width:57rem;margin-inline:auto;line-height:1.75;color:#cec2b0}
+.syria25 h2{color:#f4ede1;line-height:1.38;margin:0 0 .45rem;font-size:clamp(1.35rem,4.7vw,2.1rem)}
+.syria25 :is(p,figure){margin:0}
+.syria25 .syria25-kicker,.syria25 figcaption{color:#c9a477;font-size:.81rem}
+.syria25 .syria25-kicker{margin-bottom:.35rem}
+.syria25-intro p:last-child{max-width:45em}
+.syria25 .syria25-lead{margin-top:clamp(18px,4vw,36px)}
+.syria25-frame{position:relative;overflow:hidden;aspect-ratio:1.22;background:#24201b}
+.syria25-frame img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center 25%;border-radius:0}
+.syria25-frame--lead{aspect-ratio:1.58}
+.syria25-frame--lead img{object-position:center 23%}
+.syria25-frame--display img{object-position:center 22%}
+.syria25 figcaption{margin-top:.45rem}
+.syria25-details,.syria25-finale{margin-top:clamp(30px,7vw,58px)}
+.syria25-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2.7vw,24px);margin-top:.95rem}
+.syria25-finale{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(12px,4vw,46px)}
+.syria25 .syria25-portrait{display:block;min-width:0;width:100%;background:none}
+.syria25 .syria25-portrait img{display:block;width:100%;height:auto;border-radius:0;aspect-ratio:3/4;object-fit:contain}
+.syria25 .syria25-next{margin-top:clamp(24px,6vw,48px);padding-top:1rem;border-top:1px solid #524337;font-size:.94rem}
+.syria25-next a{display:inline-block;font-weight:600}
+@media(max-width:370px){.syria25-finale{grid-template-columns:minmax(0,1fr)}.syria25-portrait{max-width:15rem}}
