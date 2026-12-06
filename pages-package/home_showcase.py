@@ -367,14 +367,14 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
 def story_markup(story, portrait):
     opening, _, copy = story.removesuffix("</aside>").partition(">")
     copy = copy.replace(' <span aria-hidden="true">←</span>', "")
-    copy, count = re.subn(r"<p>[^<]*</p>", '<p>أسّس السيد محمد خير شيخ الحدادين شركتنا في دمشق عام 1910، واتّخذ لها مقرًّا في شارع الملك فيصل، مقابل قوس المناخلية. ومنذ ذلك الحين، صارت تجارة الأدوات الصحية إرثًا عائليًّا نحمله من جيلٍ إلى جيل.</p>', copy, count=1)
+    copy, count = re.subn(r"<p>[^<]*</p>", '<p>أسّس السيد محمد خير شيخ الحدادين شركتنا في دمشق عام 1910، واتّخذ لها مقرًّا في شارع الملك فيصل، مقابل قوس المناخلية. ومن بعده، حمل ابنه ماجد شيخ الحدادين هذا الإرث، وتناقلته العائلة من جيلٍ إلى جيل.</p>', copy, count=1)
     if count != 1:
         raise ValueError("Missing homepage heritage introduction")
     return f"""{opening}>
   <div class="heritage-copy">{copy.strip()}</div>
   <div class="heritage-portrait">
     <img src="{portrait}" width="480" height="640" loading="lazy" decoding="async"
-         alt="محمد خير شيخ الحدادين، مؤسّس الشركة">
+         alt="ماجد شيخ الحدادين">
   </div>
 </aside>"""
 
@@ -430,7 +430,9 @@ def install_showcase(output, aura_cover):
     cover = asset(output, "la-casa-cover.webp", (SOURCE / "la-casa-cover.webp").read_bytes())
     concept_name = "la-casa-concept-portrait.webp"
     concept_portrait = asset(output, concept_name, (SOURCE / concept_name).read_bytes())
-    portrait = asset(output, "founder-portrait.webp", (SOURCE / "founder-portrait.webp").read_bytes())
+    asset(output, "founder-portrait.webp", (SOURCE / "founder-portrait.webp").read_bytes())
+    portrait_name = "majed-heritage-portrait.webp"
+    portrait = asset(output, portrait_name, (SOURCE / portrait_name).read_bytes())
     owner = asset(output, "owner-portrait.webp", (SOURCE / "owner-portrait.webp").read_bytes())
     style = asset(output, "saad-showcase.css", (SOURCE / "feature.css").read_bytes())
     script = asset(output, "saad-showcase.js", (SOURCE / "feature.js").read_bytes())
