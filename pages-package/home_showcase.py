@@ -131,7 +131,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
        alt="بورتريه يجمع نصف وجه ونصف قناع دالي">
   <div class="exhibition-concept-copy">
   <h2 id="exhibition-concept-title">جناح <bdi lang="en" dir="ltr">SAAD</bdi> بروح <bdi lang="en" dir="ltr">La Casa</bdi></h2>
-  <p>حوّلنا جناح <bdi lang="en" dir="ltr">SAAD</bdi> في <bdi lang="en" dir="ltr">Project Syria 2026</bdi> إلى مشهد يعيشه الزائر. استوحينا من <i lang="en" dir="ltr">La Casa de Papel</i> القناع والأحمر الجريء، ووظّفناهن مع الأسود المطفي ليبرزوا تفاصيل القطع ولمعة المعادن. من أول نظرة للجناح لآخر قطعة معروضة، كانت الفكرة إنّ طريقة العرض تحمل نفس الجرأة اللي منختار فيها تصاميمنا.</p>
+  <p>تجرّأنا نسأل: ليش منوقف نتأمّل قطعة مجوهرات، ومنمرق قدّام خلاط من دون ما ننتبه لتصميمه؟ بـ<bdi lang="en" dir="ltr">Project Syria 2026</bdi> عرضنا القطع متل ما الصائغ بيعرض حجر ثمين: ضوّ محسوب، ومساحة لكل قطعة حتى تبين أدقّ انحناءة فيها. حبّينا نفرجيكن شو منشوف نحنا فيها: مو أدوات صحية عادية، بل مجوهرات صُمّمت لترافقكن كل يوم.</p>
   </div>
 </section>"""
         back_script = asset(output, "exhibition-back.js", (SOURCE / "exhibition-back.js").read_bytes())
