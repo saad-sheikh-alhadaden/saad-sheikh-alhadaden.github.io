@@ -506,3 +506,10 @@ html:has(#home-exhibition-picker[open]){overflow:hidden}
 #home .heritage-preview .heritage-copy a[href="#heritage"]::after{content:"";position:absolute;inset:0;z-index:2;cursor:pointer}
 #home .heritage-preview .heritage-copy a[href="#heritage"]:focus-visible::after{outline:2px solid #d5b798;outline-offset:-3px}
 #home .heritage-preview + .home-exhibitions{margin-block-start:clamp(36px,8vw,48px)}
+
+/* Editorial pair for the philosophy at the end of the heritage page. */
+#heritage .heritage-philosophy{display:grid;grid-template-columns:clamp(90px,36%,165px) minmax(0,1fr);align-items:start;gap:clamp(.65rem,3vw,1.1rem);margin-block:clamp(1.5rem,5vw,2.4rem) 1rem;padding-block-start:1.2rem;border-top:1px solid var(--edge)}
+#heritage .heritage-philosophy img{display:block;width:100%;height:auto;aspect-ratio:790/988;border-radius:8px}
+#heritage .heritage-philosophy h2{margin:0;color:#f5efe5;font-size:clamp(1.1rem,4.4vw,1.4rem);line-height:1.3}
+#heritage .heritage-philosophy h3{margin:.35rem 0 .55rem;color:#d5b798;font-size:clamp(.84rem,3.2vw,1rem);line-height:1.45}
+#heritage .heritage-philosophy p{margin:0;font-size:clamp(.83rem,3.3vw,.96rem);line-height:1.65}

@@ -379,15 +379,23 @@ def story_markup(story, portrait):
 </aside>"""
 
 
-def leadership_markup(portrait):
+def leadership_markup(portrait, philosophy):
     return f"""<div class="heritage-vision">
   <div class="vision-copy">
-    <h2>رؤية سعد</h2>
-    <p>أن نكون المرجع الأول والرمز الأبرز للأناقة والابتكار في عالم التجهيزات الصحية الفاخرة على مستوى سوريا والمنطقة؛ لنمنح كل مساحة نلمسها هوية استثنائية تدوم عبر الأجيال..</p>
+    <h2>رؤية <bdi lang="en" dir="ltr">SAAD</bdi></h2>
+    <p>أن نكون المرجع الأول والرمز الأبرز للأناقة والابتكار في عالم التجهيزات الصحية الفاخرة على مستوى سوريا والمنطقة.. لنمنح كل مساحة نلمسها هوية استثنائية تدوم عبر الأجيال..</p>
   </div>
   <img src="{portrait}" width="480" height="600" alt="سعد شيخ الحدادين" loading="lazy" decoding="async">
 </div>
-<p class="vision-executive" lang="en" dir="ltr"><strong>Ahmad Sheikh Alhadaden</strong><span>CEO</span></p>"""
+<p class="vision-executive" lang="en" dir="ltr"><strong>Ahmad Sheikh Alhadaden</strong><span>CEO</span></p>
+<div class="heritage-philosophy" role="region" aria-labelledby="saad-philosophy-title" dir="rtl">
+  <img src="{philosophy}" width="790" height="988" alt="خلّاط أسود بقوس من الماء" loading="lazy" decoding="async">
+  <div class="heritage-philosophy-copy">
+    <h2 id="saad-philosophy-title">فلسفة <bdi lang="en" dir="ltr">SAAD</bdi></h2>
+    <h3>حيث يلتقي الإرث بالفن</h3>
+    <p>نؤمن في SAAD أن الأدوات الصحية ليست مجرد تفاصيل وظيفية في المنزل، بل هي قطع فنية تُضفي طابعاً من الفخامة والسكينة على المساحات اليومية. فلسفتنا تقوم على التوازن الدقيق بين أصالة الحِرفة التي ورثناها منذ أكثر من قرن، وبين جرأة التصميم المعاصر الذي يرتقي بذائقة المكان.</p>
+  </div>
+</div>"""
 
 
 def latest_release(cover, mobile_covers):
@@ -450,7 +458,9 @@ def install_showcase(output, aura_cover):
         name = f"aura-home-cover-{width}w.webp"
         mobile_covers.append((width, asset(output, name, (SOURCE / name).read_bytes())))
     latest = latest_release(latest_cover, mobile_covers)
-    leadership = leadership_markup(owner)
+    philosophy_name = "saad-philosophy-mixer.webp"
+    philosophy = asset(output, philosophy_name, (SOURCE / philosophy_name).read_bytes())
+    leadership = leadership_markup(owner, philosophy)
 
     def replace_home(match):
         home = match[0]
