@@ -223,6 +223,13 @@ def syria_build_story(output):
       </a>
     </figure>
   </div>
+  <figure class="syria25-team" dir="rtl">
+    <figcaption class="syria25-team-quote">
+      <span>الجرأة ليست في طرح الفكرة، بل في الوقوف وراءها حتى تصبح واقعًا.</span>
+      <strong>وهذا ما فعلناه، معًا.</strong>
+    </figcaption>
+    <img class="syria25-photo" src="{photo('team')}" width="1024" height="1536" loading="lazy" decoding="async" alt="صورة جماعية في معرض Syria Build 2025">
+  </figure>
   <p class="syria25-next">في مشاركتنا التالية، قدّمنا للجناح فكرة مختلفة. <a class="exhibition-history-link" href="/exhibitions/project-syria-2026/"><bdi lang="en" dir="ltr">Project Syria 2026</bdi></a></p>
 </article>"""
 

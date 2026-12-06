@@ -14,3 +14,8 @@
 .syria25 .syria25-portrait img{display:block;width:100%;height:auto;border-radius:0;aspect-ratio:3/4;object-fit:contain}
 .syria25 .syria25-next{margin-top:clamp(24px,6vw,48px);padding-top:1rem;border-top:1px solid #524337;font-size:.94rem}
 .syria25-next a{display:inline-block;font-weight:600}
+
+.syria25 .syria25-team{width:min(100%,46rem);margin:clamp(1.75rem,5vw,3rem) auto 0}
+.syria25 .syria25-team-quote{max-width:34rem;margin:0 auto clamp(.85rem,3vw,1.3rem);text-align:center;color:#f4ede1;font-size:clamp(1rem,3.8vw,1.35rem);line-height:1.6}
+.syria25 .syria25-team-quote strong{display:block;color:#d9b784;margin-top:.25em;font-weight:600}
+.syria25 .syria25-team img{width:min(82%,29rem);margin-inline:auto}
