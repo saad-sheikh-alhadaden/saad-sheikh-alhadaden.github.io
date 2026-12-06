@@ -414,9 +414,9 @@ def leadership_markup(portrait, philosophy, standards, executive):
   <div class="heritage-standards-copy">
     <h2 id="saad-standards-title">معايير <bdi lang="en" dir="ltr">SAAD</bdi></h2>
     <ul role="list">
-      <li>نقاء الخامة</li>
-      <li>فرادة التصميم</li>
-      <li>التزام ما بعد البيع</li>
+      <li><strong>نقاء الخامة:</strong> ننتقي أجود المعادن والتشطيبات المقاومة للزمن لضمان أداء يدوم لسنوات.</li>
+      <li><strong>فرادة التصميم:</strong> قطع حصرية مدروسة بعناية لتمنح كل زاوية في منزلك حضوراً استثنائياً.</li>
+      <li><strong>التزام ما بعد البيع:</strong> ثقة نترجمها بكفالة ذهبية تمتد لخمس سنوات، وعناية ترافقك دائماً.</li>
     </ul>
   </div>
   <button type="button" class="heritage-photo-open" data-heritage-photo="standards" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة معايير SAAD">
