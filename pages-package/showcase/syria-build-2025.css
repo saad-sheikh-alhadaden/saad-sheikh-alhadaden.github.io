@@ -21,8 +21,12 @@
 .syria25 .syria25-team img{width:min(82%,29rem);margin-inline:auto}
 
 /* Ivory stock, limited to the Syria Build chapter. */
-.panel.exhibition-page.syria25-paper{--syria25-paper:#f6f1e7;--syria25-ink:#3b352e;--syria25-heading:#29231d;--syria25-bronze:#78532e;background:var(--syria25-paper);color:var(--syria25-ink)}
+.panel.exhibition-page.syria25-paper{--syria25-paper:#f6f1e7;--syria25-ink:#292520;--syria25-heading:#211c18;--syria25-bronze:#654221;background:var(--syria25-paper);color:var(--syria25-ink)}
 .syria25-paper .syria25 p{color:var(--syria25-ink)}
-.syria25-paper .syria25 .syria25-kicker,.syria25-paper .syria25-next a{color:var(--syria25-bronze)}
+.syria25-paper .syria25 .syria25-kicker{color:var(--syria25-ink)}
+.syria25-paper .syria25-next a{color:var(--syria25-bronze)}
 .syria25-paper .syria25-next a{border-color:currentColor}
 .syria25-paper .syria25-next a:focus-visible{outline-color:var(--syria25-bronze)}
+
+/* Warm monochrome on the page and in the full-size viewer; leave original pixels intact. */
+.syria25 .syria25-portrait img,#exhibition-viewer img[src*="syria-build-2025-portrait-"]{filter:grayscale(1) sepia(.17) saturate(.78)}

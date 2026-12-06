@@ -191,12 +191,12 @@ def syria_build_story(output):
     return f"""<article class="syria25">
   <header class="syria25-intro">
     <p class="syria25-kicker">مدينة المعارض بدمشق</p>
-    <p>في العام الأول بعد التحرير، ومع عودة المعارض إلى دمشق، قدّمت <bdi lang="en" dir="ltr" style="color:var(--syria25-bronze)">SAAD</bdi> رؤيتها في جناحها في <strong><bdi lang="en" dir="ltr" style="color:var(--syria25-bronze)">Syria Build 2025</bdi></strong>. وكان المدخل إلى الجناح سؤالًا:</p>
+    <p>في العام الأول بعد التحرير، ومع عودة المعارض إلى دمشق، قدّمت <bdi lang="en" dir="ltr" style="color:var(--syria25-bronze)">SAAD</bdi> رؤيتها في جناحها في <strong><bdi lang="en" dir="ltr" style="color:var(--syria25-bronze)">Syria Build 2025</bdi></strong>. وافتتحنا الجناح بعنوانٍ يختصر فكرته:</p>
   </header>
   <figure class="syria25-finale" style="width:min(46%,20rem);margin-inline:auto">
     <img class="syria25-photo" src="{photo('shower-display')}" width="790" height="988" decoding="async" alt="الشاورات المعروضة في جناح SAAD في سيريا بيلد">
   </figure>
-  <p class="syria25-hook" style="text-align:center;margin-top:1rem"><strong>عنّا فكرة… عندك الجرأة تجرّبها؟</strong></p>
+  <p class="syria25-hook" style="text-align:center;margin-top:1rem"><strong>عنّا فكرة… عندك الجرأة تجرّبها؟؟..</strong></p>
   <div class="syria25-vision" dir="rtl" style="display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(.65rem,3vw,2rem);align-items:center;width:min(100%,46rem);margin:clamp(.85rem,3vw,1.8rem) auto 0">
     <p style="font-size:clamp(.875rem,2.4vw,1.04rem)">في جناحها، قدّمت <bdi lang="en" dir="ltr" style="color:var(--syria25-bronze)">SAAD</bdi> الأدوات الصحية من زاوية مختلفة: جزءًا من تصميم المكان، لا مجرّد قطع تؤدّي وظيفة. من لمعة الخلّاط تحت الضوء إلى ملمس المغسلة، صُمّم العرض ليُظهر كيف تتكامل التفاصيل وتمنح المساحة طابعها.</p>
     <figure>
@@ -253,7 +253,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
             viewer = """<dialog class="exhibition-viewer" id="exhibition-viewer" aria-label="عرض الصورة">
   <button type="button" class="exhibition-viewer-close" aria-label="إغلاق الصورة" autofocus>×</button>
 </dialog>"""
-        if slug == "project-syria-2026":
+        if slug in ("project-syria-2026", "syria-build-2025"):
             copy_uri = asset(output, "exhibition-copy-link.js", (SOURCE / "exhibition-copy-link.js").read_bytes())
             copy_script = f'<script defer src="{copy_uri}"></script>'
             header_actions = f"""<div class="exhibition-header-actions">
@@ -265,6 +265,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
       {back_control}
       <output class="exhibition-copy-status" role="status" aria-live="polite"></output>
     </div>"""
+        if slug == "project-syria-2026":
             intro = ""
             opening_film = project_syria_opening_film(output)
             opening_uri = asset(output, "exhibition-opening-film.js", (SOURCE / "exhibition-opening-film.js").read_bytes())
@@ -449,7 +450,7 @@ def install_showcase(output, aura_cover):
         home, releases = TOP_TEN_ENTRY.subn(lambda entry: entry[0] + latest, home, count=1)
         if not releases:
             raise ValueError("Missing homepage Top 10 entry")
-        return home.removesuffix("</section>") + story_markup(story[0], portrait) + GOLDEN_GUARANTEE + exhibit + "</section>"
+        return home.removesuffix("</section>") + story_markup(story[0], portrait) + exhibit + GOLDEN_GUARANTEE + "</section>"
 
     def async_styles(match):
         tag = match[0]
