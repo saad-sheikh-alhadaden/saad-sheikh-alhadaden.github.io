@@ -32,7 +32,37 @@
     });
     if(!response.ok||await response.json()!==true) throw new Error("login_required");
   }
-  const customerLink=token=>"https://saad1910.com/store-review/#token="+token;
+  const publicReviewUrl="https://saad1910.com/store-review/";
+  const customerLink=token=>publicReviewUrl+"#token="+token;
+  async function shareLink(url) {
+    if(typeof navigator.share==="function") {
+      try {await navigator.share({title:"تقييم متجر SAAD",url});return "shared";}
+      catch(error){if(error?.name==="AbortError") return "cancelled";}
+    }
+    try{await navigator.clipboard.writeText(url);return "copied";}
+    catch{return "manual";}
+  }
+  function publicShare() {
+    const trigger=$("sr-public-share");
+    if(!trigger) return;
+    const feedback=$("sr-public-share-feedback"), status=$("sr-public-share-status");
+    const manual=$("sr-public-share-manual"), field=$("sr-public-share-url");
+    trigger.hidden=false;
+    trigger.addEventListener("click",async()=>{
+      if(trigger.disabled) return;
+      trigger.disabled=true;feedback.hidden=true;manual.hidden=true;status.textContent="";
+      try{
+        const result=await shareLink(publicReviewUrl);
+        if(result==="copied"){
+          feedback.hidden=false;status.textContent="تم نسخ رابط التقييم. فيك تلصقه عالواتساب.";
+        }else if(result==="manual"){
+          feedback.hidden=false;manual.hidden=false;
+          status.textContent="انسخ رابط التقييم من هون.";
+          field.value=publicReviewUrl;field.focus();field.select();
+        }
+      }finally{trigger.disabled=false;}
+    });
+  }
   const score=n=>String(n)+" / 5";
   function home() {
     const card=$("store-experience"); if(!card) return;
@@ -168,6 +198,19 @@
         else say(error.message==="invalid_phone"?"تأكد من كتابة رقم واتساب كامل.":"تعذّر إنشاء الرابط. جرّب مرة تانية.");
       }finally{btn.disabled=false;}
     });
+    const nativeShare=$("sr-share-native");
+    nativeShare.hidden=typeof navigator.share!=="function";
+    nativeShare.addEventListener("click",async()=>{
+      if(!url.value||nativeShare.disabled) return;
+      const intendedUrl=url.value;
+      nativeShare.disabled=true;
+      try{
+        const result=await shareLink(intendedUrl);
+        if(!dialog.open || url.value!==intendedUrl) return;
+        if(result==="copied") say("تم نسخ الرابط الخاص.");
+        if(result==="manual"){url.focus();url.select();say("حدّدت الرابط. فيك تنسخه هلأ.");}
+      }finally{nativeShare.disabled=false;}
+    });
     $("sr-share-copy").addEventListener("click",async()=>{
       if(!url.value) return;
       try{await navigator.clipboard.writeText(url.value);say("تم نسخ الرابط.");}
@@ -243,5 +286,5 @@
     $("sr-logout").addEventListener("click",()=>{logout();status.textContent="تم تسجيل الخروج.";});
   }
   const mode=document.body.dataset.srMode;
-  if(mode==="customer") {customer();ownerShare();} else if(mode==="admin") admin(); else home();
+  if(mode==="customer") {customer();publicShare();ownerShare();} else if(mode==="admin") admin(); else home();
 })();

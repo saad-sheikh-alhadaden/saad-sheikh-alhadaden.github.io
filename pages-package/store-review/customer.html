@@ -7,11 +7,15 @@
 </head><body class="sr-page" data-sr-mode="customer"><main class="sr-shell">
 <header class="sr-header">
 <a href="/#store-experience">رجوع للمتجر</a>
-<button id="sr-share-open" class="sr-share-trigger" type="button" aria-haspopup="dialog" aria-controls="sr-share-dialog" hidden>
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 6 0l3.5-3.5a4 4 0 0 0-5.7-5.7l-2 2m.2 4.2a4 4 0 0 0-6 0L2.5 14a4 4 0 0 0 5.7 5.7l2-2"/></svg>رابط للزبون
+<button id="sr-public-share" class="sr-share-trigger" type="button" hidden>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2"/></svg>مشاركة التقييم
 </button>
 <a href="/" class="sr-brand" lang="en" aria-label="SAAD">SAAD</a>
 </header>
+<div id="sr-public-share-feedback" class="sr-public-share-feedback" hidden>
+<p id="sr-public-share-status" role="status"></p>
+<label id="sr-public-share-manual" class="sr-label" hidden>رابط صفحة التقييم<input id="sr-public-share-url" type="url" readonly dir="ltr"></label>
+</div>
 <section class="sr-card" aria-labelledby="sr-title">
 <div class="sr-orn" aria-hidden="true"><i></i></div>
 <h1 id="sr-title">كيف كانت تجربتك مع متجر <bdi lang="en">SAAD</bdi>؟</h1>
@@ -39,6 +43,7 @@
 <button class="sr-button" type="submit">إرسال التقييم</button>
 </form>
 </section>
+<div class="sr-owner-shortcut"><button id="sr-share-open" class="sr-share-trigger" type="button" aria-haspopup="dialog" aria-controls="sr-share-dialog" hidden>رابط خاص للزبون · للإدارة</button></div>
 <dialog id="sr-share-dialog" class="sr-card sr-share-dialog" aria-labelledby="sr-share-title">
 <div class="sr-share-heading"><h2 id="sr-share-title">رابط تقييم للزبون</h2><button id="sr-share-close" type="button" class="sr-share-close" aria-label="إغلاق">×</button></div>
 <p id="sr-share-status" class="sr-status" role="status">سجّل دخول بحساب إدارة المتجر.</p>
@@ -54,6 +59,7 @@
 </form>
 <div id="sr-share-result" hidden>
 <label class="sr-label">رابط الزبون الخاص<input id="sr-share-url" type="url" readonly dir="ltr"></label>
+<button class="sr-button" id="sr-share-native" type="button" hidden>مشاركة الرابط الخاص</button>
 <button class="sr-button sr-secondary" id="sr-share-copy" type="button">نسخ الرابط</button>
 </div>
 <button class="sr-share-logout" type="button" id="sr-share-logout">تسجيل الخروج</button>
