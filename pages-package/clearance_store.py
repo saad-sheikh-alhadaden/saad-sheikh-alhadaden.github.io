@@ -26,9 +26,13 @@ CSS = """
 #home a.saad-clearance-teaser:focus-visible {outline:2px solid #efcfa5; outline-offset:3px;}
 #home a.saad-clearance-teaser .saad-clearance-teaser__chevron {transform:rotate(90deg);}
 #clearance .clearance-note {max-width:38ch; margin:.35rem auto 0;color:#e3c9a6;font-size:.92rem;line-height:1.55;text-align:center;}
-#clearance .clearance-copy {display:grid;align-content:start;gap:4px;padding:.65rem .65rem .75rem;}
+#clearance .cabinet-gallery {grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;}
+#clearance .cabinet-gallery > a.hero {display:flex;flex-direction:column;min-width:0;}
+#clearance .clearance-copy {display:flex;flex:1;flex-direction:column;gap:4px;padding:.65rem .65rem .75rem;}
+#clearance .clearance-copy strong, #clearance .clearance-copy small {overflow-wrap:anywhere;}
+#clearance .clearance-price {align-self:flex-end;margin-top:auto;padding-top:.28rem;}
 #clearance .clearance-copy small {color:#bfb09e;}
-#clearance .clearance-price {color:#ffe0aa;font-size:clamp(1.05rem,5vw,1.35rem);font-weight:750;justify-self:end;}
+#clearance .clearance-price {color:#ffe0aa;font-size:clamp(1.05rem,5vw,1.35rem);font-weight:750;}
 section[data-clearance-product] .clearance-note {
  color:#735632; border:1px solid #bba382; width:fit-content;
  border-radius:999px; padding:.25rem .65rem; margin:.5rem 0; font-size:.78rem;
@@ -80,7 +84,7 @@ def install_clearance(out):
         routes.append(route)
         source=row["photo"]
         cover=asset(out,source,(MEDIA/source).read_bytes())
-        paint=PAINT.get(color) or {"ANTIQUE BLACK":"linear-gradient(130deg,#232222 73%,#95694e 75%,#232222 84%)"}[color]
+        paint=PAINT.get(color) or {"ANTIQUE BLACK":"linear-gradient(130deg,#232222 73%,#95694e 75%,#232222 84%)", "SATIN":"linear-gradient(125deg,#716960,#d7ccbc,#a49786)", "BRUSHED ROSE GOLD":"linear-gradient(125deg,#884e42,#e7a58d,#b56c5b)"}[color]
         share[slug]={"path":route,"title":f"{ar} | {TEAM}","label":"مشاركة المنتج"}
         records[slug]={
             "name":f"{ar} · {en}","listLabel":f"{ar} · {en}","listPath":route,

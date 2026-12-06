@@ -86,5 +86,148 @@
     "origin": null,
     "description": "فوّهة عريضة تنحني عند طرفها، ويوازيها مقبض علوي تتكرّر عليه الخطوط المحفورة نفسها. وتحدّد حواف بلون نحاسي دافئ تفاصيل الجسم الأسود، لتعطيه طابع آنتيك واضح من دون زخرفة ثقيلة.",
     "photo": "clearance-ss-03.webp"
+  },
+  {
+    "slug": "clearance-dg04810",
+    "model": "DG04810",
+    "ar": "خلاط مغسلة DG04810",
+    "en": "DG04810 Basin Mixer",
+    "color": "CHROME",
+    "price": 85,
+    "origin": "Italy",
+    "description": "بجسم مستدير ومقبض عمودي رفيع، يحافظ هذا الخلاط على بساطة خطوطه ويبرز لمعان الكروم.",
+    "photo": "clearance-dg04810.webp"
+  },
+  {
+    "slug": "clearance-ss-04",
+    "model": "SS 04",
+    "ar": "خلاط مغسلة توب SS 04",
+    "en": "SS 04 Tall Basin Mixer",
+    "color": "CHROME",
+    "price": 70,
+    "origin": "Italy",
+    "description": "خلاط توب كروم يجمع بين جسم أسطواني وفوّهة مسطّحة مستقيمة، مع مقبض علوي مائل يكمّل خطوطه البسيطة.",
+    "photo": "clearance-ss-04.webp"
+  },
+  {
+    "slug": "clearance-ss-05",
+    "model": "SS 05",
+    "ar": "خلاط مغسلة SS 05",
+    "en": "SS 05 Basin Mixer",
+    "color": "BRUSHED ROSE GOLD",
+    "price": 45,
+    "origin": "Italy",
+    "description": "تشطيب روز غولد مصقول بخطوط فرشاة ناعمة، مع جسم انسيابي ومقبض منحني يضفيان دفئاً على المغسلة.",
+    "photo": "clearance-ss-05.webp"
+  },
+  {
+    "slug": "clearance-fn-91822h",
+    "model": "FN-91822H",
+    "ar": "خلاط مغسلة آنتيك FN-91822H",
+    "en": "FN-91822H Antique Basin Mixer",
+    "color": "BRONZE",
+    "price": 60,
+    "origin": "Italy",
+    "description": "طابع آنتيك بلمسة برونزية دافئة، يميّزه مقبض بتفاصيل كروية وفوّهة عريضة مفتوحة.",
+    "photo": "clearance-fn-91822h.webp"
+  },
+  {
+    "slug": "clearance-bw28022",
+    "model": "BW28022",
+    "ar": "خلاط مغسلة توب BW28022",
+    "en": "BW28022 Tall Basin Mixer",
+    "color": "CHROME",
+    "price": 80,
+    "origin": "Italy",
+    "description": "خلاط توب كروم بجسم أسطواني وفوّهة مستقيمة، مع نقش متقاطع حول المقبض وذراع رفيعة تكمّل التصميم.",
+    "photo": "clearance-bw28022.webp"
+  },
+  {
+    "slug": "clearance-a7247",
+    "model": "A7247",
+    "ar": "خلاط مغسلة A7247",
+    "en": "A7247 Basin Mixer",
+    "color": "CHROME",
+    "price": 40,
+    "origin": "Italy",
+    "description": "خلاط كروم بفوّهة مسطّحة وعريضة ينساب منها الماء على هيئة شلال، ومقبض علوي بخطوط ناعمة.",
+    "photo": "clearance-a7247.webp"
+  },
+  {
+    "slug": "clearance-ss-06",
+    "model": "SS 06",
+    "ar": "خلاط مغسلة SS 06",
+    "en": "SS 06 Basin Mixer",
+    "color": "CHROME",
+    "price": 70,
+    "origin": "Italy",
+    "description": "خلاط كروم بخطوط انسيابية، وفوّهة منحنية نحو الحوض ومقبض علوي واحد.",
+    "photo": "clearance-ss-06.webp"
+  },
+  {
+    "slug": "clearance-dg12610",
+    "model": "DG12610",
+    "ar": "خلاط مغسلة DG12610",
+    "en": "DG12610 Basin Mixer",
+    "color": "CHROME",
+    "price": 85,
+    "origin": "Italy",
+    "description": "قوس كروم مستدير ومقبض جانبي أسطواني بتفاصيل محزّزة، في تصميم يجمع بين الانحناءة الواضحة وبساطة القاعدة.",
+    "photo": "clearance-dg12610.webp"
+  },
+  {
+    "slug": "clearance-5116",
+    "model": "5116",
+    "ar": "خلاط مغسلة 5116",
+    "en": "5116 Basin Mixer",
+    "color": "SATIN",
+    "price": 35,
+    "origin": "Italy",
+    "description": "بلمسة ساتان ناعمة، يجمع خلاط 5116 بين أناقة التصميم ومرونة الاستخدام. يتيح مخرجه الإضافي تركيب خرطوم وسماعة دش يدوية، لسهولة غسل الشعر مباشرةً عند المغسلة. الخرطوم وسماعة الدش غير مشمولين بالسعر، ويمكن إضافتهما لاحقاً.",
+    "photo": "clearance-5116.webp"
+  },
+  {
+    "slug": "clearance-ss-08",
+    "model": "SS 08",
+    "ar": "خلاط مغسلة SS 08",
+    "en": "SS 08 Basin Mixer",
+    "color": "BLACK",
+    "price": 70,
+    "origin": "Italy",
+    "description": "خلاط أسود بتصميم هندسي مفتوح، تتوازن فيه الخطوط المستقيمة مع قاعدة مربّعة وذراع جانبية.",
+    "photo": "clearance-ss-08.webp"
+  },
+  {
+    "slug": "clearance-ss-09",
+    "model": "SS 09",
+    "ar": "خلاط مغسلة SS 09",
+    "en": "SS 09 Basin Mixer",
+    "color": "CHROME",
+    "price": 70,
+    "origin": "Italy",
+    "description": "خلاط كروم بجسم أسطواني وفوّهة مستقيمة، مع نقش متقاطع على المقبض وتفاصيل متناغمة عند القاعدة.",
+    "photo": "clearance-ss-09.webp"
+  },
+  {
+    "slug": "clearance-a7111",
+    "model": "A7111",
+    "ar": "خلاط مغسلة A7111",
+    "en": "A7111 Basin Mixer",
+    "color": "CHROME",
+    "price": 40,
+    "origin": "",
+    "description": "خلاط كروم بخطوط هندسية واضحة، وقاعدة مربّعة وفوّهة مستقيمة تتناسق مع المقبض المسطّح.",
+    "photo": "clearance-a7111.webp"
+  },
+  {
+    "slug": "clearance-ss-10",
+    "model": "SS 10",
+    "ar": "خلاط مغسلة SS 10",
+    "en": "SS 10 Basin Mixer",
+    "color": "BLACK",
+    "price": 85,
+    "origin": "Italy",
+    "description": "خلاط أسود يجمع جسماً أسطوانياً مع ذراع علوية رفيعة وفوّهة منحنية بخط ناعم.",
+    "photo": "clearance-ss-10.webp"
   }
 ]
