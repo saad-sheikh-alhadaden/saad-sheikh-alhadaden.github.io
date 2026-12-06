@@ -83,6 +83,17 @@ PROJECT_SYRIA_SCREEN = (
 )
 
 
+def project_syria_team(output):
+    filename = "project-syria-2026-team.webp"
+    uri = asset(output, filename, (SOURCE / filename).read_bytes())
+    return f"""<figure class="exhibition-team">
+  <a href="{uri}" aria-label="عرض صورة فريق SAAD كاملة">
+    <img src="{uri}" width="1536" height="1024" loading="lazy" decoding="async" alt="فريق SAAD بأزياء La Casa de Papel في جناح المعرض">
+  </a>
+  <figcaption>الأزياء بالتعاون مع بيت الأزياء <span aria-hidden="true">·</span> عدنان مشوي</figcaption>
+</figure>"""
+
+
 def project_syria_avatar(output):
     filename = "project-syria-2026-avatar.webp"
     uri = asset(output, filename, (SOURCE / filename).read_bytes())
@@ -133,6 +144,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
         if slug == "project-syria-2026":
             intro = ""
             avatar = project_syria_avatar(output)
+            team = project_syria_team(output)
             screen = project_syria_screen(output)
             film = f"""<figure class="exhibition-film">
   <video controls playsinline preload="none" width="512" height="910" poster="{cover}"
@@ -155,8 +167,9 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
 <div class="exhibition-story"><h2>كيف وُلدت الفكرة؟</h2>
   <p>بعد <bdi lang="en" dir="ltr">Syria Build 2025</bdi>، لم نُرد أن نعود بنسخة أكبر من الجناح نفسه. وحين اخترنا <bdi lang="en" dir="ltr">La Casa de Papel</bdi>، واجهنا سؤالاً: في الحكاية الأصلية، الخزنة تحرس الذهب. فما الذي يستحقّ أن تحرسه خزنة <bdi lang="en" dir="ltr">SAAD</bdi>؟</p>
   <p>كان الجواب في السنوات التي لم تأتِ بعد. اخترنا تصاميم من مجموعاتٍ ستُطرح في الأعوام المقبلة. كانت تلك مجوهراتنا: قطعاً من عالم الأدوات الصحية، لكننا نراها بعين الصائغ.</p>
-  <p>ولم نُرد للحكاية أن تبقى على الشاشة. استقبل فريقنا الزوّار بأزياء <bdi lang="en" dir="ltr">La Casa de Papel</bdi>. كان الزائر ينظر إلى الشاشة، ثم يلتفت فيجد المشهد مستمرّاً حوله. لم يكن يتفرّج على الحكاية فحسب. كان يدخلها.</p>
-  <p>وحين انزاحت الستارة، كشفنا عن قطعةٍ مختلفة: <bdi lang="en" dir="ltr">AVATAR</bdi>، خلاط يمكنك أن تخاطبه.</p>
+  <p>لم تبقَ حكاية <bdi lang="en" dir="ltr">La Casa de Papel</bdi> على الشاشة. عند باب الجناح، كان فريقنا يؤدّي دوره في المشهد. اعتنينا بتفاصيل الأزياء، من طيّة القماش إلى القناع. وما إن رفع الزائر عينيه عن الشاشة حتى اكتشف أنّ الحكاية لم تتوقّف هناك. كانت تجري حوله.</p>
+  {team}
+  <p>وحين انزاحت الستارة، ظهر <bdi lang="en" dir="ltr">AVATAR</bdi> كأنّه خرج من مشهد خيال علمي. لكنّه لم يبقَ على الشاشة: كان أمام الزوّار، بإمكانهم أن يخاطبوه وأن يسمعوا ردّه.</p>
 </div>"""
         back_script = asset(output, "exhibition-back.js", (SOURCE / "exhibition-back.js").read_bytes())
         folder = output / "exhibitions" / slug
