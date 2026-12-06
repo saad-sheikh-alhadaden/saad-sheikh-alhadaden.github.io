@@ -386,3 +386,27 @@
 }
 .exhibition-viewer-close:focus-visible { outline:2px solid #e6ba89; outline-offset:3px; }
 html.exhibition-viewer-open { overflow:hidden; }
+.exhibition-signature {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(86px,34%,148px);
+  align-items:center;
+  gap:clamp(10px,2.7vw,20px);
+  margin:16px 0 18px;
+}
+.exhibition-signature p { margin:0; color:var(--muted); line-height:1.6; font-size:clamp(.875rem,2.5vw,1rem); }
+.exhibition-signature-art {
+  display:block;
+  position:relative;
+  aspect-ratio:1010 / 610;
+  overflow:hidden;
+  mix-blend-mode:screen;
+}
+.exhibition-signature-art img {
+  display:block;
+  position:absolute;
+  left:-24.95%;
+  top:-21.64%;
+  width:152.08%;
+  max-width:none;
+  height:auto;
+}

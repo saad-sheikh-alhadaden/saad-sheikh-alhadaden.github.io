@@ -109,6 +109,15 @@ def project_syria_avatar(output):
 </section>"""
 
 
+def project_syria_signature(output):
+    filename = "project-syria-2026-signature.png"
+    uri = asset(output, filename, (SOURCE / filename).read_bytes())
+    return f"""<section class="exhibition-signature" aria-label="توقيع المعرض">
+  <p>حتى توقيعنا ارتدى ألوان الحكاية. قدّمنا للمعرض نسخة خاصة من شعار <bdi lang="en" dir="ltr">SAAD</bdi> بروح <bdi lang="en" dir="ltr">La Casa de Papel</bdi>؛ تغيّر مظهره، وبقي توقيعنا واضحاً من أول نظرة.</p>
+  <span class="exhibition-signature-art"><img src="{uri}" width="1536" height="864" loading="lazy" decoding="async" alt="SAAD SHEIKH ALHADADEN"></span>
+</section>"""
+
+
 def project_syria_screen(output):
     cards = []
     for index, (key, title, alt, line) in enumerate(PROJECT_SYRIA_SCREEN, 1):
@@ -138,7 +147,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     for slug, name, year in EXHIBITIONS:
         title = f"{name} {year}"
         description = f"مشاركة شركة سعد شيخ الحدادين في معرض {title}."
-        concept = film = avatar = screen = viewer = viewer_script = ""
+        concept = film = avatar = signature = screen = viewer = viewer_script = ""
         intro = f"<p>{description}</p>"
         if slug == "project-syria-2026":
             intro = ""
@@ -148,6 +157,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
   <button type="button" class="exhibition-viewer-close" aria-label="إغلاق الصورة" autofocus>×</button>
 </dialog>"""
             avatar = project_syria_avatar(output)
+            signature = project_syria_signature(output)
             team = project_syria_team(output)
             screen = project_syria_screen(output)
             film = f"""<figure class="exhibition-film">
@@ -210,6 +220,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     {concept}
     {intro}
     {avatar}
+    {signature}
     {film}
     {screen}
   </main>
