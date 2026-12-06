@@ -383,7 +383,7 @@ def leadership_markup(portrait, philosophy):
     return f"""<div class="heritage-vision">
   <div class="vision-copy">
     <h2>رؤية <bdi lang="en" dir="ltr">SAAD</bdi></h2>
-    <p>أن نكون المرجع الأول والرمز الأبرز للأناقة والابتكار في عالم التجهيزات الصحية الفاخرة على مستوى سوريا والمنطقة.. لنمنح كل مساحة نلمسها هوية استثنائية تدوم عبر الأجيال..</p>
+    <p>أن نكون المرجع الأول والرمز الأبرز للأناقة والابتكار في عالم التجهيزات الصحية الفاخرة على مستوى سوريا والمنطقة لنمنح كل مساحة نلمسها هوية استثنائية تدوم عبر الأجيال..</p>
   </div>
   <img src="{portrait}" width="480" height="600" alt="سعد شيخ الحدادين" loading="lazy" decoding="async">
 </div>
@@ -392,7 +392,8 @@ def leadership_markup(portrait, philosophy):
   <div class="heritage-philosophy-copy">
     <h2 id="saad-philosophy-title">فلسفة <bdi lang="en" dir="ltr">SAAD</bdi></h2>
     <h3>حيث يلتقي الإرث بالفن</h3>
-    <p>نؤمن في SAAD أن الأدوات الصحية ليست مجرد تفاصيل وظيفية في المنزل، بل هي قطع فنية تُضفي طابعاً من الفخامة والسكينة على المساحات اليومية. فلسفتنا تقوم على التوازن الدقيق بين أصالة الحِرفة التي ورثناها منذ أكثر من قرن، وبين جرأة التصميم المعاصر الذي يرتقي بذائقة المكان.</p>
+    <p>نؤمن في SAAD أن الأدوات الصحية ليست مجرد تفاصيل وظيفية في المنزل، بل هي قطع فنية تُضفي طابعاً من الفخامة والسكينة على المساحات اليومية.</p>
+    <p>فلسفتنا تقوم على التوازن الدقيق بين أصالة الحِرفة التي ورثناها منذ أكثر من قرن، وبين جرأة التصميم المعاصر الذي يرتقي بذائقة المكان.</p>
   </div>
 </div>
 <p class="vision-executive" lang="en" dir="ltr"><strong>Ahmad Sheikh Alhadaden</strong><span>CEO</span></p>"""
@@ -502,7 +503,7 @@ def install_showcase(output, aura_cover):
   </figure>
   <div class="heritage-family-copy">
     <h3 class="heritage-family-bridge">من مدرسة الأب إلى رؤية الابن</h3>
-    <p>ومن عمل عائلته اكتسب <span class="heritage-saad-name">سعد شيخ الحدادين</span> خبرته، وعمّقها بتجاربه في عدّة بلدان، منها لبنان والإمارات.</p>
+    <p>ومن عمل عائلته اكتسب <span class="heritage-saad-name">سعد شيخ الحدادين</span> خبرته، وعمّقها بتجاربه في عدّة بلدان، منها لبنان والإمارات، وصولًا إلى السويد.</p>
   </div>
 </div>''', 1,
                 ).replace(
