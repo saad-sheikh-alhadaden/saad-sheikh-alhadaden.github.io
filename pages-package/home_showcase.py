@@ -382,7 +382,8 @@ def story_markup(story, portrait):
 def leadership_markup(portrait):
     return f"""<div class="heritage-vision">
   <div class="vision-copy">
-    <h2>رؤيتي لـ <bdi lang="en" dir="ltr">SAAD</bdi></h2>
+    <h2>رؤية سعد</h2>
+    <p>أن نكون المرجع الأول والرمز الأبرز للأناقة والابتكار في عالم التجهيزات الصحية الفاخرة على مستوى سوريا والمنطقة؛ لنمنح كل مساحة نلمسها هوية استثنائية تدوم عبر الأجيال..</p>
   </div>
   <img src="{portrait}" width="480" height="600" alt="سعد شيخ الحدادين" loading="lazy" decoding="async">
 </div>
@@ -481,6 +482,12 @@ def install_showcase(output, aura_cover):
                 lambda section: section[0].replace(
                     "واليوم يتابع سعد شيخ الحدادين مسيرة العائلة، ويختار للمجموعة تصاميم تميّزها الخامة والتفاصيل.",
                     "واليوم يواصل سعد شيخ الحدادين مسيرة العائلة.", 1,
+                ).replace(
+                    '<h2>حكاية بدأت عام <bdi>1910</bdi></h2>',
+                    '<h2>حكاية إرثٍ دمشقي بدأت عام <bdi>1910</bdi></h2>', 1,
+                ).replace(
+                    '<p>بدأت حكاية العائلة مع محمد خير شيخ الحدادين عام 1910، في تجارة الأدوات الصحية.</p>',
+                    '<p>في قلب دمشق، أسّس محمد خير شيخ الحدادين الشركة لتجارة الأدوات الصحية، واتّخذ لها مقرًّا في شارع الملك فيصل، مقابل قوس المناخلية.</p>', 1,
                 ).removesuffix("</section>") + leadership + "</section>",
                 html, count=1,
             )
