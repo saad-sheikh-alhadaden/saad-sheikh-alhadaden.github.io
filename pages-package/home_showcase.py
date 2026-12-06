@@ -211,9 +211,10 @@ def syria_build_story(output):
   </figure>
     <div style="text-align:right;font-size:clamp(.875rem,2.4vw,1.04rem)">
       <p>خلال سنوات الثورة السورية، اكتسبنا في <strong><bdi lang="en" dir="ltr" style="color:#d9b784">SAAD</bdi></strong> خبرةً من تجاربنا في لبنان وتركيا والإمارات والسويد. ترك كل بلدٍ أثره في نظرتنا إلى التصميم، وفي اهتمامنا بالتفاصيل التي ترافق الناس في بيوتهم كل يوم.</p>
-      <p style="margin-top:.7em">ومع بدء إعادة الإعمار في سوريا، أردنا أن نضع هذه الخبرة موضع العمل هنا، في بلدنا. كان <strong><bdi lang="en" dir="ltr" style="color:#d9b784">Syria Build 2025</bdi></strong> منصّتنا: في جناحنا بدمشق، جمعنا ما تعلّمناه على مدى تلك السنوات وقدّمناه للزوّار بأسلوبنا.</p>
+      <p style="margin-top:.7em">ومع بدء إعادة الإعمار في سوريا، أردنا أن نضع هذه الخبرة موضع العمل هنا، في بلدنا. في معرض <strong><bdi lang="en" dir="ltr" style="color:#d9b784">Syria Build 2025</bdi></strong> بدمشق، جمعنا خبرة هالسنوات في جناحٍ صمّمناه على طريقتنا.</p>
     </div>
   </div>
+  <p class="syria25-experience-close" style="width:min(100%,46rem);margin:.65rem auto 0;font-size:clamp(.875rem,2.4vw,1.04rem)">ما قدّمناه في الجناح لم يكن للعرض وحده. أردنا له أن يجد مكانه في البيوت التي تُبنى من جديد.</p>
   <figure class="syria25-finale" style="width:min(46%,20rem);margin:1rem auto 0">
     <a class="exhibition-finale-art syria25-portrait" href="{photo('portrait', 'webp')}" aria-label="عرض الصورة كاملة">
       <img src="{photo('portrait', 'webp')}" width="1152" height="1536" loading="lazy" decoding="async" alt="صورة عائلية داخل جناح SAAD في سيريا بيلد">
