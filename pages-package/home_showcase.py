@@ -146,7 +146,6 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
             viewer_script = f'<script defer src="{viewer_uri}"></script>'
             viewer = """<dialog class="exhibition-viewer" id="exhibition-viewer" aria-label="عرض الصورة">
   <button type="button" class="exhibition-viewer-close" aria-label="إغلاق الصورة" autofocus>×</button>
-  <img alt="">
 </dialog>"""
             avatar = project_syria_avatar(output)
             team = project_syria_team(output)

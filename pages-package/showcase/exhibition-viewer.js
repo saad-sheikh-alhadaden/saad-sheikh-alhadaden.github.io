@@ -1,7 +1,9 @@
 (() => {
   const viewer = document.getElementById("exhibition-viewer");
   if (!viewer || typeof viewer.showModal !== "function") return;
-  const image = viewer.querySelector("img");
+  const image = new Image();
+  image.alt = "";
+  viewer.append(image);
   const close = viewer.querySelector(".exhibition-viewer-close");
   const links = document.querySelectorAll(".exhibition-team a, .exhibition-avatar-art, .exhibition-screen-grid a");
   let previous, scrollX, scrollY;
