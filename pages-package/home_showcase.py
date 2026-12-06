@@ -88,10 +88,9 @@ def project_syria_avatar(output):
     uri = asset(output, filename, (SOURCE / filename).read_bytes())
     return f"""<section class="exhibition-avatar" aria-labelledby="exhibition-avatar-title">
   <div class="exhibition-avatar-copy">
-    <span>لحظة الكشف</span>
     <h2 id="exhibition-avatar-title"><bdi lang="en" dir="ltr">AVATAR</bdi></h2>
     <p class="exhibition-avatar-subtitle">الخلاط الروبوتي الإيطالي من إصدارات <bdi lang="en" dir="ltr">MILANO ITALY</bdi></p>
-    <p>وحين انزاحت الستارة، لم نكشف عن قطعةٍ أخرى تُضاف إلى المعرض. كشفنا عن خلاط يمكنك أن تخاطبه. تعطيه أمراً بصوتك، فينفّذه ويردّ عليك. ويمكنك أيضاً التحكّم به باللمس.</p>
+    <p>تعطيه أمراً بصوتك، فينفّذه ويردّ عليك. ويمكنك أيضاً التحكّم به باللمس.</p>
     <p>لم نُرد للزوّار أن يتخيّلوا المستقبل فقط. أردنا أن يتحدّثوا إليه، وأن يسمعوا ردّه.</p>
   </div>
   <a class="exhibition-avatar-art" href="{uri}" aria-label="عرض صورة AVATAR كاملة">
@@ -157,6 +156,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
   <p>بعد <bdi lang="en" dir="ltr">Syria Build 2025</bdi>، لم نُرد أن نعود بنسخة أكبر من الجناح نفسه. وحين اخترنا <bdi lang="en" dir="ltr">La Casa de Papel</bdi>، واجهنا سؤالاً: في الحكاية الأصلية، الخزنة تحرس الذهب. فما الذي يستحقّ أن تحرسه خزنة <bdi lang="en" dir="ltr">SAAD</bdi>؟</p>
   <p>كان الجواب في السنوات التي لم تأتِ بعد. اخترنا تصاميم من مجموعاتٍ ستُطرح في الأعوام المقبلة. كانت تلك مجوهراتنا: قطعاً من عالم الأدوات الصحية، لكننا نراها بعين الصائغ.</p>
   <p>ولم نُرد للحكاية أن تبقى على الشاشة. استقبل فريقنا الزوّار بأزياء <bdi lang="en" dir="ltr">La Casa de Papel</bdi>. كان الزائر ينظر إلى الشاشة، ثم يلتفت فيجد المشهد مستمرّاً حوله. لم يكن يتفرّج على الحكاية فحسب. كان يدخلها.</p>
+  <p>وحين انزاحت الستارة، كشفنا عن قطعةٍ مختلفة: <bdi lang="en" dir="ltr">AVATAR</bdi>، خلاط يمكنك أن تخاطبه.</p>
 </div>"""
         back_script = asset(output, "exhibition-back.js", (SOURCE / "exhibition-back.js").read_bytes())
         folder = output / "exhibitions" / slug
