@@ -197,11 +197,17 @@ def syria_build_story(output):
       <img class="syria25-photo" src="{photo('pisces-detail')}" width="790" height="988" loading="lazy" decoding="async" alt="خلاط ذهبي مع حوض PISCES في جناح SAAD">
     </figure>
   </div>
-  <figure class="syria25-finale" style="width:min(46%,20rem);margin-inline:auto">
+  <div class="syria25-experience" dir="rtl" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(.65rem,3vw,2rem);align-items:center;width:min(100%,46rem);margin:clamp(1.4rem,4vw,2.7rem) auto 0">
+  <figure class="syria25-finale" style="width:100%;margin:0">
     <a class="exhibition-finale-art syria25-portrait" href="{photo('portrait', 'webp')}" aria-label="عرض الصورة كاملة">
       <img src="{photo('portrait', 'webp')}" width="1152" height="1536" loading="lazy" decoding="async" alt="صورة عائلية داخل جناح SAAD في سيريا بيلد">
     </a>
   </figure>
+    <div style="text-align:right;font-size:clamp(.875rem,2.4vw,1.04rem)">
+      <p>خلال سنوات الثورة السورية، تكوّنت خبرة <strong><bdi lang="en" dir="ltr">SAAD</bdi></strong> بين لبنان وتركيا والإمارات والسويد. ترك كل بلدٍ أثره في طريقة النظر إلى التصميم، وفي العناية بالتفاصيل التي ترافق الناس في بيوتهم كل يوم. ومع بدء إعادة الإعمار في سوريا، كان لهذه الخبرة مكانٌ تعود إليه.</p>
+      <p style="margin-top:.7em">في <strong><bdi lang="en" dir="ltr">Syria Build 2025</bdi></strong>، أخذت حصيلة تلك السنوات شكل جناحٍ في دمشق. لم يكن المعرض مكانًا لعرض المنتجات فحسب، بل منصّةً قدّمت فيها <strong><bdi lang="en" dir="ltr">SAAD</bdi></strong> ما تعلّمته خارج سوريا، بالطريقة التي أرادت أن تراه بها في سوريا من جديد.</p>
+    </div>
+  </div>
   <p class="syria25-next">في مشاركتنا التالية، قدّمنا للجناح فكرة مختلفة. <a class="exhibition-history-link" href="/exhibitions/project-syria-2026/"><bdi lang="en" dir="ltr">Project Syria 2026</bdi></a></p>
 </article>"""
 
