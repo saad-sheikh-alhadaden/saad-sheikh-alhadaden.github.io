@@ -364,6 +364,12 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
 """, encoding="utf-8")
 
 
+HERITAGE_PHOTO_VIEWER = """<dialog id="heritage-photo-viewer" aria-label="عرض الصورة المكبّرة">
+  <button type="button" class="heritage-photo-close" aria-label="إغلاق الصورة" autofocus>×</button>
+  <div class="heritage-photo-content"></div>
+</dialog>"""
+
+
 def story_markup(story, portrait):
     opening, _, copy = story.removesuffix("</aside>").partition(">")
     copy = copy.replace(' <span aria-hidden="true">←</span>', "")
@@ -373,8 +379,10 @@ def story_markup(story, portrait):
     return f"""{opening}>
   <div class="heritage-copy">{copy.strip()}</div>
   <div class="heritage-portrait">
+    <button type="button" class="heritage-photo-open" data-heritage-photo="photo" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة ماجد شيخ الحدادين">
     <img class="heritage-original-portrait" src="{portrait}" width="880" height="1036" loading="lazy" decoding="async"
          alt="ماجد شيخ الحدادين">
+  </button>
   </div>
 </aside>"""
 
@@ -385,11 +393,18 @@ def leadership_markup(portrait, philosophy, executive):
     <h2>رؤية <bdi lang="en" dir="ltr">SAAD</bdi></h2>
     <p>أن نكون المرجع الأول والرمز الأبرز للأناقة والابتكار في عالم التجهيزات الصحية الفاخرة على مستوى سوريا والمنطقة لنمنح كل مساحة نلمسها هوية استثنائية تدوم عبر الأجيال..</p>
   </div>
-  <img src="{portrait}" width="480" height="600" alt="سعد شيخ الحدادين" loading="lazy" decoding="async">
+  <button type="button" class="heritage-photo-open" data-heritage-photo="photo" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة سعد شيخ الحدادين">
+    <img src="{portrait}" width="480" height="600" alt="سعد شيخ الحدادين" loading="lazy" decoding="async">
+  </button>
 </div>
 <div class="heritage-philosophy" role="region" aria-labelledby="saad-philosophy-title" dir="rtl">
   <div class="heritage-philosophy-lead">
-  <img src="{philosophy}" width="790" height="988" alt="خلّاط أسود بقوس من الماء" loading="lazy" decoding="async">
+  <button type="button" class="heritage-photo-open" data-heritage-photo="mixer" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة الخلّاط">
+    <span class="heritage-mixer-frame">
+      <img class="heritage-mixer-source" src="{philosophy}" width="790" height="988" alt="خلّاط أسود بقوس من الماء" loading="lazy" decoding="async">
+      <img class="heritage-mixer-mark" src="/assets/saad-gold-mark.webp" width="320" height="293" alt="">
+    </span>
+  </button>
   <div class="heritage-philosophy-copy">
     <h2 id="saad-philosophy-title">فلسفة <bdi lang="en" dir="ltr">SAAD</bdi></h2>
     <h3>حيث يلتقي الإرث بالفن</h3>
@@ -399,7 +414,9 @@ def leadership_markup(portrait, philosophy, executive):
   <p class="heritage-philosophy-continuation">فلسفتنا تقوم على التوازن الدقيق بين أصالة الحِرفة التي ورثناها منذ أكثر من قرن، وبين جرأة التصميم المعاصر الذي يرتقي بذائقة المكان.</p>
 </div>
 <figure class="heritage-executive-portrait">
-  <img src="{executive}" width="1024" height="1536" alt="أحمد شيخ الحدادين" loading="lazy" decoding="async">
+  <button type="button" class="heritage-photo-open" data-heritage-photo="executive" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة أحمد شيخ الحدادين">
+    <img src="{executive}" width="1024" height="1536" alt="أحمد شيخ الحدادين" loading="lazy" decoding="async">
+  </button>
 </figure>
 <p class="vision-executive" lang="en" dir="ltr"><strong>Ahmad Sheikh Alhadaden</strong><span>CEO</span></p>"""
 
@@ -505,7 +522,9 @@ def install_showcase(output, aura_cover):
                     '<p>واليوم يتابع سعد شيخ الحدادين مسيرة العائلة، ويختار للمجموعة تصاميم تميّزها الخامة والتفاصيل.</p>',
                     f'''<div class="heritage-family-note" dir="rtl">
   <figure class="heritage-family-portrait">
+    <button type="button" class="heritage-photo-open" data-heritage-photo="photo" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة منذر شيخ الحدادين">
     <img src="{father}" width="1280" height="1280" alt="منذر شيخ الحدادين" loading="lazy" decoding="async">
+  </button>
     <figcaption>منذر شيخ الحدادين</figcaption>
   </figure>
   <div class="heritage-family-copy">
@@ -527,7 +546,7 @@ def install_showcase(output, aura_cover):
             html, count = EMPTY_PICKS.subn(lambda _: cards, html, count=1)
             if not count:
                 raise ValueError(f"Top 10 panel missing in {page}")
-            html = html.replace('<div class="app">', f'<link rel="stylesheet" href="{style}"><script defer src="{script}"></script><div class="app">', 1)
+            html = html.replace('<div class="app">', f'<link rel="stylesheet" href="{style}"><script defer src="{script}"></script>{HERITAGE_PHOTO_VIEWER}<div class="app">', 1)
         elif page.parent.name not in ("bathroom-fixtures-damascus", "kitchen-mixers-damascus"):
             continue
         html = STYLESHEET.sub(async_styles, html)

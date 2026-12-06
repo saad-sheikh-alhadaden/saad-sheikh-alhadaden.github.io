@@ -546,3 +546,19 @@ html:has(#home-exhibition-picker[open]){overflow:hidden}
 #heritage .heritage-executive-portrait{width:clamp(104px,33%,150px);margin:2rem auto 0}
 #heritage .heritage-executive-portrait img{display:block;width:100%;height:auto;border-radius:8px;filter:saturate(.49) sepia(.17) brightness(.95)}
 #heritage .heritage-executive-portrait + .vision-executive{margin-top:.85rem}
+
+/* Photo opens are separate from the stretched story link on the homepage. */
+.heritage-photo-open{display:block;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;line-height:0;border-radius:8px;cursor:zoom-in}
+.heritage-photo-open:focus-visible{outline:2px solid #e4c59a;outline-offset:3px}
+#home .heritage-preview .heritage-portrait .heritage-photo-open{position:absolute;inset:0;z-index:3}
+#heritage .heritage-vision > .heritage-photo-open > img{display:block;width:100%;height:auto;border-radius:8px}
+.heritage-mixer-frame{display:block;position:relative;overflow:hidden;isolation:isolate;width:100%;aspect-ratio:790/988;border-radius:8px;background:#151410}
+#heritage .heritage-mixer-frame > .heritage-mixer-source,.heritage-mixer-frame > .heritage-mixer-source{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.19);transform-origin:95% 48%;border-radius:0}
+#heritage .heritage-mixer-frame > .heritage-mixer-mark,.heritage-mixer-frame > .heritage-mixer-mark{display:block;position:absolute;inset:auto auto 9% 7%;width:11%;height:auto;aspect-ratio:auto;border-radius:0}
+#heritage-photo-viewer{padding:0;position:fixed;inset:0;width:min(92vw,640px,calc((100dvh - 4.5rem) * var(--heritage-photo-ratio,.8)));max-width:none;max-height:calc(100dvh - 2rem);margin:auto;border:1px solid #92775870;border-radius:12px;background:#151410;color:#f5f0e7;overflow:hidden}
+#heritage-photo-viewer::backdrop{background:rgba(8,7,6,.86)}
+.heritage-photo-content > img{display:block;width:100%;height:auto;max-height:calc(100dvh - 4rem);object-fit:contain}
+.heritage-photo-content[data-mode="executive"] > img{filter:saturate(.49) sepia(.17) brightness(.95)}
+.heritage-photo-close{position:absolute;z-index:4;right:.45rem;top:.45rem;display:grid;place-items:center;width:44px;height:44px;border:1px solid #d5b79888;border-radius:50%;background:#151410ec;color:#f5f0e7;font:400 1.65rem/1 system-ui,sans-serif;cursor:pointer}
+.heritage-photo-close:focus-visible{outline:2px solid #e4c59a;outline-offset:2px}
+html:has(#heritage-photo-viewer[open]){overflow:hidden}

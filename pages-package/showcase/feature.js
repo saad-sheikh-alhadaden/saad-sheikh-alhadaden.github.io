@@ -26,4 +26,33 @@
     close.addEventListener('click', () => picker.close());
     picker.addEventListener('close', () => jump.focus({preventScroll:true}));
   }
+
+  const viewer = document.getElementById('heritage-photo-viewer');
+  if (viewer && typeof viewer.showModal === 'function') {
+    const content = viewer.querySelector('.heritage-photo-content');
+    const closePhoto = viewer.querySelector('.heritage-photo-close');
+    let opener;
+    document.addEventListener('click', event => {
+      const button = event.target.closest?.('button[data-heritage-photo]');
+      if (!button || viewer.open) return;
+      const frame = button.querySelector('.heritage-mixer-frame') || button.querySelector('img');
+      if (!frame) return;
+      const src = button.querySelector('img');
+      const width = Number(src.getAttribute('width'));
+      const height = Number(src.getAttribute('height'));
+      const clone = frame.cloneNode(true);
+      for (const img of clone.matches('img') ? [clone] : clone.querySelectorAll('img')) img.loading = 'eager';
+      content.dataset.mode = button.dataset.heritagePhoto;
+      viewer.style.setProperty('--heritage-photo-ratio', String(width > 0 && height > 0 ? width / height : .8));
+      content.replaceChildren(clone);
+      opener = button;
+      viewer.showModal();
+    });
+    closePhoto.addEventListener('click', () => viewer.close());
+    viewer.addEventListener('close', () => {
+      content.replaceChildren();
+      opener?.focus({preventScroll:true});
+      opener = undefined;
+    });
+  }
 })();
