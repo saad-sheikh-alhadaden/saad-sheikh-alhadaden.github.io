@@ -160,8 +160,10 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
   </figcaption>
 </figure>"""
             concept = f"""<section class="exhibition-concept" aria-labelledby="exhibition-concept-title">
-  <img src="{concept_portrait}" width="760" height="950" decoding="async"
-       alt="بورتريه يجمع نصف وجه ونصف قناع دالي">
+  <a class="exhibition-concept-art" href="{concept_portrait}" aria-label="عرض صورة افتتاح المعرض كاملة">
+    <img src="{concept_portrait}" width="760" height="950" decoding="async"
+         alt="بورتريه يجمع نصف وجه ونصف قناع دالي">
+  </a>
   <div class="exhibition-concept-copy">
   <h2 id="exhibition-concept-title">جناح <bdi lang="en" dir="ltr">SAAD</bdi> بروح <bdi lang="en" dir="ltr">La Casa</bdi></h2>
   <p>في حكايتنا، لم تكن المجوهرات داخل الخزنة. كانت أمام الزوّار.</p>
