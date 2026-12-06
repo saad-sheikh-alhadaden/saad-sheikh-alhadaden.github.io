@@ -188,8 +188,8 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     <h1><bdi lang="en" dir="ltr">{title}</bdi></h1>
     {concept}
     {intro}
-    {film}
     {avatar}
+    {film}
     {screen}
   </main>
 </div>
