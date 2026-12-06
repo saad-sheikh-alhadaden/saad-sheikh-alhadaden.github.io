@@ -59,7 +59,7 @@
     const position = history.state?.saadStoreBack?.position;
     if (!position || position.path !== route() || !Number.isFinite(position.top)) return;
     const search = document.getElementById("query");
-    if (search && search.value !== position.search) {
+    if (search && (position.search || search.value !== position.search)) {
       search.value = position.search;
       search.dispatchEvent(new Event("input", {bubbles: true}));
     }
