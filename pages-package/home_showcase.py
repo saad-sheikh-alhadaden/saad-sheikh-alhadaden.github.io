@@ -182,21 +182,32 @@ def syria_build_story(output):
         name = f"syria-build-2025-{key}.{ext}"
         return asset(output, name, (SOURCE / name).read_bytes())
 
+    film = b"".join(part.read_bytes() for part in sorted(SOURCE.glob("syria-build-2025-film-*.part")))
+    if sha256(film).hexdigest() != "0df61472f1b1630bb2889de78300a48556f51faa52d9587977876780986d4400":
+        raise ValueError("Incomplete Syria Build exhibition film")
+    film_url = asset(output, "syria-build-2025-film.mp4", film)
+    poster = photo("film-poster", "webp")
+
     return f"""<article class="syria25">
   <header class="syria25-intro">
     <p class="syria25-kicker">مدينة المعارض بدمشق</p>
     <p>في العام الأول بعد التحرير، ومع عودة المعارض إلى دمشق، قدّمت <bdi lang="en" dir="ltr">SAAD</bdi> رؤيتها في جناحها في <strong><bdi lang="en" dir="ltr">Syria Build 2025</bdi></strong>. وكان المدخل إلى الجناح سؤالًا:</p>
   </header>
-  <figure class="syria25-finale" style="width:min(46%,20rem);margin-inline:auto">
-    <img class="syria25-photo" src="{photo('shower-display')}" width="790" height="988" decoding="async" alt="الشاورات المعروضة في جناح SAAD في سيريا بيلد">
+  <figure class="syria25-film" style="width:min(76%,23rem);margin:clamp(1rem,3vw,2rem) auto 0">
+    <video controls playsinline preload="none" width="1080" height="1920" poster="{poster}" style="display:block;width:100%;height:auto;aspect-ratio:9/16;background:#0d0c0b" aria-label="فيديو جناح SAAD في معرض سيريا بيلد 2025">
+      <source src="{film_url}" type="video/mp4">
+    </video>
+    <figcaption class="syria25-hook" style="color:#f4ede1;text-align:center;margin-top:.85rem;font-size:clamp(1rem,3.8vw,1.3rem)"><strong>عنّا فكرة… عندك الجرأة تجرّبها؟</strong></figcaption>
   </figure>
-  <p class="syria25-hook" style="text-align:center;margin-top:1rem"><strong>عنّا فكرة… عندك الجرأة تجرّبها؟</strong></p>
   <div class="syria25-vision" dir="rtl" style="display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(.65rem,3vw,2rem);align-items:center;width:min(100%,46rem);margin:clamp(.85rem,3vw,1.8rem) auto 0">
     <p style="font-size:clamp(.875rem,2.4vw,1.04rem)">في جناحها، قدّمت <bdi lang="en" dir="ltr">SAAD</bdi> الأدوات الصحية من زاوية مختلفة: جزءًا من تصميم المكان، لا مجرّد قطع تؤدّي وظيفة. من لمعة الخلّاط تحت الضوء إلى ملمس المغسلة، صُمّم العرض ليُظهر كيف تتكامل التفاصيل وتمنح المساحة طابعها.</p>
     <figure>
       <img class="syria25-photo" src="{photo('pisces-detail')}" width="790" height="988" loading="lazy" decoding="async" alt="خلاط ذهبي مع حوض PISCES في جناح SAAD">
     </figure>
   </div>
+  <figure class="syria25-finale" style="width:min(46%,20rem);margin-inline:auto">
+    <img class="syria25-photo" src="{photo('shower-display')}" width="790" height="988" loading="lazy" decoding="async" alt="الشاورات المعروضة في جناح SAAD في سيريا بيلد">
+  </figure>
   <div class="syria25-experience" dir="rtl" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(.65rem,3vw,2rem);align-items:center;width:min(100%,46rem);margin:clamp(1.4rem,4vw,2.7rem) auto 0">
   <figure class="syria25-finale" style="width:100%;margin:0">
     <a class="exhibition-finale-art syria25-portrait" href="{photo('portrait', 'webp')}" aria-label="عرض الصورة كاملة">
