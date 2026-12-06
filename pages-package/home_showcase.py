@@ -166,10 +166,12 @@ def project_syria_finale(output):
   <div class="exhibition-finale-copy">
     <h2 id="exhibition-finale-title">خارج إطار المشهد</h2>
     <p>في اللقطة الأولى، كان القناع على الوجه. وفي الأخيرة، صار في اليد. وحين أُغلقت أبواب المعرض، لم يكن أثمن ما خرجنا به في الخزنة؛ كان الشيء الذي صنعناه مع فريقنا.</p>
+    <p class="exhibition-finale-thanks-lead">بلّشت الفكرة براسي، بس صارت حقيقة بإيدين ناس آمنوا فيها معي.</p>
   </div>
   <a class="exhibition-finale-art" href="{uri}" aria-label="عرض صورة SAAD وأحمد كاملة">
     <img src="{uri}" width="1024" height="1536" loading="lazy" decoding="async" alt="SAAD وأحمد شيخ الحدادين، وأمامهما قناع دالي وقطعة ورق زرقاء مطويّة">
   </a>
+  <p class="exhibition-finale-thanks-rest">ورا كل لقطة شفتوها، في تعب وتفاصيل ما كانت قدّام الكاميرا. لكل واحد منكن، ولمصوّرنا اللي كان شريك بالحكاية: شكراً من القلب.</p>
   <a class="exhibition-finale-art exhibition-finale-team" href="{team_uri}" aria-label="عرض صورة الفريق كاملة">
     <img src="{team_uri}" width="1536" height="1024" loading="lazy" decoding="async" alt="صورة جماعية لفريق SAAD داخل جناح Project Syria 2026">
   </a>
@@ -219,7 +221,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
   </div>
 </section>
 <div class="exhibition-story"><h2>كيف وُلدت الفكرة؟</h2>
-  <p>بعد <bdi lang="en" dir="ltr">Syria Build 2025</bdi>، لم نُرد أن نعود بنسخة أكبر من الجناح نفسه. كان علينا أن نفكّر خارج حدود الجناح كما عرفناه: ماذا لو لم يأتِ الزائر ليرى المعروضات فحسب، بل وجد نفسه، منذ اللحظة الأولى، داخل مشهد لم يتوقّعه؟ كان ذلك أصعب من بناء جناح أكبر، وأكثر جرأة. ومن هذا السؤال وُلدت فكرة <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi>.</p>
+  <p>بعد <a class="exhibition-history-link" href="/exhibitions/syria-build-2025/"><bdi lang="en" dir="ltr">Syria Build 2025</bdi></a>، لم نُرد أن نعود بنسخة أكبر من الجناح نفسه. كان علينا أن نفكّر خارج حدود الجناح كما عرفناه: ماذا لو لم يأتِ الزائر ليرى المعروضات فحسب، بل وجد نفسه، منذ اللحظة الأولى، داخل مشهد لم يتوقّعه؟ كان ذلك أصعب من بناء جناح أكبر، وأكثر جرأة. ومن هذا السؤال وُلدت فكرة <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi>.</p>
   <p>لم تبقَ حكاية <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi> على الشاشة. عند باب الجناح، كان فريقنا يؤدّي دوره في المشهد. اعتنينا بتفاصيل الأزياء، من طيّة القماش إلى القناع. وما إن رفع الزائر عينيه عن الشاشة حتى اكتشف أنّ الحكاية لم تتوقّف هناك. كانت تجري حوله.</p>
   {team}
   <p>بالأزياء أدخلنا الزوّار إلى الحكاية. لكن عند الخزنة، كان علينا أن نرويها بطريقتنا: في الحكاية الأصلية، الخزنة تحرس الذهب. فما الذي يستحقّ أن تحرسه خزنة <bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi>؟</p>
