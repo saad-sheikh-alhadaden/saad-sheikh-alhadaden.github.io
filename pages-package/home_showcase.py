@@ -165,13 +165,12 @@ def project_syria_finale(output):
     return f"""<section class="exhibition-finale" aria-labelledby="exhibition-finale-title">
   <div class="exhibition-finale-copy">
     <h2 id="exhibition-finale-title">خارج إطار المشهد</h2>
-    <p>في اللقطة الأولى، كان القناع على الوجه. وفي الأخيرة، صار في اليد. وحين أُغلقت أبواب المعرض، لم يكن أثمن ما خرجنا به في الخزنة؛ كان الشيء الذي صنعناه مع فريقنا.</p>
-    <p class="exhibition-finale-thanks-lead">بلّشت الفكرة براسي، بس صارت حقيقة بإيدين ناس آمنوا فيها معي.</p>
+    <p>في اللقطة الأولى، كان القناع على الوجه. وفي الأخيرة، صار في اليد. وحين انطفأت أضواء الجناح، بقيت في ذاكرتي هذه الوجوه:</p>
   </div>
   <a class="exhibition-finale-art" href="{uri}" aria-label="عرض صورة SAAD وأحمد كاملة">
     <img src="{uri}" width="1024" height="1536" loading="lazy" decoding="async" alt="SAAD وأحمد شيخ الحدادين، وأمامهما قناع دالي وقطعة ورق زرقاء مطويّة">
   </a>
-  <p class="exhibition-finale-thanks-rest">ورا كل لقطة شفتوها، في تعب وتفاصيل ما كانت قدّام الكاميرا. لكل واحد منكن، ولمصوّرنا اللي كان شريك بالحكاية: شكراً من القلب.</p>
+  <p class="exhibition-finale-thanks-rest">ناس آمنوا بفكرة كانت في رأسي، وسهروا على تفاصيل لم يرها الزوّار، لكنّهم شعروا بها. لكلّ من أعطى هذه التجربة من وقته وتعبه وروحه، شكراً من القلب. ما بقي بعد المعرض هو ما صنعناه معاً.</p>
   <a class="exhibition-finale-art exhibition-finale-team" href="{team_uri}" aria-label="عرض صورة الفريق كاملة">
     <img src="{team_uri}" width="1536" height="1024" loading="lazy" decoding="async" alt="صورة جماعية لفريق SAAD داخل جناح Project Syria 2026">
   </a>
