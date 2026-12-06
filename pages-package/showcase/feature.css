@@ -522,3 +522,6 @@ html:has(#home-exhibition-picker[open]){overflow:hidden}
 
 /* This family photograph is presented untouched and uncropped. */
 #home .heritage-portrait img.heritage-original-portrait{filter:none;mask:none;-webkit-mask:none;object-fit:contain;object-position:center}
+
+/* Continue the heritage story from vision into philosophy without a divider. */
+#heritage .heritage-philosophy{border-block-start:0;padding-block-start:0;margin-block-start:clamp(1rem,4vw,1.75rem)}
