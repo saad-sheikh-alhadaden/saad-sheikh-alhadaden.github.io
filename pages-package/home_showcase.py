@@ -78,11 +78,17 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
         title = f"{name} {year}"
         description = f"مشاركة شركة سعد شيخ الحدادين في معرض {title}."
         concept = film = ""
+        intro = f"<p>{description}</p>"
         if slug == "project-syria-2026":
+            intro = ""
             film = f"""<figure class="exhibition-film">
   <video controls playsinline preload="none" width="512" height="910" poster="{cover}"
          src="{video}" aria-label="جولة في جناح SAAD — Project Syria 2026"></video>
-  <figcaption>جولة في جناح <bdi lang="en" dir="ltr">La Casa</bdi> — <bdi lang="en" dir="ltr">Project Syria 2026</bdi></figcaption>
+  <figcaption>
+    <span class="exhibition-film-label">من داخل المعرض</span>
+    <h2>جولة في جناح <bdi lang="en" dir="ltr">La Casa</bdi></h2>
+    <p>{description}</p>
+  </figcaption>
 </figure>"""
             concept = f"""<section class="exhibition-concept" aria-labelledby="exhibition-concept-title">
   <img src="{concept_portrait}" width="760" height="950" decoding="async"
@@ -121,7 +127,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
   <main class="panel exhibition-page">
     <h1><bdi lang="en" dir="ltr">{title}</bdi></h1>
     {concept}
-    <p>{description}</p>
+    {intro}
     {film}
   </main>
 </div>

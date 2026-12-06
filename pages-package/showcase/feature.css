@@ -19,17 +19,29 @@
 }
 .exhibition-cards bdi { color:#cfa581; font:1.125rem Georgia,serif; }
 .exhibition-page h1 { margin:8px 0 0; }
-.exhibition-film { margin:22px 0 0; }
+.exhibition-film {
+  display:grid;
+  grid-template-columns:clamp(104px,37%,155px) minmax(0,1fr);
+  gap:clamp(12px,4vw,25px);
+  align-items:center;
+  text-align:start;
+  margin:20px 0 0;
+  padding:15px 0;
+  border-block:1px solid var(--edge,#97775955);
+}
 .exhibition-film video {
   display:block;
   width:100%;
   height:auto;
-  max-height:72svh;
+  aspect-ratio:512 / 910;
   background:#0b0a09;
-  border-radius:12px;
+  border-radius:8px;
   object-fit:contain;
 }
-.exhibition-film figcaption { margin-top:10px; color:var(--muted); font-size:.875rem; }
+.exhibition-film figcaption { min-width:0; color:var(--muted); font-size:.875rem; }
+.exhibition-film-label { color:#cfa581; font-size:.75rem; }
+.exhibition-film h2 { margin:5px 0 7px; color:#f7ecdb; font-size:clamp(1rem,3.8vw,1.25rem); line-height:1.35; }
+.exhibition-film p { margin:0; line-height:1.55; }
 .exhibition-concept {
   display:grid;
   grid-template-columns:minmax(0,1fr) clamp(76px,30%,220px);
