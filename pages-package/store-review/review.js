@@ -36,10 +36,13 @@
     }else load();
   }
   function customer() {
-    const token=new URLSearchParams(location.hash.slice(1)).get("token")||"";
-    if(!/^[a-f0-9]{64}$/.test(token)) return;
+    const linked=new URLSearchParams(location.hash.slice(1)).get("token")||"";
+    let token=/^[a-f0-9]{64}$/.test(linked)?linked:"";
+    let stageOpen=false;
     const form=$("sr-review"), status=$("sr-status"), submit=form.querySelector("button");
+    const verify=$("sr-verification"), codeError=$("sr-code-error"), phone=form.elements.phone, code=form.elements.code;
     const ratings=[...form.querySelectorAll("input[name=rating]")];
+    const say=message=>{status.textContent=message;};
     const showStars=()=>{const picked=Number(form.elements.rating.value);ratings.forEach(i=>i.nextElementSibling.textContent=Number(i.value)<=picked?"★":"☆");};
     form.addEventListener("change",showStars);
     const fill=data=>{
@@ -49,23 +52,46 @@
       submit.textContent=data.rating?"حفظ التعديل":"إرسال التقييم";
       showStars();
     };
-    status.textContent="عم نتحقّق من رابط التقييم…";
-    api("read",{token}).then(data=>{
-      fill(data); form.hidden=false;
-      status.textContent=data.rating?"فيك تعدّل تقييمك من هون.":"";
-    }).catch(error=>{
-      status.textContent=error.message==="invalid_link"?"الرابط مو صالح. استخدم الرابط اللي وصلك من المتجر.":"تعذّر تحميل التقييم. جرّب تحدّث الصفحة.";
-    });
+    const closeVerification=()=>{
+      verify.hidden=true;stageOpen=false;phone.required=false;code.required=false;phone.value="";code.value="";
+    };
+    if(token) {
+      submit.disabled=true;
+      say("عم نتحقّق من رابط التقييم…");
+      api("read",{token}).then(data=>{
+        fill(data);say(data.rating?"فيك تعدّل تقييمك من هون.":"");submit.disabled=false;
+      }).catch(error=>{
+        if(error.message==="invalid_link") {
+          token="";submit.disabled=false;
+          say("الرابط مو صالح. فيك تختار النجوم وتأكد التقييم برمز من المتجر.");
+        } else say("ما قدرنا نحمّل تقييمك السابق. جرّب تحدّث الصفحة قبل الحفظ.");
+      });
+    }
     form.addEventListener("submit",async event=>{
       event.preventDefault();
       if(!form.reportValidity()||submit.disabled) return;
-      submit.disabled=true;
+      if(!token&&!stageOpen) {
+        stageOpen=true;verify.hidden=false;phone.required=true;code.required=true;
+        submit.textContent="تأكيد وحفظ التقييم";phone.focus();return;
+      }
+      submit.disabled=true;codeError.hidden=true;
       try{
+        if(!token){
+          const validated=await api("verify_code",{phone:phone.value,code:code.value});
+          if(!/^[a-f0-9]{64}$/.test(validated.token)) throw new Error("invalid_code");
+          token=validated.token;closeVerification();
+        }
         const data=await api("save",{token,rating:Number(form.elements.rating.value),comment:form.elements.comment.value,share_comment:form.elements.share_comment.checked});
-        fill(data);status.textContent="انحفظ تقييمك. شكراً إلك!";
+        fill(data);say("انحفظ تقييمك. شكراً إلك!");
         status.setAttribute("tabindex","-1");status.focus();
-      }catch{status.textContent="ما انحفظ التقييم. جرّب مرة تانية.";}
-      finally{submit.disabled=false;}
+      }catch(error){
+        if(error.message==="invalid_code"){
+          codeError.textContent="تأكّد من الرقم والرمز. إذا الرمز قديم، اطلب واحد جديد.";
+          codeError.hidden=false; code.focus();
+        }else if(error.message==="invalid_link"){
+          token="";say("الرابط مو صالح. اضغط إرسال وأكّد التقييم برمز من المتجر.");
+        }else say("ما انحفظ التقييم. جرّب مرة تانية.");
+      }finally{submit.disabled=false;}
     });
   }
   function admin() {
@@ -73,7 +99,7 @@
     let session="";
     const adminAPI=(op,args)=>api(op,args,session);
     function logout() {
-      session=""; login.reset(); invite.reset(); list.replaceChildren(); $("sr-link").value="";
+      session=""; login.reset(); invite.reset(); list.replaceChildren(); $("sr-link").value=""; $("sr-code").value="";
       $("sr-invite-result").hidden=true; $("sr-administration").hidden=true; login.hidden=false;
     }
     function failed(error,message) {
@@ -123,19 +149,23 @@
     invite.addEventListener("submit",async event=>{
       event.preventDefault();
       const btn=invite.querySelector("button");if(btn.disabled) return;btn.disabled=true;
-      $("sr-invite-result").hidden=true;$("sr-link").value="";
+      $("sr-invite-result").hidden=true;$("sr-link").value=""; $("sr-code").value="";
       try{
         const result=await adminAPI("admin_invite",{phone:invite.elements.phone.value});
-        if(!/^[a-f0-9]{64}$/.test(result.token)) throw new Error("server");
+        if(!/^[a-f0-9]{64}$/.test(result.token)||!/^[A-F0-9]{12}$/.test(result.code)) throw new Error("server");
         $("sr-link").value="https://saad1910.com/store-review/#token="+result.token;
-        $("sr-invite-result").hidden=false;invite.reset();status.textContent="الرابط جاهز للنسخ.";
+        $("sr-code").value=result.code.match(/.{4}/g).join("-");
+        $("sr-invite-result").hidden=false;invite.reset();status.textContent="الرابط والرمز جاهزين للنسخ.";
       }catch(error){failed(error,error.message==="invalid_phone"?"تأكد من كتابة رقم واتساب كامل.":"تعذّر إنشاء الرابط. جرّب مرة تانية.");}
       finally{btn.disabled=false;}
     });
-    $("sr-copy").addEventListener("click",async()=>{
-      try{await navigator.clipboard.writeText($("sr-link").value);status.textContent="تم نسخ الرابط.";}
-      catch{$("sr-link").focus();$("sr-link").select();status.textContent="حدّدت الرابط. فيك تنسخه هلأ.";}
-    });
+    function copy(button,field,label){
+      $(button).addEventListener("click",async()=>{
+        try{await navigator.clipboard.writeText($(field).value);status.textContent="تم نسخ "+label+".";}
+        catch{$(field).focus();$(field).select();status.textContent="فيك تنسخ "+label+" هلأ.";}
+      });
+    }
+    copy("sr-copy","sr-link","الرابط");copy("sr-copy-code","sr-code","الرمز");
     $("sr-logout").addEventListener("click",()=>{logout();status.textContent="تم تسجيل الخروج.";});
   }
   const mode=document.body.dataset.srMode;

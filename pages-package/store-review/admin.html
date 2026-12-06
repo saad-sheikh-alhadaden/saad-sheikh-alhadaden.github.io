@@ -16,13 +16,15 @@
 </form>
 <div id="sr-administration" hidden>
 <form id="sr-invite">
-<p>بعد استلام الطلب، أنشئ الرابط وانسخه لإرساله للزبون عبر واتساب.</p>
+<p>بعد استلام الطلب، أنشئ رابط التقييم أو رمز مؤقت وأرسله للزبون عبر واتساب.</p>
 <label class="sr-label">رقم واتساب الزبون<input type="tel" name="phone" maxlength="40" autocomplete="off" placeholder="09XXXXXXXX" dir="ltr" required></label>
-<button class="sr-button" type="submit">إنشاء رابط التقييم</button>
+<button class="sr-button" type="submit">إنشاء رابط ورمز التقييم</button>
 </form>
 <div id="sr-invite-result" hidden>
 <label class="sr-label">رابط الزبون الخاص<input type="url" id="sr-link" readonly dir="ltr"></label>
 <button class="sr-button" id="sr-copy" type="button">نسخ الرابط</button>
+<label class="sr-label">رمز التقييم المؤقّت<input type="text" id="sr-code" readonly dir="ltr"></label>
+<button class="sr-button sr-secondary" id="sr-copy-code" type="button">نسخ الرمز</button>
 </div>
 <small>راجع التعليق قبل عرضه، وتأكد إنّه ما فيه أسماء أو أرقام شخصية.</small>
 <div class="sr-public-comments" id="sr-admin-feedback" aria-live="polite"></div>

@@ -19,6 +19,7 @@ returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   phone text; ck text; tok text; h text; rev saad_review_private.reviews;
   val int; msg text; shared boolean; k bytea; result jsonb;
+  today date; supplied text; issued text; previous_code text;
 begin
   if session_user not in ('postgres','supabase_admin') and coalesce(nullif(current_setting('request.jwt.claims', true),'')::jsonb->>'role','') <> 'service_role' then
     raise exception 'forbidden' using errcode='42501';
@@ -29,14 +30,28 @@ begin
       'average', (select round(avg(rating),1) from saad_review_private.reviews),
       'comments', coalesce((select jsonb_agg(jsonb_build_object('rating',q.rating,'comment',q.comment) order by q.updated_at desc) from
         (select rating,comment,updated_at from saad_review_private.reviews where published_comment and share_comment and rating is not null and comment<>'' order by updated_at desc limit 3) q), '[]'::jsonb));
-  elsif op = 'admin_invite' then
+  elsif op in ('admin_invite','verify_code') then
     phone := coalesce(args->>'phone','');
-    if phone !~ '^[1-9][0-9]{7,14}$' then return '{"error":"invalid_phone"}'::jsonb; end if;
+    if phone !~ '^[1-9][0-9]{7,14}$' then
+      if op = 'verify_code' then return '{"error":"invalid_code"}'::jsonb; end if;
+      return '{"error":"invalid_phone"}'::jsonb;
+    end if;
     select key into k from saad_review_private.secret where id;
     ck := encode(extensions.hmac(convert_to('customer:' || phone,'UTF8'),k,'sha256'),'hex');
     tok := encode(extensions.hmac(convert_to('invite:' || phone,'UTF8'),k,'sha256'),'hex');
     h := encode(extensions.digest(convert_to(tok,'UTF8'),'sha256'),'hex');
-    insert into saad_review_private.reviews(customer_key,token_hash) values(ck,h) on conflict(customer_key) do nothing;
+    today := (now() at time zone 'UTC')::date;
+    issued := upper(substr(encode(extensions.hmac(convert_to('daily-code:' || phone || ':' || to_char(today,'YYYY-MM-DD'),'UTF8'),k,'sha256'),'hex'),1,12));
+    if op = 'admin_invite' then
+      insert into saad_review_private.reviews(customer_key,token_hash) values(ck,h) on conflict(customer_key) do nothing;
+      return jsonb_build_object('token',tok,'code',issued);
+    end if;
+    supplied := coalesce(args->>'code','');
+    previous_code := upper(substr(encode(extensions.hmac(convert_to('daily-code:' || phone || ':' || to_char(today-1,'YYYY-MM-DD'),'UTF8'),k,'sha256'),'hex'),1,12));
+    if supplied !~ '^[A-F0-9]{12}$' or supplied not in (issued, previous_code)
+       or not exists(select 1 from saad_review_private.reviews where customer_key=ck and token_hash=h) then
+      return '{"error":"invalid_code"}'::jsonb;
+    end if;
     return jsonb_build_object('token',tok);
   elsif op in ('read','save') then
     tok := coalesce(args->>'token','');

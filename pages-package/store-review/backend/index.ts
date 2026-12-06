@@ -2,7 +2,7 @@ const url = Deno.env.get("SUPABASE_URL")!;
 const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
 const origins = new Set(["https://saad1910.com", "https://www.saad1910.com"]);
-const guestActions = new Set(["stats","read","save"]);
+const guestActions = new Set(["stats","read","save","verify_code"]);
 const adminActions = new Set(["admin_invite","admin_feedback","admin_moderate"]);
 async function rpc(name: string, body: unknown, key: string, auth = "Bearer " + key) {
   return await fetch(url + "/rest/v1/rpc/" + name, {method:"POST",
@@ -55,6 +55,14 @@ Deno.serve(async req => {
         if(!phone) return json({error:"invalid_phone"},400);
         args={phone};
       } else if(action==="admin_moderate") args={id:input.id,updated_at:input.updated_at,publish:input.publish===true};
+    }
+    if(action==="verify_code") {
+      const phone=normalizePhone(input.phone);
+      const code=typeof input.code==="string" && input.code.length<=32
+        ? input.code.trim().replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632))
+          .replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-1776)).replace(/[\s-]/g,"").toUpperCase() : "";
+      if(!phone || !/^[A-F0-9]{12}$/.test(code)) return json({error:"invalid_code"},400);
+      args={phone,code};
     }
     if(action==="read" || action==="save") {
       if(typeof input.token!=="string" || !/^[a-f0-9]{64}$/.test(input.token)) return json({error:"invalid_link"},404);

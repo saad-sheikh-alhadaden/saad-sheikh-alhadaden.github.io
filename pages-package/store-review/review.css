@@ -72,3 +72,9 @@
 .sr-public-comments article{border:1px solid #634e32;border-radius:9px;padding:.65rem .8rem;overflow-wrap:anywhere;white-space:pre-wrap}
 .sr-public-comments article p{margin:0;color:#e9dfcf}
 .sr-public-comments article bdi{color:#ebc991}
+
+.sr-verify{border-top:1px solid #6b5436;margin-top:1.1rem;padding-top:1rem;text-align:start}
+.sr-verify input[name=code],#sr-code{font-variant-numeric:tabular-nums;letter-spacing:.11em}
+.sr-ask-code{display:inline-block;color:#eac48b;margin:0 0 .45rem}
+
+.sr-card .sr-code-error{color:#ffd2c1;margin:.25rem 0 .45rem}

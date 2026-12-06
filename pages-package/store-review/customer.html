@@ -9,8 +9,8 @@
 <section class="sr-card" aria-labelledby="sr-title">
 <div class="sr-orn" aria-hidden="true"><i></i></div>
 <h1 id="sr-title">كيف كانت تجربتك مع متجر <bdi lang="en">SAAD</bdi>؟</h1>
-<p id="sr-status" class="sr-status" role="status">يفتح نموذج النجوم من رابط التقييم الخاص اللي بيوصلك بعد استلام الطلب.</p>
-<form id="sr-review" hidden>
+<p id="sr-status" class="sr-status" role="status">اختَر النجوم وقلنا كيف كانت تجربتك.</p>
+<form id="sr-review">
 <fieldset class="sr-rating"><legend>اختَر تقييمك من 5 نجوم</legend>
 <div class="sr-stars">
 <label><input required type="radio" name="rating" value="1" aria-label="نجمة واحدة"><span aria-hidden="true">☆</span></label>
@@ -22,6 +22,14 @@
 <label class="sr-label">تعليقك <small>(اختياري)</small><textarea name="comment" maxlength="600" placeholder="خبرنا عن الطلب، التوصيل أو التعامل معنا."></textarea></label>
 <label class="sr-opt"><input name="share_comment" type="checkbox"> بوافق ينعرض تعليقي بدون اسمي بعد مراجعته.</label>
 <small class="sr-note">تقييم النجوم بينحسب ضمن المتوسط. لا تكتب اسمك أو معلومات التواصل بتعليقك.</small>
+<div id="sr-verification" class="sr-verify" hidden>
+<h2>تأكيد التقييم</h2>
+<p>بعد استلام الطلب، فريق المتجر بيعطيك رمز التقييم على واتساب.</p>
+<label class="sr-label">رقم واتساب اللي طلبت منه<input name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="09XXXXXXXX" dir="ltr"></label>
+<label class="sr-label">رمز التقييم<input name="code" type="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="32" dir="ltr"></label>
+<p id="sr-code-error" class="sr-code-error" role="alert" hidden></p>
+<a class="sr-ask-code" target="_blank" rel="noopener noreferrer" href="https://wa.me/963944881127?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A7%D8%B3%D8%AA%D9%84%D9%85%D8%AA%20%D8%B7%D9%84%D8%A8%D9%8A.%20%D9%85%D9%85%D9%83%D9%86%20%D8%AA%D8%A8%D8%B9%D8%AA%D9%88%D9%84%D9%8A%20%D8%B1%D9%85%D8%B2%20%D8%AA%D9%82%D9%8A%D9%8A%D9%85%20%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9%20%D8%A7%D9%84%D9%85%D8%AA%D8%AC%D8%B1%D8%9F">اطلب رمز التقييم عبر واتساب</a>
+</div>
 <button class="sr-button" type="submit">إرسال التقييم</button>
 </form>
 </section></main></body></html>
