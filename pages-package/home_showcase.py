@@ -138,10 +138,16 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     for slug, name, year in EXHIBITIONS:
         title = f"{name} {year}"
         description = f"مشاركة شركة سعد شيخ الحدادين في معرض {title}."
-        concept = film = avatar = screen = ""
+        concept = film = avatar = screen = viewer = viewer_script = ""
         intro = f"<p>{description}</p>"
         if slug == "project-syria-2026":
             intro = ""
+            viewer_uri = asset(output, "exhibition-viewer.js", (SOURCE / "exhibition-viewer.js").read_bytes())
+            viewer_script = f'<script defer src="{viewer_uri}"></script>'
+            viewer = """<dialog class="exhibition-viewer" id="exhibition-viewer" aria-label="عرض الصورة">
+  <button type="button" class="exhibition-viewer-close" aria-label="إغلاق الصورة" autofocus>×</button>
+  <img alt="">
+</dialog>"""
             avatar = project_syria_avatar(output)
             team = project_syria_team(output)
             screen = project_syria_screen(output)
@@ -187,6 +193,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
 <link rel="stylesheet" href="{nav_style}">
 <link rel="stylesheet" href="{style}">
 <script defer src="{back_script}"></script>
+{viewer_script}
 </head>
 <body>
 <div class="app">
@@ -205,6 +212,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     {film}
     {screen}
   </main>
+  {viewer}
 </div>
 </body>
 </html>
