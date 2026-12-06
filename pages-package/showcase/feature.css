@@ -28,7 +28,7 @@
   display:grid;
   grid-template-columns:minmax(0,1fr) var(--exhibition-side);
   gap:var(--exhibition-gutter);
-  align-items:center;
+  align-items:start;
   text-align:start;
   margin:12px 0 0;
   padding:0;
