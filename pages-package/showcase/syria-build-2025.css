@@ -9,9 +9,8 @@
 .syria25 .syria25-gallery{margin-top:.95rem}
 .syria25 figcaption{margin-top:.45rem}
 .syria25-details,.syria25-finale{margin-top:clamp(30px,7vw,58px)}
-.syria25-finale{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(12px,4vw,46px)}
+.syria25 .syria25-finale{width:min(100%,26rem);margin-inline:auto}
 .syria25 .syria25-portrait{display:block;min-width:0;width:100%;background:none}
 .syria25 .syria25-portrait img{display:block;width:100%;height:auto;border-radius:0;aspect-ratio:3/4;object-fit:contain}
 .syria25 .syria25-next{margin-top:clamp(24px,6vw,48px);padding-top:1rem;border-top:1px solid #524337;font-size:.94rem}
 .syria25-next a{display:inline-block;font-weight:600}
-@media(max-width:370px){.syria25-finale{grid-template-columns:minmax(0,1fr)}.syria25-portrait{max-width:15rem}}

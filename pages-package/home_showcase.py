@@ -185,8 +185,8 @@ def syria_build_story(output):
     return f"""<article class="syria25" aria-labelledby="syria25-title">
   <header class="syria25-intro">
     <p class="syria25-kicker">مدينة المعارض بدمشق</p>
-    <h2 id="syria25-title">جناحنا الأول</h2>
-    <p>بعد التحرير، كانت مشاركتي الأولى في المعارض من بوابة <bdi lang="en" dir="ltr">Syria Build 2025</bdi> في مدينة المعارض بدمشق. هناك، افتتحنا جناح <bdi lang="en" dir="ltr">SAAD</bdi> وقدّمنا منتجاتنا للزوّار وجهًا لوجه.</p>
+    <h2 id="syria25-title">البداية من دمشق</h2>
+    <p>بعد التحرير، كانت مشاركتي الأولى في المعارض في <bdi lang="en" dir="ltr">Syria Build 2025</bdi>. هناك، افتتحنا جناح <bdi lang="en" dir="ltr">SAAD</bdi> وقدّمنا منتجاتنا للزوّار وجهًا لوجه.</p>
   </header>
   <figure class="syria25-lead">
     <img class="syria25-photo" src="{photo('reception')}" width="1320" height="734" decoding="async" alt="استقبال جناح SAAD في معرض سيريا بيلد، يتوسطه شعار الشركة">
@@ -198,15 +198,11 @@ def syria_build_story(output):
       <img class="syria25-photo" src="{photo('visitors')}" width="1320" height="736" loading="lazy" decoding="async" alt="زوّار يتجوّلون بين الخلاطات والشاورات داخل جناح SAAD">
     </figure>
   </section>
-  <section class="syria25-finale" aria-labelledby="syria25-finale-title">
-    <div class="syria25-finale-copy">
-      <h2 id="syria25-finale-title">صورة من أيام المعرض</h2>
-      <p>من أيام المعرض، بقيت لي هذه الصورة مع أخي وابني. خلفنا الجناح كما رآه الزوّار، وأمام العدسة لحظةٌ لنا.</p>
-    </div>
+  <figure class="syria25-finale">
     <a class="exhibition-finale-art syria25-portrait" href="{photo('portrait', 'webp')}" aria-label="عرض الصورة كاملة">
       <img src="{photo('portrait', 'webp')}" width="1152" height="1536" loading="lazy" decoding="async" alt="صورة عائلية داخل جناح SAAD في سيريا بيلد">
     </a>
-  </section>
+  </figure>
   <p class="syria25-next">في مشاركتنا التالية، قدّمنا للجناح فكرة مختلفة. <a class="exhibition-history-link" href="/exhibitions/project-syria-2026/"><bdi lang="en" dir="ltr">Project Syria 2026</bdi></a></p>
 </article>"""
 
