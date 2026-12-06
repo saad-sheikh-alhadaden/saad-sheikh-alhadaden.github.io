@@ -83,6 +83,23 @@ PROJECT_SYRIA_SCREEN = (
 )
 
 
+def project_syria_avatar(output):
+    filename = "project-syria-2026-avatar.webp"
+    uri = asset(output, filename, (SOURCE / filename).read_bytes())
+    return f"""<section class="exhibition-avatar" aria-labelledby="exhibition-avatar-title">
+  <div class="exhibition-avatar-copy">
+    <span>لحظة الكشف</span>
+    <h2 id="exhibition-avatar-title"><bdi lang="en" dir="ltr">AVATAR</bdi></h2>
+    <p class="exhibition-avatar-subtitle">الخلاط الروبوتي الإيطالي من إصدارات <bdi lang="en" dir="ltr">MILANO ITALY</bdi></p>
+    <p>وحين انزاحت الستارة، لم نكشف عن قطعةٍ أخرى تُضاف إلى المعرض. كشفنا عن خلاط يمكنك أن تخاطبه. تعطيه أمراً بصوتك، فينفّذه ويردّ عليك. ويمكنك أيضاً التحكّم به باللمس.</p>
+    <p>لم نُرد للزوّار أن يتخيّلوا المستقبل فقط. أردنا أن يتحدّثوا إليه، وأن يسمعوا ردّه.</p>
+  </div>
+  <a class="exhibition-avatar-art" href="{uri}" aria-label="عرض صورة AVATAR كاملة">
+    <img src="{uri}" width="1536" height="864" loading="lazy" decoding="async" alt="خلاط AVATAR بإضاءة زرقاء على منصّة بين ستائر حمراء">
+  </a>
+</section>"""
+
+
 def project_syria_screen(output):
     cards = []
     for index, (key, title, alt, line) in enumerate(PROJECT_SYRIA_SCREEN, 1):
@@ -112,10 +129,11 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     for slug, name, year in EXHIBITIONS:
         title = f"{name} {year}"
         description = f"مشاركة شركة سعد شيخ الحدادين في معرض {title}."
-        concept = film = screen = ""
+        concept = film = avatar = screen = ""
         intro = f"<p>{description}</p>"
         if slug == "project-syria-2026":
             intro = ""
+            avatar = project_syria_avatar(output)
             screen = project_syria_screen(output)
             film = f"""<figure class="exhibition-film">
   <video controls playsinline preload="none" width="512" height="910" poster="{cover}"
@@ -165,6 +183,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     {concept}
     {intro}
     {film}
+    {avatar}
     {screen}
   </main>
 </div>
