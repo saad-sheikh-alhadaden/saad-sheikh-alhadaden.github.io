@@ -30,15 +30,31 @@
   object-fit:contain;
 }
 .exhibition-film figcaption { margin-top:10px; color:var(--muted); font-size:.875rem; }
-.exhibition-concept { margin-top:24px; }
-.exhibition-concept img {
+.exhibition-concept {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(76px,30%,220px);
+  gap:clamp(10px,2.7vw,24px);
+  align-items:start;
+  direction:rtl;
+  margin:16px 0 20px;
+}
+.exhibition-concept > img {
+  grid-column:2;
+  grid-row:1;
   display:block;
   width:100%;
   height:auto;
-  border-radius:12px;
+  border-radius:8px;
 }
-.exhibition-concept h2 { margin:18px 0 8px; font-size:1.125rem; }
-.exhibition-concept p { margin:0; line-height:1.7; }
+.exhibition-concept-copy {
+  grid-column:1;
+  grid-row:1;
+  min-width:0;
+  border-inline-end:1px solid var(--edge,#97775955);
+  padding-inline-end:clamp(8px,2vw,18px);
+}
+.exhibition-concept h2 { margin:0 0 7px; font-size:clamp(1rem,3.8vw,1.3rem); line-height:1.35; }
+.exhibition-concept p { margin:0; font-size:clamp(.875rem,2.5vw,1rem); line-height:1.65; }
 .customer-service {
   margin:32px 0 8px;
   text-align:center;

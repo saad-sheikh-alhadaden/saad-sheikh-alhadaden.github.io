@@ -77,18 +77,20 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     for slug, name, year in EXHIBITIONS:
         title = f"{name} {year}"
         description = f"مشاركة شركة سعد شيخ الحدادين في معرض {title}."
-        film = ""
+        concept = film = ""
         if slug == "project-syria-2026":
             film = f"""<figure class="exhibition-film">
   <video controls playsinline preload="none" width="512" height="910" poster="{cover}"
          src="{video}" aria-label="جولة في جناح SAAD — Project Syria 2026"></video>
   <figcaption>جولة في جناح <bdi lang="en" dir="ltr">La Casa</bdi> — <bdi lang="en" dir="ltr">Project Syria 2026</bdi></figcaption>
-</figure>
-<section class="exhibition-concept" aria-labelledby="exhibition-concept-title">
-  <img src="{concept_portrait}" width="760" height="950" loading="lazy" decoding="async"
+</figure>"""
+            concept = f"""<section class="exhibition-concept" aria-labelledby="exhibition-concept-title">
+  <img src="{concept_portrait}" width="760" height="950" decoding="async"
        alt="بورتريه يجمع نصف وجه ونصف قناع دالي">
+  <div class="exhibition-concept-copy">
   <h2 id="exhibition-concept-title">جناح <bdi lang="en" dir="ltr">SAAD</bdi> بروح <bdi lang="en" dir="ltr">La Casa</bdi></h2>
   <p>حوّلنا جناح <bdi lang="en" dir="ltr">SAAD</bdi> في <bdi lang="en" dir="ltr">Project Syria 2026</bdi> إلى مشهد يعيشه الزائر. استوحينا من <i lang="en" dir="ltr">La Casa de Papel</i> القناع والأحمر الجريء، ووظّفناهن مع الأسود المطفي ليبرزوا تفاصيل القطع ولمعة المعادن. من أول نظرة للجناح لآخر قطعة معروضة، كانت الفكرة إنّ طريقة العرض تحمل نفس الجرأة اللي منختار فيها تصاميمنا.</p>
+  </div>
 </section>"""
         back_script = asset(output, "exhibition-back.js", (SOURCE / "exhibition-back.js").read_bytes())
         folder = output / "exhibitions" / slug
@@ -118,6 +120,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
   </header>
   <main class="panel exhibition-page">
     <h1><bdi lang="en" dir="ltr">{title}</bdi></h1>
+    {concept}
     <p>{description}</p>
     {film}
   </main>
