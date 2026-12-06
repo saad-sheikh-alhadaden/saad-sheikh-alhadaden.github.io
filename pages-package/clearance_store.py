@@ -26,7 +26,14 @@ CSS = """
 #home a.saad-clearance-teaser:focus-visible {outline:2px solid #efcfa5; outline-offset:3px;}
 #home a.saad-clearance-teaser .saad-clearance-teaser__chevron {transform:rotate(90deg);}
 #clearance .clearance-note {max-width:38ch; margin:.35rem auto 0;color:#e3c9a6;font-size:.92rem;line-height:1.55;text-align:center;}
-#clearance .cabinet-gallery {grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;}
+#clearance .cabinet-gallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;}
+@media (max-width:560px) {
+ #clearance .cabinet-gallery {gap:clamp(5px,1.8vw,9px);}
+ #clearance .cabinet-gallery .clearance-copy {padding:.45rem .37rem .55rem;gap:3px;}
+ #clearance .clearance-copy strong {font-size:clamp(.72rem,3.05vw,.88rem);line-height:1.35;}
+ #clearance .clearance-copy small {font-size:clamp(.65rem,2.7vw,.76rem);line-height:1.35;}
+ #clearance .clearance-price {font-size:clamp(.95rem,4vw,1.15rem);}
+}
 #clearance .cabinet-gallery > a.hero {display:flex;flex-direction:column;min-width:0;}
 #clearance .clearance-copy {display:flex;flex:1;flex-direction:column;gap:4px;padding:.65rem .65rem .75rem;}
 #clearance .clearance-copy strong, #clearance .clearance-copy small {overflow-wrap:anywhere;}
