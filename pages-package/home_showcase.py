@@ -379,7 +379,7 @@ def story_markup(story, portrait):
 </aside>"""
 
 
-def leadership_markup(portrait, philosophy):
+def leadership_markup(portrait, philosophy, executive):
     return f"""<div class="heritage-vision">
   <div class="vision-copy">
     <h2>رؤية <bdi lang="en" dir="ltr">SAAD</bdi></h2>
@@ -388,14 +388,19 @@ def leadership_markup(portrait, philosophy):
   <img src="{portrait}" width="480" height="600" alt="سعد شيخ الحدادين" loading="lazy" decoding="async">
 </div>
 <div class="heritage-philosophy" role="region" aria-labelledby="saad-philosophy-title" dir="rtl">
+  <div class="heritage-philosophy-lead">
   <img src="{philosophy}" width="790" height="988" alt="خلّاط أسود بقوس من الماء" loading="lazy" decoding="async">
   <div class="heritage-philosophy-copy">
     <h2 id="saad-philosophy-title">فلسفة <bdi lang="en" dir="ltr">SAAD</bdi></h2>
     <h3>حيث يلتقي الإرث بالفن</h3>
     <p>نؤمن في SAAD أن الأدوات الصحية ليست مجرد تفاصيل وظيفية في المنزل، بل هي قطع فنية تُضفي طابعاً من الفخامة والسكينة على المساحات اليومية.</p>
-    <p>فلسفتنا تقوم على التوازن الدقيق بين أصالة الحِرفة التي ورثناها منذ أكثر من قرن، وبين جرأة التصميم المعاصر الذي يرتقي بذائقة المكان.</p>
   </div>
+  </div>
+  <p class="heritage-philosophy-continuation">فلسفتنا تقوم على التوازن الدقيق بين أصالة الحِرفة التي ورثناها منذ أكثر من قرن، وبين جرأة التصميم المعاصر الذي يرتقي بذائقة المكان.</p>
 </div>
+<figure class="heritage-executive-portrait">
+  <img src="{executive}" width="1024" height="1536" alt="أحمد شيخ الحدادين" loading="lazy" decoding="async">
+</figure>
 <p class="vision-executive" lang="en" dir="ltr"><strong>Ahmad Sheikh Alhadaden</strong><span>CEO</span></p>"""
 
 
@@ -463,7 +468,9 @@ def install_showcase(output, aura_cover):
     latest = latest_release(latest_cover, mobile_covers)
     philosophy_name = "saad-philosophy-mixer.webp"
     philosophy = asset(output, philosophy_name, (SOURCE / philosophy_name).read_bytes())
-    leadership = leadership_markup(owner, philosophy)
+    executive_name = "ahmad-ceo-portrait.jpg"
+    executive = asset(output, executive_name, (SOURCE / executive_name).read_bytes())
+    leadership = leadership_markup(owner, philosophy, executive)
     father_name = "saad-father-portrait.jpg"
     father = asset(output, father_name, (SOURCE / father_name).read_bytes())
 
