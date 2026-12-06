@@ -44,7 +44,7 @@
 .exhibition-film p { margin:0; line-height:1.55; }
 .exhibition-concept {
   display:grid;
-  grid-template-columns:minmax(0,1fr) clamp(88px,35%,230px);
+  grid-template-columns:minmax(0,1fr) clamp(96px,40%,250px);
   gap:clamp(10px,2.7vw,24px);
   align-items:start;
   direction:rtl;
