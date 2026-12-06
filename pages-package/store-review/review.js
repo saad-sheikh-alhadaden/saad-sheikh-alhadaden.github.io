@@ -65,16 +65,26 @@
       if(!Number.isInteger(data.count)||data.count<1) return;
       $("sr-average").textContent=score(data.average)+" · عدد التقييمات: "+data.count;
       $("sr-average").hidden=false;
-      const wrap=$("sr-public-comments");
-      if(Array.isArray(data.comments)) data.comments.forEach(review=>{
-        const item=el("article",""); item.append(el("bdi",score(review.rating)),el("p",review.comment));wrap.append(item);
-      });
-      wrap.hidden=!wrap.childElementCount;
     }).catch(()=>{});};
     if("IntersectionObserver" in window){
       const o=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){o.disconnect();load();}}, {rootMargin:"150px"});
       o.observe(card);
     }else load();
+  }
+  function publicComments() {
+    const section=$("sr-customer-reviews"), wrap=$("sr-public-comments");
+    if(!section||!wrap) return;
+    api("stats").then(data=>{
+      if(!Array.isArray(data.comments)) return;
+      for(const review of data.comments){
+        if(!review||!Number.isInteger(review.rating)||review.rating<1||review.rating>5||
+           typeof review.comment!=="string"||!review.comment.trim()) continue;
+        const item=el("article","");
+        item.append(el("bdi",score(review.rating)),el("p",review.comment));
+        wrap.append(item);
+      }
+      section.hidden=!wrap.childElementCount;
+    }).catch(()=>{});
   }
   function customer() {
     const linked=new URLSearchParams(location.hash.slice(1)).get("token")||"";
@@ -213,5 +223,5 @@
     $("sr-logout").addEventListener("click",()=>{logout();status.textContent="تم تسجيل الخروج.";});
   }
   const mode=document.body.dataset.srMode;
-  if(mode==="customer") {customer();publicShare();} else if(mode==="admin") admin(); else home();
+  if(mode==="customer") {customer();publicShare();publicComments();} else if(mode==="admin") admin(); else home();
 })();
