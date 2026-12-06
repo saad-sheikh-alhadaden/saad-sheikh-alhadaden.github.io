@@ -387,7 +387,6 @@ def leadership_markup(portrait, philosophy):
   </div>
   <img src="{portrait}" width="480" height="600" alt="سعد شيخ الحدادين" loading="lazy" decoding="async">
 </div>
-<p class="vision-executive" lang="en" dir="ltr"><strong>Ahmad Sheikh Alhadaden</strong><span>CEO</span></p>
 <div class="heritage-philosophy" role="region" aria-labelledby="saad-philosophy-title" dir="rtl">
   <img src="{philosophy}" width="790" height="988" alt="خلّاط أسود بقوس من الماء" loading="lazy" decoding="async">
   <div class="heritage-philosophy-copy">
@@ -395,7 +394,8 @@ def leadership_markup(portrait, philosophy):
     <h3>حيث يلتقي الإرث بالفن</h3>
     <p>نؤمن في SAAD أن الأدوات الصحية ليست مجرد تفاصيل وظيفية في المنزل، بل هي قطع فنية تُضفي طابعاً من الفخامة والسكينة على المساحات اليومية. فلسفتنا تقوم على التوازن الدقيق بين أصالة الحِرفة التي ورثناها منذ أكثر من قرن، وبين جرأة التصميم المعاصر الذي يرتقي بذائقة المكان.</p>
   </div>
-</div>"""
+</div>
+<p class="vision-executive" lang="en" dir="ltr"><strong>Ahmad Sheikh Alhadaden</strong><span>CEO</span></p>"""
 
 
 def latest_release(cover, mobile_covers):
