@@ -43,7 +43,7 @@
 .sr-orn{display:flex;justify-content:center;align-items:center;gap:12px;color:#dfb779;margin:0 auto .65rem}
 .sr-orn::before,.sr-orn::after{content:"";width:2.1rem;height:1px;background:#80633d}
 .sr-orn i{display:block;width:1rem;height:1rem;background:#dfb779;clip-path:polygon(50% 0,66% 33%,100% 50%,66% 66%,50% 100%,34% 66%,0 50%,34% 33%)}
-.sr-home .sr-orn i{width:1.5rem;height:1.5rem;background:currentColor;clip-path:none;-webkit-mask:url("/assets/saad-copper-mark-7fe00566ff1e.webp") center/contain no-repeat;mask:url("/assets/saad-copper-mark-7fe00566ff1e.webp") center/contain no-repeat}
+.sr-home .sr-orn i{width:3rem;height:3rem;background:currentColor;clip-path:none;-webkit-mask:url("/assets/saad-copper-mark-7fe00566ff1e.webp") center/contain no-repeat;mask:url("/assets/saad-copper-mark-7fe00566ff1e.webp") center/contain no-repeat}
 .sr-eyebrow{font-size:.77rem;color:#d9b881}
 .sr-card :is(h1,h2){font:500 clamp(1.25rem,5.25vw,1.52rem)/1.45 "SAAD Review Plex",Tahoma,system-ui,sans-serif;letter-spacing:normal;color:inherit;margin:.34rem 0 .55rem}
 .sr-card p{color:#d6c9b5;font-size:.92rem;margin:.5rem 0 1rem}
