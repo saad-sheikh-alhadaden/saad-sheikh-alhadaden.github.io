@@ -210,8 +210,8 @@ def syria_build_story(output):
     </video>
   </figure>
     <div style="text-align:right;font-size:clamp(.875rem,2.4vw,1.04rem)">
-      <p>خلال سنوات الثورة السورية، تكوّنت خبرة <strong><bdi lang="en" dir="ltr" style="color:#d9b784">SAAD</bdi></strong> بين لبنان وتركيا والإمارات والسويد. ترك كل بلدٍ أثره في طريقة النظر إلى التصميم، وفي العناية بالتفاصيل التي ترافق الناس في بيوتهم كل يوم. ومع بدء إعادة الإعمار في سوريا، كان لهذه الخبرة مكانٌ تعود إليه.</p>
-      <p style="margin-top:.7em">في <strong><bdi lang="en" dir="ltr" style="color:#d9b784">Syria Build 2025</bdi></strong>، أخذت حصيلة تلك السنوات شكل جناحٍ في دمشق. لم يكن المعرض مكانًا لعرض المنتجات فحسب، بل منصّةً قدّمت فيها <strong><bdi lang="en" dir="ltr" style="color:#d9b784">SAAD</bdi></strong> ما تعلّمته خارج سوريا، بالطريقة التي أرادت أن تراه بها في سوريا من جديد.</p>
+      <p>خلال سنوات الثورة السورية، اكتسبنا في <strong><bdi lang="en" dir="ltr" style="color:#d9b784">SAAD</bdi></strong> خبرةً من تجاربنا في لبنان وتركيا والإمارات والسويد. ترك كل بلدٍ أثره في نظرتنا إلى التصميم، وفي اهتمامنا بالتفاصيل التي ترافق الناس في بيوتهم كل يوم.</p>
+      <p style="margin-top:.7em">ومع بدء إعادة الإعمار في سوريا، أردنا أن نضع هذه الخبرة موضع العمل هنا، في بلدنا. كان <strong><bdi lang="en" dir="ltr" style="color:#d9b784">Syria Build 2025</bdi></strong> منصّتنا: في جناحنا بدمشق، جمعنا ما تعلّمناه على مدى تلك السنوات وقدّمناه للزوّار بأسلوبنا.</p>
     </div>
   </div>
   <figure class="syria25-finale" style="width:min(46%,20rem);margin:1rem auto 0">
