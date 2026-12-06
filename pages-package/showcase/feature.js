@@ -17,14 +17,13 @@
   window.addEventListener('pageshow', syncScreen);
 
   const jump = document.querySelector('#home .exhibition-jump');
-  const cards = document.getElementById('home-exhibition-cards');
-  if (jump && cards) jump.addEventListener('click', () => {
-    const header = document.querySelector('.app > .top');
-    const headerPosition = header && getComputedStyle(header).position;
-    const inset = headerPosition === 'sticky' || headerPosition === 'fixed' ? header.getBoundingClientRect().height : 0;
-    cards.style.scrollMarginTop = (inset + 12) + 'px';
-    cards.focus({preventScroll:true});
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    cards.scrollIntoView({block:'start',behavior:reduced?'instant':'smooth'});
-  });
+  const picker = document.getElementById('home-exhibition-picker');
+  if (jump && picker && typeof picker.showModal === 'function') {
+    const close = picker.querySelector('.exhibition-picker-close');
+    jump.addEventListener('click', () => {
+      if (!picker.open) picker.showModal();
+    });
+    close.addEventListener('click', () => picker.close());
+    picker.addEventListener('close', () => jump.focus({preventScroll:true}));
+  }
 })();

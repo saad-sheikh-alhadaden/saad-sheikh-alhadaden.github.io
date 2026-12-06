@@ -68,8 +68,16 @@ def exhibition_cards():
         for slug, name, year in EXHIBITIONS
     )
     return f"""<div class="block home-exhibitions">
-  <h2><button class="exhibition-jump" type="button" aria-controls="home-exhibition-cards"><bdi lang="en" dir="ltr">SAAD</bdi> في المعارض</button></h2>
-  <div class="exhibition-cards" id="home-exhibition-cards" role="group" aria-label="بطاقتا المعرضين" tabindex="-1">{cards}</div>
+  <h2><button class="exhibition-jump" type="button" aria-haspopup="dialog" aria-controls="home-exhibition-picker"><bdi lang="en" dir="ltr">SAAD</bdi> في المعارض</button></h2>
+  <div class="exhibition-cards">{cards}</div>
+  <dialog class="exhibition-picker" id="home-exhibition-picker" aria-labelledby="exhibition-picker-title" dir="rtl">
+    <button class="exhibition-picker-close" type="button" aria-label="إغلاق نافذة المعارض" autofocus>×</button>
+    <h3 id="exhibition-picker-title">اختر المعرض</h3>
+    <div class="exhibition-picker-options">
+      <a class="exhibition-picker-option" href="/exhibitions/syria-build-2025/" lang="en" dir="ltr">Syria Build 2025</a>
+      <a class="exhibition-picker-option" href="/exhibitions/project-syria-2026/" lang="en" dir="ltr">Project Syria 2026</a>
+    </div>
+  </dialog>
 </div>"""
 
 
@@ -359,6 +367,9 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
 def story_markup(story, portrait):
     opening, _, copy = story.removesuffix("</aside>").partition(">")
     copy = copy.replace(' <span aria-hidden="true">←</span>', "")
+    copy, count = re.subn(r"<p>[^<]*</p>", '<p>أسّس السيد محمد خير شيخ الحدادين شركتنا في دمشق عام 1910، واتّخذ لها مقرًّا في شارع الملك فيصل، مقابل قوس المناخلية. ومنذ ذلك الحين، صارت تجارة الأدوات الصحية إرثًا عائليًّا نحمله من جيلٍ إلى جيل.</p>', copy, count=1)
+    if count != 1:
+        raise ValueError("Missing homepage heritage introduction")
     return f"""{opening}>
   <div class="heritage-copy">{copy.strip()}</div>
   <div class="heritage-portrait">
