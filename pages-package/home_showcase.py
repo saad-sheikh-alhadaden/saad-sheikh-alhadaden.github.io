@@ -428,7 +428,8 @@ def leadership_markup(portrait, philosophy, standards, executive):
     <img src="{executive}" width="1024" height="1536" alt="أحمد شيخ الحدادين" loading="lazy" decoding="async">
   </button>
 </figure>
-<p class="vision-executive" lang="en" dir="ltr"><strong>Ahmad Sheikh Alhadaden</strong><span>CEO</span></p>"""
+<p class="vision-executive" lang="en" dir="ltr"><strong>Ahmad Sheikh Alhadaden</strong><span>CEO</span></p>
+<p class="heritage-closing" dir="rtl">من دمشق بدأت حكاية <bdi lang="en" dir="ltr">SAAD</bdi> عام <bdi class="heritage-closing-year" dir="ltr">1910</bdi>.</p>"""
 
 
 def latest_release(cover, mobile_covers):
