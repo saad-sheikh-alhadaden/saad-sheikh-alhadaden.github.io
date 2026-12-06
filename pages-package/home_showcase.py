@@ -404,13 +404,16 @@ def leadership_markup(portrait, philosophy, standards, executive):
   </button>
   <div class="heritage-philosophy-copy">
     <h2 id="saad-philosophy-title">فلسفة <bdi lang="en" dir="ltr">SAAD</bdi></h2>
-    <h3>حيث يلتقي الإرث بالفن</h3>
+    <h3>نحن لا نتبع الموضة، بل نصنعها</h3>
     <p>نؤمن في SAAD أن الأدوات الصحية ليست مجرد تفاصيل وظيفية في المنزل، بل هي قطع فنية تُضفي طابعاً من الفخامة والسكينة على المساحات اليومية.</p>
   </div>
   </div>
   <p class="heritage-philosophy-continuation">فلسفتنا تقوم على التوازن الدقيق بين أصالة الحِرفة التي ورثناها منذ أكثر من قرن، وبين جرأة التصميم المعاصر الذي يرتقي بذائقة المكان.</p>
 </div>
 <section class="heritage-standards" aria-labelledby="saad-standards-title" dir="rtl">
+  <button type="button" class="heritage-photo-open" data-heritage-photo="standards" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة معايير SAAD">
+    <img src="{standards}" width="790" height="988" alt="يدان فوق خلّاط معدني يتدفّق منه الماء" loading="lazy" decoding="async">
+  </button>
   <div class="heritage-standards-copy">
     <h2 id="saad-standards-title">معايير <bdi lang="en" dir="ltr">SAAD</bdi></h2>
     <ul role="list">
@@ -419,9 +422,6 @@ def leadership_markup(portrait, philosophy, standards, executive):
       <li><strong>التزام ما بعد البيع:</strong> ثقة نترجمها بكفالة ذهبية تمتد لخمس سنوات، وعناية ترافقك دائماً.</li>
     </ul>
   </div>
-  <button type="button" class="heritage-photo-open" data-heritage-photo="standards" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة معايير SAAD">
-    <img src="{standards}" width="790" height="988" alt="يدان فوق خلّاط معدني يتدفّق منه الماء" loading="lazy" decoding="async">
-  </button>
 </section>
 <figure class="heritage-executive-portrait">
   <button type="button" class="heritage-photo-open" data-heritage-photo="executive" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة أحمد شيخ الحدادين">
