@@ -78,3 +78,14 @@
 .sr-ask-code{display:inline-block;color:#eac48b;margin:0 0 .45rem}
 
 .sr-card .sr-code-error{color:#ffd2c1;margin:.25rem 0 .45rem}
+
+.sr-header{gap:.43rem}
+.sr-share-trigger{display:inline-flex;align-items:center;gap:.28rem;min-height:44px;padding:.2rem .5rem;border:1px solid #6b5436;border-radius:8px;color:#ebc991;background:transparent;font:500 .82rem/1.1 "SAAD Review Plex",Tahoma,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.sr-share-trigger[hidden]{display:none}
+.sr-share-trigger svg{width:1rem;height:1rem}
+.sr-share-dialog{width:min(calc(100% - 1.6rem),27rem);max-height:calc(100% - 1.6rem);overflow:auto;margin:auto}
+.sr-share-dialog::backdrop{background:#080602b8}
+.sr-share-heading{display:flex;align-items:center;justify-content:space-between;text-align:start}
+.sr-share-close,.sr-share-logout{background:transparent;color:#ebc991;cursor:pointer;font:inherit;border:0;min-height:44px}
+.sr-share-close{min-width:44px;font-size:1.55rem}
+.sr-share-logout{margin:.5rem auto 0;text-decoration:underline;text-underline-offset:.18rem}

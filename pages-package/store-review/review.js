@@ -15,6 +15,24 @@
     if(!resp.ok) throw new Error(data?.error||"server");
     return data;
   }
+  async function signIn(email,password) {
+    const resp=await fetch(service+"/auth/v1/token?grant_type=password",{
+      method:"POST",headers:{apikey:key,"Content-Type":"application/json"},credentials:"omit",
+      cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(10000),
+      body:JSON.stringify({email:email.trim(),password})
+    });
+    const data=await resp.json();
+    if(!resp.ok||!data.access_token) throw new Error("login_required");
+    return data.access_token;
+  }
+  async function ensureOwner(token) {
+    const response=await fetch(service+"/rest/v1/rpc/is_saad_admin",{
+      method:"POST",headers:{apikey:key,Authorization:"Bearer "+token,"Content-Type":"application/json"},
+      body:"{}",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(10000)
+    });
+    if(!response.ok||await response.json()!==true) throw new Error("login_required");
+  }
+  const customerLink=token=>"https://saad1910.com/store-review/#token="+token;
   const score=n=>String(n)+" / 5";
   function home() {
     const card=$("store-experience"); if(!card) return;
@@ -94,6 +112,68 @@
       }finally{submit.disabled=false;}
     });
   }
+  function ownerShare() {
+    const open=$("sr-share-open"), dialog=$("sr-share-dialog");
+    if(!open || !dialog || typeof dialog.showModal!=="function") return;
+    const login=$("sr-share-login"), invite=$("sr-share-invite"), owner=$("sr-share-owner");
+    const result=$("sr-share-result"), url=$("sr-share-url"), status=$("sr-share-status");
+    let session="", generation=0;
+    const say=message=>{status.textContent=message;};
+    function clearInvite() {result.hidden=true;url.value="";invite.reset();}
+    function render() {
+      login.hidden=!!session;owner.hidden=!session;
+      say(session?"بعد استلام الطلب، أنشئ رابط خاص من رقم الزبون.":"سجّل دخول بحساب إدارة المتجر.");
+    }
+    function forget() {
+      generation++;session="";login.reset();clearInvite();render();
+    }
+    open.hidden=false;
+    open.addEventListener("click",()=>{render();dialog.showModal();});
+    $("sr-share-close").addEventListener("click",()=>dialog.close());
+    dialog.addEventListener("close",()=>{generation++;clearInvite();login.elements.password.value="";});
+    $("sr-share-logout").addEventListener("click",forget);
+    login.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const btn=login.querySelector("button");
+      if(btn.disabled) return;
+      const attempt=++generation;
+      btn.disabled=true;
+      const pending=signIn(login.elements.email.value,login.elements.password.value);
+      login.elements.password.value="";
+      try{
+        const candidate=await pending;
+        await ensureOwner(candidate);
+        if(attempt!==generation||!dialog.open) return;
+        session=candidate;render();invite.elements.phone.focus();
+      }catch(error){
+        if(attempt===generation && dialog.open) say(error.message==="login_required"?
+          "تأكّد من بيانات حساب إدارة المتجر.":"تعذّر تسجيل الدخول. جرّب مرة تانية.");
+      }finally{btn.disabled=false;}
+    });
+    invite.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const btn=invite.querySelector("button");
+      if(btn.disabled||!session) return;
+      const attempt=++generation;
+      btn.disabled=true;result.hidden=true;url.value="";
+      try{
+        const data=await api("admin_invite",{phone:invite.elements.phone.value},session);
+        if(attempt!==generation||!dialog.open) return;
+        if(!/^[a-f0-9]{64}$/.test(data.token)) throw new Error("server");
+        url.value=customerLink(data.token);invite.reset();result.hidden=false;say("الرابط جاهز للنسخ.");
+        $("sr-share-copy").focus();
+      }catch(error){
+        if(attempt!==generation||!dialog.open) return;
+        if(error.message==="login_required"){forget();say("انتهت الجلسة. سجّل دخول من جديد.");}
+        else say(error.message==="invalid_phone"?"تأكد من كتابة رقم واتساب كامل.":"تعذّر إنشاء الرابط. جرّب مرة تانية.");
+      }finally{btn.disabled=false;}
+    });
+    $("sr-share-copy").addEventListener("click",async()=>{
+      if(!url.value) return;
+      try{await navigator.clipboard.writeText(url.value);say("تم نسخ الرابط.");}
+      catch{url.focus();url.select();say("حدّدت الرابط. فيك تنسخه هلأ.");}
+    });
+  }
   function admin() {
     const login=$("sr-login"), invite=$("sr-invite"), status=$("sr-status"), list=$("sr-admin-feedback");
     let session="";
@@ -131,15 +211,9 @@
       event.preventDefault();
       const btn=login.querySelector("button");if(btn.disabled) return;btn.disabled=true;
       try{
-        const resp=await fetch(service+"/auth/v1/token?grant_type=password",{
-          method:"POST",headers:{apikey:key,"Content-Type":"application/json"},credentials:"omit",
-          cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(10000),
-          body:JSON.stringify({email:login.elements.email.value.trim(),password:login.elements.password.value})
-        });
+        const pending=signIn(login.elements.email.value,login.elements.password.value);
         login.elements.password.value="";
-        const data=await resp.json();
-        if(!resp.ok||!data.access_token) throw new Error("login_required");
-        session=data.access_token;
+        session=await pending;
         const feedback=await adminAPI("admin_feedback");
         login.hidden=true;$("sr-administration").hidden=false;status.textContent="";
         showFeedback(feedback);
@@ -153,7 +227,7 @@
       try{
         const result=await adminAPI("admin_invite",{phone:invite.elements.phone.value});
         if(!/^[a-f0-9]{64}$/.test(result.token)||!/^[A-F0-9]{12}$/.test(result.code)) throw new Error("server");
-        $("sr-link").value="https://saad1910.com/store-review/#token="+result.token;
+        $("sr-link").value=customerLink(result.token);
         $("sr-code").value=result.code.match(/.{4}/g).join("-");
         $("sr-invite-result").hidden=false;invite.reset();status.textContent="الرابط والرمز جاهزين للنسخ.";
       }catch(error){failed(error,error.message==="invalid_phone"?"تأكد من كتابة رقم واتساب كامل.":"تعذّر إنشاء الرابط. جرّب مرة تانية.");}
@@ -169,5 +243,5 @@
     $("sr-logout").addEventListener("click",()=>{logout();status.textContent="تم تسجيل الخروج.";});
   }
   const mode=document.body.dataset.srMode;
-  if(mode==="customer") customer(); else if(mode==="admin") admin(); else home();
+  if(mode==="customer") {customer();ownerShare();} else if(mode==="admin") admin(); else home();
 })();
