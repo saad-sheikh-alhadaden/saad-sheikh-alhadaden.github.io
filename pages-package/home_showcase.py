@@ -373,7 +373,7 @@ def story_markup(story, portrait):
     return f"""{opening}>
   <div class="heritage-copy">{copy.strip()}</div>
   <div class="heritage-portrait">
-    <img src="{portrait}" width="480" height="640" loading="lazy" decoding="async"
+    <img class="heritage-original-portrait" src="{portrait}" width="880" height="1198" loading="lazy" decoding="async"
          alt="ماجد شيخ الحدادين">
   </div>
 </aside>"""
@@ -431,7 +431,7 @@ def install_showcase(output, aura_cover):
     concept_name = "la-casa-concept-portrait.webp"
     concept_portrait = asset(output, concept_name, (SOURCE / concept_name).read_bytes())
     asset(output, "founder-portrait.webp", (SOURCE / "founder-portrait.webp").read_bytes())
-    portrait_name = "majed-heritage-portrait.webp"
+    portrait_name = "majed-heritage-original.jpg"
     portrait = asset(output, portrait_name, (SOURCE / portrait_name).read_bytes())
     owner = asset(output, "owner-portrait.webp", (SOURCE / "owner-portrait.webp").read_bytes())
     style = asset(output, "saad-showcase.css", (SOURCE / "feature.css").read_bytes())

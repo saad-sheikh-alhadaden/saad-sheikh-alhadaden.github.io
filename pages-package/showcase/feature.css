@@ -519,3 +519,6 @@ html:has(#home-exhibition-picker[open]){overflow:hidden}
 #heritage .heritage-vision .vision-copy > h2,
 #heritage .heritage-philosophy h2{color:#e4c59a}
 #heritage .heritage-story > h2[data-screen-heading] bdi{color:inherit}
+
+/* This family photograph is presented untouched and uncropped. */
+#home .heritage-portrait img.heritage-original-portrait{filter:none;mask:none;-webkit-mask:none;object-fit:contain;object-position:center}
