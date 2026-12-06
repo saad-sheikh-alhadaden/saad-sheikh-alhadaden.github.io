@@ -21,6 +21,7 @@ from image_filenames import publish_image_filenames
 from home_showcase import asset, install_showcase
 from home_clearance import install_home_clearance
 from clearance_store import install_clearance
+from store_back import install_store_back
 from java_editions import update_java_editions
 from java_search_pages import install_java_search_pages
 from milano import align_milano_branding
@@ -182,5 +183,6 @@ for field, text in (("title", "متجر سعد الإلكتروني"), ("descrip
 homepage.write_text(home_html, encoding="utf-8")
 install_home_clearance(output)
 install_clearance(output)
+install_store_back(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

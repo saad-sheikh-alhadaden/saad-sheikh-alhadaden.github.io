@@ -172,6 +172,8 @@ def install_clearance(out):
     main=replace_once(main,'const categoryScreens = new Set([','const categoryScreens = new Set(["clearance", ')
     main=replace_once(main,'back.href = parent === "collections" ? "/collections/" :',
                       'back.href = parent === "clearance" ? "/clearance/" : parent === "collections" ? "/collections/" :')
+    main=replace_once(main,'  back.setAttribute("aria-label", parent ===',
+                      '  if (active === "clearance") back.href = "/#clearance-preview";\n  back.setAttribute("aria-label", parent ===')
     main=replace_once(main,'  for (const button of screen.querySelectorAll("[data-quantity-change]")) {\n    button.addEventListener',
                       '  if (product.maxOrderQuantity === 1) {\n    quantityLabel.textContent = "قطعة واحدة فقط";\n    quantityControls.hidden = true;\n  }\n  for (const button of screen.querySelectorAll("[data-quantity-change]")) {\n    button.addEventListener')
     main=replace_once(main,'Math.min(99, Math.max(1, quantity + Number(button.dataset.quantityChange)))',
