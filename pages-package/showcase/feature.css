@@ -48,7 +48,7 @@
   -webkit-mask-composite:source-in;
   mask-composite:intersect;
 }
-.exhibition-film figcaption { grid-area:1 / 1; min-width:0; color:var(--muted); font-size:.875rem; }
+.exhibition-film figcaption { grid-area:1 / 1; align-self:start; min-width:0; color:var(--muted); font-size:.875rem; }
 .exhibition-film h2 { margin:0 0 7px; color:#f7ecdb; font-size:clamp(1rem,3.8vw,1.25rem); line-height:1.35; }
 .exhibition-film p { margin:0; line-height:1.6; }
 .exhibition-concept {
@@ -400,7 +400,7 @@ html.exhibition-viewer-open { overflow:hidden; }
   grid-template-columns:minmax(0,1fr) var(--exhibition-side);
   align-items:center;
   gap:var(--exhibition-gutter);
-  margin:16px 0 12px;
+  margin:10px 0 12px;
 }
 .exhibition-signature p { margin:0; color:var(--muted); line-height:1.6; font-size:clamp(.875rem,2.5vw,1rem); }
 .exhibition-signature-art {

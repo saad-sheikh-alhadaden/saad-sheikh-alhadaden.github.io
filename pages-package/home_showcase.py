@@ -188,7 +188,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     <p>أردنا أن يلتقي عالم <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi> بهويّة <bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi> من دون أن يطغى أحدهما على الآخر. والهارموني الذي أردناه بدأ من أدقّ التفاصيل: درجة الأحمر، ملمس الأزياء، وانعكاس الضوء على القطع. حين اجتمعت، حمل المشهد روح <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi>، وكان بتوقيعنا.</p>
   </figcaption>
 </figure>"""
-            spread = f'<div class="exhibition-editorial-spread">{signature}{film}</div>'
+            spread = f'<div class="exhibition-editorial-spread">{film}{signature}</div>'
             concept = f"""<section class="exhibition-concept" aria-labelledby="exhibition-concept-title">
   <a class="exhibition-concept-art" href="{concept_portrait}" aria-label="عرض صورة افتتاح المعرض كاملة">
     <img src="{concept_portrait}" width="760" height="950" decoding="async"
