@@ -23,6 +23,11 @@ CSS = """
  display:flex; align-items:center; gap:11px; min-height:74px; padding:11px 14px;
  text-decoration:none; box-sizing:border-box;
 }
+#home a.saad-clearance-teaser:has(.saad-clearance-teaser__photo) { min-height:94px; gap:clamp(7px,2.1vw,11px); }
+#home a.saad-clearance-teaser .saad-clearance-teaser__photo {
+ display:block; flex:none; width:clamp(54px,19%,82px); height:auto;
+ aspect-ratio:702/817; object-fit:contain; border-radius:8px;
+}
 #home a.saad-clearance-teaser:focus-visible {outline:2px solid #efcfa5; outline-offset:3px;}
 #home a.saad-clearance-teaser .saad-clearance-teaser__chevron {transform:rotate(90deg);}
 #clearance .clearance-note {max-width:38ch; margin:.35rem auto 0;color:#e3c9a6;font-size:.92rem;line-height:1.55;text-align:center;}
@@ -226,8 +231,12 @@ const persistCart = () => {""")
 
     home=out/"index.html"
     page=home.read_text()
-    active_card=('<a class="saad-clearance-teaser" id="clearance-preview" href="/clearance/">' +
-                 CARD.split("<summary>",1)[1].split("</summary>",1)[0].replace("قيد التجهيز","أسعار نهائية")+"</a>")
+    teaser_source=Path(__file__).with_name("showcase")/"saad-clearance-mixers.jpg"
+    teaser_photo=asset(out,"saad-clearance-mixers.jpg",teaser_source.read_bytes())
+    teaser_inner=CARD.split("<summary>",1)[1].split("</summary>",1)[0].replace("قيد التجهيز","أسعار نهائية")
+    teaser_inner=replace_once(teaser_inner,'<svg class="saad-clearance-teaser__chevron"',
+                              f'<img class="saad-clearance-teaser__photo" src="{teaser_photo}" width="702" height="817" alt="" loading="lazy" decoding="async">\n    <svg class="saad-clearance-teaser__chevron"')
+    active_card=('<a class="saad-clearance-teaser" id="clearance-preview" href="/clearance/">' + teaser_inner+"</a>")
     home.write_text(enhance(replace_once(page,CARD,active_card)))
     ns="http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("",ns)
