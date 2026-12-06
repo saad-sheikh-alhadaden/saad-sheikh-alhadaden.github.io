@@ -415,7 +415,7 @@ html.exhibition-viewer-open { overflow:hidden; }
   max-width:none;
   height:auto;
 }
-.exhibition-opening-film { margin:24px 0 0; }
+.exhibition-opening-film { margin:9px 0 0; }
 .exhibition-opening-film > h2 { margin:0 0 6px; font-size:clamp(1rem,3.8vw,1.25rem); color:#f7ecdb; }
 .exhibition-opening-film > p { margin:0 0 12px; color:var(--muted); line-height:1.6; font-size:.875rem; }
 .exhibition-opening-player { aspect-ratio:16 / 9; min-height:200px; background:#0b0a09; border-radius:8px; overflow:hidden; }
