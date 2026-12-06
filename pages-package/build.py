@@ -37,6 +37,7 @@ from search_metadata import install_search_metadata
 from optimize import optimize_pages
 from stand_toilets import add_stand_toilets
 from store_collections import install_collections
+from saad_social_icons import correct_whatsapp_icons
 from storefront_performance import finalize_storefront, prioritize_home_cover, publish_holiday_offer, publish_western_digits
 
 package = Path(__file__).resolve().parent
@@ -187,6 +188,7 @@ install_home_clearance(output)
 install_clearance(output)
 install_store_back(output)
 install_reviews(output, package)
+print(f"Replaced {correct_whatsapp_icons(output)} legacy WhatsApp icons.")
 image_pages, image_count = complete_image_sitemap(output)
 print(f'Added {image_count} sitemap images across {image_pages} products.')
 
