@@ -200,7 +200,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
   </div>
 </section>
 <div class="exhibition-story"><h2>كيف وُلدت الفكرة؟</h2>
-  <p>بعد <bdi lang="en" dir="ltr">Syria Build 2025</bdi>، لم نُرد أن نعود بنسخة أكبر من الجناح نفسه.</p>
+  <p>بعد <bdi lang="en" dir="ltr">Syria Build 2025</bdi>، لم نُرد أن نعود بنسخة أكبر من الجناح نفسه. كان علينا أن نفكّر خارج حدود الجناح كما عرفناه: ماذا لو لم يأتِ الزائر ليرى المعروضات فحسب، بل وجد نفسه، منذ اللحظة الأولى، داخل مشهد لم يتوقّعه؟ كان ذلك أصعب من بناء جناح أكبر، وأكثر جرأة. ومن هذا السؤال وُلدت فكرة <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi>.</p>
   <p>لم تبقَ حكاية <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi> على الشاشة. عند باب الجناح، كان فريقنا يؤدّي دوره في المشهد. اعتنينا بتفاصيل الأزياء، من طيّة القماش إلى القناع. وما إن رفع الزائر عينيه عن الشاشة حتى اكتشف أنّ الحكاية لم تتوقّف هناك. كانت تجري حوله.</p>
   {team}
   <p>بالأزياء أدخلنا الزوّار إلى الحكاية. لكن عند الخزنة، كان علينا أن نرويها بطريقتنا: في الحكاية الأصلية، الخزنة تحرس الذهب. فما الذي يستحقّ أن تحرسه خزنة <bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi>؟</p>
