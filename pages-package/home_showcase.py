@@ -149,9 +149,15 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
        alt="بورتريه يجمع نصف وجه ونصف قناع دالي">
   <div class="exhibition-concept-copy">
   <h2 id="exhibition-concept-title">جناح <bdi lang="en" dir="ltr">SAAD</bdi> بروح <bdi lang="en" dir="ltr">La Casa</bdi></h2>
-  <p>تجرّأنا نسأل: ليش منوقف نتأمّل قطعة مجوهرات، ومنمرق قدّام خلاط من دون ما ننتبه لتصميمه؟ بـ<bdi lang="en" dir="ltr">Project Syria 2026</bdi> عرضنا القطع متل ما الصائغ بيعرض حجر ثمين: ضوّ محسوب، ومساحة لكل قطعة حتى تبين أدقّ انحناءة فيها. حبّينا نفرجيكن شو منشوف نحنا فيها: مو أدوات صحية عادية، بل مجوهرات صُمّمت لترافقكن كل يوم.</p>
+  <p>في حكايتنا، لم تكن المجوهرات داخل الخزنة. كانت أمام الزوّار.</p>
+  <p>كانت جرأتنا أن نأخذ قطعةً نستخدمها كل يوم ونضعها في المكان الذي نخصّصه عادةً للأشياء النادرة: تحت الضوء، وحدها.</p>
   </div>
-</section>"""
+</section>
+<div class="exhibition-story"><h2>كيف وُلدت الفكرة؟</h2>
+  <p>بعد <bdi lang="en" dir="ltr">Syria Build 2025</bdi>، لم نُرد أن نعود بنسخة أكبر من الجناح نفسه. وحين اخترنا <bdi lang="en" dir="ltr">La Casa de Papel</bdi>، واجهنا سؤالاً: في الحكاية الأصلية، الخزنة تحرس الذهب. فما الذي يستحقّ أن تحرسه خزنة <bdi lang="en" dir="ltr">SAAD</bdi>؟</p>
+  <p>كان الجواب في السنوات التي لم تأتِ بعد. اخترنا تصاميم من مجموعاتٍ ستُطرح في الأعوام المقبلة. كانت تلك مجوهراتنا: قطعاً من عالم الأدوات الصحية، لكننا نراها بعين الصائغ.</p>
+  <p>ولم نُرد للحكاية أن تبقى على الشاشة. استقبل فريقنا الزوّار بأزياء <bdi lang="en" dir="ltr">La Casa de Papel</bdi>. كان الزائر ينظر إلى الشاشة، ثم يلتفت فيجد المشهد مستمرّاً حوله. لم يكن يتفرّج على الحكاية فحسب. كان يدخلها.</p>
+</div>"""
         back_script = asset(output, "exhibition-back.js", (SOURCE / "exhibition-back.js").read_bytes())
         folder = output / "exhibitions" / slug
         folder.mkdir(parents=True, exist_ok=True)

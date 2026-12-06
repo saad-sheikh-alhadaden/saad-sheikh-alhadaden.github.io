@@ -330,3 +330,7 @@
 @media(min-width:760px){#top-10 .saad-picks{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}}
 
 #contact > [data-screen-heading]{color:#ddc18e}
+.exhibition-concept-copy p + p { margin-top:8px; }
+.exhibition-story { margin:20px 0 15px; }
+.exhibition-story h2 { margin:0 0 9px; color:#e7cca0; font-size:1.04rem; }
+.exhibition-story p { margin:0 0 10px; color:var(--muted); line-height:1.66; font-size:clamp(.875rem,2.5vw,1rem); }
