@@ -26,6 +26,7 @@ from milano import align_milano_branding
 from meccanica_product import install_meccanica, install_solaris
 from goccia_products import install_goccia
 from basin_batch import install_basin_batch
+from basin_polish import polish_basin
 from tall_cobra import install_tall_cobra
 from piano_sink import install_kitchen_sinks
 from search_metadata import install_search_metadata
@@ -151,6 +152,7 @@ finish_basin_sections()
 install_basin_batch(output)
 install_tall_cobra(output)
 install_search_metadata(output)
+polish_basin(output)
 
 # Customize only the homepage share card. Keep its browser title, search
 # description, canonical URL, company name and cover image unchanged.
