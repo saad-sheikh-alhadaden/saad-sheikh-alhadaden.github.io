@@ -211,7 +211,7 @@ const persistCart = () => {""")
             revised=revised.replace(old_catalog,new_catalog).replace('data-share-pages="{','data-share-pages="{'+share_entries+',',1)
         # Qualify the storewide banner without changing the sale on eligible goods.
         revised=revised.replace('class="holiday-banner-scope">حسم على جميع منتجات سعد',
-                                'class="holiday-banner-scope">حسم على منتجات سعد باستثناء التصفية')
+                                'class="holiday-banner-scope">حسم على منتجات سعد')
         if revised!=document:
             page.write_text(revised)
 
