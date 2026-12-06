@@ -113,17 +113,17 @@ def project_syria_signature(output):
     filename = "project-syria-2026-signature.png"
     uri = asset(output, filename, (SOURCE / filename).read_bytes())
     return f"""<span class="exhibition-signature-art"><img src="{uri}" width="1536" height="864" loading="lazy" decoding="async" alt="SAAD SHEIKH ALHADADEN"></span>
-    <p>ولهذه المرّة، أعطينا شعار <bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi> هيئةً خاصة بالمعرض: أخذ من <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi> جرأة الأحمر، واحتفظ بالخطوط التي تعرفوننا بها.</p>"""
+    <p>ولهذه المرّة، أعطينا شعار <bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi> هيئةً خاصة بالمعرض: أخذ من <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa</bdi> جرأة الأحمر، واحتفظ بالخطوط التي تعرفوننا بها.</p>"""
 
 
 def project_syria_opening_film(output):
     filename = "project-syria-2026-opening-cover.jpg"
     uri = asset(output, filename, (SOURCE / filename).read_bytes())
     return f"""<section class="exhibition-opening-film" aria-labelledby="exhibition-opening-title">
-  <p>في المعرض، أخرجنا عالم <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi> من الشاشة. ولمن لم يكن هناك، أردنا أن نعيد المشهد إلى الشاشة من جديد، ولكن هذه المرّة كما صغناه نحن. كتبنا للحملة سيناريو خاصاً: من <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi> أخذنا إيقاع التشويق، ومن <bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi> أخذنا ما تدور حوله الحكاية، قطعاً عرضناها كما تُعرض المجوهرات. وصغنا لها فصلين: في الفيلم الافتتاحي تبدأ الخطة، وفي الفيلم الختامي نطوي آخر صفحاتها.</p>
-  <h2 id="exhibition-opening-title">الفيلم الافتتاحي</h2>
+  <p>في المعرض، أخرجنا عالم <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa</bdi> من الشاشة. ولمن لم يكن هناك، أردنا أن نعيد المشهد إلى الشاشة من جديد، ولكن هذه المرّة كما صغناه نحن. كتبنا للحملة سيناريو خاصاً: من <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa</bdi> أخذنا إيقاع التشويق، ومن <bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi> أخذنا ما تدور حوله الحكاية، قطعاً عرضناها كما تُعرض المجوهرات.</p>
+  <h2 id="exhibition-opening-title"><bdi lang="en" dir="ltr">La Casa by SAAD</bdi></h2>
   <div class="exhibition-opening-player">
-    <button type="button" class="exhibition-opening-play" aria-label="تشغيل الفيلم الافتتاحي">
+    <button type="button" class="exhibition-opening-play" aria-label="تشغيل فيلم La Casa by SAAD">
       <img src="{uri}" width="1320" height="700" loading="lazy" decoding="async" alt="">
       <span class="exhibition-opening-play-icon" aria-hidden="true">▶</span>
       <span class="exhibition-opening-duration" aria-label="3 دقائق و28 ثانية"><bdi dir="ltr">3:28</bdi></span>
