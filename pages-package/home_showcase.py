@@ -178,44 +178,36 @@ def project_syria_finale(output):
 
 
 def syria_build_story(output):
-    def photo(key):
-        name = f"syria-build-2025-{key}.webp"
+    def photo(key, ext="jpg"):
+        name = f"syria-build-2025-{key}.{ext}"
         return asset(output, name, (SOURCE / name).read_bytes())
 
     return f"""<article class="syria25" aria-labelledby="syria25-title">
   <header class="syria25-intro">
     <p class="syria25-kicker">مدينة المعارض بدمشق</p>
-    <h2 id="syria25-title">عودةٌ إلى اللقاء</h2>
-    <p>توقّفت مشاركاتنا في المعارض لسنواتٍ خلال الثورة السورية. وبعد التحرير، عدنا من بوابة <bdi lang="en" dir="ltr">Syria Build 2025</bdi> في مدينة المعارض بدمشق. لم تكن العودة مجرّد عرضٍ لمنتجاتنا، بل فرصةً لنفتح جناح <bdi lang="en" dir="ltr">SAAD</bdi> من جديد ونلتقي بالناس وجهًا لوجه.</p>
+    <h2 id="syria25-title">جناحنا الأول</h2>
+    <p>بعد التحرير، كانت مشاركتي الأولى في المعارض من بوابة <bdi lang="en" dir="ltr">Syria Build 2025</bdi> في مدينة المعارض بدمشق. هناك، افتتحنا جناح <bdi lang="en" dir="ltr">SAAD</bdi> وقدّمنا منتجاتنا للزوّار وجهًا لوجه.</p>
   </header>
   <figure class="syria25-lead">
-    <div class="syria25-frame syria25-frame--lead">
-      <img src="{photo('booth')}" width="707" height="1536" decoding="async" alt="زوّار يقفون أمام مجموعة من الخلاطات داخل جناح SAAD">
-    </div>
-    <figcaption>من أرشيف جناح <bdi lang="en" dir="ltr">SAAD</bdi> في المعرض.</figcaption>
+    <img class="syria25-photo" src="{photo('reception')}" width="1320" height="734" decoding="async" alt="استقبال جناح SAAD في معرض سيريا بيلد، يتوسطه شعار الشركة">
+    <figcaption>عند استقبال جناح <bdi lang="en" dir="ltr">SAAD</bdi>.</figcaption>
   </figure>
   <section class="syria25-details" aria-labelledby="syria25-details-title">
     <h2 id="syria25-details-title">من داخل الجناح</h2>
-    <p>على الجدران الداكنة عرضنا الشاورات، وعلى منصّات الجناح وضعنا الخلاطات أمام الزوّار ليروها عن قرب.</p>
-    <div class="syria25-grid">
-      <figure class="syria25-frame syria25-frame--stand">
-        <img src="{photo('stand')}" width="707" height="1536" loading="lazy" decoding="async" alt="لقطة من استقبال الزوّار داخل جناح SAAD">
-      </figure>
-      <figure class="syria25-frame syria25-frame--display">
-        <img src="{photo('display')}" width="707" height="1536" loading="lazy" decoding="async" alt="شاورات ومغاسل معروضة على خلفية داكنة">
-      </figure>
-    </div>
+    <figure class="syria25-gallery">
+      <img class="syria25-photo" src="{photo('visitors')}" width="1320" height="736" loading="lazy" decoding="async" alt="زوّار يتجوّلون بين الخلاطات والشاورات داخل جناح SAAD">
+    </figure>
   </section>
   <section class="syria25-finale" aria-labelledby="syria25-finale-title">
     <div class="syria25-finale-copy">
-      <h2 id="syria25-finale-title">صورة من أيام العودة</h2>
+      <h2 id="syria25-finale-title">صورة من أيام المعرض</h2>
       <p>من أيام المعرض، بقيت لي هذه الصورة مع أخي وابني. خلفنا الجناح كما رآه الزوّار، وأمام العدسة لحظةٌ لنا.</p>
     </div>
-    <a class="exhibition-finale-art syria25-portrait" href="{photo('portrait')}" aria-label="عرض الصورة كاملة">
-      <img src="{photo('portrait')}" width="1152" height="1536" loading="lazy" decoding="async" alt="صورة عائلية داخل جناح SAAD في سيريا بيلد">
+    <a class="exhibition-finale-art syria25-portrait" href="{photo('portrait', 'webp')}" aria-label="عرض الصورة كاملة">
+      <img src="{photo('portrait', 'webp')}" width="1152" height="1536" loading="lazy" decoding="async" alt="صورة عائلية داخل جناح SAAD في سيريا بيلد">
     </a>
   </section>
-  <p class="syria25-next">في مشاركتنا التالية، لم نُرد أن نعود بنسخة أكبر من الجناح نفسه. <a class="exhibition-history-link" href="/exhibitions/project-syria-2026/"><bdi lang="en" dir="ltr">Project Syria 2026</bdi></a></p>
+  <p class="syria25-next">في مشاركتنا التالية، قدّمنا للجناح فكرة مختلفة. <a class="exhibition-history-link" href="/exhibitions/project-syria-2026/"><bdi lang="en" dir="ltr">Project Syria 2026</bdi></a></p>
 </article>"""
 
 
