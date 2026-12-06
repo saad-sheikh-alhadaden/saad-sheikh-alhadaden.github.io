@@ -113,7 +113,7 @@ def project_syria_signature(output):
     filename = "project-syria-2026-signature.png"
     uri = asset(output, filename, (SOURCE / filename).read_bytes())
     return f"""<section class="exhibition-signature" aria-label="توقيع المعرض">
-  <p>حتى توقيعنا ارتدى ألوان الحكاية. قدّمنا للمعرض نسخة خاصة من شعار <bdi lang="en" dir="ltr">SAAD</bdi> بروح <bdi lang="en" dir="ltr">La Casa de Papel</bdi>؛ تغيّر مظهره، وبقي توقيعنا واضحاً من أول نظرة.</p>
+  <p>حتى توقيعنا ارتدى ألوان الحكاية. قدّمنا للمعرض نسخة خاصة من شعار <bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi> بروح <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi>؛ تغيّر مظهره، وبقي توقيعنا واضحاً من أول نظرة.</p>
   <span class="exhibition-signature-art"><img src="{uri}" width="1536" height="864" loading="lazy" decoding="async" alt="SAAD SHEIKH ALHADADEN"></span>
 </section>"""
 
@@ -147,7 +147,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     for slug, name, year in EXHIBITIONS:
         title = f"{name} {year}"
         description = f"مشاركة شركة سعد شيخ الحدادين في معرض {title}."
-        concept = film = avatar = signature = screen = viewer = viewer_script = ""
+        concept = film = avatar = signature = spread = screen = viewer = viewer_script = ""
         intro = f"<p>{description}</p>"
         if slug == "project-syria-2026":
             intro = ""
@@ -160,31 +160,31 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
             signature = project_syria_signature(output)
             team = project_syria_team(output)
             screen = project_syria_screen(output)
-            film = f"""<figure class="exhibition-film">
+            film = f"""<figure class="exhibition-film" aria-labelledby="exhibition-challenge-title">
   <video controls playsinline preload="none" width="512" height="910" poster="{cover}"
          src="{video}" aria-label="جولة في جناح SAAD — Project Syria 2026"></video>
   <figcaption>
-    <span class="exhibition-film-label">من داخل المعرض</span>
-    <h2>جولة في جناح <bdi lang="en" dir="ltr">La Casa</bdi></h2>
-    <p>{description}</p>
+    <h2 id="exhibition-challenge-title">التحدّي</h2>
+    <p>أردنا أن يلتقي عالم <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi> بهويّة <bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi> من دون أن يطغى أحدهما على الآخر. والهارموني الذي أردناه بدأ من أدقّ التفاصيل: درجة الأحمر، ملمس الأزياء، وانعكاس الضوء على القطع. حين اجتمعت، حمل المشهد روح <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi>، وكان بتوقيعنا.</p>
   </figcaption>
 </figure>"""
+            spread = f'<div class="exhibition-editorial-spread">{signature}{film}</div>'
             concept = f"""<section class="exhibition-concept" aria-labelledby="exhibition-concept-title">
   <a class="exhibition-concept-art" href="{concept_portrait}" aria-label="عرض صورة افتتاح المعرض كاملة">
     <img src="{concept_portrait}" width="760" height="950" decoding="async"
          alt="بورتريه يجمع نصف وجه ونصف قناع دالي">
   </a>
   <div class="exhibition-concept-copy">
-  <h2 id="exhibition-concept-title">جناح <bdi lang="en" dir="ltr">SAAD</bdi> بروح <bdi lang="en" dir="ltr">La Casa</bdi></h2>
+  <h2 id="exhibition-concept-title">جناح <bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi> بروح <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa</bdi></h2>
   <p>في حكايتنا، لم تكن المجوهرات داخل الخزنة. كانت أمام الزوّار.</p>
   <p>كانت جرأتنا أن نأخذ قطعةً نستخدمها كل يوم ونضعها في المكان الذي نخصّصه عادةً للأشياء النادرة: تحت الضوء، وحدها.</p>
   </div>
 </section>
 <div class="exhibition-story"><h2>كيف وُلدت الفكرة؟</h2>
   <p>بعد <bdi lang="en" dir="ltr">Syria Build 2025</bdi>، لم نُرد أن نعود بنسخة أكبر من الجناح نفسه.</p>
-  <p>لم تبقَ حكاية <bdi lang="en" dir="ltr">La Casa de Papel</bdi> على الشاشة. عند باب الجناح، كان فريقنا يؤدّي دوره في المشهد. اعتنينا بتفاصيل الأزياء، من طيّة القماش إلى القناع. وما إن رفع الزائر عينيه عن الشاشة حتى اكتشف أنّ الحكاية لم تتوقّف هناك. كانت تجري حوله.</p>
+  <p>لم تبقَ حكاية <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi> على الشاشة. عند باب الجناح، كان فريقنا يؤدّي دوره في المشهد. اعتنينا بتفاصيل الأزياء، من طيّة القماش إلى القناع. وما إن رفع الزائر عينيه عن الشاشة حتى اكتشف أنّ الحكاية لم تتوقّف هناك. كانت تجري حوله.</p>
   {team}
-  <p>بالأزياء أدخلنا الزوّار إلى الحكاية. لكن عند الخزنة، كان علينا أن نرويها بطريقتنا: في الحكاية الأصلية، الخزنة تحرس الذهب. فما الذي يستحقّ أن تحرسه خزنة <bdi lang="en" dir="ltr">SAAD</bdi>؟</p>
+  <p>بالأزياء أدخلنا الزوّار إلى الحكاية. لكن عند الخزنة، كان علينا أن نرويها بطريقتنا: في الحكاية الأصلية، الخزنة تحرس الذهب. فما الذي يستحقّ أن تحرسه خزنة <bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi>؟</p>
   <p>لم نُودع فيها ذهباً. أحضرنا إلى الجناح قطعاً من مجموعاتنا المقبلة، وعرضناها أمام الزوّار قبل طرحها. كانت القطع نفسها هناك، لا صورها.</p>
   <p>وحين انزاحت الستارة، ظهر <bdi lang="en" dir="ltr">AVATAR</bdi> كأنّه خرج من مشهد خيال علمي. لكنّه لم يبقَ على الشاشة: كان أمام الزوّار، بإمكانهم أن يخاطبوه وأن يسمعوا ردّه.</p>
 </div>"""
@@ -220,8 +220,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     {concept}
     {intro}
     {avatar}
-    {signature}
-    {film}
+    {spread}
     {screen}
   </main>
   {viewer}

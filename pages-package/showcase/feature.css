@@ -19,29 +19,38 @@
 }
 .exhibition-cards bdi { color:#cfa581; font:1.125rem Georgia,serif; }
 .exhibition-page h1 { margin:8px 0 0; }
+.exhibition-editorial-spread {
+  --exhibition-side:clamp(86px,35%,150px);
+  --exhibition-gutter:clamp(10px,2.7vw,20px);
+}
+.exhibition-brand-ink { color:#e7cca0; }
 .exhibition-film {
   display:grid;
-  grid-template-columns:clamp(104px,37%,155px) minmax(0,1fr);
-  gap:clamp(12px,4vw,25px);
+  grid-template-columns:minmax(0,1fr) var(--exhibition-side);
+  gap:var(--exhibition-gutter);
   align-items:center;
   text-align:start;
-  margin:20px 0 0;
-  padding:15px 0;
-  border-block:1px solid var(--edge,#97775955);
+  margin:12px 0 0;
+  padding:0;
 }
 .exhibition-film video {
+  grid-area:1 / 2;
   display:block;
   width:100%;
   height:auto;
   aspect-ratio:512 / 910;
   background:#0b0a09;
-  border-radius:8px;
   object-fit:contain;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),
+                    linear-gradient(to bottom,transparent,#000 5%,#000);
+  mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),
+             linear-gradient(to bottom,transparent,#000 5%,#000);
+  -webkit-mask-composite:source-in;
+  mask-composite:intersect;
 }
-.exhibition-film figcaption { min-width:0; color:var(--muted); font-size:.875rem; }
-.exhibition-film-label { color:#cfa581; font-size:.75rem; }
-.exhibition-film h2 { margin:5px 0 7px; color:#f7ecdb; font-size:clamp(1rem,3.8vw,1.25rem); line-height:1.35; }
-.exhibition-film p { margin:0; line-height:1.55; }
+.exhibition-film figcaption { grid-area:1 / 1; min-width:0; color:var(--muted); font-size:.875rem; }
+.exhibition-film h2 { margin:0 0 7px; color:#f7ecdb; font-size:clamp(1rem,3.8vw,1.25rem); line-height:1.35; }
+.exhibition-film p { margin:0; line-height:1.6; }
 .exhibition-concept {
   display:grid;
   grid-template-columns:minmax(0,1fr) clamp(96px,40%,250px);
@@ -388,10 +397,10 @@
 html.exhibition-viewer-open { overflow:hidden; }
 .exhibition-signature {
   display:grid;
-  grid-template-columns:minmax(0,1fr) clamp(86px,34%,148px);
+  grid-template-columns:minmax(0,1fr) var(--exhibition-side);
   align-items:center;
-  gap:clamp(10px,2.7vw,20px);
-  margin:16px 0 18px;
+  gap:var(--exhibition-gutter);
+  margin:16px 0 12px;
 }
 .exhibition-signature p { margin:0; color:var(--muted); line-height:1.6; font-size:clamp(.875rem,2.5vw,1rem); }
 .exhibition-signature-art {
