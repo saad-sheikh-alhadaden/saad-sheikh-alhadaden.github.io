@@ -1,6 +1,7 @@
 """Install the scoped homepage reviews card and standalone review pages."""
 from hashlib import sha256
 from pathlib import Path
+import re
 from shutil import copyfile
 
 def install_reviews(out: Path, package: Path) -> None:
@@ -22,10 +23,12 @@ def install_reviews(out: Path, package: Path) -> None:
         return value.replace("__REVIEW_CSS__", links["css"]).replace("__REVIEW_JS__", links["js"])
     home = out / "index.html"
     html = home.read_text(encoding="utf-8")
-    mark = '</section><div class="block home-exhibitions">'
-    if html.count(mark) != 1 or html.count('</head>') != 1:
+    catalogue = re.compile(r'<section class="catalogue-home"[^>]*>.*?</section>', re.S)
+    matches = list(catalogue.finditer(html))
+    if len(matches) != 1 or html.count('</head>') != 1:
         raise ValueError("Homepage reviews insertion point is not unique")
-    html = html.replace(mark, render("home.html") + mark, 1)
+    pos = matches[0].end() - len('</section>')
+    html = html[:pos] + render("home.html") + html[pos:]
     html = html.replace('</head>', f'<link rel="stylesheet" href="{links["css"]}">\n<script src="{links["js"]}" defer></script>\n</head>', 1)
     home.write_text(html, encoding="utf-8")
     for route, name in (("store-review", "customer.html"), ("admin/store-reviews", "admin.html")):
