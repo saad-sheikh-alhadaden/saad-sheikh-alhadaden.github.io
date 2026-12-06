@@ -36,6 +36,8 @@
 .sr-header{display:flex;justify-content:space-between;align-items:center;padding:0 0 .9rem;border-bottom:1px solid #6c5639;margin-bottom:1.5rem}
 .sr-header a {color:#ebc991;text-decoration:none}
 .sr-header .sr-brand{font:700 1.65rem Georgia,serif;letter-spacing:.1em}
+.sr-header .sr-back{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;min-width:64px;height:44px;padding-inline:12px;border:1px solid #b99a64;border-radius:999px;color:#efd9ad;background:#272219;font-size:14px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.sr-header .sr-back::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
 .sr-card{margin-inline:auto;width:min(100%,37rem);padding:1.45rem 1.15rem 1.2rem;background:linear-gradient(150deg,#2c2317,#1c1811 82%);border:1px solid #6b5436;border-radius:20px;text-align:center;color:#f4eee2;font:400 1rem/1.6 "SAAD Review Plex",Tahoma,system-ui,sans-serif}
 .sr-card.sr-home{width:min(calc(100% - 2rem),37rem);margin:1.6rem auto 1.85rem;scroll-margin-top:13rem}
 .sr-orn{display:flex;justify-content:center;align-items:center;gap:12px;color:#dfb779;margin:0 auto .65rem}
