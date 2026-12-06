@@ -19,6 +19,38 @@
 }
 .exhibition-cards bdi { color:#cfa581; font:1.125rem Georgia,serif; }
 .exhibition-page h1 { margin:8px 0 0; }
+.top:has(.exhibition-header-actions) .brand { flex:1 1 0; }
+.exhibition-header-actions {
+  position:relative;
+  display:flex;
+  align-items:center;
+  flex:none;
+  gap:4px;
+}
+.exhibition-copy-link { display:grid; place-items:center; flex:none; }
+.exhibition-copy-status {
+  position:absolute;
+  z-index:1;
+  inset-block-start:calc(100% + 5px);
+  inset-inline-end:0;
+  background:#272219;
+  border:1px solid #97775977;
+  color:#efd9ad;
+  padding:4px 8px;
+  border-radius:6px;
+  font-size:.75rem;
+  white-space:nowrap;
+  pointer-events:none;
+}
+.exhibition-copy-status:empty { display:none; }
+.exhibition-copy-scratch {
+  position:fixed;
+  inset:0 auto auto 0;
+  width:1px;
+  height:1px;
+  opacity:0;
+  pointer-events:none;
+}
 .exhibition-editorial-spread {
   --exhibition-side:clamp(86px,35%,150px);
   --exhibition-gutter:clamp(10px,2.7vw,20px);

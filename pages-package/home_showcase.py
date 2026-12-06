@@ -183,7 +183,20 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
         description = f"مشاركة شركة سعد شيخ الحدادين في معرض {title}."
         concept = film = avatar = signature = spread = opening_film = opening_script = screen = finale = viewer = viewer_script = ""
         intro = f"<p>{description}</p>"
+        back_control = '<a class="circle" id="back" href="/#home" aria-label="العودة للمتجر">رجوع</a>'
+        header_actions, copy_script = back_control, ""
         if slug == "project-syria-2026":
+            copy_uri = asset(output, "exhibition-copy-link.js", (SOURCE / "exhibition-copy-link.js").read_bytes())
+            copy_script = f'<script defer src="{copy_uri}"></script>'
+            header_actions = f"""<div class="exhibition-header-actions">
+      <button class="share-pill exhibition-copy-link" type="button" aria-label="نسخ رابط المعرض" title="نسخ رابط المعرض">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2"/>
+        </svg>
+      </button>
+      {back_control}
+      <output class="exhibition-copy-status" role="status" aria-live="polite"></output>
+    </div>"""
             intro = ""
             opening_film = project_syria_opening_film(output)
             opening_uri = asset(output, "exhibition-opening-film.js", (SOURCE / "exhibition-opening-film.js").read_bytes())
@@ -245,6 +258,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
 <script defer src="{back_script}"></script>
 {viewer_script}
 {opening_script}
+{copy_script}
 </head>
 <body>
 <div class="app">
@@ -253,7 +267,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
       <img src="/assets/saad-gold-mark.webp" width="1089" height="996" alt="">
       <span class="brand-name">شركة سعد شيخ الحدادين</span>
     </a>
-    <a class="circle" id="back" href="/#home" aria-label="العودة للمتجر">رجوع</a>
+    {header_actions}
   </header>
   <main class="panel exhibition-page">
     <h1><bdi lang="en" dir="ltr">{title}</bdi></h1>
