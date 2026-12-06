@@ -1,0 +1,90 @@
+[
+  {
+    "slug": "clearance-dg-13211",
+    "model": "DG 13211",
+    "ar": "خلاط مغسلة توب DG 13211",
+    "en": "DG 13211 Tall Basin Mixer",
+    "color": "CHROME",
+    "price": 75,
+    "origin": "Italy",
+    "description": "جسم مستقيم بقاعدة مربّعة، وفوّهة منحنية تمتدّ فوق المغسلة. ويوازي المقبض العلوي الرفيع انحناءة الفوّهة، فيخفّف من حدّة الخطوط الهندسية.",
+    "photo": "clearance-dg-13211.webp"
+  },
+  {
+    "slug": "clearance-145fg",
+    "model": "145FG",
+    "ar": "خلاط مغسلة توب 145FG",
+    "en": "145FG Tall Basin Mixer",
+    "color": "BRONZE",
+    "price": 55,
+    "origin": "Italy",
+    "description": "خلاط بطابع كلاسيكي، بفوّهة منحنية وجسم برونزي مرتفع. وتتناغم الزخرفة السوداء على المقبض الأبيض مع النقشة عند القاعدة، لتربط تفاصيل التصميم من فوق لتحت.",
+    "photo": "clearance-145fg.webp"
+  },
+  {
+    "slug": "clearance-ss-01",
+    "model": "SS 01",
+    "ar": "خلاط مغسلة توب SS 01",
+    "en": "SS 01 Tall Basin Mixer",
+    "color": "CHROME",
+    "price": 70,
+    "origin": "Italy",
+    "description": "جسم أسطواني مرتفع، تتقاطع معه فوّهة مستطيلة بخط أفقي واضح. ويضيف المقبض العلوي المائل حركة خفيفة إلى التصميم، من دون أن يقطع بساطة الخطوط.",
+    "photo": "clearance-ss-01.webp"
+  },
+  {
+    "slug": "clearance-vh-ch",
+    "model": "VH Ch",
+    "ar": "خلاط مغسلة توب VH Ch",
+    "en": "VH Ch Tall Basin Mixer",
+    "color": "CHROME",
+    "price": 80,
+    "origin": "Italy",
+    "description": "جسم نحيل بخطوط مستقيمة، تتّصل به فوّهة مسطّحة بانحناءة ناعمة عند الزاوية. ويوازيها مقبض علوي رفيع، ليحافظ التصميم على بساطته بجانب المغاسل التي تُركّب فوق السطح.",
+    "photo": "clearance-vh-ch.webp"
+  },
+  {
+    "slug": "clearance-7247-a",
+    "model": "7247 A",
+    "ar": "خلاط مغسلة توب 7247 A",
+    "en": "7247 A Tall Basin Mixer",
+    "color": "CHROME",
+    "price": 40,
+    "origin": "Italy",
+    "description": "جسم أسطواني مرتفع بقاعدة تتّسع عند الأسفل، وفوّهة مسطّحة تمتدّ فوق المغسلة. ويضيف المقبض العلوي المائل تبايناً مع الخط الأفقي للفوّهة.",
+    "photo": "clearance-7247-a.webp"
+  },
+  {
+    "slug": "clearance-4-1-b",
+    "model": "4,1 B",
+    "ar": "خلاط مغسلة توب 4,1 B",
+    "en": "4,1 B Tall Basin Mixer",
+    "color": "BLACK",
+    "price": 70,
+    "origin": "Italy",
+    "description": "جسم أسطواني نحيل يحمل فوّهة ممتدّة بحواف ناعمة. ويوازيها مقبض علوي مسطّح بطرف مستدير، فيحافظ الخلاط على خطوطه الهادئة من دون تفاصيل زائدة.",
+    "photo": "clearance-4-1-b.webp"
+  },
+  {
+    "slug": "clearance-ss-02",
+    "model": "SS 02",
+    "ar": "خلاط مغسلة توب SS 02",
+    "en": "SS 02 Tall Basin Mixer",
+    "color": "CHROME",
+    "price": 120,
+    "origin": "Italy",
+    "description": "جسم أسطواني نحيل يحمل فوّهة أفقية تنحني عند طرفها باتجاه المغسلة. ويقابل خطّها الأفقي مقبض علوي مائل، فيبرز التباين بين الخطوط المستقيمة والانحناءات الناعمة.",
+    "photo": "clearance-ss-02.webp"
+  },
+  {
+    "slug": "clearance-ss-03",
+    "model": "SS 03",
+    "ar": "خلاط مغسلة توب SS 03",
+    "en": "SS 03 Tall Basin Mixer",
+    "color": "ANTIQUE BLACK",
+    "price": 45,
+    "origin": null,
+    "description": "فوّهة عريضة تنحني عند طرفها، ويوازيها مقبض علوي تتكرّر عليه الخطوط المحفورة نفسها. وتحدّد حواف بلون نحاسي دافئ تفاصيل الجسم الأسود، لتعطيه طابع آنتيك واضح من دون زخرفة ثقيلة.",
+    "photo": "clearance-ss-03.webp"
+  }
+]
