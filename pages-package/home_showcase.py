@@ -126,7 +126,7 @@ def project_syria_opening_film(output):
   <p>قبل أن تُفتح أبواب الجناح، بدأنا الحكاية على الشاشة. كتبنا لفيديوهات الحملة سيناريو خاصاً، وكان هذا الفيلم أول مشهد.</p>
   <div class="exhibition-opening-player">
     <button type="button" class="exhibition-opening-play" aria-label="تشغيل الفيلم الافتتاحي">
-      <img src="{uri}" width="1280" height="720" loading="lazy" decoding="async" alt="">
+      <img src="{uri}" width="1320" height="700" loading="lazy" decoding="async" alt="">
       <span class="exhibition-opening-play-icon" aria-hidden="true">▶</span>
       <span class="exhibition-opening-duration" aria-label="3 دقائق و28 ثانية"><bdi dir="ltr">3:28</bdi></span>
     </button>
