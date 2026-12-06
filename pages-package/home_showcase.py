@@ -463,6 +463,8 @@ def install_showcase(output, aura_cover):
     philosophy_name = "saad-philosophy-mixer.webp"
     philosophy = asset(output, philosophy_name, (SOURCE / philosophy_name).read_bytes())
     leadership = leadership_markup(owner, philosophy)
+    father_name = "saad-father-portrait.jpg"
+    father = asset(output, father_name, (SOURCE / father_name).read_bytes())
 
     def replace_home(match):
         home = match[0]
@@ -492,14 +494,20 @@ def install_showcase(output, aura_cover):
                 raise ValueError("Missing contact panel")
             html = HERITAGE_PAGE.sub(
                 lambda section: section[0].replace(
-                    "واليوم يتابع سعد شيخ الحدادين مسيرة العائلة، ويختار للمجموعة تصاميم تميّزها الخامة والتفاصيل.",
-                    "واليوم يواصل سعد شيخ الحدادين مسيرة العائلة.", 1,
+                    '<p>واليوم يتابع سعد شيخ الحدادين مسيرة العائلة، ويختار للمجموعة تصاميم تميّزها الخامة والتفاصيل.</p>',
+                    f'''<div class="heritage-family-note" dir="rtl">
+  <img src="{father}" width="1280" height="1280" alt="صورة والد سعد" loading="lazy" decoding="async">
+  <div class="heritage-family-copy">
+    <p class="heritage-family-caption">والد سعد</p>
+    <p>ومن عمل عائلته اكتسب <span class="heritage-saad-name">سعد شيخ الحدادين</span> خبرته، وعمّقها بتجاربه في عدّة بلدان، منها لبنان والإمارات.</p>
+  </div>
+</div>''', 1,
                 ).replace(
                     '<h2>حكاية بدأت عام <bdi>1910</bdi></h2>',
                     '<h2>حكاية إرثٍ دمشقي بدأت عام <bdi>1910</bdi></h2>', 1,
                 ).replace(
                     '<p>بدأت حكاية العائلة مع محمد خير شيخ الحدادين عام 1910، في تجارة الأدوات الصحية.</p>',
-                    '<p>في قلب دمشق، أسّس محمد خير شيخ الحدادين الشركة لتجارة الأدوات الصحية، واتّخذ لها مقرًّا في شارع الملك فيصل، مقابل قوس المناخلية.</p>', 1,
+                    '<p>تعود جذور <bdi lang="en" dir="ltr">SAAD</bdi> إلى دمشق، حيث توارثت العائلة تجارة الأدوات الصحية جيلًا بعد جيل.</p>', 1,
                 ).removesuffix("</section>") + leadership + "</section>",
                 html, count=1,
             )

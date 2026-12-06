@@ -525,3 +525,11 @@ html:has(#home-exhibition-picker[open]){overflow:hidden}
 
 /* Continue the heritage story from vision into philosophy without a divider. */
 #heritage .heritage-philosophy{border-block-start:0;padding-block-start:0;margin-block-start:clamp(1rem,4vw,1.75rem)}
+
+/* A right-hand family portrait leads into the left-hand vision portrait. */
+#heritage .heritage-family-note{display:grid;grid-template-columns:clamp(84px,34%,148px) minmax(0,1fr);align-items:center;gap:clamp(.65rem,3vw,1.1rem);margin-block:1.15rem .65rem}
+#heritage .heritage-family-note img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:8px}
+#heritage .heritage-family-copy p{margin:0;line-height:1.65}
+#heritage .heritage-family-copy .heritage-family-caption{margin-block:0 .25rem;color:#d5b798;font-size:.81rem}
+#heritage .heritage-saad-name{color:#e4c59a}
+#heritage .heritage-vision{border-top:0;padding-top:0}
