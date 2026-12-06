@@ -73,14 +73,50 @@ def exhibition_cards():
 </div>"""
 
 
+PROJECT_SYRIA_SCREEN = (
+    ("cobra", "COBRA 2026", "خلاط بلون نحاسي في مشهد مزاد، وخلفه شخصية بقناع دالي", "على منصّة المزاد، الخلاط هو القطعة اللي كل العيون عليها."),
+    ("pelle", "PELLE", "قفّازان أسودان يحملان خلاطاً بكسوة حمراء مجدولة", "من بين بابين أسودين، الأحمر لحاله بيقدّم القطعة."),
+    ("like", "LIKE.", "خلاط كروم بشكل إشارة الإعجاب، وإلى جانبه نسخة شفافة", "إشارة منعرفها كلنا، صارت قطعة ما بتشبه غيرها."),
+    ("vault", "باب الخزنة", "خلاط عاجي أمام باب خزنة دائري مضاء بالأحمر", "فتحنا الخزنة على تصميم، مو على كنز من الماضي."),
+    ("white-sculpture", "خطّ منحوت", "خلاط فاتح بمنحنيات متقاطعة إلى جانب قناع وقفّازين", "قدّام القناع والضو الأحمر، انحناءة واحدة بتاخد المشهد."),
+    ("masters-touch", "The Master’s Touch", "يد بقفّاز أسود تلامس ذراع خلاط ذهبي من McPoLOO", "آخر المشهد: لمسة صغيرة على قطعة بتشدّ العين من بعيد."),
+)
+
+
+def project_syria_screen(output):
+    cards = []
+    for index, (key, title, alt, line) in enumerate(PROJECT_SYRIA_SCREEN, 1):
+        filename = f"project-syria-2026-{key}.webp"
+        uri = asset(output, filename, (SOURCE / filename).read_bytes())
+        emphasis = ' class="exhibition-screen-feature"' if index in (1, 4) else ""
+        cards.append(f"""<figure{emphasis}>
+  <a href="{uri}" aria-label="تكبير الصورة: {escape(title, quote=True)}">
+    <img src="{uri}" width="1536" height="864" loading="lazy" decoding="async" alt="{escape(alt, quote=True)}">
+  </a>
+  <figcaption>
+    <div><bdi dir="ltr" class="exhibition-screen-number">{index:02d}</bdi><h3><bdi>{escape(title)}</bdi></h3></div>
+    <p>{escape(line)}</p>
+  </figcaption>
+</figure>""")
+    return f"""<section class="exhibition-screen" aria-labelledby="exhibition-screen-title">
+  <header>
+    <span>متحف من المستقبل</span>
+    <h2 id="exhibition-screen-title">ما رآه الزوّار على الشاشة</h2>
+    <p>وقت صمّمنا هالمشاهد، ما كان همّنا بس كيف تلمع القطعة تحت الضو. كان بدنا الزائر يوقف قدّام الشاشة لحظة، وينسى إنه عم يتفرّج على خلاط. هاي ست لقطات من العالم اللي بنيناه سوا للجناح.</p>
+  </header>
+  <div class="exhibition-screen-grid">{''.join(cards)}</div>
+</section>"""
+
+
 def write_exhibition_pages(output, core_style, nav_style, style, video, cover, concept_portrait):
     for slug, name, year in EXHIBITIONS:
         title = f"{name} {year}"
         description = f"مشاركة شركة سعد شيخ الحدادين في معرض {title}."
-        concept = film = ""
+        concept = film = screen = ""
         intro = f"<p>{description}</p>"
         if slug == "project-syria-2026":
             intro = ""
+            screen = project_syria_screen(output)
             film = f"""<figure class="exhibition-film">
   <video controls playsinline preload="none" width="512" height="910" poster="{cover}"
          src="{video}" aria-label="جولة في جناح SAAD — Project Syria 2026"></video>
@@ -129,6 +165,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     {concept}
     {intro}
     {film}
+    {screen}
   </main>
 </div>
 </body>

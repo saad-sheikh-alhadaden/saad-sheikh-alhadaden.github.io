@@ -67,6 +67,37 @@
 }
 .exhibition-concept h2 { margin:0 0 7px; font-size:clamp(1rem,3.8vw,1.3rem); line-height:1.35; }
 .exhibition-concept p { margin:0; font-size:clamp(.875rem,2.5vw,1rem); line-height:1.65; }
+.exhibition-screen { margin:28px 0 8px; }
+.exhibition-screen > header { margin:0 0 18px; max-width:42rem; }
+.exhibition-screen > header span {
+  color:#cfa581;
+  font-size:.8rem;
+}
+.exhibition-screen h2 { margin:5px 0 8px; font-size:clamp(1.25rem,4.7vw,1.7rem); line-height:1.35; }
+.exhibition-screen p { margin:0; color:var(--muted); line-height:1.6; }
+.exhibition-screen-grid { display:grid; grid-template-columns: minmax(0,1fr); gap:18px 14px; }
+.exhibition-screen-grid figure { margin:0; min-width:0; }
+.exhibition-screen-grid a { display:block; border-radius:8px; }
+.exhibition-screen-grid a:focus-visible { outline:2px solid #e6ba89; outline-offset:3px; }
+.exhibition-screen-grid img {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:16 / 9;
+  border-radius:8px;
+}
+.exhibition-screen-grid figcaption {
+  padding:8px 0 10px;
+  border-bottom:1px solid var(--edge,#97775955);
+}
+.exhibition-screen-grid figcaption div { display:flex; align-items:baseline; gap:9px; }
+.exhibition-screen-number { color:#cfa581; font-size:.75rem; font-variant-numeric:tabular-nums; }
+.exhibition-screen-grid h3 { margin:0; font-size:1rem; }
+.exhibition-screen-grid figcaption p { margin-top:3px; font-size:.875rem; }
+@media (min-width:650px) {
+  .exhibition-screen-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .exhibition-screen-feature { grid-column:1 / -1; }
+}
 .customer-service {
   margin:32px 0 8px;
   text-align:center;
