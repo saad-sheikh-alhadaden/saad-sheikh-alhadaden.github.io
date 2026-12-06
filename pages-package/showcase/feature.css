@@ -69,14 +69,14 @@
 .exhibition-concept p { margin:0; font-size:clamp(.875rem,2.5vw,1rem); line-height:1.65; }
 .exhibition-avatar {
   display:grid;
-  grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);
   align-items:center;
   gap:clamp(11px,3vw,26px);
   margin:27px 0 0;
   padding:0 0 22px;
   border-bottom:1px solid var(--edge,#97775955);
 }
-.exhibition-avatar-copy { min-width:0; }
+.exhibition-avatar-copy { grid-area:1 / 2; min-width:0; }
 .exhibition-avatar-copy > span { color:#cfa581; font-size:.75rem; }
 .exhibition-avatar h2 {
   margin:4px 0 2px;
@@ -86,7 +86,7 @@
 }
 .exhibition-avatar p { margin:7px 0 0; color:var(--muted); line-height:1.55; font-size:clamp(.8rem,2.4vw,.95rem); }
 .exhibition-avatar p.exhibition-avatar-subtitle { margin:4px 0 9px; color:#f7ecdb; font-weight:650; }
-.exhibition-avatar-art { display:block; min-width:0; border-radius:8px; box-shadow:0 0 0 1px #b6714660; }
+.exhibition-avatar-art { grid-area:1 / 1; display:block; min-width:0; border-radius:8px; box-shadow:0 0 0 1px #b6714660; }
 .exhibition-avatar-art:focus-visible { outline:2px solid #e6ba89; outline-offset:3px; }
 .exhibition-avatar-art img {
   display:block;
