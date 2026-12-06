@@ -112,10 +112,8 @@ def project_syria_avatar(output):
 def project_syria_signature(output):
     filename = "project-syria-2026-signature.png"
     uri = asset(output, filename, (SOURCE / filename).read_bytes())
-    return f"""<section class="exhibition-signature" aria-label="توقيع المعرض">
-  <p>حتى توقيعنا ارتدى ألوان الحكاية. قدّمنا للمعرض نسخة خاصة من شعار <bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi> بروح <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi>؛ تغيّر مظهره، وبقي توقيعنا واضحاً من أول نظرة.</p>
-  <span class="exhibition-signature-art"><img src="{uri}" width="1536" height="864" loading="lazy" decoding="async" alt="SAAD SHEIKH ALHADADEN"></span>
-</section>"""
+    return f"""<span class="exhibition-signature-art"><img src="{uri}" width="1536" height="864" loading="lazy" decoding="async" alt="SAAD SHEIKH ALHADADEN"></span>
+    <p>ولهذه المرّة، أعطينا شعار <bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi> هيئةً خاصة بالمعرض: أخذ من <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi> جرأة الأحمر، واحتفظ بالخطوط التي تعرفوننا بها.</p>"""
 
 
 def project_syria_opening_film(output):
@@ -186,9 +184,10 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
   <figcaption>
     <h2 id="exhibition-challenge-title">التحدّي</h2>
     <p>أردنا أن يلتقي عالم <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi> بهويّة <bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi> من دون أن يطغى أحدهما على الآخر. والهارموني الذي أردناه بدأ من أدقّ التفاصيل: درجة الأحمر، ملمس الأزياء، وانعكاس الضوء على القطع. حين اجتمعت، حمل المشهد روح <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa de Papel</bdi>، وكان بتوقيعنا.</p>
+    {signature}
   </figcaption>
 </figure>"""
-            spread = f'<div class="exhibition-editorial-spread">{film}{signature}</div>'
+            spread = f'<div class="exhibition-editorial-spread">{film}</div>'
             concept = f"""<section class="exhibition-concept" aria-labelledby="exhibition-concept-title">
   <a class="exhibition-concept-art" href="{concept_portrait}" aria-label="عرض صورة افتتاح المعرض كاملة">
     <img src="{concept_portrait}" width="760" height="950" decoding="async"
