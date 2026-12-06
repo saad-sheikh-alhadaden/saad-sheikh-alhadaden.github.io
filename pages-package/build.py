@@ -22,6 +22,7 @@ from home_showcase import asset, install_showcase
 from home_clearance import install_home_clearance
 from clearance_store import install_clearance
 from store_back import install_store_back
+from saad_reviews import install_reviews
 from saad_image_sitemap import complete_image_sitemap
 from java_editions import update_java_editions
 from java_search_pages import install_java_search_pages
@@ -185,6 +186,7 @@ homepage.write_text(home_html, encoding="utf-8")
 install_home_clearance(output)
 install_clearance(output)
 install_store_back(output)
+install_reviews(output, package)
 image_pages, image_count = complete_image_sitemap(output)
 print(f'Added {image_count} sitemap images across {image_pages} products.')
 
