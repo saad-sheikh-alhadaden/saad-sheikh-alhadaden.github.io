@@ -515,10 +515,10 @@ html:has(#home-exhibition-picker[open]){overflow:hidden}
 #heritage .heritage-philosophy p{margin:0;font-size:clamp(.83rem,3.3vw,.96rem);line-height:1.65}
 
 /* Champagne for the three section titles, not the heritage subtitle or body. */
-#heritage .heritage-story > h2[data-screen-heading],
+#heritage .heritage-story > [data-screen-heading],
 #heritage .heritage-vision .vision-copy > h2,
 #heritage .heritage-philosophy h2{color:#e4c59a}
-#heritage .heritage-story > h2[data-screen-heading] bdi{color:inherit}
+#heritage .heritage-story > [data-screen-heading] bdi{color:inherit}
 
 /* This family photograph is presented untouched and uncropped. */
 #home .heritage-portrait img.heritage-original-portrait{filter:none;mask:none;-webkit-mask:none;object-fit:contain;object-position:center}
@@ -527,9 +527,14 @@ html:has(#home-exhibition-picker[open]){overflow:hidden}
 #heritage .heritage-philosophy{border-block-start:0;padding-block-start:0;margin-block-start:clamp(1rem,4vw,1.75rem)}
 
 /* A right-hand family portrait leads into the left-hand vision portrait. */
-#heritage .heritage-family-note{display:grid;grid-template-columns:clamp(84px,34%,148px) minmax(0,1fr);align-items:center;gap:clamp(.65rem,3vw,1.1rem);margin-block:1.15rem .65rem}
+#heritage .heritage-family-note{display:grid;grid-template-columns:clamp(100px,42%,190px) minmax(0,1fr);align-items:center;gap:clamp(.65rem,3vw,1.1rem);margin-block:1.15rem .65rem}
 #heritage .heritage-family-note img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:8px}
 #heritage .heritage-family-copy p{margin:0;line-height:1.65}
-#heritage .heritage-family-copy .heritage-family-caption{margin-block:0 .25rem;color:#d5b798;font-size:.81rem}
+#heritage .heritage-family-portrait{margin:0}
+#heritage .heritage-family-portrait figcaption{margin-top:.45rem;color:#d5b798;font-size:clamp(.7rem,2.9vw,.84rem);line-height:1.45;text-align:center}
+#heritage .heritage-family-bridge{margin:0 0 .45rem;color:#e4c59a;font-size:clamp(.92rem,3.8vw,1.1rem);line-height:1.45}
 #heritage .heritage-saad-name{color:#e4c59a}
 #heritage .heritage-vision{border-top:0;padding-top:0}
+
+#home .heritage-copy .heritage-majed-name{color:#e4c59a}
+#home .heritage-copy a[href="#heritage"]{font-size:clamp(.94rem,4vw,1.05rem)}

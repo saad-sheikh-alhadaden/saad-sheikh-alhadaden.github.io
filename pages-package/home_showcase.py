@@ -367,7 +367,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
 def story_markup(story, portrait):
     opening, _, copy = story.removesuffix("</aside>").partition(">")
     copy = copy.replace(' <span aria-hidden="true">←</span>', "")
-    copy, count = re.subn(r"<p>[^<]*</p>", '<p>أسّس السيد محمد خير شيخ الحدادين شركتنا في دمشق عام 1910، واتّخذ لها مقرًّا في شارع الملك فيصل، مقابل قوس المناخلية. ومن بعده، حمل ابنه ماجد شيخ الحدادين هذا الإرث، وتناقلته العائلة من جيلٍ إلى جيل.</p>', copy, count=1)
+    copy, count = re.subn(r"<p>[^<]*</p>", '<p>أسّس السيد محمد خير شيخ الحدادين شركتنا في دمشق عام 1910، واتّخذ لها مقرًّا في شارع الملك فيصل، مقابل قوس المناخلية. ومن بعده، حمل ابنه <span class="heritage-majed-name">ماجد شيخ الحدادين</span> هذا الإرث، وتناقلته العائلة من جيلٍ إلى جيل.</p>', copy, count=1)
     if count != 1:
         raise ValueError("Missing homepage heritage introduction")
     return f"""{opening}>
@@ -496,9 +496,12 @@ def install_showcase(output, aura_cover):
                 lambda section: section[0].replace(
                     '<p>واليوم يتابع سعد شيخ الحدادين مسيرة العائلة، ويختار للمجموعة تصاميم تميّزها الخامة والتفاصيل.</p>',
                     f'''<div class="heritage-family-note" dir="rtl">
-  <img src="{father}" width="1280" height="1280" alt="صورة والد سعد" loading="lazy" decoding="async">
+  <figure class="heritage-family-portrait">
+    <img src="{father}" width="1280" height="1280" alt="منذر شيخ الحدادين" loading="lazy" decoding="async">
+    <figcaption>منذر شيخ الحدادين</figcaption>
+  </figure>
   <div class="heritage-family-copy">
-    <p class="heritage-family-caption">والد سعد</p>
+    <h3 class="heritage-family-bridge">من مدرسة الأب إلى رؤية الابن</h3>
     <p>ومن عمل عائلته اكتسب <span class="heritage-saad-name">سعد شيخ الحدادين</span> خبرته، وعمّقها بتجاربه في عدّة بلدان، منها لبنان والإمارات.</p>
   </div>
 </div>''', 1,
@@ -508,6 +511,8 @@ def install_showcase(output, aura_cover):
                 ).replace(
                     '<p>بدأت حكاية العائلة مع محمد خير شيخ الحدادين عام 1910، في تجارة الأدوات الصحية.</p>',
                     '<p>تعود جذور <bdi lang="en" dir="ltr">SAAD</bdi> إلى دمشق، حيث توارثت العائلة تجارة الأدوات الصحية جيلًا بعد جيل.</p>', 1,
+                ).replace(
+                    '<a href="#top-10">استكشف اختيارات <bdi>Top 10</bdi> <span aria-hidden="true">←</span></a>', "", 1,
                 ).removesuffix("</section>") + leadership + "</section>",
                 html, count=1,
             )
