@@ -68,8 +68,8 @@ def exhibition_cards():
         for slug, name, year in EXHIBITIONS
     )
     return f"""<div class="block home-exhibitions">
-  <h2><bdi lang="en" dir="ltr">SAAD</bdi> في المعارض</h2>
-  <div class="exhibition-cards">{cards}</div>
+  <h2><button class="exhibition-jump" type="button" aria-controls="home-exhibition-cards"><bdi lang="en" dir="ltr">SAAD</bdi> في المعارض</button></h2>
+  <div class="exhibition-cards" id="home-exhibition-cards" role="group" aria-label="بطاقتا المعرضين" tabindex="-1">{cards}</div>
 </div>"""
 
 
