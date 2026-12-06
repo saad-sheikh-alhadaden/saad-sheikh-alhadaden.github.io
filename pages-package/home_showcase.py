@@ -74,12 +74,12 @@ def exhibition_cards():
 
 
 PROJECT_SYRIA_SCREEN = (
-    ("cobra", "COBRA 2026", "خلاط بلون نحاسي في مشهد مزاد، وخلفه شخصية بقناع دالي", "على منصّة المزاد، الخلاط هو القطعة اللي كل العيون عليها."),
-    ("pelle", "PELLE", "قفّازان أسودان يحملان خلاطاً بكسوة حمراء مجدولة", "من بين بابين أسودين، الأحمر لحاله بيقدّم القطعة."),
-    ("like", "LIKE.", "خلاط كروم بشكل إشارة الإعجاب، وإلى جانبه نسخة شفافة", "إشارة منعرفها كلنا، صارت قطعة ما بتشبه غيرها."),
-    ("vault", "باب الخزنة", "خلاط عاجي أمام باب خزنة دائري مضاء بالأحمر", "فتحنا الخزنة على تصميم، مو على كنز من الماضي."),
-    ("white-sculpture", "خطّ منحوت", "خلاط فاتح بمنحنيات متقاطعة إلى جانب قناع وقفّازين", "قدّام القناع والضو الأحمر، انحناءة واحدة بتاخد المشهد."),
-    ("masters-touch", "The Master’s Touch", "يد بقفّاز أسود تلامس ذراع خلاط ذهبي من McPoLOO", "آخر المشهد: لمسة صغيرة على قطعة بتشدّ العين من بعيد."),
+    ("cobra", "COBRA 2026", "خلاط بلون نحاسي في مشهد مزاد، وخلفه شخصية بقناع دالي", "المطرقة في يد صاحب المزاد، والكوبرا على المنصّة حيث تُعرض القطع النادرة."),
+    ("pelle", "PELLE", "قفّازان أسودان يحملان خلاطاً بكسوة حمراء مجدولة", "بين مصراعين داكنين، يبرز نسيج الأحمر قبل أن تكتمل ملامح القطعة."),
+    ("white-sculpture", "COBRA · الأبيض", "كوبرا بلون أبيض إلى جانب قناع وقفّازين", "إلى جوار القناع، ينساب الأبيض في انحناءتين يحدّدهما الضوء."),
+    ("vault", "باب الخزنة", "خلاط عاجي أمام باب خزنة دائري مضاء بالأحمر", "ينفتح باب الخزنة، وفي الواجهة قطعة عاجية بمقبض مُضلّع."),
+    ("like", "LIKE.", "خلاط كروم بشكل إشارة الإعجاب، وإلى جانبه نسخة شفافة", "إشارة الإعجاب بالكروم في المقدّمة، وصداها الشفّاف داخل صندوق زجاجي."),
+    ("masters-touch", "COBRA · الذهبي", "يد بقفّاز أسود تلامس ذراع خلاط كوبرا ذهبي", "تقترب اليد من المقبض، وتبقى العين على انحناءة الكوبرا."),
 )
 
 
@@ -121,7 +121,6 @@ def project_syria_opening_film(output):
     uri = asset(output, filename, (SOURCE / filename).read_bytes())
     return f"""<section class="exhibition-opening-film" aria-labelledby="exhibition-opening-title">
   <p>في المعرض، أخرجنا عالم <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa</bdi> من الشاشة. ولمن لم يكن هناك، أردنا أن نعيد المشهد إلى الشاشة من جديد، ولكن هذه المرّة كما صغناه نحن. كتبنا للحملة سيناريو خاصاً: من <bdi class="exhibition-brand-ink" lang="en" dir="ltr">La Casa</bdi> أخذنا إيقاع التشويق، ومن <bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi> أخذنا ما تدور حوله الحكاية، قطعاً عرضناها كما تُعرض المجوهرات.</p>
-  <h2 id="exhibition-opening-title"><bdi lang="en" dir="ltr">La Casa by SAAD</bdi></h2>
   <div class="exhibition-opening-player">
     <button type="button" class="exhibition-opening-play" aria-label="تشغيل فيلم La Casa by SAAD">
       <img src="{uri}" width="1320" height="700" loading="lazy" decoding="async" alt="">
@@ -129,6 +128,7 @@ def project_syria_opening_film(output):
       <span class="exhibition-opening-duration" aria-label="3 دقائق و28 ثانية"><bdi dir="ltr">3:28</bdi></span>
     </button>
   </div>
+  <h2 id="exhibition-opening-title"><bdi lang="en" dir="ltr">La Casa by SAAD</bdi></h2>
   <a class="exhibition-opening-link" href="https://www.youtube.com/watch?v=069VBkGgUTU" target="_blank" rel="noopener noreferrer">المشاهدة على YouTube</a>
 </section>"""
 
@@ -138,8 +138,7 @@ def project_syria_screen(output):
     for index, (key, title, alt, line) in enumerate(PROJECT_SYRIA_SCREEN, 1):
         filename = f"project-syria-2026-{key}.webp"
         uri = asset(output, filename, (SOURCE / filename).read_bytes())
-        emphasis = ' class="exhibition-screen-feature"' if index in (1, 4) else ""
-        cards.append(f"""<figure{emphasis}>
+        cards.append(f"""<figure>
   <a href="{uri}" aria-label="تكبير الصورة: {escape(title, quote=True)}">
     <img src="{uri}" width="1536" height="864" loading="lazy" decoding="async" alt="{escape(alt, quote=True)}">
   </a>
@@ -152,9 +151,24 @@ def project_syria_screen(output):
   <header>
     <span>متحف من المستقبل</span>
     <h2 id="exhibition-screen-title">ما رآه الزوّار على الشاشة</h2>
-    <p>وقت صمّمنا هالمشاهد، ما كان همّنا بس كيف تلمع القطعة تحت الضو. كان بدنا الزائر يوقف قدّام الشاشة لحظة، وينسى إنه عم يتفرّج على خلاط. هاي ست لقطات من العالم اللي بنيناه سوا للجناح.</p>
+    <p>على شاشة الجناح، كان لكل قطعة مشهدها: ظهرت <bdi lang="en" dir="ltr">COBRA</bdi> على منصّة مزاد، وظهرت <bdi lang="en" dir="ltr">PELLE</bdi> بين مصراعين داكنين. هذه بعض اللقطات التي صمّمناها للعرض.</p>
   </header>
   <div class="exhibition-screen-grid">{''.join(cards)}</div>
+</section>"""
+
+
+def project_syria_finale(output):
+    filename = "project-syria-2026-brothers.webp"
+    uri = asset(output, filename, (SOURCE / filename).read_bytes())
+    return f"""<section class="exhibition-finale" aria-labelledby="exhibition-finale-title">
+  <div class="exhibition-finale-copy">
+    <h2 id="exhibition-finale-title">خارج إطار المشهد</h2>
+    <p>في أول الحكاية، كان القناع على الوجه. وفي آخرها، صار في اليد. انتهى المعرض، وبقي معنا أجمل ما فيه: الشيء الذي صنعناه معاً.</p>
+    <p class="exhibition-finale-byline"><bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi> مع أخيه أحمد شيخ الحدادين، المدير التنفيذي للشركة.</p>
+  </div>
+  <a class="exhibition-finale-art" href="{uri}" aria-label="عرض صورة SAAD وأحمد كاملة">
+    <img src="{uri}" width="1024" height="1536" loading="lazy" decoding="async" alt="SAAD وأحمد شيخ الحدادين، وأمامهما قناع دالي وقطعة ورق زرقاء مطويّة">
+  </a>
 </section>"""
 
 
@@ -162,7 +176,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     for slug, name, year in EXHIBITIONS:
         title = f"{name} {year}"
         description = f"مشاركة شركة سعد شيخ الحدادين في معرض {title}."
-        concept = film = avatar = signature = spread = opening_film = opening_script = screen = viewer = viewer_script = ""
+        concept = film = avatar = signature = spread = opening_film = opening_script = screen = finale = viewer = viewer_script = ""
         intro = f"<p>{description}</p>"
         if slug == "project-syria-2026":
             intro = ""
@@ -178,6 +192,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
             signature = project_syria_signature(output)
             team = project_syria_team(output)
             screen = project_syria_screen(output)
+            finale = project_syria_finale(output)
             film = f"""<figure class="exhibition-film" aria-labelledby="exhibition-challenge-title">
   <video controls playsinline preload="none" width="512" height="910" poster="{cover}"
          src="{video}" aria-label="جولة في جناح SAAD — Project Syria 2026"></video>
@@ -243,6 +258,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     {spread}
     {opening_film}
     {screen}
+    {finale}
   </main>
   {viewer}
 </div>

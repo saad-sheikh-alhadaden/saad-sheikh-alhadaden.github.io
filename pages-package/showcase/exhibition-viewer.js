@@ -5,7 +5,7 @@
   image.alt = "";
   viewer.append(image);
   const close = viewer.querySelector(".exhibition-viewer-close");
-  const links = document.querySelectorAll(".exhibition-concept-art, .exhibition-team a, .exhibition-avatar-art, .exhibition-screen-grid a");
+  const links = document.querySelectorAll(".exhibition-concept-art, .exhibition-team a, .exhibition-avatar-art, .exhibition-screen-grid a, .exhibition-finale-art");
   let previous, scrollX, scrollY;
   for (const link of links) {
     link.addEventListener("click", event => {
