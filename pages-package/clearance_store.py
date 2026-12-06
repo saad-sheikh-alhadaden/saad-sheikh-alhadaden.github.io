@@ -17,7 +17,7 @@ ROUTE = "/clearance/"
 TITLE_AR = "تصفية مختارات SAAD"
 TITLE_EN = "SAAD Clearance"
 NOTE = "أسعار التصفية نهائية ولا تُجمع مع عروض أخرى."
-STOCK_NOTE = "قطعة واحدة فقط من كل موديل. يُؤكَّد التوفّر مع المتجر قبل الدفع."
+STOCK_NOTE = "كمية محدودة."
 CSS = """
 #home a.saad-clearance-teaser {
  display:flex; align-items:center; gap:11px; min-height:74px; padding:11px 14px;
@@ -194,7 +194,7 @@ const persistCart = () => {""")
                       """  if (cart.some(item => products[itemProduct(item)].maxOrderQuantity === 1)) {
     const note = document.createElement("p");
     note.className = "clearance-cart-note";
-    note.textContent = "قطع التصفية محدودة. يرجى تأكيد التوفّر مع المتجر قبل الدفع.";
+    note.textContent = "كمية محدودة.";
     container.append(note);
   }
   let total = 0, original = 0, count = 0;""")
