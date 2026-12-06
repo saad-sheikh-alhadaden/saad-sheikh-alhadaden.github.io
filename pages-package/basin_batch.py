@@ -124,7 +124,8 @@ def install_basin_batch(out):
             schema["offers"]={"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":min(prices.values()),
                               "highPrice":max(prices.values()),"offerCount":len(prices)}
         document = personalize_head(replace_once(template,template_panel,panel),route,f"{ar} | {TEAM}",
-            description,schema_tag(schema)+breadcrumb((AR,COLLECTION_URL),(label,parent),(ar,route)),cover)
+            description,schema_tag(schema).replace('<script type=', '<script id="store-product-schema" type=', 1)+
+            breadcrumb((AR,COLLECTION_URL),(label,parent),(ar,route)),cover)
         document = document.replace(HEAD_ANCHOR,HEAD_ANCHOR+f'\n<link rel="stylesheet" href="{finish_css}">',1)
         (out/slug).mkdir()
         (out/slug/"index.html").write_text(document)
