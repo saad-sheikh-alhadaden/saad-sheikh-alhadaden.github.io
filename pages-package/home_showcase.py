@@ -387,7 +387,7 @@ def story_markup(story, portrait):
 </aside>"""
 
 
-def leadership_markup(portrait, philosophy, executive):
+def leadership_markup(portrait, philosophy, standards, executive):
     return f"""<div class="heritage-vision">
   <div class="vision-copy">
     <h2>رؤية <bdi lang="en" dir="ltr">SAAD</bdi></h2>
@@ -400,10 +400,7 @@ def leadership_markup(portrait, philosophy, executive):
 <div class="heritage-philosophy" role="region" aria-labelledby="saad-philosophy-title" dir="rtl">
   <div class="heritage-philosophy-lead">
   <button type="button" class="heritage-photo-open" data-heritage-photo="mixer" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة الخلّاط">
-    <span class="heritage-mixer-frame">
-      <img class="heritage-mixer-source" src="{philosophy}" width="790" height="988" alt="خلّاط أسود بقوس من الماء" loading="lazy" decoding="async">
-      <img class="heritage-mixer-mark" src="/assets/saad-gold-mark.webp" width="320" height="293" alt="">
-    </span>
+    <img src="{philosophy}" width="790" height="988" alt="خلّاط أسود بقوس من الماء" loading="lazy" decoding="async">
   </button>
   <div class="heritage-philosophy-copy">
     <h2 id="saad-philosophy-title">فلسفة <bdi lang="en" dir="ltr">SAAD</bdi></h2>
@@ -413,6 +410,19 @@ def leadership_markup(portrait, philosophy, executive):
   </div>
   <p class="heritage-philosophy-continuation">فلسفتنا تقوم على التوازن الدقيق بين أصالة الحِرفة التي ورثناها منذ أكثر من قرن، وبين جرأة التصميم المعاصر الذي يرتقي بذائقة المكان.</p>
 </div>
+<section class="heritage-standards" aria-labelledby="saad-standards-title" dir="rtl">
+  <div class="heritage-standards-copy">
+    <h2 id="saad-standards-title">معايير <bdi lang="en" dir="ltr">SAAD</bdi></h2>
+    <ul role="list">
+      <li>نقاء الخامة</li>
+      <li>فرادة التصميم</li>
+      <li>التزام ما بعد البيع</li>
+    </ul>
+  </div>
+  <button type="button" class="heritage-photo-open" data-heritage-photo="standards" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة معايير SAAD">
+    <img src="{standards}" width="790" height="988" alt="يدان فوق خلّاط معدني يتدفّق منه الماء" loading="lazy" decoding="async">
+  </button>
+</section>
 <figure class="heritage-executive-portrait">
   <button type="button" class="heritage-photo-open" data-heritage-photo="executive" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة أحمد شيخ الحدادين">
     <img src="{executive}" width="1024" height="1536" alt="أحمد شيخ الحدادين" loading="lazy" decoding="async">
@@ -483,11 +493,13 @@ def install_showcase(output, aura_cover):
         name = f"aura-home-cover-{width}w.webp"
         mobile_covers.append((width, asset(output, name, (SOURCE / name).read_bytes())))
     latest = latest_release(latest_cover, mobile_covers)
-    philosophy_name = "saad-philosophy-mixer.webp"
+    philosophy_name = "saad-philosophy-mixer-close.jpg"
     philosophy = asset(output, philosophy_name, (SOURCE / philosophy_name).read_bytes())
+    standards_name = "saad-standards-mixer.jpg"
+    standards = asset(output, standards_name, (SOURCE / standards_name).read_bytes())
     executive_name = "ahmad-ceo-portrait.jpg"
     executive = asset(output, executive_name, (SOURCE / executive_name).read_bytes())
-    leadership = leadership_markup(owner, philosophy, executive)
+    leadership = leadership_markup(owner, philosophy, standards, executive)
     father_name = "saad-father-portrait.jpg"
     father = asset(output, father_name, (SOURCE / father_name).read_bytes())
 
