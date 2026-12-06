@@ -164,7 +164,7 @@ def project_syria_finale(output):
   <div class="exhibition-finale-copy">
     <h2 id="exhibition-finale-title">خارج إطار المشهد</h2>
     <p>في أول الحكاية، كان القناع على الوجه. وفي آخرها، صار في اليد. انتهى المعرض، وبقي معنا أجمل ما فيه: الشيء الذي صنعناه معاً.</p>
-    <p class="exhibition-finale-byline"><bdi class="exhibition-brand-ink" lang="en" dir="ltr">SAAD</bdi> مع أخيه أحمد شيخ الحدادين، المدير التنفيذي للشركة.</p>
+    <p class="exhibition-finale-byline">أحمد شيخ الحدادين، المدير التنفيذي للشركة.</p>
   </div>
   <a class="exhibition-finale-art" href="{uri}" aria-label="عرض صورة SAAD وأحمد كاملة">
     <img src="{uri}" width="1024" height="1536" loading="lazy" decoding="async" alt="SAAD وأحمد شيخ الحدادين، وأمامهما قناع دالي وقطعة ورق زرقاء مطويّة">
