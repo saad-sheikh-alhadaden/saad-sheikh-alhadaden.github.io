@@ -160,6 +160,8 @@ def project_syria_screen(output):
 def project_syria_finale(output):
     filename = "project-syria-2026-brothers.webp"
     uri = asset(output, filename, (SOURCE / filename).read_bytes())
+    team_filename = "project-syria-2026-closing-team.webp"
+    team_uri = asset(output, team_filename, (SOURCE / team_filename).read_bytes())
     return f"""<section class="exhibition-finale" aria-labelledby="exhibition-finale-title">
   <div class="exhibition-finale-copy">
     <h2 id="exhibition-finale-title">خارج إطار المشهد</h2>
@@ -167,6 +169,9 @@ def project_syria_finale(output):
   </div>
   <a class="exhibition-finale-art" href="{uri}" aria-label="عرض صورة SAAD وأحمد كاملة">
     <img src="{uri}" width="1024" height="1536" loading="lazy" decoding="async" alt="SAAD وأحمد شيخ الحدادين، وأمامهما قناع دالي وقطعة ورق زرقاء مطويّة">
+  </a>
+  <a class="exhibition-finale-art exhibition-finale-team" href="{team_uri}" aria-label="عرض صورة الفريق كاملة">
+    <img src="{team_uri}" width="1536" height="1024" loading="lazy" decoding="async" alt="صورة جماعية لفريق SAAD داخل جناح Project Syria 2026">
   </a>
 </section>"""
 

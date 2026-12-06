@@ -158,6 +158,11 @@
 .exhibition-finale .exhibition-finale-byline { margin-top:10px; color:#cfa581; font-size:.75rem; }
 .exhibition-finale-art { display:block; min-width:0; }
 .exhibition-finale-art img { display:block; width:100%; height:auto; }
+.exhibition-finale-team {
+  grid-column:1 / -1;
+  width:min(84%,380px);
+  justify-self:center;
+}
 .exhibition-screen-grid img, .exhibition-finale-art img {
   -webkit-mask-image:linear-gradient(to right,transparent,#000 1.8%,#000 98.2%,transparent),
                     linear-gradient(to bottom,transparent,#000 1.8%,#000 98.2%,transparent);
