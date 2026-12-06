@@ -182,10 +182,9 @@ def syria_build_story(output):
         name = f"syria-build-2025-{key}.{ext}"
         return asset(output, name, (SOURCE / name).read_bytes())
 
-    return f"""<article class="syria25" aria-labelledby="syria25-title">
+    return f"""<article class="syria25">
   <header class="syria25-intro">
     <p class="syria25-kicker">مدينة المعارض بدمشق</p>
-    <h2 id="syria25-title">البداية من دمشق</h2>
     <p>هناك، افتتحنا جناح <bdi lang="en" dir="ltr">SAAD</bdi> وقدّمنا منتجاتنا للزوّار وجهًا لوجه.</p>
   </header>
   <figure class="syria25-lead">
