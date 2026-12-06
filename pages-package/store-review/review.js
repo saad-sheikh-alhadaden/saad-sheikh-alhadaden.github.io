@@ -25,13 +25,6 @@
     if(!resp.ok||!data.access_token) throw new Error("login_required");
     return data.access_token;
   }
-  async function ensureOwner(token) {
-    const response=await fetch(service+"/rest/v1/rpc/is_saad_admin",{
-      method:"POST",headers:{apikey:key,Authorization:"Bearer "+token,"Content-Type":"application/json"},
-      body:"{}",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(10000)
-    });
-    if(!response.ok||await response.json()!==true) throw new Error("login_required");
-  }
   const publicReviewUrl="https://saad1910.com/store-review/";
   const customerLink=token=>publicReviewUrl+"#token="+token;
   async function shareLink(url) {
@@ -85,136 +78,70 @@
   }
   function customer() {
     const linked=new URLSearchParams(location.hash.slice(1)).get("token")||"";
-    let token=/^[a-f0-9]{64}$/.test(linked)?linked:"";
-    let stageOpen=false;
+    let privateLink=/^[a-f0-9]{64}$/.test(linked);
+    const storageKey="saad.store-review.browser-key.v1";
+    const valid=value=>/^[a-f0-9]{64}$/.test(value||"");
+    const getKey=()=>{try{const key=localStorage.getItem(storageKey);return valid(key)?key:"";}catch{return "";}};
+    let token=privateLink?linked:getKey();
+    let touched=false;
     const form=$("sr-review"), status=$("sr-status"), submit=form.querySelector("button");
-    const verify=$("sr-verification"), codeError=$("sr-code-error"), phone=form.elements.phone, code=form.elements.code;
     const ratings=[...form.querySelectorAll("input[name=rating]")];
     const say=message=>{status.textContent=message;};
     const showStars=()=>{const picked=Number(form.elements.rating.value);ratings.forEach(i=>i.nextElementSibling.textContent=Number(i.value)<=picked?"★":"☆");};
-    form.addEventListener("change",showStars);
+    const commentPrivacy=()=>{
+      const visible=!!form.elements.comment.value.trim();
+      $("sr-comment-privacy").hidden=!visible;
+      if(!visible) form.elements.share_comment.checked=false;
+    };
+    form.addEventListener("input",()=>{touched=true;showStars();commentPrivacy();});
+    function guestKey(){
+      const latest=getKey();
+      if(latest) return latest;
+      if(token) return token;
+      const bytes=crypto.getRandomValues(new Uint8Array(32));
+      const generated=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+      try{localStorage.setItem(storageKey,generated);}catch{}
+      return generated;
+    }
     const fill=data=>{
       if(data.rating) form.elements.rating.value=String(data.rating);
       form.elements.comment.value=data.comment||"";
       form.elements.share_comment.checked=!!data.share_comment;
       submit.textContent=data.rating?"حفظ التعديل":"إرسال التقييم";
-      showStars();
-    };
-    const closeVerification=()=>{
-      verify.hidden=true;stageOpen=false;phone.required=false;code.required=false;phone.value="";code.value="";
+      showStars();commentPrivacy();
     };
     if(token) {
       submit.disabled=true;
-      say("عم نتحقّق من رابط التقييم…");
-      api("read",{token}).then(data=>{
-        fill(data);say(data.rating?"فيك تعدّل تقييمك من هون.":"");submit.disabled=false;
+      api(privateLink?"read":"guest_read",{token}).then(data=>{
+        if(!touched) fill(data);
+        if(data.rating){
+          submit.textContent="حفظ التعديل";
+          say("فيك تعدّل تقييمك من هون.");
+        }
       }).catch(error=>{
-        if(error.message==="invalid_link") {
-          token="";submit.disabled=false;
-          say("الرابط مو صالح. فيك تختار النجوم وتأكد التقييم برمز من المتجر.");
-        } else say("ما قدرنا نحمّل تقييمك السابق. جرّب تحدّث الصفحة قبل الحفظ.");
-      });
+        if(error.message==="invalid_link"&&privateLink){
+          privateLink=false;token=getKey();
+        }
+      }).finally(()=>{submit.disabled=false;});
     }
     form.addEventListener("submit",async event=>{
       event.preventDefault();
       if(!form.reportValidity()||submit.disabled) return;
-      if(!token&&!stageOpen) {
-        stageOpen=true;verify.hidden=false;phone.required=true;code.required=true;
-        submit.textContent="تأكيد وحفظ التقييم";phone.focus();return;
-      }
-      submit.disabled=true;codeError.hidden=true;
+      submit.disabled=true;
       try{
-        if(!token){
-          const validated=await api("verify_code",{phone:phone.value,code:code.value});
-          if(!/^[a-f0-9]{64}$/.test(validated.token)) throw new Error("invalid_code");
-          token=validated.token;closeVerification();
-        }
-        const data=await api("save",{token,rating:Number(form.elements.rating.value),comment:form.elements.comment.value,share_comment:form.elements.share_comment.checked});
+        if(!privateLink) token=guestKey();
+        const data=await api(privateLink?"save":"guest_save",{
+          token,rating:Number(form.elements.rating.value),comment:form.elements.comment.value,
+          share_comment:form.elements.share_comment.checked
+        });
         fill(data);say("انحفظ تقييمك. شكراً إلك!");
         status.setAttribute("tabindex","-1");status.focus();
       }catch(error){
-        if(error.message==="invalid_code"){
-          codeError.textContent="تأكّد من الرقم والرمز. إذا الرمز قديم، اطلب واحد جديد.";
-          codeError.hidden=false; code.focus();
-        }else if(error.message==="invalid_link"){
-          token="";say("الرابط مو صالح. اضغط إرسال وأكّد التقييم برمز من المتجر.");
-        }else say("ما انحفظ التقييم. جرّب مرة تانية.");
+        if(error.message==="invalid_link" && privateLink){
+          privateLink=false;token=getKey();say("الرابط الخاص مو صالح. فيك ترسل تقييمك مرة تانية من هون.");
+        }else if(error.message==="rate_limited") say("في ضغط مؤقت. جرّب الإرسال بعد شوي.");
+        else say("ما انحفظ التقييم. جرّب مرة تانية.");
       }finally{submit.disabled=false;}
-    });
-  }
-  function ownerShare() {
-    const open=$("sr-share-open"), dialog=$("sr-share-dialog");
-    if(!open || !dialog || typeof dialog.showModal!=="function") return;
-    const login=$("sr-share-login"), invite=$("sr-share-invite"), owner=$("sr-share-owner");
-    const result=$("sr-share-result"), url=$("sr-share-url"), status=$("sr-share-status");
-    let session="", generation=0;
-    const say=message=>{status.textContent=message;};
-    function clearInvite() {result.hidden=true;url.value="";invite.reset();}
-    function render() {
-      login.hidden=!!session;owner.hidden=!session;
-      say(session?"بعد استلام الطلب، أنشئ رابط خاص من رقم الزبون.":"سجّل دخول بحساب إدارة المتجر.");
-    }
-    function forget() {
-      generation++;session="";login.reset();clearInvite();render();
-    }
-    open.hidden=false;
-    open.addEventListener("click",()=>{render();dialog.showModal();});
-    $("sr-share-close").addEventListener("click",()=>dialog.close());
-    dialog.addEventListener("close",()=>{generation++;clearInvite();login.elements.password.value="";});
-    $("sr-share-logout").addEventListener("click",forget);
-    login.addEventListener("submit",async event=>{
-      event.preventDefault();
-      const btn=login.querySelector("button");
-      if(btn.disabled) return;
-      const attempt=++generation;
-      btn.disabled=true;
-      const pending=signIn(login.elements.email.value,login.elements.password.value);
-      login.elements.password.value="";
-      try{
-        const candidate=await pending;
-        await ensureOwner(candidate);
-        if(attempt!==generation||!dialog.open) return;
-        session=candidate;render();invite.elements.phone.focus();
-      }catch(error){
-        if(attempt===generation && dialog.open) say(error.message==="login_required"?
-          "تأكّد من بيانات حساب إدارة المتجر.":"تعذّر تسجيل الدخول. جرّب مرة تانية.");
-      }finally{btn.disabled=false;}
-    });
-    invite.addEventListener("submit",async event=>{
-      event.preventDefault();
-      const btn=invite.querySelector("button");
-      if(btn.disabled||!session) return;
-      const attempt=++generation;
-      btn.disabled=true;result.hidden=true;url.value="";
-      try{
-        const data=await api("admin_invite",{phone:invite.elements.phone.value},session);
-        if(attempt!==generation||!dialog.open) return;
-        if(!/^[a-f0-9]{64}$/.test(data.token)) throw new Error("server");
-        url.value=customerLink(data.token);invite.reset();result.hidden=false;say("الرابط جاهز للنسخ.");
-        $("sr-share-copy").focus();
-      }catch(error){
-        if(attempt!==generation||!dialog.open) return;
-        if(error.message==="login_required"){forget();say("انتهت الجلسة. سجّل دخول من جديد.");}
-        else say(error.message==="invalid_phone"?"تأكد من كتابة رقم واتساب كامل.":"تعذّر إنشاء الرابط. جرّب مرة تانية.");
-      }finally{btn.disabled=false;}
-    });
-    const nativeShare=$("sr-share-native");
-    nativeShare.hidden=typeof navigator.share!=="function";
-    nativeShare.addEventListener("click",async()=>{
-      if(!url.value||nativeShare.disabled) return;
-      const intendedUrl=url.value;
-      nativeShare.disabled=true;
-      try{
-        const result=await shareLink(intendedUrl);
-        if(!dialog.open || url.value!==intendedUrl) return;
-        if(result==="copied") say("تم نسخ الرابط الخاص.");
-        if(result==="manual"){url.focus();url.select();say("حدّدت الرابط. فيك تنسخه هلأ.");}
-      }finally{nativeShare.disabled=false;}
-    });
-    $("sr-share-copy").addEventListener("click",async()=>{
-      if(!url.value) return;
-      try{await navigator.clipboard.writeText(url.value);say("تم نسخ الرابط.");}
-      catch{url.focus();url.select();say("حدّدت الرابط. فيك تنسخه هلأ.");}
     });
   }
   function admin() {
@@ -286,5 +213,5 @@
     $("sr-logout").addEventListener("click",()=>{logout();status.textContent="تم تسجيل الخروج.";});
   }
   const mode=document.body.dataset.srMode;
-  if(mode==="customer") {customer();publicShare();ownerShare();} else if(mode==="admin") admin(); else home();
+  if(mode==="customer") {customer();publicShare();} else if(mode==="admin") admin(); else home();
 })();

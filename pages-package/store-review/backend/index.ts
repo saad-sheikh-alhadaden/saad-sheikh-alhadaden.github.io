@@ -2,7 +2,7 @@ const url = Deno.env.get("SUPABASE_URL")!;
 const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
 const origins = new Set(["https://saad1910.com", "https://www.saad1910.com"]);
-const guestActions = new Set(["stats","read","save","verify_code"]);
+const guestActions = new Set(["stats","read","save","verify_code","guest_read","guest_save"]);
 const adminActions = new Set(["admin_invite","admin_feedback","admin_moderate"]);
 async function rpc(name: string, body: unknown, key: string, auth = "Bearer " + key) {
   return await fetch(url + "/rest/v1/rpc/" + name, {method:"POST",
@@ -64,18 +64,19 @@ Deno.serve(async req => {
       if(!phone || !/^[A-F0-9]{12}$/.test(code)) return json({error:"invalid_code"},400);
       args={phone,code};
     }
-    if(action==="read" || action==="save") {
+    if(["read","save","guest_read","guest_save"].includes(action)) {
       if(typeof input.token!=="string" || !/^[a-f0-9]{64}$/.test(input.token)) return json({error:"invalid_link"},404);
       args={token:input.token};
-      if(action==="save") {
+      if(action==="save" || action==="guest_save") {
         if(!Number.isInteger(input.rating) || input.rating<1 || input.rating>5) return json({error:"invalid_rating"},400);
         if(typeof input.comment!=="string" || [...input.comment].length>600) return json({error:"invalid_comment"},400);
         args={...args,rating:input.rating,comment:input.comment,share_comment:input.share_comment===true};
       }
     }
-    const result=await rpc("saad_reviews_dispatch",{op:action,args},service);
+    const backend=(action==="guest_read"||action==="guest_save")?"saad_reviews_guest_dispatch":"saad_reviews_dispatch";
+    const result=await rpc(backend,{op:action,args},service);
     if(!result.ok) return json({error:"service_unavailable"},503);
     const data=await result.json();
-    return json(data,data?.error==="invalid_link" ? 404 : data?.error ? 400 : 200);
+    return json(data,data?.error==="invalid_link" ? 404 : data?.error==="rate_limited" ? 429 : data?.error ? 400 : 200);
   } catch { return json({error:"service_unavailable"},503); }
 });
