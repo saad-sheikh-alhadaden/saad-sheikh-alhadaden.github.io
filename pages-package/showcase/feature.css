@@ -500,3 +500,9 @@ html.exhibition-viewer-open { overflow:hidden; }
 #home .exhibition-picker-option{display:grid;place-items:center;min-height:44px;padding:.5rem .75rem;border:1px solid #97775988;border-radius:8px;background:#292218;color:#f0d7b4;text-decoration:none;text-align:center;font-weight:600}
 #home .exhibition-picker :is(a,button):focus-visible{outline:2px solid #e4ba89;outline-offset:2px}
 html:has(#home-exhibition-picker[open]){overflow:hidden}
+
+/* Extend the existing, keyboard-accessible story link across its preview. */
+#home .heritage-preview{position:relative;isolation:isolate}
+#home .heritage-preview .heritage-copy a[href="#heritage"]::after{content:"";position:absolute;inset:0;z-index:2;cursor:pointer}
+#home .heritage-preview .heritage-copy a[href="#heritage"]:focus-visible::after{outline:2px solid #d5b798;outline-offset:-3px}
+#home .heritage-preview + .home-exhibitions{margin-block-start:clamp(36px,8vw,48px)}

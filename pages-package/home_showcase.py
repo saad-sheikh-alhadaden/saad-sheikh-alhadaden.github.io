@@ -478,7 +478,10 @@ def install_showcase(output, aura_cover):
             if not contacts and page == output / "branches" / "index.html":
                 raise ValueError("Missing contact panel")
             html = HERITAGE_PAGE.sub(
-                lambda section: section[0].removesuffix("</section>") + leadership + "</section>",
+                lambda section: section[0].replace(
+                    "واليوم يتابع سعد شيخ الحدادين مسيرة العائلة، ويختار للمجموعة تصاميم تميّزها الخامة والتفاصيل.",
+                    "واليوم يواصل سعد شيخ الحدادين مسيرة العائلة.", 1,
+                ).removesuffix("</section>") + leadership + "</section>",
                 html, count=1,
             )
             html, count = EMPTY_PICKS.subn(lambda _: cards, html, count=1)
