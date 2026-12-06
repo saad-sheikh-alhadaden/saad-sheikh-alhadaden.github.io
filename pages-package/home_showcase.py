@@ -203,8 +203,8 @@ def syria_build_story(output):
       <img class="syria25-photo" src="{photo('pisces-detail')}" width="790" height="988" loading="lazy" decoding="async" alt="خلاط ذهبي مع حوض PISCES في جناح SAAD">
     </figure>
   </div>
-  <div class="syria25-experience" dir="rtl" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(.65rem,3vw,2rem);align-items:center;width:min(100%,46rem);margin:clamp(1.4rem,4vw,2.7rem) auto 0">
-  <figure class="syria25-film" style="width:100%;margin:0">
+  <div class="syria25-experience" dir="rtl" style="display:flow-root;width:min(100%,46rem);margin:clamp(1.4rem,4vw,2.7rem) auto 0">
+  <figure class="syria25-film" style="float:right;width:38%;margin:0 0 .45rem clamp(.65rem,3vw,2rem)">
     <video controls playsinline preload="none" width="1080" height="1920" poster="{poster}" style="display:block;width:100%;height:auto;aspect-ratio:9/16;background:#0d0c0b" aria-label="فيديو جناح SAAD في معرض سيريا بيلد 2025">
       <source src="{film_url}" type="video/mp4">
     </video>
