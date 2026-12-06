@@ -191,6 +191,12 @@ def syria_build_story(output):
     <img class="syria25-photo" src="{photo('shower-display')}" width="790" height="988" decoding="async" alt="الشاورات المعروضة في جناح SAAD في سيريا بيلد">
   </figure>
   <p class="syria25-hook" style="text-align:center;margin-top:1rem"><strong>عنّا فكرة… عندك الجرأة تجرّبها؟</strong></p>
+  <div class="syria25-vision" dir="rtl" style="display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(.65rem,3vw,2rem);align-items:center;width:min(100%,46rem);margin:clamp(.85rem,3vw,1.8rem) auto 0">
+    <p style="font-size:clamp(.875rem,2.4vw,1.04rem)">في جناحها، قدّمت <bdi lang="en" dir="ltr">SAAD</bdi> الأدوات الصحية من زاوية مختلفة: جزءًا من تصميم المكان، لا مجرّد قطع تؤدّي وظيفة. من لمعة الخلّاط تحت الضوء إلى ملمس المغسلة، صُمّم العرض ليُظهر كيف تتكامل التفاصيل وتمنح المساحة طابعها.</p>
+    <figure>
+      <img class="syria25-photo" src="{photo('pisces-detail')}" width="790" height="988" loading="lazy" decoding="async" alt="خلاط ذهبي مع حوض PISCES في جناح SAAD">
+    </figure>
+  </div>
   <figure class="syria25-finale" style="width:min(46%,20rem);margin-inline:auto">
     <a class="exhibition-finale-art syria25-portrait" href="{photo('portrait', 'webp')}" aria-label="عرض الصورة كاملة">
       <img src="{photo('portrait', 'webp')}" width="1152" height="1536" loading="lazy" decoding="async" alt="صورة عائلية داخل جناح SAAD في سيريا بيلد">
