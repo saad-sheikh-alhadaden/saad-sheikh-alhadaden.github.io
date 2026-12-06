@@ -149,7 +149,7 @@ def project_syria_screen(output):
 </figure>""")
     return f"""<section class="exhibition-screen" aria-labelledby="exhibition-screen-title">
   <header>
-    <span>متحف من المستقبل</span>
+    <span>من أرشيف الجناح</span>
     <h2 id="exhibition-screen-title">ما رآه الزوّار على الشاشة</h2>
     <p>على شاشة الجناح، كان لكل قطعة مشهدها: ظهرت <bdi lang="en" dir="ltr">COBRA</bdi> على منصّة مزاد، وظهرت <bdi lang="en" dir="ltr">PELLE</bdi> بين مصراعين داكنين. هذه بعض اللقطات التي صمّمناها للعرض.</p>
   </header>
