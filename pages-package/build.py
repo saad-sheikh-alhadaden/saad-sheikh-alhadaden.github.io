@@ -25,6 +25,8 @@ from java_search_pages import install_java_search_pages
 from milano import align_milano_branding
 from meccanica_product import install_meccanica, install_solaris
 from goccia_products import install_goccia
+from basin_batch import install_basin_batch
+from tall_cobra import install_tall_cobra
 from piano_sink import install_kitchen_sinks
 from search_metadata import install_search_metadata
 from optimize import optimize_pages
@@ -146,6 +148,8 @@ install_solaris(output)
 finish_basin_sections = install_goccia(output)
 install_kitchen_sinks(output)
 finish_basin_sections()
+install_basin_batch(output)
+install_tall_cobra(output)
 install_search_metadata(output)
 
 # Customize only the homepage share card. Keep its browser title, search
