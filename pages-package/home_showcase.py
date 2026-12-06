@@ -90,7 +90,6 @@ def project_syria_team(output):
   <a href="{uri}" aria-label="عرض صورة فريق SAAD كاملة">
     <img src="{uri}" width="1536" height="1024" loading="lazy" decoding="async" alt="فريق SAAD بأزياء La Casa de Papel في جناح المعرض">
   </a>
-  <figcaption>الأزياء بالتعاون مع بيت الأزياء <span aria-hidden="true">·</span> عدنان مشوي</figcaption>
 </figure>"""
 
 
