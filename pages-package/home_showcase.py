@@ -186,7 +186,7 @@ def syria_build_story(output):
   <header class="syria25-intro">
     <p class="syria25-kicker">مدينة المعارض بدمشق</p>
     <h2 id="syria25-title">البداية من دمشق</h2>
-    <p>بعد التحرير، كانت مشاركتي الأولى في المعارض في <bdi lang="en" dir="ltr">Syria Build 2025</bdi>. هناك، افتتحنا جناح <bdi lang="en" dir="ltr">SAAD</bdi> وقدّمنا منتجاتنا للزوّار وجهًا لوجه.</p>
+    <p>هناك، افتتحنا جناح <bdi lang="en" dir="ltr">SAAD</bdi> وقدّمنا منتجاتنا للزوّار وجهًا لوجه.</p>
   </header>
   <figure class="syria25-lead">
     <img class="syria25-photo" src="{photo('reception')}" width="1320" height="734" decoding="async" alt="استقبال جناح SAAD في معرض سيريا بيلد، يتوسطه شعار الشركة">
