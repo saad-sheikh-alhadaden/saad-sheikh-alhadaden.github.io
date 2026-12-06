@@ -211,15 +211,18 @@ def syria_build_story(output):
   </figure>
     <div style="text-align:right;font-size:clamp(.875rem,2.4vw,1.04rem)">
       <p>خلال سنوات الثورة السورية، اكتسبنا في <strong><bdi lang="en" dir="ltr" style="color:#d9b784">SAAD</bdi></strong> خبرةً من تجاربنا في لبنان وتركيا والإمارات والسويد. ترك كل بلدٍ أثره في نظرتنا إلى التصميم، وفي اهتمامنا بالتفاصيل التي ترافق الناس في بيوتهم كل يوم.</p>
-      <p style="margin-top:.7em">ومع بدء إعادة الإعمار في سوريا، أردنا أن نضع هذه الخبرة موضع العمل هنا، في بلدنا. في معرض <strong><bdi lang="en" dir="ltr" style="color:#d9b784">Syria Build 2025</bdi></strong> بدمشق، جمعنا خبرة هالسنوات في جناحٍ صمّمناه على طريقتنا.</p>
+      <p style="margin-top:.7em">ومع بدء إعادة الإعمار في سوريا، أردنا أن نضع هذه الخبرة موضع العمل هنا، في بلدنا. كان معرض <strong><bdi lang="en" dir="ltr" style="color:#d9b784">Syria Build 2025</bdi></strong> منصّتنا.</p>
     </div>
   </div>
   <p class="syria25-experience-close" style="width:min(100%,46rem);margin:.65rem auto 0;font-size:clamp(.875rem,2.4vw,1.04rem)">ما قدّمناه في الجناح لم يكن للعرض وحده. أردنا له أن يجد مكانه في البيوت التي تُبنى من جديد.</p>
-  <figure class="syria25-finale" style="width:min(46%,20rem);margin:1rem auto 0">
-    <a class="exhibition-finale-art syria25-portrait" href="{photo('portrait', 'webp')}" aria-label="عرض الصورة كاملة">
-      <img src="{photo('portrait', 'webp')}" width="1152" height="1536" loading="lazy" decoding="async" alt="صورة عائلية داخل جناح SAAD في سيريا بيلد">
-    </a>
-  </figure>
+  <div class="syria25-legacy" dir="rtl" style="display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(.85rem,4vw,2.4rem);align-items:center;width:min(100%,46rem);margin:clamp(1.25rem,4vw,2.6rem) auto 0">
+    <p style="color:#f4ede1;text-align:right;font-size:clamp(1rem,3.8vw,1.3rem);line-height:1.75">في <strong><bdi lang="en" dir="ltr" style="color:#d9b784">SAAD</bdi></strong>، نحمل معنا ما تعلّمناه ممّن سبقونا، ونترك لكلّ جيلٍ مساحةً ليضيف رؤيته.</p>
+    <figure class="syria25-finale" style="width:100%;margin:0">
+      <a class="exhibition-finale-art syria25-portrait" href="{photo('portrait', 'webp')}" aria-label="عرض الصورة كاملة">
+        <img src="{photo('portrait', 'webp')}" width="1152" height="1536" loading="lazy" decoding="async" alt="صورة عائلية داخل جناح SAAD في سيريا بيلد">
+      </a>
+    </figure>
+  </div>
   <p class="syria25-next">في مشاركتنا التالية، قدّمنا للجناح فكرة مختلفة. <a class="exhibition-history-link" href="/exhibitions/project-syria-2026/"><bdi lang="en" dir="ltr">Project Syria 2026</bdi></a></p>
 </article>"""
 
