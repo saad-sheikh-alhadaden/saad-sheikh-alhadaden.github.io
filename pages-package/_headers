@@ -38,3 +38,7 @@ https://saad1910.com/*
 /.well-known/assetlinks.json
   Content-Type: application/json
   Cache-Control: no-cache
+
+/exhibitions/project-syria-2026/
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; connect-src 'self' https://rclmncdvyyvuebzxxrdj.supabase.co https://liraty.com https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; script-src 'self' https://www.googletagmanager.com 'sha256-T5otRlw9pn/XxJJ3cO1TAE7UssZSZgBnksPYpWZ5RkY=' 'sha256-pefZ2yVZyS0o0FpxxP+i+JrRtAGvAOthzisvFYT/o6Y='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' https://saad1910.com https://www.googletagmanager.com https://*.google-analytics.com data:; object-src 'none'; frame-src https://www.youtube-nocookie.com/embed/069VBkGgUTU; frame-ancestors 'none'; base-uri 'self'; form-action 'self'

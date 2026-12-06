@@ -118,6 +118,23 @@ def project_syria_signature(output):
 </section>"""
 
 
+def project_syria_opening_film(output):
+    filename = "project-syria-2026-opening-cover.jpg"
+    uri = asset(output, filename, (SOURCE / filename).read_bytes())
+    return f"""<section class="exhibition-opening-film" aria-labelledby="exhibition-opening-title">
+  <h2 id="exhibition-opening-title">الفيلم الافتتاحي</h2>
+  <p>قبل أن تُفتح أبواب الجناح، بدأنا الحكاية على الشاشة. كتبنا لفيديوهات الحملة سيناريو خاصاً، وكان هذا الفيلم أول مشهد.</p>
+  <div class="exhibition-opening-player">
+    <button type="button" class="exhibition-opening-play" aria-label="تشغيل الفيلم الافتتاحي">
+      <img src="{uri}" width="1280" height="720" loading="lazy" decoding="async" alt="">
+      <span class="exhibition-opening-play-icon" aria-hidden="true">▶</span>
+      <span class="exhibition-opening-duration" aria-label="3 دقائق و28 ثانية"><bdi dir="ltr">3:28</bdi></span>
+    </button>
+  </div>
+  <a class="exhibition-opening-link" href="https://www.youtube.com/watch?v=069VBkGgUTU" target="_blank" rel="noopener noreferrer">المشاهدة على YouTube</a>
+</section>"""
+
+
 def project_syria_screen(output):
     cards = []
     for index, (key, title, alt, line) in enumerate(PROJECT_SYRIA_SCREEN, 1):
@@ -147,10 +164,13 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     for slug, name, year in EXHIBITIONS:
         title = f"{name} {year}"
         description = f"مشاركة شركة سعد شيخ الحدادين في معرض {title}."
-        concept = film = avatar = signature = spread = screen = viewer = viewer_script = ""
+        concept = film = avatar = signature = spread = opening_film = opening_script = screen = viewer = viewer_script = ""
         intro = f"<p>{description}</p>"
         if slug == "project-syria-2026":
             intro = ""
+            opening_film = project_syria_opening_film(output)
+            opening_uri = asset(output, "exhibition-opening-film.js", (SOURCE / "exhibition-opening-film.js").read_bytes())
+            opening_script = f'<script defer src="{opening_uri}"></script>'
             viewer_uri = asset(output, "exhibition-viewer.js", (SOURCE / "exhibition-viewer.js").read_bytes())
             viewer_script = f'<script defer src="{viewer_uri}"></script>'
             viewer = """<dialog class="exhibition-viewer" id="exhibition-viewer" aria-label="عرض الصورة">
@@ -205,6 +225,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
 <link rel="stylesheet" href="{style}">
 <script defer src="{back_script}"></script>
 {viewer_script}
+{opening_script}
 </head>
 <body>
 <div class="app">
@@ -221,6 +242,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     {intro}
     {avatar}
     {spread}
+    {opening_film}
     {screen}
   </main>
   {viewer}

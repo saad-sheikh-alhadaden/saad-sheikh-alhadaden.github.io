@@ -419,3 +419,14 @@ html.exhibition-viewer-open { overflow:hidden; }
   max-width:none;
   height:auto;
 }
+.exhibition-opening-film { margin:24px 0 0; }
+.exhibition-opening-film > h2 { margin:0 0 6px; font-size:clamp(1rem,3.8vw,1.25rem); color:#f7ecdb; }
+.exhibition-opening-film > p { margin:0 0 12px; color:var(--muted); line-height:1.6; font-size:.875rem; }
+.exhibition-opening-player { aspect-ratio:16 / 9; min-height:200px; background:#0b0a09; border-radius:8px; overflow:hidden; }
+.exhibition-opening-play { display:block; position:relative; width:100%; height:100%; border:0; padding:0; color:#f7ecdb; background:#0b0a09; cursor:pointer; }
+.exhibition-opening-play img, .exhibition-opening-player iframe { display:block; width:100%; height:100%; border:0; }
+.exhibition-opening-play img { object-fit:cover; }
+.exhibition-opening-play-icon { position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); display:grid; place-items:center; box-sizing:border-box; width:54px; height:54px; border:1px solid #e7cca0; border-radius:50%; background:#15110dda; padding-left:3px; }
+.exhibition-opening-duration { position:absolute; inset:auto 8px 8px auto; padding:2px 6px; background:#100e0cd9; border-radius:4px; font-size:.75rem; }
+.exhibition-opening-play:focus-visible { outline:2px solid #e7cca0; outline-offset:-4px; }
+.exhibition-opening-link { display:inline-block; padding:7px 0; color:#cfa581; font-size:.75rem; text-decoration:underline; text-underline-offset:.2em; }
