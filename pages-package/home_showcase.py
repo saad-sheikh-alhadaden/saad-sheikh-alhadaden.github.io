@@ -188,11 +188,14 @@ def syria_build_story(output):
     <p>في العام الأول بعد التحرير، ومع عودة المعارض إلى دمشق، قدّمت <bdi lang="en" dir="ltr">SAAD</bdi> رؤيتها في جناحها في <strong><bdi lang="en" dir="ltr">Syria Build 2025</bdi></strong>. وكان المدخل إلى الجناح سؤالًا:</p>
   </header>
   <figure class="syria25-finale" style="width:min(46%,20rem);margin-inline:auto">
+    <img class="syria25-photo" src="{photo('shower-display')}" width="790" height="988" decoding="async" alt="الشاورات المعروضة في جناح SAAD في سيريا بيلد">
+  </figure>
+  <p class="syria25-hook" style="text-align:center;margin-top:1rem"><strong>عنّا فكرة… عندك الجرأة تجرّبها؟</strong></p>
+  <figure class="syria25-finale" style="width:min(46%,20rem);margin-inline:auto">
     <a class="exhibition-finale-art syria25-portrait" href="{photo('portrait', 'webp')}" aria-label="عرض الصورة كاملة">
       <img src="{photo('portrait', 'webp')}" width="1152" height="1536" loading="lazy" decoding="async" alt="صورة عائلية داخل جناح SAAD في سيريا بيلد">
     </a>
   </figure>
-  <p class="syria25-hook" style="text-align:center;margin-top:1rem"><strong>عنّا فكرة… عندك الجرأة تجرّبها؟</strong></p>
   <p class="syria25-next">في مشاركتنا التالية، قدّمنا للجناح فكرة مختلفة. <a class="exhibition-history-link" href="/exhibitions/project-syria-2026/"><bdi lang="en" dir="ltr">Project Syria 2026</bdi></a></p>
 </article>"""
 
