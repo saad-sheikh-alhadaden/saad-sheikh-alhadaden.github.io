@@ -187,16 +187,6 @@ def syria_build_story(output):
     <p class="syria25-kicker">مدينة المعارض بدمشق</p>
     <p>هناك، افتتحنا جناح <bdi lang="en" dir="ltr">SAAD</bdi> وقدّمنا منتجاتنا للزوّار وجهًا لوجه.</p>
   </header>
-  <figure class="syria25-lead">
-    <img class="syria25-photo" src="{photo('reception')}" width="1320" height="734" decoding="async" alt="استقبال جناح SAAD في معرض سيريا بيلد، يتوسطه شعار الشركة">
-    <figcaption>عند استقبال جناح <bdi lang="en" dir="ltr">SAAD</bdi>.</figcaption>
-  </figure>
-  <section class="syria25-details" aria-labelledby="syria25-details-title">
-    <h2 id="syria25-details-title">من داخل الجناح</h2>
-    <figure class="syria25-gallery">
-      <img class="syria25-photo" src="{photo('visitors')}" width="1320" height="736" loading="lazy" decoding="async" alt="زوّار يتجوّلون بين الخلاطات والشاورات داخل جناح SAAD">
-    </figure>
-  </section>
   <figure class="syria25-finale">
     <a class="exhibition-finale-art syria25-portrait" href="{photo('portrait', 'webp')}" aria-label="عرض الصورة كاملة">
       <img src="{photo('portrait', 'webp')}" width="1152" height="1536" loading="lazy" decoding="async" alt="صورة عائلية داخل جناح SAAD في سيريا بيلد">
