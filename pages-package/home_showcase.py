@@ -191,14 +191,14 @@ def syria_build_story(output):
     return f"""<article class="syria25">
   <header class="syria25-intro">
     <p class="syria25-kicker">مدينة المعارض بدمشق</p>
-    <p>في العام الأول بعد التحرير، ومع عودة المعارض إلى دمشق، قدّمت <bdi lang="en" dir="ltr" style="color:#d9b784">SAAD</bdi> رؤيتها في جناحها في <strong><bdi lang="en" dir="ltr" style="color:#d9b784">Syria Build 2025</bdi></strong>. وكان المدخل إلى الجناح سؤالًا:</p>
+    <p>في العام الأول بعد التحرير، ومع عودة المعارض إلى دمشق، قدّمت <bdi lang="en" dir="ltr" style="color:var(--syria25-bronze)">SAAD</bdi> رؤيتها في جناحها في <strong><bdi lang="en" dir="ltr" style="color:var(--syria25-bronze)">Syria Build 2025</bdi></strong>. وكان المدخل إلى الجناح سؤالًا:</p>
   </header>
   <figure class="syria25-finale" style="width:min(46%,20rem);margin-inline:auto">
     <img class="syria25-photo" src="{photo('shower-display')}" width="790" height="988" decoding="async" alt="الشاورات المعروضة في جناح SAAD في سيريا بيلد">
   </figure>
   <p class="syria25-hook" style="text-align:center;margin-top:1rem"><strong>عنّا فكرة… عندك الجرأة تجرّبها؟</strong></p>
   <div class="syria25-vision" dir="rtl" style="display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(.65rem,3vw,2rem);align-items:center;width:min(100%,46rem);margin:clamp(.85rem,3vw,1.8rem) auto 0">
-    <p style="font-size:clamp(.875rem,2.4vw,1.04rem)">في جناحها، قدّمت <bdi lang="en" dir="ltr" style="color:#d9b784">SAAD</bdi> الأدوات الصحية من زاوية مختلفة: جزءًا من تصميم المكان، لا مجرّد قطع تؤدّي وظيفة. من لمعة الخلّاط تحت الضوء إلى ملمس المغسلة، صُمّم العرض ليُظهر كيف تتكامل التفاصيل وتمنح المساحة طابعها.</p>
+    <p style="font-size:clamp(.875rem,2.4vw,1.04rem)">في جناحها، قدّمت <bdi lang="en" dir="ltr" style="color:var(--syria25-bronze)">SAAD</bdi> الأدوات الصحية من زاوية مختلفة: جزءًا من تصميم المكان، لا مجرّد قطع تؤدّي وظيفة. من لمعة الخلّاط تحت الضوء إلى ملمس المغسلة، صُمّم العرض ليُظهر كيف تتكامل التفاصيل وتمنح المساحة طابعها.</p>
     <figure>
       <img class="syria25-photo" src="{photo('pisces-detail')}" width="790" height="988" loading="lazy" decoding="async" alt="خلاط ذهبي مع حوض PISCES في جناح SAAD">
     </figure>
@@ -210,13 +210,13 @@ def syria_build_story(output):
     </video>
   </figure>
     <div style="text-align:right;font-size:clamp(.875rem,2.4vw,1.04rem)">
-      <p>خلال سنوات الثورة السورية، اكتسبنا في <strong><bdi lang="en" dir="ltr" style="color:#d9b784">SAAD</bdi></strong> خبرةً من تجاربنا في لبنان وتركيا والإمارات والسويد. ترك كل بلدٍ أثره في نظرتنا إلى التصميم، وفي اهتمامنا بالتفاصيل التي ترافق الناس في بيوتهم كل يوم.</p>
-      <p style="margin-top:.7em">ومع بدء إعادة الإعمار في سوريا، أردنا أن نضع هذه الخبرة موضع العمل هنا، في بلدنا. كان معرض <strong><bdi lang="en" dir="ltr" style="color:#d9b784">Syria Build 2025</bdi></strong> منصّتنا.</p>
+      <p>خلال سنوات الثورة السورية، اكتسبنا في <strong><bdi lang="en" dir="ltr" style="color:var(--syria25-bronze)">SAAD</bdi></strong> خبرةً من تجاربنا في لبنان وتركيا والإمارات والسويد. ترك كل بلدٍ أثره في نظرتنا إلى التصميم، وفي اهتمامنا بالتفاصيل التي ترافق الناس في بيوتهم كل يوم.</p>
+      <p style="margin-top:.7em">ومع بدء إعادة الإعمار في سوريا، أردنا أن نضع هذه الخبرة موضع العمل هنا، في بلدنا. كان معرض <strong><bdi lang="en" dir="ltr" style="color:var(--syria25-bronze)">Syria Build 2025</bdi></strong> منصّتنا.</p>
     </div>
   </div>
   <p class="syria25-experience-close" style="width:min(100%,46rem);margin:.65rem auto 0;font-size:clamp(.875rem,2.4vw,1.04rem)">ما قدّمناه في الجناح لم يكن للعرض وحده. أردنا له أن يجد مكانه في البيوت التي تُبنى من جديد.</p>
   <div class="syria25-legacy" dir="rtl" style="display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(.85rem,4vw,2.4rem);align-items:center;width:min(100%,46rem);margin:clamp(1.25rem,4vw,2.6rem) auto 0">
-    <p style="color:#f4ede1;text-align:right;font-size:clamp(1rem,3.8vw,1.3rem);line-height:1.75">في <strong><bdi lang="en" dir="ltr" style="color:#d9b784">SAAD</bdi></strong>، نحمل معنا ما تعلّمناه ممّن سبقونا، ونترك لكلّ جيلٍ مساحةً ليضيف رؤيته.</p>
+    <p style="color:var(--syria25-heading);text-align:right;font-size:clamp(1rem,3.8vw,1.3rem);line-height:1.75">في <strong><bdi lang="en" dir="ltr" style="color:var(--syria25-bronze)">SAAD</bdi></strong>، نحمل معنا ما تعلّمناه ممّن سبقونا، ونترك لكلّ جيلٍ مساحةً ليضيف رؤيته.</p>
     <figure class="syria25-finale" style="width:100%;margin:0">
       <a class="exhibition-finale-art syria25-portrait" href="{photo('portrait', 'webp')}" aria-label="عرض الصورة كاملة">
         <img src="{photo('portrait', 'webp')}" width="1152" height="1536" loading="lazy" decoding="async" alt="صورة عائلية داخل جناح SAAD في سيريا بيلد">
@@ -243,7 +243,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
         back_control = '<a class="circle" id="back" href="/#home" aria-label="العودة للمتجر">رجوع</a>'
         header_actions, copy_script = back_control, ""
         exhibition_style = ""
-        title_accent = ' style="color:#d9b784"' if slug == "syria-build-2025" else ""
+        title_accent = ' style="color:var(--syria25-bronze)"' if slug == "syria-build-2025" else ""
         if slug == "syria-build-2025":
             intro = syria_build_story(output)
             chapter_uri = asset(output, "syria-build-2025.css", (SOURCE / "syria-build-2025.css").read_bytes())
@@ -338,7 +338,7 @@ def write_exhibition_pages(output, core_style, nav_style, style, video, cover, c
     </a>
     {header_actions}
   </header>
-  <main class="panel exhibition-page">
+  <main class="panel exhibition-page{' syria25-paper' if slug == 'syria-build-2025' else ''}">
     <h1><bdi lang="en" dir="ltr"{title_accent}>{title}</bdi></h1>
     {concept}
     {intro}
