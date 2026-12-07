@@ -135,7 +135,7 @@ def install_clearance(out):
         routes.append(route)
         source=row["photo"]
         cover=asset(out,source,(MEDIA/source).read_bytes())
-        paint=PAINT.get(color) or {"GOLD":"linear-gradient(135deg,#9a651e,#ffe2a0,#b78736)", "CHROME AND GOLD":"linear-gradient(112deg,#9aa0a4 10%,#f4f4f3 44%,#a17028 48%,#ffdb85 73%,#9e6d24)", "ANTIQUE BLACK":"linear-gradient(130deg,#232222 73%,#95694e 75%,#232222 84%)", "SATIN":"linear-gradient(125deg,#716960,#d7ccbc,#a49786)", "BRUSHED ROSE GOLD":"linear-gradient(125deg,#884e42,#e7a58d,#b56c5b)"}[color]
+        paint=PAINT.get(color) or {"ROSE GOLD":"linear-gradient(135deg,#a65e49,#f9c0a3,#ba7660)", "GOLD":"linear-gradient(135deg,#9a651e,#ffe2a0,#b78736)", "CHROME AND GOLD":"linear-gradient(112deg,#9aa0a4 10%,#f4f4f3 44%,#a17028 48%,#ffdb85 73%,#9e6d24)", "ANTIQUE BLACK":"linear-gradient(130deg,#232222 73%,#95694e 75%,#232222 84%)", "SATIN":"linear-gradient(125deg,#716960,#d7ccbc,#a49786)", "BRUSHED ROSE GOLD":"linear-gradient(125deg,#884e42,#e7a58d,#b56c5b)"}[color]
         share[slug]={"path":route,"title":f"{ar} | {TEAM}","label":"مشاركة المنتج"}
         records[slug]={
             "name":f"{ar} · {en}","listLabel":f"{ar} · {en}","listPath":route,

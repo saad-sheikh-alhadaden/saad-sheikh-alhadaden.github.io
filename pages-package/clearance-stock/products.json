@@ -1,5 +1,106 @@
 [
   {
+    "slug": "clearance-san-bath-black",
+    "model": "SAN-BATH-B",
+    "ar": "خلاط حمام سان B",
+    "en": "San B Bath Mixer · Black",
+    "color": "BLACK",
+    "price": 45,
+    "origin": "",
+    "description": "خلاط حمّام جداري باللون الأسود. يوازي المقبض المسطّح الفوّهة المستقيمة، ويتوسّطها محوّل دائري للتبديل بين تعبئة الحوض والدش.",
+    "photo": "clearance-san-bath-black.webp",
+    "listingKinds": [
+      "bath"
+    ]
+  },
+  {
+    "slug": "clearance-san-wall-black",
+    "model": "SAN-WALL-B",
+    "ar": "خلاط جداري سان B",
+    "en": "San B Wall Mixer · Black",
+    "color": "BLACK",
+    "price": 45,
+    "origin": "",
+    "description": "فوّهة منحنية ومقبض مستطيل بالأسود، مع قاعدتين مربّعتين للتثبيت على الحائط. يناسب مغسلة الحمّام أو مجلى المطبخ ويترك سطح الحوض خالياً.",
+    "photo": "clearance-san-wall-black.webp",
+    "listingKinds": [
+      "basin",
+      "kitchen"
+    ]
+  },
+  {
+    "slug": "clearance-san-toilet-black",
+    "model": "SAN-TOILET-B",
+    "ar": "خلاط تواليت سان B",
+    "en": "San B Toilet Mixer · Black",
+    "color": "BLACK",
+    "price": 45,
+    "origin": "",
+    "description": "خلاط تواليت جداري بالأسود، بخطوط مستقيمة ومقبض عريض مع علامتين للماء الساخن والبارد، ومخرج سفلي لتوصيل بربيش الشطّاف.",
+    "photo": "clearance-san-toilet-black.webp",
+    "listingKinds": [
+      "toilet"
+    ]
+  },
+  {
+    "slug": "clearance-san-deck-black",
+    "model": "SAN-DECK-B",
+    "ar": "خلاط مغسلة سان B",
+    "en": "San B Deck Mixer · Black",
+    "color": "BLACK",
+    "price": 45,
+    "origin": "",
+    "description": "فوّهة طويلة بانحناءة ناعمة فوق قاعدة مربّعة، ومقبض جانبي باللون الأسود. خلاط شكّ بتركيب سطحي، يناسب مغسلة الحمّام أو مجلى المطبخ.",
+    "photo": "clearance-san-deck-black.webp",
+    "listingKinds": [
+      "basin",
+      "kitchen"
+    ]
+  },
+  {
+    "slug": "clearance-san-bath-black-rose-gold",
+    "model": "SAN-BATH-BR",
+    "ar": "خلاط حمام سان BR",
+    "en": "San BR Bath Mixer · Black & Rose Gold",
+    "color": "BLACK AND ROSE GOLD",
+    "price": 50,
+    "origin": "",
+    "description": "جسم أسود بخطوط مستقيمة، يقابله لمعان الروز غولد على المقبض والقواعد. خلاط جداري مع محوّل للتبديل بين تعبئة الحوض والدش.",
+    "photo": "clearance-san-bath-black-rose-gold.webp",
+    "listingKinds": [
+      "bath"
+    ]
+  },
+  {
+    "slug": "clearance-san-wall-black-rose-gold",
+    "model": "SAN-WALL-BR",
+    "ar": "خلاط جداري سان BR",
+    "en": "San BR Wall Mixer · Black & Rose Gold",
+    "color": "BLACK AND ROSE GOLD",
+    "price": 50,
+    "origin": "",
+    "description": "تبرز فوّهة الروز غولد المنحنية فوق الجسم الأسود المستقيم. يُثبّت على الحائط فوق مغسلة الحمّام أو مجلى المطبخ، ليبقى سطح الحوض خالياً.",
+    "photo": "clearance-san-wall-black-rose-gold.webp",
+    "listingKinds": [
+      "basin",
+      "kitchen"
+    ]
+  },
+  {
+    "slug": "clearance-toilet-rose-gold",
+    "model": "TOILET-RG",
+    "ar": "خلاط تواليت روز غولد",
+    "en": "Rose Gold Toilet Mixer Set",
+    "color": "ROSE GOLD",
+    "price": 50,
+    "origin": "",
+    "description": "خلاط تواليت جداري بلون روز غولد لامع، يأتي بطقم كامل يشمل بربيش الشطّاف وكبّاسة الشطف.",
+    "photo": "clearance-toilet-rose-gold.webp",
+    "listingKinds": [
+      "toilet"
+    ]
+  },
+  {
     "slug": "clearance-senior-bath-black",
     "model": "SENIOR-BATH-B",
     "ar": "خلاط حمام سنيور B",
