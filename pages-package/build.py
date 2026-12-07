@@ -191,6 +191,13 @@ install_store_back(output)
 install_reviews(output, package)
 print(f"Replaced {correct_whatsapp_icons(output)} legacy WhatsApp icons.")
 install_heritage_page(output)
+story_url = "https://saad1910.com/story/"
+story_page = output / "story" / "index.html"
+if f'<link rel="canonical" href="{story_url}">' not in story_page.read_text(encoding="utf-8"):
+    raise ValueError("Cannot index the SAAD story without its canonical URL")
+if story_url not in existing_locations:
+    ET.SubElement(ET.SubElement(root, f"{{{namespace}}}url"), loc_tag).text = story_url
+    tree.write(sitemap, encoding="utf-8", xml_declaration=True)
 image_pages, image_count = complete_image_sitemap(output)
 print(f'Added {image_count} sitemap images across {image_pages} products.')
 
