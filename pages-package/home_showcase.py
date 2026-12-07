@@ -438,6 +438,36 @@ def leadership_markup(portrait, philosophy, standards, executive, next_generatio
 </figure>"""
 
 
+
+def family_generations_markup(output):
+    people = (
+        ('محمد خير الشيخ الحدادين', 'FOUNDER · 1910', 1086, 1448),
+        ('ماجد شيخ الحدادين', 'SECOND GENERATION', 880, 1198),
+        ('محمد خير شيخ الحدادين', 'THIRD GENERATION', 1086, 1448),
+        ('منذر شيخ الحدادين', 'THIRD GENERATION', 1254, 1254),
+    )
+    cards = []
+    for index, (name, label, width, height) in enumerate(people, start=1):
+        filename = f"saad-generation-{index}.jpg"
+        image = asset(output, filename, (SOURCE / filename).read_bytes())
+        name, label = escape(name), escape(label)
+        cards.append(f"""<figure>
+  <button type="button" class="heritage-photo-open" data-heritage-photo="generation-{index}" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة {name}">
+    <img src="{image}" width="{width}" height="{height}" alt="{name}" loading="lazy" decoding="async">
+  </button>
+  <figcaption><span>{name}</span><bdi lang="en" dir="ltr">{label}</bdi></figcaption>
+</figure>""")
+    cards = "\n    ".join(cards)
+    return f"""<section class="heritage-generations" aria-labelledby="saad-generations-title" dir="rtl">
+  <h2 id="saad-generations-title">أجيالٌ صنعت الإرث</h2>
+  <p class="heritage-generations-subtitle">جذورٌ تمتد لأكثر من قرنٍ في دمشق.</p>
+  <div class="heritage-generations-grid">
+    {cards}
+  </div>
+  <p class="heritage-generations-signature" lang="en" dir="ltr">SAAD · DAMASCUS · EST. 1910</p>
+</section>"""
+
+
 def latest_release(cover, mobile_covers):
     srcset = ", ".join(f"{url} {width}w" for width, url in mobile_covers)
     srcset += f", {cover} 790w"
@@ -509,6 +539,7 @@ def install_showcase(output, aura_cover):
     next_generation_name = "heritage-next-generation.jpg"
     next_generation = asset(output, next_generation_name, (SOURCE / next_generation_name).read_bytes())
     leadership = leadership_markup(owner, philosophy, standards, executive, next_generation)
+    generations = family_generations_markup(output)
     father_name = "saad-father-portrait.jpg"
     father = asset(output, father_name, (SOURCE / father_name).read_bytes())
 
@@ -561,7 +592,7 @@ def install_showcase(output, aura_cover):
                     '<p>تعود جذور <bdi lang="en" dir="ltr">SAAD</bdi> إلى دمشق، حيث توارثت العائلة تجارة الأدوات الصحية جيلًا بعد جيل.</p>', 1,
                 ).replace(
                     '<a href="#top-10">استكشف اختيارات <bdi>Top 10</bdi> <span aria-hidden="true">←</span></a>', "", 1,
-                ).removesuffix("</section>") + leadership + "</section>",
+                ).removesuffix("</section>") + leadership + generations + "</section>",
                 html, count=1,
             )
             html, count = EMPTY_PICKS.subn(lambda _: cards, html, count=1)
