@@ -387,7 +387,7 @@ def story_markup(story, portrait):
 </aside>"""
 
 
-def leadership_markup(portrait, philosophy, standards, executive):
+def leadership_markup(portrait, philosophy, standards, executive, next_generation):
     return f"""<div class="heritage-vision">
   <div class="vision-copy">
     <h2>رؤية <bdi lang="en" dir="ltr">SAAD</bdi></h2>
@@ -429,7 +429,13 @@ def leadership_markup(portrait, philosophy, standards, executive):
   </button>
 </figure>
 <p class="vision-executive" lang="en" dir="ltr"><strong>Ahmad Sheikh Alhadaden</strong><span>CEO</span></p>
-<p class="heritage-closing" dir="rtl">من دمشق بدأت حكاية <bdi lang="en" dir="ltr">SAAD</bdi> عام <bdi class="heritage-closing-year" dir="ltr">1910</bdi>.</p>"""
+<p class="heritage-closing" dir="rtl">إرثٌ عائلي بدأ في دمشق عام <bdi class="heritage-closing-year" dir="ltr">1910</bdi>. نحمله اليوم، وللجيل القادم أن يكتب فصله.</p>
+<figure class="heritage-next-generation" dir="rtl">
+  <button type="button" class="heritage-photo-open" data-heritage-photo="next-generation" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة منذر شيخ الحدادين">
+    <img src="{next_generation}" width="1024" height="1536" alt="منذر شيخ الحدادين" loading="lazy" decoding="async">
+  </button>
+  <figcaption><span>منذر شيخ الحدادين</span><bdi lang="en" dir="ltr">ZEZO</bdi></figcaption>
+</figure>"""
 
 
 def latest_release(cover, mobile_covers):
@@ -500,7 +506,9 @@ def install_showcase(output, aura_cover):
     standards = asset(output, standards_name, (SOURCE / standards_name).read_bytes())
     executive_name = "ahmad-ceo-portrait.jpg"
     executive = asset(output, executive_name, (SOURCE / executive_name).read_bytes())
-    leadership = leadership_markup(owner, philosophy, standards, executive)
+    next_generation_name = "heritage-next-generation.jpg"
+    next_generation = asset(output, next_generation_name, (SOURCE / next_generation_name).read_bytes())
+    leadership = leadership_markup(owner, philosophy, standards, executive, next_generation)
     father_name = "saad-father-portrait.jpg"
     father = asset(output, father_name, (SOURCE / father_name).read_bytes())
 
