@@ -5,12 +5,22 @@ const holidayLabel = "حسم عيد تحرير سوريا (20%)";
 const holidayPriceChange = "saad-holiday-price-change";
 let holidayPricingActive = Date.now() >= holidayStart && Date.now() < holidayEnd;
 
+function privateInvitationRate() {
+  return window.saadInvitation?.rate() || 0;
+}
+function storefrontDiscount() {
+  return Math.max(holidayPricingActive ? 20 : 0, privateInvitationRate());
+}
+function storefrontDiscountLabel() {
+  return holidayPricingActive ? holidayLabel : `حسم الدعوة الخاصة (${privateInvitationRate()}%)`;
+}
 function holidayUnitPrice(price) {
-  return holidayPricingActive && Number.isFinite(price) ? Math.round(price * 80) / 100 : price;
+  const discount = storefrontDiscount();
+  return discount && Number.isFinite(price) ? Math.round(price * (100 - discount)) / 100 : price;
 }
 
 function holidaySavings(original, total) {
-  return holidayPricingActive ? Math.round((original - total) * 100) / 100 : 0;
+  return storefrontDiscount() ? Math.round((original - total) * 100) / 100 : 0;
 }
 
 function holidayMoneyPair(original, current) {
@@ -28,7 +38,7 @@ function holidayMoneyPair(original, current) {
 }
 
 function paintHolidayUnitPrice(output, text, original) {
-  const discounted = holidayPricingActive && Number.isFinite(original) && original > 0;
+  const discounted = storefrontDiscount() && Number.isFinite(original) && original > 0;
   let note = output.nextElementSibling;
   if (!note?.matches(".holiday-product-note")) note = null;
   if (discounted) {
@@ -36,11 +46,15 @@ function paintHolidayUnitPrice(output, text, original) {
       note = document.createElement("small");
       note.className = "holiday-product-note";
       note.dir = "rtl";
+      output.after(note);
+    }
+    const noteText = holidayPricingActive ? "حسم 20% بمناسبة عيد التحرير" : `حسم ${privateInvitationRate()}% بدعوة خاصة`;
+    if (note.textContent !== noteText) {
+      const [beforePercent, rateText, afterPercent] = noteText.split(/(\d+%)/);
       const percent = document.createElement("bdi");
       percent.dir = "ltr";
-      percent.textContent = "20%";
-      note.append("حسم ", percent, " بمناسبة عيد التحرير");
-      output.after(note);
+      percent.textContent = rateText;
+      note.replaceChildren(beforePercent, percent, afterPercent);
     }
     const before = money(original);
     if (output.firstElementChild?.matches(".holiday-price-pair") &&
@@ -55,13 +69,14 @@ function paintHolidayUnitPrice(output, text, original) {
 
 function paintHolidayCards() {
   const cardPrices = "main :is(.mixer-product-copy, .java-finish-copy, .aura-finish-copy, .concealed-accessory-price, .jacuzzi-card-price, .velato-card, .toilet-matching-product)";
-  if (!holidayPricingActive) {
-    for (const pair of document.querySelectorAll("[data-holiday-card-price]")) {
+  const rate = storefrontDiscount();
+  for (const pair of document.querySelectorAll("[data-holiday-card-price]")) {
+    if (!rate || Number(pair.dataset.holidayCardPrice) !== rate)
       pair.replaceWith(document.createTextNode(pair.querySelector("del").textContent));
-    }
-    return;
   }
+  if (!rate) return;
   for (const price of document.querySelectorAll(cardPrices)) {
+    if (price.closest("#clearance, .saad-clearance-teaser")) continue;
     const walker = document.createTreeWalker(price, NodeFilter.SHOW_TEXT);
     const amounts = [];
     while (walker.nextNode()) {
@@ -81,7 +96,7 @@ function paintHolidayCards() {
           continue;
         }
         const pair = holidayMoneyPair(part, money(holidayUnitPrice(original)));
-        pair.dataset.holidayCardPrice = "";
+        pair.dataset.holidayCardPrice = String(rate);
         fragment.append(pair);
       }
       node.replaceWith(fragment);
@@ -112,6 +127,10 @@ function installHolidayOffer(onPriceChange = () => {}) {
     if (next !== null) timer = window.setTimeout(refresh, Math.min(next - now, 2147483647));
   }
 
+  window.addEventListener("saad-private-invitation-change", () => {
+    onPriceChange();
+    paint();
+  });
   paint();
   refresh();
   window.addEventListener("pageshow", refresh);

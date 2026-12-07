@@ -1,0 +1,21 @@
+.top .saad-invite{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;margin:0;color:#dec097;font-size:.88rem;line-height:1.55}
+.saad-invite[hidden]{display:none}
+.saad-invite-label{display:flex;align-items:center;gap:8px;font-weight:600}
+.saad-invite-label svg{width:20px;height:16px;flex:none;color:#c5a176}
+.saad-invite button,.saad-invitation-panel button{cursor:pointer;font:inherit}
+.saad-invite button{min-height:36px;border:1px solid #73573d;background:#221c16;color:#dec097;border-radius:20px;padding:3px 12px;white-space:nowrap;font-size:.78rem}
+.saad-invite[data-invite-active] button{direction:ltr;background:#32271d;font-weight:700}
+.saad-invitation-panel{border:1px solid #94734f;border-radius:19px;background:#252019;color:#f1e7d9;padding:18px 19px calc(17px + env(safe-area-inset-bottom,0px));width:min(440px,100%);box-sizing:border-box;font:inherit}
+.saad-invitation-panel::backdrop{background:#080706bf}
+.saad-invitation-panel header{display:flex;align-items:center;justify-content:space-between;color:#dec097;font-weight:600}
+.saad-invitation-panel h2{margin:11px 0 3px;color:#f1e7d9;font-size:1.36rem}
+.saad-invitation-panel p{margin:0 0 13px;color:#cfbfad;font-size:.85rem}
+.saad-invitation-panel input{display:block;width:100%;margin:0 0 8px;box-sizing:border-box;min-height:45px;padding:8px 12px;border:1px solid #876646;border-radius:10px;background:#181410;color:#f4e8d8;font:inherit;direction:ltr}
+.saad-invitation-panel input::placeholder{text-align:right;direction:rtl;color:#ae9e8e}
+.saad-invitation-panel button[type=submit]{width:100%;min-height:44px;border:0;border-radius:10px;color:#2b2017;background:#dec097;font-weight:700}
+.saad-invitation-panel button[data-invite-close]{background:#30271f;color:#dec097;border:1px solid #624b36;border-radius:50%;width:35px;height:35px}
+.saad-invitation-panel button[data-invite-remove]{display:block;background:none;color:#dec097;border:0;margin:10px auto 0;text-decoration:underline}
+.saad-invitation-panel button[hidden]{display:none}
+.saad-invitation-panel [data-invite-message]:not(:empty){display:block;color:#ecd1b5;margin:6px 0}
+@media(max-width:600px){.saad-invitation-panel{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:490px;border-radius:19px 19px 0 0}}
+html[data-screen]:not([data-screen="home"]) .top .saad-invite{display:none}

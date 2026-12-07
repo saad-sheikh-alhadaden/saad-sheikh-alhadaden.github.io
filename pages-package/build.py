@@ -22,6 +22,7 @@ from image_search_details import improve_image_search
 from stock_availability import publish_stock_availability
 from home_showcase import asset, install_showcase
 from home_previews import publish_home_previews
+from private_invitation import publish_private_invitation
 from heritage_page import install_heritage_page
 from home_clearance import install_home_clearance
 from clearance_store import install_clearance
@@ -210,5 +211,6 @@ print(f"Audited {photo_pages} product pages, refined {photo_labels} image descri
 
 publish_stock_availability(output)
 publish_home_previews(output)
+publish_private_invitation(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

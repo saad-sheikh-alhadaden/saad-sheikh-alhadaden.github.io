@@ -103,7 +103,7 @@ def catalog_script(source, lists):
     source = (SOURCE / 'catalog.js').read_text() + '\n' + source[source.index('function openLinkedProduct('):]
     source = once(source, 'const noMatch = document.querySelector("#no-match");\n', '')
     source = once(source, 'const cartKey =', (SOURCE / 'product-schema.js').read_text() + '\nconst cartKey =')
-    source = once(source, '    const priceText = pendingPrice', '''    selectedPrices.set(id, {price: pendingPrice ? null : unitPrice(product, orderColor())});
+    source = once(source, '    const priceText = pendingPrice', '''    selectedPrices.set(id, {price: pendingPrice ? null : holidayPricingActive ? Math.round(originalUnitPrice(product, orderColor()) * 80) / 100 : originalUnitPrice(product, orderColor())});
     if (!screen.hidden) renderProductSchema(screen);
     const priceText = pendingPrice''')
     source = once(source, '  selectJavaModel?.(active);', '''  if (active === 'favorites') renderCatalogFavorites();
@@ -253,6 +253,7 @@ function unitPrice(product, color) {
     main = once(main, '  document.querySelector("#cart-total").textContent = cart.length ? `الإجمالي: ${cartMoney(total)}` : "";', '''  const savings = holidaySavings(original, total);
   const savingLine = document.getElementById("holiday-cart-line");
   savingLine.hidden = savings <= 0;
+  if (savings > 0) savingLine.querySelector("span").textContent = storefrontDiscountLabel();
   savingLine.querySelector("bdi").textContent = savings > 0 ? "−" + cartMoney(savings) : "";
   const totalLabel = savings > 0 ? "الإجمالي بعد الحسم" : "الإجمالي";
   document.querySelector("#cart-total").textContent = cart.length ? `${totalLabel}: ${cartMoney(total)}` : "";''')

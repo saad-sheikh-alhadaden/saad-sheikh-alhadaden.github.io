@@ -81,7 +81,7 @@ async function makeInvoicePages(data) {
       fill("#f2e9dd", 48, y, 698, 73);
       label(data.saving ? "الإجمالي بعد الحسم (USD)" : "الإجمالي بالدولار الأميركي", 730, y + 21, "13px " + sans);
       if (data.saving) {
-        label(holidayLabel, 405, y + 26, "13px " + sans, "center");
+        label(data.savingLabel || holidayLabel, 405, y + 26, "13px " + sans, "center");
         label("−" + data.saving, 405, y + 49, "700 17px " + sans, "center", "ltr");
       }
       label(data.total, 730, y + 58, "700 32px " + sans, "right", "ltr");
@@ -173,7 +173,7 @@ function invoiceWhatsAppUrl(invoice) {
     "أودّ تأكيد طلبي عبر متجركم الإلكتروني.",
     "",
     "رقم الفاتورة: " + invoice.number,
-    ...(invoice.saving ? [holidayLabel + ": −" + invoice.saving] : []),
+    ...(invoice.saving ? [(invoice.savingLabel || holidayLabel) + ": −" + invoice.saving] : []),
     (invoice.saving ? "الإجمالي بعد الحسم: " : "إجمالي الطلب: ") + invoice.total,
     "طريقة الدفع: " + payment,
     "عنوان التوصيل: " + invoice.governorate + "، " + invoice.address,
@@ -234,6 +234,17 @@ async function prepareInvoiceDelivery() {
   invoiceStatus.textContent = "جارٍ تجهيز الفاتورة…";
   sendOrder.disabled = true;
   try {
+    if (window.saadInvitation?.rate()) {
+      const requested = cart.map(item => ({sku: itemProduct(item), variant: item.color, qty: item.qty}));
+      const amounts = snapshot.items.map(item => Math.round(item.amount * 100));
+      const quote = await window.saadInvitation.verifyOrder(requested);
+      if (!quote || JSON.stringify(quote.lines) !== JSON.stringify(amounts) ||
+          quote.total !== amounts.reduce((sum, amount) => sum + amount, 0) ||
+          JSON.stringify(cartInvoiceData()) !== version) {
+        invoiceStatus.textContent = "تعذّر تثبيت السعر الحالي. راجع السلة وجرّب من جديد.";
+        return;
+      }
+    }
     const response = await fetch(invoiceSerialEndpoint, {
       method:"POST",
       headers:{Authorization:"Bearer " + invoicePublicKey, apikey:invoicePublicKey, "Content-Type":"application/json"},
