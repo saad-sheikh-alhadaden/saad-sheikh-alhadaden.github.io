@@ -2,6 +2,10 @@
   const edge = "https://rclmncdvyyvuebzxxrdj.supabase.co/functions/v1/saad-private-invitation";
   const key = "saad-invitation-v1";
   const signal = "saad-private-invitation-change";
+  const publicStart = Date.parse("2026-12-03T17:00:00+03:00");
+  const publicEnd = Date.parse("2026-12-11T00:00:00+03:00");
+  const publicOffer = (now = Date.now()) => now >= publicStart && now < publicEnd;
+  const pausedCopy = "الدعوات الخاصة بتعود بعد انتهاء العرض العام.";
   const valid = value => value && [10, 20].includes(value.rate) &&
     typeof value.token === "string" && value.token.length <= 384 &&
     Number.isFinite(value.expiresAt) && value.expiresAt > Date.now();
@@ -38,15 +42,20 @@
   }
   const api = Object.freeze({
     signal,
-    rate: () => valid(active) ? active.rate : 0,
+    rate: () => !publicOffer() && valid(active) ? active.rate : 0,
     clear: () => update(),
     async activate(code) {
+      if (publicOffer()) {
+        const error = new Error("Invitation paused");
+        error.status = 409;
+        throw error;
+      }
       const issued = await post({action: "activate", code});
       if (!valid(issued)) throw new Error("Invitation not issued");
       update(issued);
     },
     async verifyOrder(items) {
-      if (!valid(active)) return null;
+      if (publicOffer() || !valid(active)) return null;
       const verified = await post({action: "quote", token: active.token, items});
       if (!Number.isSafeInteger(verified.total) || !Array.isArray(verified.lines)) throw new Error("Invalid quote");
       return verified;
@@ -66,8 +75,23 @@
   const submit = form.querySelector('button[type="submit"]');
   const message = panel.querySelector("[data-invite-message]");
   const remove = panel.querySelector("[data-invite-remove]");
+  let pauseTimer;
   function paint() {
+    window.clearTimeout(pauseTimer);
+    const now = Date.now();
+    const paused = publicOffer(now);
+    const next = now < publicStart ? publicStart : paused ? publicEnd : null;
+    if (next !== null) pauseTimer = window.setTimeout(paint, Math.min(next - now, 2147483647));
     const rate = api.rate();
+    trigger.disabled = paused;
+    if (paused) {
+      title.textContent = "الدعوات الخاصة بعد العرض العام";
+      trigger.textContent = "متوقّفة مؤقتاً";
+      trigger.setAttribute("aria-label", pausedCopy);
+      if (panel.open) panel.close();
+      remove.hidden = true;
+      return;
+    }
     title.textContent = rate ? "حسمك الخاص مفعّل" : "دعوة خاصة من SAAD";
     trigger.textContent = rate ? rate + "%" : "تفعيل الكود";
     trigger.setAttribute("aria-label", rate ? ("إدارة الدعوة المفعّلة، " + rate + "%") : "تفعيل كود الدعوة الخاصة");
@@ -92,10 +116,12 @@
       await api.activate(code);
       panel.close();
     } catch (error) {
-      message.textContent = error.status === 401 ? "الرمز غير صحيح. تأكّد من كتابته." :
+      message.textContent = error.status === 409 ? pausedCopy : error.status === 401 ? "الرمز غير صحيح. تأكّد من كتابته." :
         error.status === 429 ? "محاولات كثيرة. جرّب بعد شوي." : "تعذّر التحقق. جرّب مرة تانية.";
     } finally { submit.disabled = false; }
   });
   window.addEventListener(signal, paint);
+  window.addEventListener("pageshow", paint);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) paint(); });
   paint();
 })();

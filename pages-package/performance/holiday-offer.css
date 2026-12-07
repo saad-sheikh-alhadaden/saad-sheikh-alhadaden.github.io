@@ -80,6 +80,10 @@ header.top[data-holiday-active] { flex-wrap: wrap; row-gap: 4px; }
   color: #d7c6ad;
   font-size: .73rem;
 }
+[data-holiday-today] {
+  display:block; font-size:.75em; font-weight:550; color:#e7cda5; white-space:nowrap;
+}
+[data-holiday-today][hidden], [data-holiday-continues][hidden] {display:none;}
 .holiday-banner-date time {
   color: #efe1c9;
   font-variant-numeric: tabular-nums;

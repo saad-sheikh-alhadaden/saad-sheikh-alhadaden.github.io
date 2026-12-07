@@ -11,7 +11,7 @@ function holidaySchemaPrices(value) {
   const data = {...value};
   for (const key of ['price', 'lowPrice', 'highPrice']) {
     if (data[key] != null && Number.isFinite(Number(data[key]))) {
-      data[key] = holidayUnitPrice(Number(data[key]));
+      data[key] = holidayPriceAtRate(Number(data[key]), holidayRate);
     }
   }
   for (const key of ['offers', 'hasVariant', 'priceSpecification']) {

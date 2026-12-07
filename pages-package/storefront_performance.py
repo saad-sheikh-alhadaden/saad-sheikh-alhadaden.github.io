@@ -103,7 +103,7 @@ def catalog_script(source, lists):
     source = (SOURCE / 'catalog.js').read_text() + '\n' + source[source.index('function openLinkedProduct('):]
     source = once(source, 'const noMatch = document.querySelector("#no-match");\n', '')
     source = once(source, 'const cartKey =', (SOURCE / 'product-schema.js').read_text() + '\nconst cartKey =')
-    source = once(source, '    const priceText = pendingPrice', '''    selectedPrices.set(id, {price: pendingPrice ? null : holidayPricingActive ? Math.round(originalUnitPrice(product, orderColor()) * 80) / 100 : originalUnitPrice(product, orderColor())});
+    source = once(source, '    const priceText = pendingPrice', '''    selectedPrices.set(id, {price: pendingPrice ? null : holidayPriceAtRate(originalUnitPrice(product, orderColor()), product.finalClearancePrice ? 0 : holidayRate)});
     if (!screen.hidden) renderProductSchema(screen);
     const priceText = pendingPrice''')
     source = once(source, '  selectJavaModel?.(active);', '''  if (active === 'favorites') renderCatalogFavorites();
@@ -230,9 +230,9 @@ def separate_storefront_text(page):
 
 SYRIA_FLAG = '<span class="holiday-flag" aria-hidden="true"><i></i><i></i><i></i></span>'
 HOLIDAY_BANNER = f'''<aside class="holiday-banner" data-holiday-banner dir="rtl" aria-label="عرض عيد تحرير سوريا" hidden>
-<span class="holiday-banner-title">{SYRIA_FLAG}<strong>عيد التحرير</strong>{SYRIA_FLAG}</span>
-<span class="holiday-banner-message"><bdi class="holiday-banner-percent" dir="ltr">20%</bdi><span class="holiday-banner-scope">حسم على جميع منتجات سعد</span></span>
-<small class="holiday-banner-date">حتى نهاية الخميس <time datetime="2026-12-10" dir="ltr">10/12/2026</time></small>
+<span class="holiday-banner-title">{SYRIA_FLAG}<strong>بفرحة التحرير</strong>{SYRIA_FLAG}</span>
+<span class="holiday-banner-message"><bdi class="holiday-banner-percent" dir="ltr">20%</bdi><span class="holiday-banner-scope">حسم على منتجات <bdi lang="en" dir="ltr">SAAD</bdi><small data-holiday-today hidden>اليوم فقط · 8/12</small></span></span>
+<small class="holiday-banner-date"><span data-holiday-continues hidden>ويستمر حسم <bdi dir="ltr">20%</bdi></span> حتى نهاية الخميس <time datetime="2026-12-10" dir="ltr">10/12/2026</time></small>
 </aside>'''
 HOLIDAY_CART_LINE = ('<div class="holiday-cart-line" id="holiday-cart-line" hidden>'
                      '<span>حسم عيد تحرير سوريا (20%)</span><bdi dir="ltr"></bdi></div>')
