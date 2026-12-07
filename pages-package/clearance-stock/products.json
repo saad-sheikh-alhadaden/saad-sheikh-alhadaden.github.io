@@ -1,5 +1,61 @@
 [
   {
+    "slug": "clearance-basin-shower-diverter-chrome",
+    "model": "BASIN-DIVERTER-CH",
+    "ar": "خلاط مغسلة مع محوّل لسماعة الدش",
+    "en": "Basin Mixer with Shower Diverter · Chrome",
+    "color": "CHROME",
+    "price": 60,
+    "origin": "",
+    "description": "خلاط مغسلة بتصميم عصري وكروم لامع. يتيح المحوّل الانتقال من الفوّهة إلى سماعة الدش اليدوية، لتوجيه الماء بدقّة عند غسل الشعر في صالونات الحلاقة، أو عند غسل الشعر والوضوء على مغسلة المنزل.",
+    "photo": "clearance-basin-shower-diverter-chrome.webp",
+    "listingKinds": [
+      "basin"
+    ]
+  },
+  {
+    "slug": "clearance-kitchen-spring-satin",
+    "model": "KITCHEN-SPRING-SATIN",
+    "ar": "خلاط مجلى راصور متحرّك ساتان",
+    "en": "Spring Kitchen Mixer · Satin",
+    "color": "SATIN",
+    "price": 45,
+    "origin": "",
+    "description": "خلاط مجلى بلون ساتان ولمعة هادئة. يمنح الراصور المرن رأس الرشّ حركة لتوجيه الماء نحو زوايا المجلى وشطف الأواني الكبيرة.",
+    "photo": "clearance-kitchen-spring-satin.webp",
+    "listingKinds": [
+      "kitchen"
+    ]
+  },
+  {
+    "slug": "clearance-kitchen-spring-black",
+    "model": "KITCHEN-SPRING-BLACK",
+    "ar": "خلاط مجلى راصور متحرّك أسود",
+    "en": "Spring Kitchen Mixer · Black",
+    "color": "BLACK",
+    "price": 50,
+    "origin": "",
+    "description": "خلاط مجلى أسود بقوس راصور مرن ورأس رشّ متحرّك، لسهولة توجيه الماء عند شطف الأواني والوصول إلى زوايا المجلى.",
+    "photo": "clearance-kitchen-spring-black.webp",
+    "listingKinds": [
+      "kitchen"
+    ]
+  },
+  {
+    "slug": "clearance-kitchen-spring-gold",
+    "model": "KITCHEN-SPRING-GOLD",
+    "ar": "خلاط مجلى راصور متحرّك ذهبي",
+    "en": "Spring Kitchen Mixer · Gold",
+    "color": "GOLD",
+    "price": 50,
+    "origin": "",
+    "description": "خلاط مجلى بلون ذهبي لامع. يبرز قوس الراصور الحلزوني، فيما يتيح رأس الرشّ المتحرّك توجيه الماء لشطف الأواني وتنظيف المجلى.",
+    "photo": "clearance-kitchen-spring-gold.webp",
+    "listingKinds": [
+      "kitchen"
+    ]
+  },
+  {
     "slug": "clearance-rova-piano-shower-gray",
     "model": "ROVA-PIANO-GRAY",
     "ar": "شاور بيانو روفا رمادي",
