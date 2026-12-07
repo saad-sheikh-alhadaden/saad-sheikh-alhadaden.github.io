@@ -128,6 +128,7 @@ def install_clearance(out):
         amount = clearance_price(base_price)
         price = float(amount)  # JSON numeric value for the cart, structured data and quote.
         price_label = f"{amount:.2f}"
+        dollars, cents = price_label.split(".")
         route=f"/{slug}/"
         if not slug.startswith("clearance-") or route in routes or (out/slug).exists():
             raise ValueError(f"Bad or duplicate clearance route {route}")
@@ -146,8 +147,12 @@ def install_clearance(out):
         kind_tags = " ".join(kinds)
         cards.append((kinds, f'<a class="hero mixer-product" href="{route}" data-clearance-kind="{kind_tags}"><img width="790" height="988" '
                      f'src="{cover}" alt="{escape(ar)}" loading="lazy" decoding="async">'
-                     f'<div class="clearance-copy"><strong>{escape(ar)}</strong><small><bdi lang="en" dir="ltr">{escape(en)}</bdi></small>'
-                     f'<span class="clearance-price" dir="ltr">${price_label}</span></div></a>'))
+                     f'<div class="clearance-copy"><strong>{escape(ar)}</strong>'
+                     '<div class="clearance-price-block"><span class="clearance-price-caption">سعر التصفية</span>'
+                     f'<bdi class="clearance-price" dir="ltr"><span class="clearance-price-currency">$</span>'
+                     f'<span class="clearance-price-dollars">{dollars}</span>'
+                     f'<span class="clearance-price-cents">.{cents}</span></bdi></div>'
+                     f'<small><bdi lang="en" dir="ltr">{escape(en)}</bdi></small></div></a>'))
 
         shell_slug="basin-ff-2020-5" if origin=="Italy" else "basin-ch-030"
         shell=(out/shell_slug/"index.html").read_text()
