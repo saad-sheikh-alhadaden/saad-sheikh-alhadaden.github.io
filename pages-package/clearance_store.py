@@ -73,6 +73,17 @@ section[data-clearance-product] .clearance-note {
  border-radius:999px; padding:.25rem .65rem; margin:.5rem 0; font-size:.78rem;
 }
 section[data-clearance-product] .qty[hidden] {display:none!important;}
+section[data-clearance-product] .clearance-formatted-price {
+ direction:ltr; unicode-bidi:isolate; white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+section[data-clearance-product] .product-purchase-row .clearance-formatted-price {
+ color:#735632; font-weight:750;
+}
+section[data-clearance-product] .clearance-formatted-price .clearance-price-currency,
+section[data-clearance-product] .clearance-formatted-price .clearance-price-cents {
+ font-size:.64em; font-weight:650;
+}
+
 section[data-clearance-product] .clearance-color {
  display:flex;align-items:center;gap:.45rem;margin:.5rem 0 .85rem;
 }
@@ -172,7 +183,12 @@ def install_clearance(out):
         updated=re.sub(r'(<h1 data-screen-heading>).*?</h1>',lambda m:m[1]+escape(ar)+'</h1>',updated,count=1,flags=re.S)
         updated=re.sub(r'(<p class="product-model-name"[^>]*><bdi[^>]*>).*?</bdi>',lambda m:m[1]+escape(en)+'</bdi>',updated,count=1,flags=re.S)
         updated=re.sub(r'(aria-label="إضافة )[^"]+(")',lambda m:m[1]+escape(en)+" إلى المفضّلة"+m[2],updated,count=1)
-        updated=re.sub(r'(<p class="price-tag">).*?</p>',lambda m:f'{m[1]}${price_label}</p><p class="clearance-note">{NOTE} {STOCK_NOTE}</p>',updated,count=1)
+        updated=re.sub(r'<p class="price-tag">.*?</p>',lambda _:
+                       '<p class="price-tag clearance-formatted-price" dir="ltr">'
+                       '<span class="clearance-price-currency">$</span>'
+                       f'<span class="clearance-price-dollars">{dollars}</span>'
+                       f'<span class="clearance-price-cents">.{cents}</span></p>'
+                       f'<p class="clearance-note">{NOTE} {STOCK_NOTE}</p>',updated,count=1)
         updated=re.sub(r'(<button class="action" data-add-cart[^>]*>).*?</button>',lambda m:
                        f'{m[1]}أضف إلى السلة — ${price_label}</button>',updated,count=1,flags=re.S)
         updated=re.sub(r'<p class="product-description">.*?</p>',lambda _:
@@ -236,6 +252,31 @@ def install_clearance(out):
                       '  const original = originalUnitPrice(product, color);\n  return product.finalClearancePrice ? original : holidayUnitPrice(original);')
     main=replace_once(main,'pendingPrice ? null : originalUnitPrice(product, orderColor())',
                       'pendingPrice || product.finalClearancePrice ? null : originalUnitPrice(product, orderColor())')
+    main=replace_once(main,'function paintHolidayUnitPrice(output, text, original) {',
+                      r"""function paintClearanceAmount(output, text) {
+  const match = /^(\$)([0-9,]+)(\.[0-9]{2})$/.exec(text);
+  output.classList.toggle("clearance-formatted-price", Boolean(match));
+  if (!match) {
+    output.textContent = text;
+    return;
+  }
+  if (output.textContent === text && output.children.length === 3 &&
+      output.firstElementChild.matches(".clearance-price-currency")) return;
+  output.replaceChildren(...["currency", "dollars", "cents"].map((kind, index) => {
+    const part = document.createElement("span");
+    part.className = "clearance-price-" + kind;
+    part.textContent = match[index + 1];
+    return part;
+  }));
+}
+function paintHolidayUnitPrice(output, text, original) {""")
+    main=replace_once(main,'    paintHolidayUnitPrice(unitPriceOutput, priceText, pendingPrice || product.finalClearancePrice ? null : originalUnitPrice(product, orderColor()));',
+                      '''    if (screen.hasAttribute("data-clearance-product")) paintClearanceAmount(unitPriceOutput, priceText);
+    else paintHolidayUnitPrice(unitPriceOutput, priceText, pendingPrice || product.finalClearancePrice ? null : originalUnitPrice(product, orderColor()));''')
+    main=replace_once(main,'    cartTotal.textContent = money(quantity * unitPrice(product, orderColor()));',
+                      '''    const buttonAmount = money(quantity * unitPrice(product, orderColor()));
+    if (screen.hasAttribute("data-clearance-product")) paintClearanceAmount(cartTotal, buttonAmount);
+    else cartTotal.textContent = buttonAmount;''')
     main=replace_once(main,'holidayPricingActive ? holidaySchemaPrices(initialProductData)',
                       'holidayPricingActive && !product.finalClearancePrice ? holidaySchemaPrices(initialProductData)')
     main=replace_once(main,'const categoryScreens = new Set([','const categoryScreens = new Set(["clearance", ')
