@@ -548,10 +548,12 @@ def add_stand_toilets(output):
     landing_pattern = re.compile(r'(<section\b[^>]*\bid="toilets"[^>]*>).*?</section>', re.S)
     fitting_cover = "bathroom-fittings-charcoal-cover.webp"
     accessory_cover = "bathroom-accessories-charcoal-cover.webp"
+    fitting_tile_cover = "bathroom-fittings-bronze-cover.webp"
     copyfile(fitting_source / fitting_cover, assets / fitting_cover)
+    copyfile(fitting_source / fitting_tile_cover, assets / fitting_tile_cover)
     copyfile(accessory_source / accessory_cover, assets / accessory_cover)
     accessory_landing = heading("إكسسوار حمام", "Bathroom accessory") + category_tiles([
-        ("bathroom-fittings", "ملحقات الحمام", "Bathroom Fittings", (fitting_cover,), (1506, 1044)),
+        ("bathroom-fittings", "ملحقات الحمام", "Bathroom Fittings", (fitting_tile_cover,), (1536, 961)),
         (BATHROOM_ACCESSORIES, "إكسسوار الحمام", "Bathroom Accessories", (fitting_cover,), (1506, 1044)),
     ])
     accessory_landing_pattern = re.compile(r'(<section\b[^>]*\bid="accessories"[^>]*>).*?</section>', re.S)
