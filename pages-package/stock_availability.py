@@ -1,0 +1,159 @@
+"""Publish temporary stock restrictions without removing product images or listings."""
+import json
+import re
+from hashlib import sha256
+from pathlib import Path
+from urllib.parse import urlsplit
+
+# None marks the whole model. Variant names match the storefront catalog.
+OUT_OF_STOCK = {
+    "love": None,
+    "seven": ["BRUSHED GOLD"],
+    "dragon": ["GOLD"],
+    "digital-waterfall": ["ROSE GOLD"],
+    "wall-toilet-milano-1b": None,
+    "wall-toilet-milano-1w": None,
+    "cabinet-v13": None,
+}
+VARIANT_LABELS = {
+    "seven": "ذهبي مفرّش",
+    "dragon": "ذهبي",
+    "digital-waterfall": "روز غولد",
+}
+LABEL = "نفدت الكمية"
+RESTOCK = "سيتوفر مجدداً"
+
+CARD = re.compile(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>\s*(?:<picture\b.*?</picture>|<img\b[^>]*>)', re.S)
+CATALOG = re.compile(r'(?<=src=")/assets/storefront-catalog-[a-f0-9]+\.js(?=")')
+CSS = """
+.stock-card-mark{position:relative}
+.stock-card-badge{position:absolute;inset-block-start:10px;inset-inline-start:10px;z-index:1;pointer-events:none;padding:.25em .6em;border:1px solid #8a7355;border-radius:6px;background:#201b17;color:#f3dec2;font-size:clamp(.65rem,2.1vw,.84rem);line-height:1.45;direction:rtl}
+.stock-notice{margin:0 0 .45rem;color:inherit;font-size:.88rem;text-align:center}
+[data-add-cart][data-stock-unavailable]{opacity:.64;cursor:not-allowed}
+"""
+
+def replace_once(text, old, updated):
+    if text.count(old) != 1:
+        raise ValueError(f"Expected a single stock hook for {old!r}, found {text.count(old)}")
+    return text.replace(old, updated, 1)
+
+
+def asset(output, name, suffix, text):
+    content = text.encode("utf-8")
+    relative = f"assets/{name}-{sha256(content).hexdigest()[:12]}.{suffix}"
+    (output / relative).write_bytes(content)
+    return "/" + relative
+
+
+def add_card_badge(match):
+    full, href = match[0], match[1]
+    url = urlsplit(href)
+    if url.netloc:
+        return full
+    key = url.path.strip("/") or url.fragment
+    if key not in OUT_OF_STOCK:
+        return full
+    start, body = full.split(">", 1)
+    if 'class="' not in start:
+        return full
+    start = start.replace('class="', 'class="stock-card-mark ', 1)
+    suffix = " · " + VARIANT_LABELS[key] if key in VARIANT_LABELS else ""
+    return start + f'><span class="stock-card-badge">{LABEL}{suffix}</span>' + body
+
+
+def patch_script(script):
+    restrictions = json.dumps(OUT_OF_STOCK, ensure_ascii=False)
+    helper = f'''
+const storefrontStock = {restrictions};
+const stockUnavailable = (id, variant) => {{
+  if (!Object.hasOwn(storefrontStock, id)) return false;
+  const blocked = storefrontStock[id];
+  const finish = String(variant ?? "").split("|", 1)[0].replace(/-(BIDET|BOX)$/, "");
+  return blocked === null || blocked.includes(finish);
+}};
+'''
+    script = replace_once(script, 'const cartKey =', helper + '\nconst cartKey =')
+    script = replace_once(script, 'let cart = [];', 'let cart = [];\nlet stockCartAdjusted = false;')
+    script = replace_once(script, 'const persistCart = () => {', '''const initialCartSize = cart.length;
+cart = cart.filter(item => !stockUnavailable(itemProduct(item), item.color));
+stockCartAdjusted = cart.length !== initialCartSize;
+if (stockCartAdjusted) {
+  try { localStorage.setItem(cartKey, JSON.stringify(cart)); } catch {}
+}
+const persistCart = () => {''')
+    script = replace_once(script, 'function renderCart() {', '''function renderCart() {
+  const section = document.getElementById("cart");
+  if (stockCartAdjusted && section && !section.querySelector("[data-stock-cart-notice]")) {
+    const notice = document.createElement("p");
+    notice.dataset.stockCartNotice = "";
+    notice.setAttribute("role", "status");
+    notice.textContent = "تمت إزالة المنتجات التي نفدت كميتها من السلة.";
+    section.querySelector("#cart-items")?.before(notice);
+  }''')
+    sync = '    const pendingPrice = product.prices?.[orderColor()] === null;'
+    script = replace_once(script, sync, '''    const soldOut = stockUnavailable(id, orderColor());
+''' + sync)
+    script = replace_once(script, '    addButton.disabled = pendingPrice;', '''    addButton.disabled = pendingPrice || soldOut;
+    addButton.toggleAttribute("data-stock-unavailable", soldOut);
+    let notice = purchaseCard.querySelector("[data-stock-notice]");
+    if (soldOut && !notice) {
+      notice = document.createElement("p");
+      notice.dataset.stockNotice = "";
+      notice.className = "stock-notice";
+      notice.setAttribute("role", "status");
+      addButton.before(notice);
+    }
+    if (notice) {
+      notice.hidden = !soldOut;
+      notice.textContent = soldOut ? "سيتوفر مجدداً" : "";
+    }''')
+    script = replace_once(script, 'button.disabled = pendingPrice;\n    if (pendingPrice) {', '''button.disabled = pendingPrice || soldOut;
+    if (soldOut) {
+      addButton.textContent = "نفدت الكمية";
+      return;
+    }
+    if (pendingPrice) {''')
+    script = replace_once(script, 'function addCatalogItem(id, color, quantity) {',
+                          'function addCatalogItem(id, color, quantity) {\n  if (stockUnavailable(id, color)) return;')
+    return script
+
+
+def publish_stock_availability(output: Path):
+    css = asset(output, "stock-availability", "css", CSS)
+    catalog_names = {}
+    seen = set()
+    for path in output.rglob("index.html"):
+        original = path.read_text()
+        page = CARD.sub(add_card_badge, original)
+        model = path.parent.name
+        if model in OUT_OF_STOCK and path.parent.parent == output:
+            seen.add(model)
+            if OUT_OF_STOCK[model] is None:
+                section = re.compile(r'(<section\b[^>]*\bid="' + model + r'"[^>]*>)(.*?)(</section>)', re.S)
+                def disable(m):
+                    inner = re.sub(r'(<button\b[^>]*\bdata-add-cart\b[^>]*)(>)[^<]*(</button>)',
+                                   lambda b: b[1] + ' disabled data-stock-unavailable>' + LABEL + b[3],
+                                   m[2], count=1)
+                    if inner == m[2]:
+                        raise ValueError(f"No order button in {model}")
+                    return m[1] + inner + m[3]
+                page, count = section.subn(disable, page, count=1)
+                if count != 1:
+                    raise ValueError(f"No product section for {model}")
+                # Preserve the existing offer and price, changing only stock.
+                page = re.sub(r'(<script\b[^>]*\bid="store-product-schema"[^>]*>)(.*?)(</script>)',
+                              lambda m: m[1] + re.sub(r'https?://schema\.org/InStock', 'https://schema.org/OutOfStock', m[2]) + m[3],
+                              page, count=1)
+        if page != original or model in OUT_OF_STOCK:
+            page = page.replace("</title>", f'</title><link rel="stylesheet" href="{css}">', 1)
+        def new_catalog(match):
+            old = match[0]
+            if old not in catalog_names:
+                source = (output / old.lstrip("/")).read_text()
+                catalog_names[old] = asset(output, "storefront-catalog", "js", patch_script(source))
+            return catalog_names[old]
+        page = CATALOG.sub(new_catalog, page)
+        if page != original:
+            path.write_text(page)
+    if seen != set(OUT_OF_STOCK) or not catalog_names:
+        raise ValueError(f"Incomplete storefront stock update: {seen!r}")

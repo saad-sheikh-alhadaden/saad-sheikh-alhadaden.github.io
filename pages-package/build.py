@@ -19,6 +19,7 @@ from collections_page import publish_collections
 from currency import install_currency
 from image_filenames import publish_image_filenames
 from image_search_details import improve_image_search
+from stock_availability import publish_stock_availability
 from home_showcase import asset, install_showcase
 from heritage_page import install_heritage_page
 from home_clearance import install_home_clearance
@@ -205,5 +206,7 @@ image_pages, image_count = complete_image_sitemap(output)
 print(f'Added {image_count} sitemap images across {image_pages} products.')
 photo_pages, photo_labels, extra_photos, photo_maps = improve_image_search(output)
 print(f"Audited {photo_pages} product pages, refined {photo_labels} image descriptions, and added {extra_photos} photos to {photo_maps} image sitemap entries.")
+
+publish_stock_availability(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
