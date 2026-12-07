@@ -1,5 +1,150 @@
 [
   {
+    "slug": "clearance-senior-bath-black",
+    "model": "SENIOR-BATH-B",
+    "ar": "خلاط حمام سنيور B",
+    "en": "Senior B Bath Mixer · Black",
+    "color": "BLACK",
+    "price": 37,
+    "origin": "",
+    "description": "خلاط حمّام جداري بلون أسود، بمقبض مسطّح يوازي الفوّهة. يتيح المحوّل الانتقال من تعبئة الحوض إلى الدش.",
+    "photo": "clearance-senior-bath-black.webp",
+    "listingKinds": [
+      "bath"
+    ]
+  },
+  {
+    "slug": "clearance-senior-wall-black",
+    "model": "SENIOR-WALL-B",
+    "ar": "خلاط جداري سنيور B",
+    "en": "Senior B Wall Mixer · Black",
+    "color": "BLACK",
+    "price": 37,
+    "origin": "",
+    "description": "تقابل انحناءة الفوّهة خطوطَ المقبض المسطّح باللون الأسود. يُثبّت على الحائط فوق مغسلة الحمّام أو مجلى المطبخ، ويترك سطح الحوض خالياً.",
+    "photo": "clearance-senior-wall-black.webp",
+    "listingKinds": [
+      "basin",
+      "kitchen"
+    ]
+  },
+  {
+    "slug": "clearance-senior-toilet-black",
+    "model": "SENIOR-TOILET-B",
+    "ar": "خلاط تواليت سنيور B",
+    "en": "Senior B Toilet Mixer · Black",
+    "color": "BLACK",
+    "price": 37,
+    "origin": "",
+    "description": "خلاط تواليت جداري باللون الأسود، يجمع بين جسم منخفض ومقبض علوي عريض للتحكّم بالماء، مع مخرج سفلي لتوصيل الخرطوم.",
+    "photo": "clearance-senior-toilet-black.webp",
+    "listingKinds": [
+      "toilet"
+    ]
+  },
+  {
+    "slug": "clearance-senior-deck-black",
+    "model": "SENIOR-DECK-B",
+    "ar": "خلاط مغسلة سنيور B",
+    "en": "Senior B Deck Mixer · Black",
+    "color": "BLACK",
+    "price": 37,
+    "origin": "",
+    "description": "فوّهة مقوّسة ومقبض جانبي مسطّح باللون الأسود. خلاط شكّ يُركّب على السطح، ويناسب مغسلة الحمّام أو مجلى المطبخ.",
+    "photo": "clearance-senior-deck-black.webp",
+    "listingKinds": [
+      "basin",
+      "kitchen"
+    ]
+  },
+  {
+    "slug": "clearance-senior-bath-gold",
+    "model": "SENIOR-BATH-G",
+    "ar": "خلاط حمام سنيور G",
+    "en": "Senior G Bath Mixer · Gold",
+    "color": "GOLD",
+    "price": 40,
+    "origin": "",
+    "description": "يُبرز الذهبي اللامع الخطّ الأفقي للمقبض والفوّهة في خلاط الحمّام الجداري. محوّل فوق الفوّهة للتبديل بين تعبئة الحوض والدش.",
+    "photo": "clearance-senior-bath-gold.webp",
+    "listingKinds": [
+      "bath"
+    ]
+  },
+  {
+    "slug": "clearance-senior-wall-gold",
+    "model": "SENIOR-WALL-G",
+    "ar": "خلاط جداري سنيور G",
+    "en": "Senior G Wall Mixer · Gold",
+    "color": "GOLD",
+    "price": 40,
+    "origin": "",
+    "description": "يمتدّ اللون الذهبي اللامع من القاعدتين الدائريتين إلى الفوّهة المقوّسة. يُركّب على الحائط فوق مغسلة الحمّام أو مجلى المطبخ.",
+    "photo": "clearance-senior-wall-gold.webp",
+    "listingKinds": [
+      "basin",
+      "kitchen"
+    ]
+  },
+  {
+    "slug": "clearance-senior-toilet-gold",
+    "model": "SENIOR-TOILET-G",
+    "ar": "خلاط تواليت سنيور G",
+    "en": "Senior G Toilet Mixer · Gold",
+    "color": "GOLD",
+    "price": 40,
+    "origin": "",
+    "description": "خلاط تواليت جداري بالذهبي اللامع، بمقبض واحد عريض فوق جسم ذي حواف مستديرة، ومخرج سفلي لتوصيل الخرطوم.",
+    "photo": "clearance-senior-toilet-gold.webp",
+    "listingKinds": [
+      "toilet"
+    ]
+  },
+  {
+    "slug": "clearance-senior-deck-gold",
+    "model": "SENIOR-DECK-G",
+    "ar": "خلاط مغسلة سنيور G",
+    "en": "Senior G Deck Mixer · Gold",
+    "color": "GOLD",
+    "price": 40,
+    "origin": "",
+    "description": "فوّهة مقوّسة بالذهبي اللامع تعلو قاعدة متدرّجة ومقبضاً جانبياً. خلاط شكّ بتركيب سطحي، يناسب مغسلة الحمّام أو مجلى المطبخ.",
+    "photo": "clearance-senior-deck-gold.webp",
+    "listingKinds": [
+      "basin",
+      "kitchen"
+    ]
+  },
+  {
+    "slug": "clearance-san-bath-chrome",
+    "model": "SAN-BATH-CH",
+    "ar": "خلاط حمام سان CH",
+    "en": "San CH Bath Mixer · Chrome",
+    "color": "CHROME",
+    "price": 40,
+    "origin": "",
+    "description": "خلاط حمّام جداري بخطوط هندسية واضحة وكروم لامع. يبرز المحوّل الدائري فوق الفوّهة المستقيمة للتبديل بين تعبئة الحوض والدش.",
+    "photo": "clearance-san-bath-chrome.webp",
+    "listingKinds": [
+      "bath"
+    ]
+  },
+  {
+    "slug": "clearance-san-wall-chrome",
+    "model": "SAN-WALL-CH",
+    "ar": "خلاط جداري سان CH",
+    "en": "San CH Wall Mixer · Chrome",
+    "color": "CHROME",
+    "price": 40,
+    "origin": "",
+    "description": "كروم لامع يبرز تباين الخطوط المستقيمة مع انحناءة الفوّهة. يُثبّت على الحائط ليترك سطح الحوض خالياً، سواء فوق مغسلة الحمّام أو مجلى المطبخ.",
+    "photo": "clearance-san-wall-chrome.webp",
+    "listingKinds": [
+      "basin",
+      "kitchen"
+    ]
+  },
+  {
     "slug": "clearance-brass-bath-chrome",
     "model": "BRASS-BATH-CH",
     "ar": "خلاط برم حمّام نحاس",
