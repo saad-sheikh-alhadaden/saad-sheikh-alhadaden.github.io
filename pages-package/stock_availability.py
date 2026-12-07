@@ -14,11 +14,14 @@ OUT_OF_STOCK = {
     "wall-toilet-milano-1b": None,
     "wall-toilet-milano-1w": None,
     "cabinet-v13": None,
+    "clearance-fn-91822h": None,
+    "lunaire-digital-blus-concealed-basin": ["ROSE GOLD"],
 }
 VARIANT_LABELS = {
     "seven": "ذهبي مفرّش",
     "dragon": "ذهبي",
     "digital-waterfall": "روز غولد",
+    "lunaire-digital-blus-concealed-basin": "روز غولد",
 }
 LABEL = "نفدت الكمية"
 RESTOCK = "سيتوفر مجدداً"
@@ -68,7 +71,7 @@ const storefrontStock = {restrictions};
 const stockUnavailable = (id, variant) => {{
   if (!Object.hasOwn(storefrontStock, id)) return false;
   const blocked = storefrontStock[id];
-  const finish = String(variant ?? "").split("|", 1)[0].replace(/-(BIDET|BOX)$/, "");
+  const finish = String(variant ?? "").trim().toUpperCase().split("|", 1)[0].replace(/-(BIDET|BOX)$/, "");
   return blocked === null || blocked.includes(finish);
 }};
 '''
