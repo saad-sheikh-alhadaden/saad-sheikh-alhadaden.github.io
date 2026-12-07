@@ -19,6 +19,7 @@ from collections_page import publish_collections
 from currency import install_currency
 from image_filenames import publish_image_filenames
 from home_showcase import asset, install_showcase
+from heritage_page import install_heritage_page
 from home_clearance import install_home_clearance
 from clearance_store import install_clearance
 from store_back import install_store_back
@@ -189,6 +190,7 @@ install_clearance(output)
 install_store_back(output)
 install_reviews(output, package)
 print(f"Replaced {correct_whatsapp_icons(output)} legacy WhatsApp icons.")
+install_heritage_page(output)
 image_pages, image_count = complete_image_sitemap(output)
 print(f'Added {image_count} sitemap images across {image_pages} products.')
 
