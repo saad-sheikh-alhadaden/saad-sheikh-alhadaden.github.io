@@ -18,6 +18,26 @@ TITLE_AR = "تصفية مختارات SAAD"
 TITLE_EN = "SAAD Clearance"
 NOTE = "أسعار التصفية نهائية ولا تُجمع مع عروض أخرى."
 STOCK_NOTE = "كمية محدودة."
+LISTING_KINDS = {
+    "basin": "مغاسل",
+    "bath": "حمّام",
+    "toilet": "تواليت",
+    "kitchen": "مطبخ",
+    "accessories": "إكسسوارات",
+    "other": "قطع أخرى",
+}
+
+
+def listing_kind(row):
+    # Existing listings are basin mixers. New stock can set an explicit listingKind
+    # without changing its clearance pricing category or its product URL.
+    kind = row.get("listingKind")
+    if kind is None and "basin mixer" in row["en"].lower():
+        kind = "basin"
+    if kind not in LISTING_KINDS:
+        raise ValueError(f"Unknown clearance listing kind for {row['slug']}: {kind}")
+    return kind
+
 CSS = """
 #home a.saad-clearance-teaser {
  display:flex; align-items:center; gap:11px; min-height:74px; padding:11px 14px;
@@ -104,10 +124,11 @@ def install_clearance(out):
             "category":"clearance","price":price,"finalClearancePrice":True,"maxOrderQuantity":1,
             "defaultColor":color,"images":{color:cover},"favoriteKey":f"saad-{slug}-favorite",
         }
-        cards.append(f'<a class="hero mixer-product" href="{route}"><img width="790" height="988" '
+        kind = listing_kind(row)
+        cards.append((kind, f'<a class="hero mixer-product" href="{route}" data-clearance-kind="{kind}"><img width="790" height="988" '
                      f'src="{cover}" alt="{escape(ar)}" loading="lazy" decoding="async">'
                      f'<div class="clearance-copy"><strong>{escape(ar)}</strong><small><bdi lang="en" dir="ltr">{en}</bdi></small>'
-                     f'<span class="clearance-price" dir="ltr">${price}</span></div></a>')
+                     f'<span class="clearance-price" dir="ltr">${price}</span></div></a>'))
 
         shell_slug="basin-ff-2020-5" if origin=="Italy" else "basin-ch-030"
         shell=(out/shell_slug/"index.html").read_text()
@@ -152,18 +173,44 @@ def install_clearance(out):
         dest.parent.mkdir()
         dest.write_text(enhance(doc))
 
+    present = {kind for kind, _ in cards}
+    # Lead with the first product of each of the three launch categories when
+    # stocked, preserving the existing relative order of all other cards.
+    featured = []
+    for kind in ("basin", "bath", "toilet"):
+        match = next((i for i, card in enumerate(cards) if card[0] == kind), None)
+        if match is not None:
+            featured.append(match)
+    card_order = featured + [i for i in range(len(cards)) if i not in featured]
+    options = '<option value="all">كل القطع</option>' + "".join(
+        f'<option value="{kind}">{name}</option>'
+        for kind, name in LISTING_KINDS.items() if kind in present
+    )
     listing=(f'<section class="panel" id="clearance"><header class="cabinet-heading">'
-             '<h1 data-screen-heading>تصفية مختارات <bdi lang="en" dir="ltr">SAAD</bdi></h1>'
-             f'<p lang="en" dir="ltr">{TITLE_EN}</p><p class="clearance-note">{NOTE} {STOCK_NOTE}</p></header>'
-             f'<div class="cabinet-gallery">{"".join(cards)}</div></section>')
+             '<h1 data-screen-heading>تصفية مختارات <bdi lang="en" dir="ltr">SAAD</bdi></h1></header>'
+             '<div class="clearance-toolbar"><p class="clearance-note">أسعار نهائية · كمية محدودة</p>'
+             '<label class="clearance-picker" data-clearance-picker hidden>'
+             '<span class="clearance-announce">فرز حسب نوع القطعة</span>'
+             f'<select data-clearance-filter aria-controls="clearance-gallery">{options}</select>'
+             '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" '
+             'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 5 5 5-5"/></svg>'
+             '</label></div><p class="clearance-announce" role="status" data-clearance-status></p>'
+             f'<div class="cabinet-gallery" id="clearance-gallery" data-clearance-gallery>'
+             f'{"".join(cards[i][1] for i in card_order)}</div></section>')
     collection=schema_tag({"@type":"CollectionPage","url":BASE+ROUTE,"name":TITLE_AR,
                            "alternateName":TITLE_EN,"description":NOTE,
                            "mainEntity":{"@type":"ItemList","numberOfItems":len(routes),
-                           "itemListElement":[{"@type":"ListItem","position":i,"url":BASE+p} for i,p in enumerate(routes,1)]}})
+                           "itemListElement":[{"@type":"ListItem","position":position,"url":BASE+routes[i]}
+                                              for position,i in enumerate(card_order,1)]}})
     doc=personalize_head(replace_once(template,get_panel(template,"basin-mixers"),listing),ROUTE,
                          f"{TITLE_AR} | {TEAM}",NOTE,collection+trail())
     destination=out/"clearance/index.html"
     destination.parent.mkdir(exist_ok=True)
+    listing_css = asset(out,"saad-clearance-listing.css",(MEDIA/"listing.css").read_bytes())
+    listing_js = asset(out,"saad-clearance-filter.js",(MEDIA/"filter.js").read_bytes())
+    doc = replace_once(doc,'<meta charset="utf-8">', '<meta charset="utf-8">\n'
+                       f'<link rel="stylesheet" href="{listing_css}">\n'
+                       f'<script defer src="{listing_js}"></script>')
     destination.write_text(enhance(doc))
 
     main=replace_once(catalog,"const products = {","const products = {"+
