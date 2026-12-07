@@ -20,10 +20,10 @@ TITLE_EN = "SAAD Clearance"
 NOTE = "أسعار التصفية نهائية ولا تُجمع مع عروض أخرى."
 STOCK_NOTE = "كمية محدودة."
 LISTING_KINDS = {
-    "basin": "مغاسل",
-    "bath": "حمّام",
-    "toilet": "تواليت",
-    "kitchen": "مطبخ",
+    "basin": "خلاطات مغاسل",
+    "bath": "خلاطات حمّام",
+    "toilet": "خلاطات تواليت",
+    "kitchen": "خلاطات مطبخ",
     "accessories": "إكسسوارات",
     "other": "قطع أخرى",
 }
