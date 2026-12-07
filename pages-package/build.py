@@ -21,6 +21,7 @@ from image_filenames import publish_image_filenames
 from image_search_details import improve_image_search
 from stock_availability import publish_stock_availability
 from home_showcase import asset, install_showcase
+from home_previews import publish_home_previews
 from heritage_page import install_heritage_page
 from home_clearance import install_home_clearance
 from clearance_store import install_clearance
@@ -208,5 +209,6 @@ photo_pages, photo_labels, extra_photos, photo_maps = improve_image_search(outpu
 print(f"Audited {photo_pages} product pages, refined {photo_labels} image descriptions, and added {extra_photos} photos to {photo_maps} image sitemap entries.")
 
 publish_stock_availability(output)
+publish_home_previews(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
