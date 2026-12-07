@@ -195,9 +195,11 @@ story_url = "https://saad1910.com/story/"
 story_page = output / "story" / "index.html"
 if f'<link rel="canonical" href="{story_url}">' not in story_page.read_text(encoding="utf-8"):
     raise ValueError("Cannot index the SAAD story without its canonical URL")
-if story_url not in existing_locations:
-    ET.SubElement(ET.SubElement(root, f"{{{namespace}}}url"), loc_tag).text = story_url
-    tree.write(sitemap, encoding="utf-8", xml_declaration=True)
+final_tree = ET.parse(sitemap)
+final_root = final_tree.getroot()
+if all(entry.text != story_url for entry in final_root.iter(loc_tag)):
+    ET.SubElement(ET.SubElement(final_root, f"{{{namespace}}}url"), loc_tag).text = story_url
+    final_tree.write(sitemap, encoding="utf-8", xml_declaration=True)
 image_pages, image_count = complete_image_sitemap(output)
 print(f'Added {image_count} sitemap images across {image_pages} products.')
 
