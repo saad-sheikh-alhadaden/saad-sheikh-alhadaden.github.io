@@ -1,4 +1,4 @@
-.top .saad-invite{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;margin:0;color:#dec097;font-size:.88rem;line-height:1.55}
+#home > .saad-invite{display:flex;width:min(calc(100% - 2rem),37rem);box-sizing:border-box;margin:0 auto 1.5rem;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;color:#dec097;font-size:.88rem;line-height:1.55}
 .saad-invite[hidden]{display:none}
 .saad-invite-label{display:flex;align-items:center;gap:8px;font-weight:600}
 .saad-invite-label svg{width:20px;height:16px;flex:none;color:#c5a176}
@@ -18,4 +18,3 @@
 .saad-invitation-panel button[hidden]{display:none}
 .saad-invitation-panel [data-invite-message]:not(:empty){display:block;color:#ecd1b5;margin:6px 0}
 @media(max-width:600px){.saad-invitation-panel{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:490px;border-radius:19px 19px 0 0}}
-html[data-screen]:not([data-screen="home"]) .top .saad-invite{display:none}

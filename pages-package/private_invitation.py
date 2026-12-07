@@ -45,10 +45,10 @@ def publish_private_invitation(output):
         addon = f'<script defer src="{script}"></script>'
         if page == home:
             addon = f'<link rel="stylesheet" href="{css}">' + addon
-            header = r'(<aside class="holiday-banner"[^>]+>.*?</aside>)(\s*</header>)'
-            doc,n = re.subn(header, lambda m: m[1]+ROW+m[2],doc,count=1,flags=re.S)
+            review = r'(<section\b[^>]*\bid="store-experience"[^>]*>.*?</section>)'
+            doc,n = re.subn(review, lambda m: m[1]+"\n"+ROW, doc, count=1, flags=re.S)
             if n != 1:
-                raise ValueError("Missing homepage invitation anchor")
+                raise ValueError("Missing homepage review card before the invitation")
             doc = doc.replace("</body>", DIALOG + "\n</body>", 1)
         doc = doc.replace("</title>", "</title>\n" + addon, 1)
         page.write_text(doc, encoding="utf-8")
