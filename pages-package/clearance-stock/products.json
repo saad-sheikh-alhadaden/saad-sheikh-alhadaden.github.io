@@ -87,6 +87,20 @@
     ]
   },
   {
+    "slug": "clearance-flor-b",
+    "model": "FLOR B",
+    "ar": "خلاط مغسلة فلور B",
+    "en": "Flor B Basin Mixer · Black",
+    "color": "BLACK",
+    "price": 40,
+    "origin": "",
+    "description": "خلاط مغسلة باللون الأسود، بجسم أسطواني تعلوه يد مسطّحة توازي الفوّهة. تحكّم بالماء الساخن والبارد بمقبض واحد.",
+    "photo": "clearance-flor-b.webp",
+    "listingKinds": [
+      "basin"
+    ]
+  },
+  {
     "slug": "clearance-toilet-rose-gold",
     "model": "TOILET-RG",
     "ar": "خلاط تواليت روز غولد",
