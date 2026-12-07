@@ -1,5 +1,61 @@
 [
   {
+    "slug": "clearance-rova-piano-shower-gray",
+    "model": "ROVA-PIANO-GRAY",
+    "ar": "شاور بيانو روفا رمادي",
+    "en": "Rova Piano Shower Set · Gray",
+    "color": "GRAY",
+    "price": 50,
+    "origin": "",
+    "description": "طقم شاور بيانو كامل بـ4 وظائف: دش مطري علوي، دش يدوي، رشّاشة إضافية لغسل الحيوانات الأليفة وشطف محيط الدش، ومصبّ سفلي.",
+    "photo": "clearance-rova-piano-shower-gray.webp",
+    "listingKinds": [
+      "shower"
+    ]
+  },
+  {
+    "slug": "clearance-rova-piano-shower-black",
+    "model": "ROVA-PIANO-BLACK",
+    "ar": "شاور بيانو روفا أسود",
+    "en": "Rova Piano Shower Set · Black",
+    "color": "BLACK",
+    "price": 50,
+    "origin": "",
+    "description": "طقم شاور بيانو كامل بـ4 وظائف: دش مطري علوي، دش يدوي، رشّاشة إضافية لغسل الحيوانات الأليفة وشطف محيط الدش، ومصبّ سفلي.",
+    "photo": "clearance-rova-piano-shower-black.webp",
+    "listingKinds": [
+      "shower"
+    ]
+  },
+  {
+    "slug": "clearance-hydro-bath-black-bronze",
+    "model": "HYDRO-BATH-BLACK-BRONZE",
+    "ar": "خلاط حمّام هايدرو أسود برونزي",
+    "en": "Hydro Bath Mixer · Black Bronze",
+    "color": "BLACK BRONZE",
+    "price": 50,
+    "origin": "",
+    "description": "خلاط حمّام جداري بلون أسود معتّق، ترسم الحواف النحاسية الرفيعة خطوط المقبض والفوّهة. مع محوّل للتبديل بين مصبّ الحوض والدش.",
+    "photo": "clearance-hydro-bath-black-bronze.webp",
+    "listingKinds": [
+      "bath"
+    ]
+  },
+  {
+    "slug": "clearance-hydro-toilet-black-bronze",
+    "model": "HYDRO-TOILET-BLACK-BRONZE",
+    "ar": "خلاط تواليت هايدرو أسود برونزي",
+    "en": "Hydro Toilet Mixer · Black Bronze",
+    "color": "BLACK BRONZE",
+    "price": 50,
+    "origin": "",
+    "description": "خلاط تواليت جداري بلون أسود معتّق، بحواف نحاسية رفيعة تبرز استدارة زوايا الواجهة والمقبض. فيه مخرج سفلي لتوصيل بربيش الشطّاف.",
+    "photo": "clearance-hydro-toilet-black-bronze.webp",
+    "listingKinds": [
+      "toilet"
+    ]
+  },
+  {
     "slug": "clearance-senator-top-black",
     "model": "SENATOR-TOP-B",
     "ar": "خلاط مغسلة توب سيناتور أسود",
