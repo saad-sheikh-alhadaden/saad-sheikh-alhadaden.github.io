@@ -1,5 +1,89 @@
 [
   {
+    "slug": "clearance-infinity-bath-chrome",
+    "model": "INFINITY-BATH-CH",
+    "ar": "خلاط حمّام إنفنتي",
+    "en": "Infinity Bath Mixer · Chrome",
+    "color": "CHROME",
+    "price": 45,
+    "origin": "",
+    "description": "خلاط حمّام جداري بكروم لامع. ينساب جسمه المنحني حتى الفوّهة، مع محوّل للتبديل بين تعبئة الحوض والدش.",
+    "photo": "clearance-infinity-bath-chrome.webp",
+    "listingKinds": [
+      "bath"
+    ]
+  },
+  {
+    "slug": "clearance-infinity-toilet-chrome",
+    "model": "INFINITY-TOILET-CH",
+    "ar": "خلاط تواليت إنفنتي",
+    "en": "Infinity Toilet Mixer · Chrome",
+    "color": "CHROME",
+    "price": 45,
+    "origin": "",
+    "description": "خلاط تواليت جداري بكروم لامع، بخطّ منحني ومقبض جانبي ومخرج سفلي لتوصيل بربيش الشطّاف.",
+    "photo": "clearance-infinity-toilet-chrome.webp",
+    "listingKinds": [
+      "toilet"
+    ]
+  },
+  {
+    "slug": "clearance-infinity-jet-shower-blue",
+    "model": "INFINITY-JET-BLUE",
+    "ar": "جيت شاور إنفنتي",
+    "en": "Infinity Jet Shower · Blue",
+    "color": "BLUE",
+    "price": 150,
+    "origin": "",
+    "description": "لوحة دش باللون الأزرق، ينساب انحناؤها نحو رأس الدش العلوي. تجمع بين دشّ مطري ونفّاثات أمامية ودش يدوي ومخرج مياه سفلي.",
+    "photo": "clearance-infinity-jet-shower-blue.webp",
+    "listingKinds": [
+      "shower"
+    ]
+  },
+  {
+    "slug": "clearance-aqua-basin-gold",
+    "model": "AQUA-BASIN-G",
+    "ar": "خلاط مغسلة أكوا ذهبي",
+    "en": "Aqua Basin Mixer · Gold",
+    "color": "GOLD",
+    "price": 40,
+    "origin": "",
+    "description": "خلاط مغسلة بلون ذهبي لامع، تبرز انحناءاته مع حلقات بلون حجري فاتح عند القاعدة والفوّهة والمقبض.",
+    "photo": "clearance-aqua-basin-gold.webp",
+    "listingKinds": [
+      "basin"
+    ]
+  },
+  {
+    "slug": "clearance-aqua-basin-rose-gold",
+    "model": "AQUA-BASIN-RG",
+    "ar": "خلاط مغسلة أكوا روز غولد",
+    "en": "Aqua Basin Mixer · Rose Gold",
+    "color": "ROSE GOLD",
+    "price": 40,
+    "origin": "",
+    "description": "خلاط مغسلة بلون روز غولد لامع، بقاعدة أسطوانية ومقبض رفيع، وتفاصيل بلون حجري فاتح تبرز دفء اللون.",
+    "photo": "clearance-aqua-basin-rose-gold.webp",
+    "listingKinds": [
+      "basin"
+    ]
+  },
+  {
+    "slug": "clearance-antique-bath-bronze",
+    "model": "ANTIQUE-BATH-BRONZE",
+    "ar": "خلاط حمّام أنتيك برونز",
+    "en": "Antique Bath Mixer · Bronze",
+    "color": "BRONZE",
+    "price": 75,
+    "origin": "Italy",
+    "description": "خلاط حمّام جداري من MILANO، بلون برونزي دافئ وخطوط كلاسيكية، مع محوّل للتبديل بين تعبئة الحوض والدش.",
+    "photo": "clearance-antique-bath-bronze.webp",
+    "listingKinds": [
+      "bath"
+    ]
+  },
+  {
     "slug": "clearance-san-bath-black",
     "model": "SAN-BATH-B",
     "ar": "خلاط حمام سان B",
