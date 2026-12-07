@@ -25,6 +25,7 @@ LISTING_KINDS = {
     "toilet": "خلاطات تواليت",
     "kitchen": "خلاطات مطبخ",
     "shower": "شاورات",
+    "vessel": "جرون مغاسل",
     "accessories": "إكسسوارات",
     "other": "قطع أخرى",
 }
@@ -137,6 +138,10 @@ def install_clearance(out):
 
     for order,row in enumerate(rows):
         slug,ar,en,color,base_price,origin,description=(row[k] for k in ("slug","ar","en","color","price","origin","description"))
+        pattern = row.get("pattern")
+        size = row.get("sizeCm")
+        size_label = f'<bdi lang="en" dir="ltr">{size} CM</bdi>' if size else ""
+        card_spec = (f'<small>{escape(pattern + " · ") if pattern else ""}{size_label}</small>' if size else "")
         amount = clearance_price(base_price)
         price = float(amount)  # JSON numeric value for the cart, structured data and quote.
         price_label = f"{amount:.2f}"
@@ -147,7 +152,7 @@ def install_clearance(out):
         routes.append(route)
         source=row["photo"]
         cover=asset(out,source,(MEDIA/source).read_bytes())
-        paint=PAINT.get(color) or {"BLACK BRONZE":"linear-gradient(130deg,#232326 70%,#b77d60 74%,#30282a 84%)", "BLUE":"linear-gradient(135deg,#10264f,#3985ce,#183968)", "ROSE GOLD":"linear-gradient(135deg,#a65e49,#f9c0a3,#ba7660)", "GOLD":"linear-gradient(135deg,#9a651e,#ffe2a0,#b78736)", "CHROME AND GOLD":"linear-gradient(112deg,#9aa0a4 10%,#f4f4f3 44%,#a17028 48%,#ffdb85 73%,#9e6d24)", "ANTIQUE BLACK":"linear-gradient(130deg,#232222 73%,#95694e 75%,#232222 84%)", "SATIN":"linear-gradient(125deg,#716960,#d7ccbc,#a49786)", "BRUSHED ROSE GOLD":"linear-gradient(125deg,#884e42,#e7a58d,#b56c5b)"}[color]
+        paint=None if pattern else (PAINT.get(color) or {"WHITE":"#fff","BLACK BRONZE":"linear-gradient(130deg,#232326 70%,#b77d60 74%,#30282a 84%)", "BLUE":"linear-gradient(135deg,#10264f,#3985ce,#183968)", "ROSE GOLD":"linear-gradient(135deg,#a65e49,#f9c0a3,#ba7660)", "GOLD":"linear-gradient(135deg,#9a651e,#ffe2a0,#b78736)", "CHROME AND GOLD":"linear-gradient(112deg,#9aa0a4 10%,#f4f4f3 44%,#a17028 48%,#ffdb85 73%,#9e6d24)", "ANTIQUE BLACK":"linear-gradient(130deg,#232222 73%,#95694e 75%,#232222 84%)", "SATIN":"linear-gradient(125deg,#716960,#d7ccbc,#a49786)", "BRUSHED ROSE GOLD":"linear-gradient(125deg,#884e42,#e7a58d,#b56c5b)"}[color])
         share[slug]={"path":route,"title":f"{ar} | {TEAM}","label":"مشاركة المنتج"}
         records[slug]={
             "name":f"{ar} · {en}","listLabel":f"{ar} · {en}","listPath":route,
@@ -164,7 +169,7 @@ def install_clearance(out):
                      f'<bdi class="clearance-price" dir="ltr"><span class="clearance-price-currency">$</span>'
                      f'<span class="clearance-price-dollars">{dollars}</span>'
                      f'<span class="clearance-price-cents">.{cents}</span></bdi></div>'
-                     f'<small><bdi lang="en" dir="ltr">{escape(en)}</bdi></small></div></a>'))
+                     f'<small><bdi lang="en" dir="ltr">{escape(en)}</bdi></small>{card_spec}</div></a>'))
 
         shell_slug="basin-ff-2020-5" if origin=="Italy" else "basin-ch-030"
         shell=(out/shell_slug/"index.html").read_text()
@@ -197,12 +202,20 @@ def install_clearance(out):
         swatch=(f'<div class="clearance-color"><span>اللون:</span><div class="goccia-swatches">'
                 f'<button type="button" class="goccia-swatch" data-color="{color}" style="--store-finish:{paint}" '
                 f'aria-pressed="true"><span class="goccia-dot" aria-hidden="true"></span><bdi lang="en" dir="ltr">{color}</bdi></button></div></div>')
+        if pattern:
+            swatch=(f'<div class="clearance-color"><span>النقشة:</span>'
+                    f'<span>{escape(pattern)}</span></div>')
+        if size:
+            swatch+=f'<p class="clearance-size">القطر: {size_label}</p>'
         updated,n=re.subn(r'<div class="basin-batch-colors[^"]*">.*?</div></div>',lambda _:swatch,updated,count=1,flags=re.S)
         if n!=1:
             raise ValueError(f"Missing clearance color placeholder: {slug}")
         product_schema={"@type":"Product","url":BASE+route,"name":ar,"alternateName":en,
                         "description":description,"sku":row["model"],"image":[BASE+cover],"color":color,
                         "offers":{"@type":"Offer","url":BASE+route,"price":price,"priceCurrency":"USD"}}
+        if pattern:
+            product_schema.pop("color")
+            product_schema["pattern"]=pattern
         if origin=="Italy":
             product_schema.update(countryOfOrigin={"@type":"Country","name":"Italy"},
                                   brand={"@type":"Brand","name":"Milano"})

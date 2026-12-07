@@ -817,5 +817,98 @@
     "origin": "Italy",
     "description": "خلاط أسود يجمع جسماً أسطوانياً مع ذراع علوية رفيعة وفوّهة منحنية بخط ناعم.",
     "photo": "clearance-ss-10.webp"
+  },
+  {
+    "slug": "clearance-vessel-basin-301",
+    "model": "301",
+    "ar": "جرن مغسلة حطّ 301",
+    "en": "Vessel Basin 301 · White",
+    "color": "WHITE",
+    "sizeCm": 42,
+    "price": 50,
+    "origin": "",
+    "description": "جرن مغسلة حطّ دائري بالأبيض اللامع، بحافة ناعمة وخطوط بسيطة تناسب أسطح المغاسل العصرية. السعر للجرن فقط؛ الخلاط الظاهر في الصورة غير مشمول.",
+    "photo": "clearance-vessel-basin-301.webp",
+    "listingKinds": [
+      "vessel"
+    ]
+  },
+  {
+    "slug": "clearance-vessel-basin-302",
+    "model": "302",
+    "ar": "جرن مغسلة حطّ 302",
+    "en": "Vessel Basin 302 · White",
+    "color": "WHITE",
+    "sizeCm": 32,
+    "price": 45,
+    "origin": "",
+    "description": "جرن مغسلة حطّ أبيض لامع بتصميم دائري مدمج، مناسب لأسطح المغاسل الأصغر. السعر للجرن فقط؛ الخلاط الظاهر في الصورة غير مشمول.",
+    "photo": "clearance-vessel-basin-302.webp",
+    "listingKinds": [
+      "vessel"
+    ]
+  },
+  {
+    "slug": "clearance-vessel-basin-303",
+    "model": "303",
+    "ar": "جرن مغسلة حطّ 303",
+    "en": "Vessel Basin 303 · White",
+    "color": "WHITE",
+    "sizeCm": 28,
+    "price": 40,
+    "origin": "",
+    "description": "جرن مغسلة حطّ أبيض لامع بقوام دائري وحافة رفيعة، بمقاس صغير يترك مساحة أكبر على السطح. السعر للجرن فقط؛ الخلاط الظاهر في الصورة غير مشمول.",
+    "photo": "clearance-vessel-basin-303.webp",
+    "listingKinds": [
+      "vessel"
+    ]
+  },
+  {
+    "slug": "clearance-vessel-basin-304",
+    "model": "304",
+    "ar": "جرن مغسلة حطّ بلّور 304",
+    "en": "Glass Vessel Basin 304",
+    "color": "كرمة العنبر",
+    "pattern": "كرمة العنبر",
+    "sizeCm": 42,
+    "price": 50,
+    "origin": "",
+    "description": "جرن مغسلة حطّ من البلّور، تتوزّع فيه عناقيد العنب وأوراق الكرمة على أرضية عنبرية دافئة. السعر للجرن فقط؛ الخلاط الظاهر في الصورة غير مشمول.",
+    "photo": "clearance-vessel-basin-304.webp",
+    "listingKinds": [
+      "vessel"
+    ]
+  },
+  {
+    "slug": "clearance-vessel-basin-305",
+    "model": "305",
+    "ar": "جرن مغسلة حطّ بلّور 305",
+    "en": "Glass Vessel Basin 305",
+    "color": "مرجان أزرق",
+    "pattern": "مرجان أزرق",
+    "sizeCm": 42,
+    "price": 50,
+    "origin": "",
+    "description": "جرن مغسلة حطّ من البلّور، تبرز فيه أسماك ذهبية بين تفرّعات المرجان الأزرق. السعر للجرن فقط؛ الخلاط الظاهر في الصورة غير مشمول.",
+    "photo": "clearance-vessel-basin-305.webp",
+    "listingKinds": [
+      "vessel"
+    ]
+  },
+  {
+    "slug": "clearance-vessel-basin-306",
+    "model": "306",
+    "ar": "جرن مغسلة حطّ بلّور 306",
+    "en": "Glass Vessel Basin 306",
+    "color": "شفق العنبر",
+    "pattern": "شفق العنبر",
+    "sizeCm": 42,
+    "price": 50,
+    "origin": "",
+    "description": "جرن مغسلة حطّ من البلّور، تتخلّله ومضات عنبرية بين درجات الأزرق والبنفسجي. السعر للجرن فقط؛ الخلاط الظاهر في الصورة غير مشمول.",
+    "photo": "clearance-vessel-basin-306.webp",
+    "listingKinds": [
+      "vessel"
+    ]
   }
 ]
