@@ -28,15 +28,17 @@ LISTING_KINDS = {
 }
 
 
-def listing_kind(row):
-    # Existing listings are basin mixers. New stock can set an explicit listingKind
-    # without changing its clearance pricing category or its product URL.
-    kind = row.get("listingKind")
-    if kind is None and "basin mixer" in row["en"].lower():
-        kind = "basin"
-    if kind not in LISTING_KINDS:
-        raise ValueError(f"Unknown clearance listing kind for {row['slug']}: {kind}")
-    return kind
+def listing_kinds(row):
+    # Filter by intended uses without duplicating cards or changing cart categories.
+    kinds = row.get("listingKinds")
+    if kinds is None:
+        kind = row.get("listingKind")
+        if kind is None and "basin mixer" in row["en"].lower():
+            kind = "basin"
+        kinds = [kind]
+    if not isinstance(kinds, list) or not kinds or any(k not in LISTING_KINDS for k in kinds):
+        raise ValueError(f"Unknown clearance listing kinds for {row['slug']}: {kinds}")
+    return kinds
 
 CSS = """
 #home a.saad-clearance-teaser {
@@ -116,7 +118,7 @@ def install_clearance(out):
         routes.append(route)
         source=row["photo"]
         cover=asset(out,source,(MEDIA/source).read_bytes())
-        paint=PAINT.get(color) or {"ANTIQUE BLACK":"linear-gradient(130deg,#232222 73%,#95694e 75%,#232222 84%)", "SATIN":"linear-gradient(125deg,#716960,#d7ccbc,#a49786)", "BRUSHED ROSE GOLD":"linear-gradient(125deg,#884e42,#e7a58d,#b56c5b)"}[color]
+        paint=PAINT.get(color) or {"CHROME AND GOLD":"linear-gradient(112deg,#9aa0a4 10%,#f4f4f3 44%,#a17028 48%,#ffdb85 73%,#9e6d24)", "ANTIQUE BLACK":"linear-gradient(130deg,#232222 73%,#95694e 75%,#232222 84%)", "SATIN":"linear-gradient(125deg,#716960,#d7ccbc,#a49786)", "BRUSHED ROSE GOLD":"linear-gradient(125deg,#884e42,#e7a58d,#b56c5b)"}[color]
         share[slug]={"path":route,"title":f"{ar} | {TEAM}","label":"مشاركة المنتج"}
         records[slug]={
             "name":f"{ar} · {en}","listLabel":f"{ar} · {en}","listPath":route,
@@ -124,10 +126,11 @@ def install_clearance(out):
             "category":"clearance","price":price,"finalClearancePrice":True,"maxOrderQuantity":1,
             "defaultColor":color,"images":{color:cover},"favoriteKey":f"saad-{slug}-favorite",
         }
-        kind = listing_kind(row)
-        cards.append((kind, f'<a class="hero mixer-product" href="{route}" data-clearance-kind="{kind}"><img width="790" height="988" '
+        kinds = listing_kinds(row)
+        kind_tags = " ".join(kinds)
+        cards.append((kinds, f'<a class="hero mixer-product" href="{route}" data-clearance-kind="{kind_tags}"><img width="790" height="988" '
                      f'src="{cover}" alt="{escape(ar)}" loading="lazy" decoding="async">'
-                     f'<div class="clearance-copy"><strong>{escape(ar)}</strong><small><bdi lang="en" dir="ltr">{en}</bdi></small>'
+                     f'<div class="clearance-copy"><strong>{escape(ar)}</strong><small><bdi lang="en" dir="ltr">{escape(en)}</bdi></small>'
                      f'<span class="clearance-price" dir="ltr">${price}</span></div></a>'))
 
         shell_slug="basin-ff-2020-5" if origin=="Italy" else "basin-ch-030"
@@ -173,15 +176,8 @@ def install_clearance(out):
         dest.parent.mkdir()
         dest.write_text(enhance(doc))
 
-    present = {kind for kind, _ in cards}
-    # Lead with the first product of each of the three launch categories when
-    # stocked, preserving the existing relative order of all other cards.
-    featured = []
-    for kind in ("basin", "bath", "toilet"):
-        match = next((i for i, card in enumerate(cards) if card[0] == kind), None)
-        if match is not None:
-            featured.append(match)
-    card_order = featured + [i for i in range(len(cards)) if i not in featured]
+    present = {kind for kinds, _ in cards for kind in kinds}
+    # The source list is the owner's chosen display order, newest batches first.
     options = '<option value="all">كل القطع</option>' + "".join(
         f'<option value="{kind}">{name}</option>'
         for kind, name in LISTING_KINDS.items() if kind in present
@@ -196,12 +192,12 @@ def install_clearance(out):
              'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 5 5 5-5"/></svg>'
              '</label></div><p class="clearance-announce" role="status" data-clearance-status></p>'
              f'<div class="cabinet-gallery" id="clearance-gallery" data-clearance-gallery>'
-             f'{"".join(cards[i][1] for i in card_order)}</div></section>')
+             f'{"".join(card for _, card in cards)}</div></section>')
     collection=schema_tag({"@type":"CollectionPage","url":BASE+ROUTE,"name":TITLE_AR,
                            "alternateName":TITLE_EN,"description":NOTE,
                            "mainEntity":{"@type":"ItemList","numberOfItems":len(routes),
-                           "itemListElement":[{"@type":"ListItem","position":position,"url":BASE+routes[i]}
-                                              for position,i in enumerate(card_order,1)]}})
+                           "itemListElement":[{"@type":"ListItem","position":position,"url":BASE+route}
+                                              for position,route in enumerate(routes,1)]}})
     doc=personalize_head(replace_once(template,get_panel(template,"basin-mixers"),listing),ROUTE,
                          f"{TITLE_AR} | {TEAM}",NOTE,collection+trail())
     destination=out/"clearance/index.html"

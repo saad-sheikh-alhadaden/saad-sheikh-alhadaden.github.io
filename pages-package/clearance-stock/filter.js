@@ -9,7 +9,7 @@
     const kind = picker.value;
     let visible = 0;
     for (const card of cards) {
-      card.hidden = kind !== "all" && card.dataset.clearanceKind !== kind;
+      card.hidden = kind !== "all" && !card.dataset.clearanceKind.split(" ").includes(kind);
       if (!card.hidden) visible++;
     }
     if (announce && status) {

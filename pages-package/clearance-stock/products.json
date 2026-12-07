@@ -1,5 +1,95 @@
 [
   {
+    "slug": "clearance-brass-bath-chrome",
+    "model": "BRASS-BATH-CH",
+    "ar": "خلاط برم حمّام نحاس",
+    "en": "Twin-Handle Bath Mixer · Chrome",
+    "color": "CHROME",
+    "price": 19,
+    "origin": "",
+    "description": "خلاط حمّام جداري بجسم من النحاس ولون كروم لامع، مع مقبضين منفصلين للتحكّم بالماء الساخن والبارد.",
+    "photo": "clearance-brass-bath-chrome.webp",
+    "listingKinds": [
+      "bath"
+    ]
+  },
+  {
+    "slug": "clearance-brass-wall-chrome",
+    "model": "BRASS-WALL-CH",
+    "ar": "خلاط برم جداري نحاس",
+    "en": "Twin-Handle Wall Mixer · Chrome",
+    "color": "CHROME",
+    "price": 19,
+    "origin": "",
+    "description": "خلاط برم جداري بجسم من النحاس ولون كروم لامع، برقبة قابلة للطي إلى الجانب. مناسب للمجلى والمغسلة والتواليت عند توفر تمديدات الماء في الجدار.",
+    "photo": "clearance-brass-wall-chrome.webp",
+    "listingKinds": [
+      "basin",
+      "toilet",
+      "kitchen"
+    ]
+  },
+  {
+    "slug": "clearance-brass-deck-chrome",
+    "model": "BRASS-DECK-CH",
+    "ar": "خلاط برم شكّ نحاس",
+    "en": "Twin-Handle Deck Mixer · Chrome",
+    "color": "CHROME",
+    "price": 19,
+    "origin": "",
+    "description": "خلاط برم شكّ بجسم من النحاس ولون كروم لامع. يُركّب على سطح المجلى أو المغسلة، بمقبضين منفصلين للماء الساخن والبارد.",
+    "photo": "clearance-brass-deck-chrome.webp",
+    "listingKinds": [
+      "basin",
+      "kitchen"
+    ]
+  },
+  {
+    "slug": "clearance-brass-bath-chrome-gold",
+    "model": "BRASS-BATH-CHGD",
+    "ar": "خلاط برم حمّام نحاس",
+    "en": "Twin-Handle Bath Mixer · Chrome & Gold",
+    "color": "CHROME AND GOLD",
+    "price": 22,
+    "origin": "",
+    "description": "خلاط حمّام جداري بجسم من النحاس، يجمع بين الكروم والتفاصيل الذهبية على المقبضين والفوّهة.",
+    "photo": "clearance-brass-bath-chrome-gold.webp",
+    "listingKinds": [
+      "bath"
+    ]
+  },
+  {
+    "slug": "clearance-brass-wall-chrome-gold",
+    "model": "BRASS-WALL-CHGD",
+    "ar": "خلاط برم جداري نحاس",
+    "en": "Twin-Handle Wall Mixer · Chrome & Gold",
+    "color": "CHROME AND GOLD",
+    "price": 22,
+    "origin": "",
+    "description": "خلاط برم جداري بجسم من النحاس، بلون كروم مع تفاصيل ذهبية. مناسب للمجلى والمغسلة والتواليت عند توفر تمديدات الماء في الجدار.",
+    "photo": "clearance-brass-wall-chrome-gold.webp",
+    "listingKinds": [
+      "basin",
+      "toilet",
+      "kitchen"
+    ]
+  },
+  {
+    "slug": "clearance-brass-deck-chrome-gold",
+    "model": "BRASS-DECK-CHGD",
+    "ar": "خلاط برم شكّ نحاس",
+    "en": "Twin-Handle Deck Mixer · Chrome & Gold",
+    "color": "CHROME AND GOLD",
+    "price": 22,
+    "origin": "",
+    "description": "خلاط برم شكّ بجسم من النحاس، بلون كروم مع تفاصيل ذهبية. يُركّب على سطح المجلى أو المغسلة، بمقبضين منفصلين للماء الساخن والبارد.",
+    "photo": "clearance-brass-deck-chrome-gold.webp",
+    "listingKinds": [
+      "basin",
+      "kitchen"
+    ]
+  },
+  {
     "slug": "clearance-dg-13211",
     "model": "DG 13211",
     "ar": "خلاط مغسلة توب DG 13211",
