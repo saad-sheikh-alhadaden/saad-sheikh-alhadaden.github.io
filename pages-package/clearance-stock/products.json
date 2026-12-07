@@ -1,5 +1,47 @@
 [
   {
+    "slug": "clearance-senator-top-black",
+    "model": "SENATOR-TOP-B",
+    "ar": "خلاط مغسلة توب سيناتور أسود",
+    "en": "Senator TOP Basin Mixer · Black",
+    "color": "BLACK",
+    "price": 40,
+    "origin": "",
+    "description": "جسم أسود بتفاصيل ذهبية، مع زخرفة على المقبض الأبيض والقاعدة. ارتفاعه يناسب المغاسل اللي بتركب فوق السطح.",
+    "photo": "clearance-senator-top-black.webp",
+    "listingKinds": [
+      "basin"
+    ]
+  },
+  {
+    "slug": "clearance-senator-basin-bronze",
+    "model": "SENATOR-BASIN-BRZ",
+    "ar": "خلاط مغسلة سيناتور برونز",
+    "en": "Senator Basin Mixer · Bronze",
+    "color": "BRONZE",
+    "price": 35,
+    "origin": "",
+    "description": "لون برونزي دافئ وفوّهة منحنية، مع زخرفة زرقاء على المقبض والقاعدة البيضاء.",
+    "photo": "clearance-senator-basin-bronze.webp",
+    "listingKinds": [
+      "basin"
+    ]
+  },
+  {
+    "slug": "clearance-aqua-top-waterfall-black",
+    "model": "AQUA-TOP-WATERFALL-B",
+    "ar": "خلاط مغسلة توب شلّال أكوا",
+    "en": "Aqua TOP Waterfall Basin Mixer · Black",
+    "color": "BLACK",
+    "price": 65,
+    "origin": "",
+    "description": "خلاط توب أسود بجسم أسطواني ومقبض رفيع. تنساب المي على سطح الفوّهة المفتوحة وتنزل من حافتها على شكل شلّال.",
+    "photo": "clearance-aqua-top-waterfall-black.webp",
+    "listingKinds": [
+      "basin"
+    ]
+  },
+  {
     "slug": "clearance-infinity-bath-chrome",
     "model": "INFINITY-BATH-CH",
     "ar": "خلاط حمّام إنفنتي",
