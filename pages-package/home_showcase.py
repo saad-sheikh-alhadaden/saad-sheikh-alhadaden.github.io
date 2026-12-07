@@ -387,7 +387,7 @@ def story_markup(story, portrait):
 </aside>"""
 
 
-def leadership_markup(portrait, philosophy, standards, executive, next_generation):
+def leadership_markup(portrait, philosophy, standards, executive):
     return f"""<div class="heritage-vision">
   <div class="vision-copy">
     <h2>رؤية <bdi lang="en" dir="ltr">SAAD</bdi></h2>
@@ -429,14 +429,19 @@ def leadership_markup(portrait, philosophy, standards, executive, next_generatio
   </button>
 </figure>
 <p class="vision-executive" lang="en" dir="ltr"><strong>Ahmad Sheikh Alhadaden</strong><span>CEO</span></p>
-<p class="heritage-closing" dir="rtl">إرثٌ عائلي بدأ في دمشق عام <bdi class="heritage-closing-year" dir="ltr">1910</bdi>. نحمله اليوم، وللجيل القادم أن يكتب فصله.</p>
-<figure class="heritage-next-generation" dir="rtl">
-  <button type="button" class="heritage-photo-open" data-heritage-photo="next-generation" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة منذر شيخ الحدادين">
-    <img src="{next_generation}" width="1024" height="1536" alt="منذر شيخ الحدادين" loading="lazy" decoding="async">
-  </button>
-  <figcaption><span>منذر شيخ الحدادين</span><bdi lang="en" dir="ltr">ZEZO</bdi></figcaption>
-</figure>"""
+<p class="heritage-closing" dir="rtl">إرثٌ عائلي بدأ في دمشق عام <bdi class="heritage-closing-year" dir="ltr">1910</bdi>. نحمله اليوم، وللجيل القادم أن يكتب فصله.</p>"""
 
+
+
+def generation_portrait(output, name, filename, photo_id, width, height, caption=""):
+    image = asset(output, filename, (SOURCE / filename).read_bytes())
+    name = escape(name)
+    return f"""<figure>
+  <button type="button" class="heritage-photo-open" data-heritage-photo="{photo_id}" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة {name}">
+    <img src="{image}" width="{width}" height="{height}" alt="{name}" loading="lazy" decoding="async">
+  </button>
+  <figcaption><span>{name}</span>{caption}</figcaption>
+</figure>"""
 
 
 def family_generations_markup(output):
@@ -446,24 +451,40 @@ def family_generations_markup(output):
         ('محمد خير شيخ الحدادين', 'THIRD GENERATION', 1086, 1448),
         ('منذر شيخ الحدادين', 'THIRD GENERATION', 1254, 1254),
     )
-    cards = []
-    for index, (name, label, width, height) in enumerate(people, start=1):
-        filename = f"saad-generation-{index}.jpg"
-        image = asset(output, filename, (SOURCE / filename).read_bytes())
-        name, label = escape(name), escape(label)
-        cards.append(f"""<figure>
-  <button type="button" class="heritage-photo-open" data-heritage-photo="generation-{index}" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة {name}">
-    <img src="{image}" width="{width}" height="{height}" alt="{name}" loading="lazy" decoding="async">
-  </button>
-  <figcaption><span>{name}</span><bdi lang="en" dir="ltr">{label}</bdi></figcaption>
-</figure>""")
-    cards = "\n    ".join(cards)
+    cards = "\n    ".join(
+        generation_portrait(output, name, f"saad-generation-{index}.jpg",
+                            f"generation-{index}", width, height,
+                            f'<bdi lang="en" dir="ltr">{escape(label)}</bdi>')
+        for index, (name, label, width, height) in enumerate(people, start=1)
+    )
+    fourth = (
+        ("سعد شيخ الحدادين", "saad-fourth-saad.webp", "fourth-saad", 1122, 1402),
+        ("محمد نور شيخ الحدادين", "saad-fourth-mohammad-nour.webp", "fourth-nour", 1086, 1448),
+        ("أحمد شيخ الحدادين", "saad-fourth-ahmad.webp", "fourth-ahmad", 864, 1536),
+    )
+    fourth_cards = "\n      ".join(generation_portrait(output, *person) for person in fourth)
+    future = generation_portrait(output, "منذر شيخ الحدادين", "saad-future-zezooo.webp",
+                                 "future-zezooo", 1254, 1254,
+                                 '<bdi lang="en" dir="ltr">Zezooo</bdi>')
     return f"""<section class="heritage-generations" aria-labelledby="saad-generations-title" dir="rtl">
   <h2 id="saad-generations-title">أجيالٌ صنعت الإرث</h2>
   <p class="heritage-generations-subtitle">جذورٌ تمتد لأكثر من قرنٍ في دمشق.</p>
   <div class="heritage-generations-grid">
     {cards}
   </div>
+  <section class="heritage-generation-chapter heritage-fourth" aria-labelledby="saad-fourth-title">
+    <h3 id="saad-fourth-title">الجيل الرابع</h3>
+    <p class="heritage-chapter-label" lang="en" dir="ltr">FOURTH GENERATION</p>
+    <div class="heritage-generations-grid heritage-fourth-grid">
+      {fourth_cards}
+    </div>
+  </section>
+  <section class="heritage-generation-chapter heritage-future" aria-labelledby="saad-future-title">
+    <h3 id="saad-future-title">المستقبل</h3>
+    <div class="heritage-generations-grid heritage-future-grid">
+      {future}
+    </div>
+  </section>
   <p class="heritage-generations-signature" lang="en" dir="ltr">SAAD · DAMASCUS · EST. 1910</p>
 </section>"""
 
@@ -536,9 +557,7 @@ def install_showcase(output, aura_cover):
     standards = asset(output, standards_name, (SOURCE / standards_name).read_bytes())
     executive_name = "ahmad-ceo-portrait.jpg"
     executive = asset(output, executive_name, (SOURCE / executive_name).read_bytes())
-    next_generation_name = "heritage-next-generation.jpg"
-    next_generation = asset(output, next_generation_name, (SOURCE / next_generation_name).read_bytes())
-    leadership = leadership_markup(owner, philosophy, standards, executive, next_generation)
+    leadership = leadership_markup(owner, philosophy, standards, executive)
     generations = family_generations_markup(output)
     father_name = "saad-father-portrait.jpg"
     father = asset(output, father_name, (SOURCE / father_name).read_bytes())

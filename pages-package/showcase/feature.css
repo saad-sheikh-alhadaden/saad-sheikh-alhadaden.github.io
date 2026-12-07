@@ -580,11 +580,6 @@ html:has(#heritage-photo-viewer[open]){overflow:hidden}
 #heritage .vision-executive + .heritage-closing{margin:clamp(1.65rem,6.5vw,2.65rem) auto 0;padding-inline:.35rem;text-align:center;color:#cfa581;font-size:clamp(.94rem,3.8vw,1.14rem);line-height:1.75;font-weight:500;text-wrap:balance}
 #heritage .heritage-closing-year{font-family:Georgia,serif;font-variant-numeric:lining-nums;color:#e4c59a}
 
-#heritage .heritage-next-generation{width:min(60%,228px);margin:clamp(1.25rem,5vw,1.9rem) auto .35rem;text-align:center}
-#heritage .heritage-next-generation img{display:block;width:100%;height:auto;border-radius:8px}
-#heritage .heritage-next-generation figcaption{margin-top:.7rem;line-height:1.55}
-#heritage .heritage-next-generation figcaption span{display:block;color:#f5f0e7;font-size:clamp(.94rem,3.8vw,1.08rem)}
-#heritage .heritage-next-generation figcaption bdi{display:block;margin-top:.18rem;color:#cfa581;font-size:.73rem;letter-spacing:.18em}
 
 #heritage .heritage-generations{margin:clamp(2rem,7vw,3.8rem) auto 0;padding:0 0 clamp(2.4rem,8vw,4.2rem);text-align:center}
 #heritage .heritage-generations::before{content:"";display:block;width:30px;height:1px;margin:0 auto 15px;background:#a87856}
@@ -600,3 +595,16 @@ html:has(#heritage-photo-viewer[open]){overflow:hidden}
 #heritage .heritage-generations-signature{margin:clamp(2rem,7vw,3.25rem) 0 0;color:#bc9a71;font-size:clamp(.63rem,2.4vw,.74rem);letter-spacing:.16em}
 @media(min-width:768px){#heritage .heritage-generations-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
+
+/* The living generations form their own chapters below the historical gallery. */
+#heritage .heritage-generation-chapter{margin:clamp(2rem,7vw,3.8rem) auto 0}
+#heritage .heritage-generation-chapter::before{content:"";display:block;width:34px;height:1px;margin:0 auto .8rem;background:#a87856}
+#heritage .heritage-generation-chapter h3{margin:0;color:#f5f0e7;font-size:clamp(1.18rem,4.2vw,1.58rem);line-height:1.55;font-weight:650}
+#heritage .heritage-chapter-label{margin:.25rem 0 clamp(1.05rem,3vw,1.6rem);color:#cfa581;font-size:clamp(.65rem,2.4vw,.77rem);letter-spacing:.16em}
+#heritage .heritage-generations-grid.heritage-fourth-grid{max-width:42rem}
+#heritage .heritage-fourth-grid img{object-position:center 23%}
+#heritage .heritage-generations-grid.heritage-future-grid{grid-template-columns:minmax(0,1fr);margin:clamp(.8rem,3vw,1.3rem) auto 0;width:min(78%,19rem)}
+#heritage .heritage-future-grid .heritage-photo-open{aspect-ratio:1;border-color:rgba(207,165,129,.45)}
+#heritage .heritage-future-grid figcaption bdi{letter-spacing:.13em}
+@media(min-width:650px){#heritage .heritage-generations-grid.heritage-fourth-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:649px){#heritage .heritage-fourth-grid figure:last-child{grid-column:1/-1;width:calc((100% - clamp(.65rem,3vw,1.35rem))/2);justify-self:center}}
