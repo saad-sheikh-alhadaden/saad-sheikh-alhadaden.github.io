@@ -1,4 +1,5 @@
-"""Publish the clearance collection at its individually stated final prices."""
+"""Publish the clearance collection with the owner’s final-price convention."""
+from decimal import Decimal
 from html import escape
 from pathlib import Path
 import json
@@ -95,10 +96,22 @@ def trail(*items):
     ]})
 
 
+def clearance_price(raw):
+    # Whole-dollar inputs are source amounts, not already-discounted outputs.
+    # An explicitly fractional price is preserved and cannot be adjusted twice.
+    if type(raw) not in (int, Decimal):
+        raise ValueError("Clearance requires a positive price in USD")
+    amount = Decimal(raw)
+    cent = Decimal("0.01")
+    if not amount.is_finite() or amount <= 0 or amount != amount.quantize(cent):
+        raise ValueError("Clearance requires a positive price with at most two decimal places")
+    return amount - cent if amount == amount.to_integral_value() else amount
+
+
 def install_clearance(out):
-    rows=json.loads((MEDIA/"products.json").read_text())
-    if not rows or any(type(r["price"]) is not int or r["price"]<=0 for r in rows):
-        raise ValueError("Clearance requires an explicit positive final price for every listing")
+    rows=json.loads((MEDIA/"products.json").read_text(), parse_float=Decimal)
+    if not rows:
+        raise ValueError("Clearance requires at least one listing")
     template=(out/"basin-mixers/index.html").read_text()
     old_catalog,=CATALOG.findall(template)
     catalog=(out/old_catalog.lstrip("/")).read_text()
@@ -111,7 +124,10 @@ def install_clearance(out):
                             f'<meta charset="utf-8">\n<link rel="stylesheet" href="{css}">')
 
     for order,row in enumerate(rows):
-        slug,ar,en,color,price,origin,description=(row[k] for k in ("slug","ar","en","color","price","origin","description"))
+        slug,ar,en,color,base_price,origin,description=(row[k] for k in ("slug","ar","en","color","price","origin","description"))
+        amount = clearance_price(base_price)
+        price = float(amount)  # JSON numeric value for the cart, structured data and quote.
+        price_label = f"{amount:.2f}"
         route=f"/{slug}/"
         if not slug.startswith("clearance-") or route in routes or (out/slug).exists():
             raise ValueError(f"Bad or duplicate clearance route {route}")
@@ -131,7 +147,7 @@ def install_clearance(out):
         cards.append((kinds, f'<a class="hero mixer-product" href="{route}" data-clearance-kind="{kind_tags}"><img width="790" height="988" '
                      f'src="{cover}" alt="{escape(ar)}" loading="lazy" decoding="async">'
                      f'<div class="clearance-copy"><strong>{escape(ar)}</strong><small><bdi lang="en" dir="ltr">{escape(en)}</bdi></small>'
-                     f'<span class="clearance-price" dir="ltr">${price}</span></div></a>'))
+                     f'<span class="clearance-price" dir="ltr">${price_label}</span></div></a>'))
 
         shell_slug="basin-ff-2020-5" if origin=="Italy" else "basin-ch-030"
         shell=(out/shell_slug/"index.html").read_text()
@@ -151,9 +167,9 @@ def install_clearance(out):
         updated=re.sub(r'(<h1 data-screen-heading>).*?</h1>',lambda m:m[1]+escape(ar)+'</h1>',updated,count=1,flags=re.S)
         updated=re.sub(r'(<p class="product-model-name"[^>]*><bdi[^>]*>).*?</bdi>',lambda m:m[1]+escape(en)+'</bdi>',updated,count=1,flags=re.S)
         updated=re.sub(r'(aria-label="إضافة )[^"]+(")',lambda m:m[1]+escape(en)+" إلى المفضّلة"+m[2],updated,count=1)
-        updated=re.sub(r'(<p class="price-tag">).*?</p>',lambda m:f'{m[1]}${price}</p><p class="clearance-note">{NOTE} {STOCK_NOTE}</p>',updated,count=1)
+        updated=re.sub(r'(<p class="price-tag">).*?</p>',lambda m:f'{m[1]}${price_label}</p><p class="clearance-note">{NOTE} {STOCK_NOTE}</p>',updated,count=1)
         updated=re.sub(r'(<button class="action" data-add-cart[^>]*>).*?</button>',lambda m:
-                       f'{m[1]}أضف إلى السلة — ${price}</button>',updated,count=1,flags=re.S)
+                       f'{m[1]}أضف إلى السلة — ${price_label}</button>',updated,count=1,flags=re.S)
         updated=re.sub(r'<p class="product-description">.*?</p>',lambda _:
                        f'<p class="product-description">{escape(description)}</p>',updated,count=1,flags=re.S)
         swatch=(f'<div class="clearance-color"><span>اللون:</span><div class="goccia-swatches">'
