@@ -13,17 +13,29 @@ from stand_toilets import JACUZZI_GROUP, JACUZZI_SOURCE
 
 SOURCE = Path(__file__).with_name('performance')
 JACUZZI_DISCOUNT_CAP = 10
-NO_DISCOUNT_SLUGS = frozenset({"grohe-cistern"})
+# The cap applies to the whole collection, not only the hydromassage models.
 JACUZZI_CAP_SLUGS = frozenset(
     p["slug"] for p in json.loads((JACUZZI_SOURCE / "products.json").read_text())
-    if re.search(r"\bJacuzzi\b", p["en"], re.I)
 )
 
-def holiday_offer_script():
+def grohe_fixed_slugs(output):
+    page = (output / "grohe/index.html").read_text()
+    panel = re.search(r'<section\b[^>]*\bid="grohe"[^>]*>(.*?)</section>', page, re.S)
+    if panel is None:
+        raise ValueError("Missing GROHE collection for its no-discount policy")
+    slugs = frozenset(re.findall(
+        r'<a\b[^>]*class="[^"]*\bconcealed-accessory-card\b[^"]*"[^>]*href="/([^/?"]+)/',
+        panel[1]))
+    if "grohe-cistern" not in slugs:
+        raise ValueError("Missing GROHE cistern for its no-discount policy")
+    return slugs
+
+
+def holiday_offer_script(no_discount_slugs):
     paths = json.dumps(sorted(f"/{slug}/" for slug in JACUZZI_CAP_SLUGS))
     return (f"const jacuzziDiscountCap = {JACUZZI_DISCOUNT_CAP};\n"
             f"const jacuzziDiscountPaths = new Set({paths});\n"
-            f"const noDiscountPaths = new Set({json.dumps(sorted(f'/{slug}/' for slug in NO_DISCOUNT_SLUGS))});\n"
+            f"const noDiscountPaths = new Set({json.dumps(sorted(f'/{slug}/' for slug in no_discount_slugs))});\n"
             + (SOURCE / "holiday-offer.js").read_text())
 WESTERN_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٪", "01234567890123456789%")
 INLINE_CODE = re.compile(r'(<(?:script|style)\b[^>]*>.*?</(?:script|style)\s*>)', re.I | re.S)
@@ -82,7 +94,7 @@ def prioritize_home_cover(output):
     target.write_text(page[:insert] + hint + '\n' + page[insert:])
 
 
-def catalog_script(source, lists):
+def catalog_script(source, lists, no_discount_slugs):
     search, favorites = lists
     if list(search) != list(favorites):
         raise ValueError('Search and favorite model order differs')
@@ -100,7 +112,7 @@ def catalog_script(source, lists):
             edition, model = legacy.groups()
             path = product_path(edition, '', model)
         extras = {'listOrder': index[key], 'listPath': path}
-        if key in NO_DISCOUNT_SLUGS:
+        if key in no_discount_slugs:
             extras['maxDiscountRate'] = 0
         elif key in JACUZZI_CAP_SLUGS:
             extras['maxDiscountRate'] = JACUZZI_DISCOUNT_CAP
@@ -256,11 +268,11 @@ HOLIDAY_CART_LINE = ('<div class="holiday-cart-line" id="holiday-cart-line" hidd
                      '<span>حسم عيد تحرير سوريا (20%)</span><bdi dir="ltr"></bdi></div>')
 
 
-def install_holiday_pricing(main):
+def install_holiday_pricing(main, no_discount_slugs):
     original_price = '''function unitPrice(product, color) {
   return product.prices?.[color] ?? product.price;
 }'''
-    main = once(main, original_price, holiday_offer_script() + "\n"
+    main = once(main, original_price, holiday_offer_script(no_discount_slugs) + "\n"
                 + original_price.replace("function unitPrice", "function originalUnitPrice") + '''
 function unitPrice(product, color) {
   return holidayUnitPrice(originalUnitPrice(product, color), product);
@@ -296,9 +308,10 @@ installHolidayOffer(() => {
 
 
 def publish_holiday_offer(output):
+    no_discount_slugs = grohe_fixed_slugs(output)
     css = asset(output, "holiday-offer.css", (SOURCE / "holiday-offer.css").read_bytes())
     standalone = ('(() => {\nconst money = value => "$" + value.toLocaleString("en-US");\n'
-                  + holiday_offer_script() + '\ninstallHolidayOffer();\n})();')
+                  + holiday_offer_script(no_discount_slugs) + '\ninstallHolidayOffer();\n})();')
     script = asset(output, "holiday-offer.js", standalone.encode())
     header = re.compile(r'(<header class="top"[^>]*>.*?)(</header>)', re.S)
     for path in output.rglob("index.html"):
@@ -307,11 +320,13 @@ def publish_holiday_offer(output):
             continue
         banner = HOLIDAY_BANNER
         section = path.relative_to(output).parts[0]
-        if section == JACUZZI_GROUP or section in JACUZZI_CAP_SLUGS:
+        if section == "grohe" or section in no_discount_slugs:
+            banner = banner.replace("data-holiday-banner", "data-holiday-banner data-holiday-excluded")
+        elif section == JACUZZI_GROUP or section in JACUZZI_CAP_SLUGS:
             banner = (banner.replace("data-holiday-banner", f'data-holiday-banner data-holiday-cap="{JACUZZI_DISCOUNT_CAP}"')
                       .replace('dir="ltr">20%</bdi><span class="holiday-banner-scope">',
                                f'dir="ltr">{JACUZZI_DISCOUNT_CAP}%</bdi><span class="holiday-banner-scope">', 1)
-                      .replace('حسم على منتجات <bdi lang="en" dir="ltr">SAAD</bdi>', 'حسم على الجاكوزي'))
+                      .replace('حسم على منتجات <bdi lang="en" dir="ltr">SAAD</bdi>', 'حسم على كامل القسم'))
         page = header.sub(lambda match: match[1] + banner + match[2], page, count=1)
         assets = f'<link rel="stylesheet" href="{css}">'
         if '/assets/storefront-catalog-' not in page:
@@ -341,7 +356,8 @@ def finalize_storefront(output):
     lists = catalog_lists(home)
     if not lists[0]:
         raise ValueError('Missing storefront catalog')
-    main = catalog_script((output / main_path[1:]).read_text(), lists)
+    no_discount_slugs = grohe_fixed_slugs(output)
+    main = catalog_script((output / main_path[1:]).read_text(), lists, no_discount_slugs)
     main = once(main, 'defaultColor: "Chrome",\n    images: {"Gold": "/assets/cobra-finish-1.webp"',
                 'defaultColor: "Rose gold",\n    images: {"Gold": "/assets/cobra-finish-1.webp"')
     joyou_selection = """
@@ -383,7 +399,7 @@ def finalize_storefront(output):
     main = once(main, '        image.alt = choice.dataset.photoLabel || `${product.name} · ${color}`;\n      }',
                 '        image.alt = choice.dataset.photoLabel || `${product.name} · ${color}`;\n      }\n      syncOrder();')
     rows = kitchen_rows(output, main)
-    main = install_holiday_pricing(main)
+    main = install_holiday_pricing(main, no_discount_slugs)
     return_script = asset(output, "kitchen-return.js", RETURN_SCRIPT.encode())
     replacements = {main_path: asset(output, 'storefront-catalog.js', main.encode())}
     # These are bundled scripts. Write updated, fingerprinted assets before replacing their references.

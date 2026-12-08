@@ -133,7 +133,8 @@ function installHolidayOffer(onPriceChange = () => {}) {
   let timer;
   function paint() {
     for (const banner of document.querySelectorAll("[data-holiday-banner]")) {
-      banner.hidden = !holidayPricingActive;
+      const showBanner = holidayPricingActive && !banner.hasAttribute("data-holiday-excluded");
+      banner.hidden = !showBanner;
       const percent = banner.querySelector(".holiday-banner-percent");
       const scoped = banner.hasAttribute("data-holiday-cap");
       if (percent && holidayRate) percent.textContent = Math.min(holidayRate, Number(banner.dataset.holidayCap || 100)) + "%";
@@ -141,7 +142,7 @@ function installHolidayOffer(onPriceChange = () => {}) {
       const continuation = banner.querySelector("[data-holiday-continues]");
       if (today) today.hidden = scoped || holidayRate !== 25;
       if (continuation) continuation.hidden = scoped || holidayRate !== 25;
-      banner.parentElement.toggleAttribute("data-holiday-active", holidayPricingActive);
+      banner.parentElement.toggleAttribute("data-holiday-active", showBanner);
     }
     paintHolidayCards();
   }
