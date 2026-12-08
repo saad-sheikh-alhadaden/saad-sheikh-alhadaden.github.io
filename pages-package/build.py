@@ -26,6 +26,7 @@ from private_invitation import publish_private_invitation
 from heritage_page import install_heritage_page
 from home_clearance import install_home_clearance
 from clearance_store import install_clearance
+from mixer_sets import install_mixer_sets
 from store_back import install_store_back
 from saad_reviews import install_reviews
 from saad_image_sitemap import complete_image_sitemap
@@ -192,6 +193,7 @@ homepage.write_text(home_html, encoding="utf-8")
 install_home_clearance(output)
 # Clearance uses the shared quantity controls. Apply existing sold-out flags after its pages exist.
 install_clearance(output)
+install_mixer_sets(output)
 install_store_back(output)
 install_reviews(output, package)
 print(f"Replaced {correct_whatsapp_icons(output)} legacy WhatsApp icons.")
