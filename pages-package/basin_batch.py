@@ -1,4 +1,4 @@
-"""Install the approved additional short and tall basin mixers."""
+"""Install gallery-based basin mixers and selected Antique showers."""
 from html import escape, unescape
 import json
 from pathlib import Path
@@ -43,14 +43,16 @@ def install_basin_batch(out):
     records = {}
     by_group = {"tall": [], "short": []}
     paths = []
+    antique_products = []
     for order,row in enumerate(rows):
         slug, ar, en = (row[k] for k in ("slug","ar","en"))
         description, prices = row["description"], row["prices"]
         group, origin = row["group"], row.get("origin")
         brand = row.get("brand", "Milano" if origin == "Italy" else None)
         route = f"/{slug}/"
-        parent = f"{COLLECTION_URL}{group}/"
-        if parent not in ("/basin-mixers/short/","/basin-mixers/tall/") or (out / slug).exists():
+        antique = group == "antique"
+        parent = "/antique-collection/" if antique else f"{COLLECTION_URL}{group}/"
+        if group not in {*by_group, "antique"} or (out / slug).exists():
             raise ValueError(f"Bad or duplicate basin mixer route: {route}")
         paths.append(route)
         photos = {color:[asset(out,f,(MEDIA/f).read_bytes()) for f in filenames]
@@ -63,16 +65,19 @@ def install_basin_batch(out):
         records[slug] = {
             "listOrder": 0.3 + order/100, "listPath": route, "listLabel": f"{ar} · {en}",
             "name": f"{ar} · {en}", "search": f"{AR} {ar} {en} {' '.join(prices)}",
-            "category": COLLECTION, "price": price, "prices":prices, "defaultColor": default,
+            "category": "antique-collection" if antique else COLLECTION, "price": price, "prices":prices, "defaultColor": default,
             "images":{color:images[0] for color,images in photos.items()},
             "favoriteKey":f"saad-{slug}-favorite",
         }
         share_entries[slug] = {"path":route,"title":f"{ar} | {TEAM}","label":"مشاركة المنتج"}
-        by_group[group].append((route,ar,en,cover,price, origin if row.get("card_origin") else None))
+        if antique:
+            antique_products.append(slug)
+        else:
+            by_group[group].append((route,ar,en,cover,price, origin if row.get("card_origin") else None))
 
         panel = replace_once(template_panel,
             'id="goccia" data-basin-height-parent="/basin-mixers/short/"',
-            f'id="{slug}" data-basin-height-parent="{parent}"')
+            f'id="{slug}"' if antique else f'id="{slug}" data-basin-height-parent="{parent}"')
         panel = replace_once(panel, "خلاط مغسلة غوتشيا</h1>",f"{escape(ar)}</h1>")
         panel = panel.replace("Goccia Basin Mixer",escape(en))
         panel,n = re.subn(r'<img\b[^>]*fetchpriority="high">',
@@ -102,7 +107,9 @@ def install_basin_batch(out):
         panel = re.sub(r'<p class="goccia-finish-heading"[^>]*>.*?</p>\s*<div class="goccia-swatches"[^>]*>.*?</div>',
                        lambda _:colors,panel,count=1,flags=re.S)
         panel = panel.replace("$60",f"${price}")
-        label = "خلاطات مغسلة مرتفعة" if group=="tall" else "خلاطات مغسلة قصيرة"
+        label = "آنتيك" if antique else ("خلاطات مغسلة مرتفعة" if group=="tall" else "خلاطات مغسلة قصيرة")
+        if antique:
+            panel = re.sub(r'<div class="warranty">.*?</div>', "", panel, count=1, flags=re.S)
         panel = replace_once(panel,'<p class="category"><a href="/basin-mixers/">خلاطات مغسلة</a></p>',
                              f'<p class="category"><a href="{parent}">{label}</a></p>')
         panel = re.sub(r'<p class="product-description">.*?</p>',
@@ -113,7 +120,7 @@ def install_basin_batch(out):
             panel = panel.replace('<div class="qty">',logo+'<div class="qty">',1)
         schema = {
             "@type":"Product","url":BASE+route,"name":ar,"alternateName":en,
-            "description":description,"sku":slug.removeprefix("basin-"),"color":list(prices),
+            "description":description,"sku":row.get("sku",slug.removeprefix("basin-")),"color":list(prices),
             "image":[BASE+path for images in photos.values() for path in images],
             "offers":{"@type":"Offer","url":BASE+route,"price":price,"priceCurrency":"USD"},
         }
@@ -126,7 +133,10 @@ def install_basin_batch(out):
                               "highPrice":max(prices.values()),"offerCount":len(prices)}
         document = personalize_head(replace_once(template,template_panel,panel),route,f"{ar} | {TEAM}",
             description,schema_tag(schema).replace('<script type=', '<script id="store-product-schema" type=', 1)+
-            breadcrumb((AR,COLLECTION_URL),(label,parent),(ar,route)),cover)
+            breadcrumb(*(((label,parent),(ar,route)) if antique else
+                         ((AR,COLLECTION_URL),(label,parent),(ar,route)))),cover)
+        if antique:
+            document = re.sub(r'<script defer src="/assets/basin-section-return-[^"]+"></script>\s*', "", document)
         document = document.replace(HEAD_ANCHOR,HEAD_ANCHOR+f'\n<link rel="stylesheet" href="{finish_css}">',1)
         (out/slug).mkdir()
         (out/slug/"index.html").write_text(document)
@@ -161,6 +171,10 @@ def install_basin_batch(out):
 
     catalog = replace_once(catalog,"const products = {","const products = {"+
         "".join(f'\n  "{slug}": {dump(record)},' for slug,record in records.items()))
+    if antique_products:
+        catalog = replace_once(catalog, '  back.hidden = active === "home";',
+            '  back.hidden = active === "home";\n'
+            f'  if ({dump(antique_products)}.includes(active)) back.href = "/antique-collection/";')
     new_catalog = asset(out,"storefront-catalog.js",catalog.encode())
     encoded_share=escape(dump(share_entries)[1:-1],quote=True)
     for page in out.rglob("index.html"):

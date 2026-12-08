@@ -377,5 +377,47 @@
         "basin-87911-chrome-1.webp"
       ]
     }
+  },
+  {
+    "group": "antique",
+    "slug": "milano-antique-c008",
+    "sku": "C008",
+    "ar": "شاور ميلانو آنتيك C008",
+    "en": "Milano Antique C008 · Complete Bronze Shower Set",
+    "prices": {
+      "BRONZE": 400
+    },
+    "origin": "Italy",
+    "brand": "Milano",
+    "description": "شاور جداري كامل يضم خلاطاً بمصبّ سفلي، ودشاً يدوياً، ورأس دش علوي دائري. يوازن المقبض الواحد بخطّه الرفيع دفءَ اللون البرونزي، فيحتفظ التصميم بروح الآنتيك بملامح معاصرة.",
+    "photos": {
+      "BRONZE": [
+        "milano-antique-c008-bronze-1.webp",
+        "milano-antique-c008-bronze-2.webp",
+        "milano-antique-c008-bronze-3.webp",
+        "milano-antique-c008-bronze-4.webp"
+      ]
+    }
+  },
+  {
+    "group": "antique",
+    "slug": "milano-antique-c007",
+    "sku": "C007",
+    "ar": "شاور ميلانو آنتيك C007",
+    "en": "Milano Antique C007 · Complete Bronze Shower Set",
+    "prices": {
+      "BRONZE": 400
+    },
+    "origin": "Italy",
+    "brand": "Milano",
+    "description": "شاور جداري كامل بطابع آنتيك كلاسيكي. يحيط بالمصبّ المنحني مقبضان متصالبان بأطراف كروية، ويكتمل الطقم بدش يدوي ورأس دش علوي دائري، بلون برونزي موحّد.",
+    "photos": {
+      "BRONZE": [
+        "milano-antique-c007-bronze-1.webp",
+        "milano-antique-c007-bronze-2.webp",
+        "milano-antique-c007-bronze-3.webp",
+        "milano-antique-c007-bronze-4.webp"
+      ]
+    }
   }
 ]

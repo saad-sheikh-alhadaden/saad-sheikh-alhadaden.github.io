@@ -23,6 +23,7 @@ PRICE = re.compile(r'<p class="price-tag[^"]*"[^>]*>(.*?)</p>', re.S)
 MODEL = re.compile(r'<p class="product-model-name"[^>]*>(.*?)</p>', re.S)
 NAME = re.compile(r'<h1\b[^>]*>(.*?)</h1>', re.S)
 REGULAR = (
+    "milano-antique-c008", "milano-antique-c007",
     "basin-c-037", "antique", "basin-antique-05", "basin-antique-06",
     "basin-antique-07", "basin-antique-01", "basin-antique-02", "basin-antique-03",
     "basin-antique-04", "antique-3in1-kitchen-mixer",
@@ -196,7 +197,10 @@ def publish_antique_collection(out):
         {"@type": "ListItem", "position": i, "name": title, "item": BASE + route}
         for i, (title, route) in enumerate((("الرئيسية", "/"), ("المجموعات", "/collections/"), ("آنتيك", ROUTE)), 1)
     ]}
-    document = document.replace("</head>", tag + schema_block(collection_schema(REGULAR + CLEARANCE))
+    # Use the same non-overlapping product-card layout as the original catalogues.
+    layout = re.search(r'<link rel="stylesheet" href="/assets/catalog-card-layout-[a-f0-9]+\.css">',
+                       (out / "basin-mixers/tall/index.html").read_text(encoding="utf-8"))[0]
+    document = document.replace("</head>", layout + tag + schema_block(collection_schema(REGULAR + CLEARANCE))
                                 + schema_block(breadcrumbs) + "\n</head>", 1)
     path.parent.mkdir()
     path.write_text(document, encoding="utf-8")
