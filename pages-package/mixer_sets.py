@@ -65,7 +65,7 @@ FAMILIES = (
     MILANO,
 )
 FAMILIES += tuple(
-    (key, "خلاط ألماني", finish, finish, finish_ar, 150, "Germany",
+    (key, "ألماني براش جولد" if finish == "BRUSHED GOLD" else "ألماني رمادي", finish, finish, finish_ar, 150, "Germany",
      f"خلاطات بانيو وتواليت ومغسلة بلون {finish_ar}. القطع تُطلب منفردة، ولكل خلاط إضافة اختيارية بتناسق مع لونه.",
      "اختر القطعة، وإذا بتحب كمّلها بالإضافة المطابقة للون. أسعار الإضافات منفصلة عن أسعار الخلاطات.",
      GERMAN_PIECES)
@@ -93,29 +93,19 @@ CSS = """
 .mixer-set-finish-label bdi{margin-inline-start:.35rem;font-weight:700}
 .mixer-set-rejoin{margin:1rem 0 0;font-size:.87rem}
 .mixer-set-rejoin a{text-underline-offset:.2em}
-.mixer-bar-choice{min-inline-size:0;margin:.8rem 0 .65rem;padding:0;border:0;text-align:start}
-.mixer-bar-choice legend{padding:0 0 .45rem;font-weight:720;color:#45301b}
-.mixer-bar-choice-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
-.mixer-bar-choice label{display:flex;align-items:flex-start;gap:.45rem;padding:.68rem .53rem;
+.mixer-purchase-choice{min-inline-size:0;margin:.8rem 0 .65rem;padding:0;border:0;text-align:start}
+.mixer-purchase-choice legend{padding:0 0 .45rem;font-weight:720;color:#45301b}
+.mixer-purchase-choice-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.mixer-purchase-choice label{display:flex;align-items:flex-start;gap:.45rem;padding:.68rem .53rem;
  min-height:2.55rem;border:1px solid #bba482;border-radius:.68rem;background:#fff9ee;color:#392919;cursor:pointer;font-size:.85rem}
-.mixer-bar-choice input{margin:.19rem 0 0;accent-color:#765431;flex:none}
-.mixer-bar-choice label:has(input:checked){border-color:#765431;background:#ede1ca}
-.mixer-bar-choice label:has(input:disabled){opacity:.6;cursor:not-allowed}
-.mixer-bar-choice label span{display:grid;gap:.15rem}
-.mixer-bar-choice small{font-size:.76rem;color:#705439;line-height:1.35}
-.mixer-bar-choice-details{display:block;margin:.42rem 0 0;font-size:.76rem;color:#624a31}
-.mixer-bar-choice-details a{color:inherit;text-underline-offset:.2em}
-@media(max-width:335px){.mixer-bar-choice-options{grid-template-columns:1fr}}
-.mixer-set-addon{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.45rem .7rem;
- padding:.8rem;margin:1rem 0;border:1px solid #bca27b;border-radius:12px;background:#faf3e6;color:#332619}
-.mixer-set-addon a{color:inherit;text-underline-offset:.2em}
-.mixer-set-addon small{grid-column:1/-1;color:#624a31}
-.mixer-set-addon button{border:1px solid #8b6a43;border-radius:8px;padding:.55rem .65rem;
- background:#32261b;color:#fff4e5;cursor:pointer;font:inherit;text-align:center}
-.mixer-set-addon button:disabled{opacity:.6;cursor:not-allowed}
-.mixer-set-addon .addon-status{grid-column:1/-1;font-size:.81rem}
-.mixer-set-addon .addon-status:empty{display:none}
-
+.mixer-purchase-choice input{margin:.19rem 0 0;accent-color:#765431;flex:none}
+.mixer-purchase-choice label:has(input:checked){border-color:#765431;background:#ede1ca}
+.mixer-purchase-choice label:has(input:disabled){opacity:.6;cursor:not-allowed}
+.mixer-purchase-choice label span{display:grid;gap:.15rem}
+.mixer-purchase-choice small{font-size:.76rem;color:#705439;line-height:1.35}
+.mixer-purchase-choice-details{display:block;margin:.42rem 0 0;font-size:.76rem;color:#624a31}
+.mixer-purchase-choice-details a{color:inherit;text-underline-offset:.2em}
+@media(max-width:335px){.mixer-purchase-choice-options{grid-template-columns:1fr}}
 .mixer-set-card .mixer-set-origin{color:#e2c29d;letter-spacing:.035em;text-align:start}
 .mixer-set-warranty{max-width:62ch;margin:.7rem auto 1.2rem;padding:0 1rem;text-align:center;color:#dbb68c;font-size:.88rem;line-height:1.55}
 .product-copy .mixer-set-warranty,.mixer-set-warranty--product{margin:1rem 0 0;padding:.75rem 0 0;text-align:start;color:#725637;border-top:1px solid #c8ae8a}
@@ -179,118 +169,80 @@ def popup_variant_pages(out):
         write(out, f"/{POPUP_SLUG}/{key}/", page)
 
 
-def bath_bar_choice(family_key, finish):
-    add_on = f"{family_key}-bar"
-    name = f"{family_key}-order-choice"
-    return (f'<fieldset class="mixer-bar-choice" data-mixer-bar-choice="{add_on}" data-addon-finish="{finish}">'
-            '<legend>كيف بتحب تطلب الخلاط؟</legend><div class="mixer-bar-choice-options">'
+def mixer_accessory_choice(family_key, key, finish):
+    add_on = ADD_ON_KEYS[key]
+    if add_on == POPUP_SLUG:
+        slug = POPUP_SLUG
+        href = f"/{slug}/{POPUP_VARIANTS[finish][0]}/"
+        accessory = "الصبّاب"
+        detail = "صبّاب POP-UP بنفس اللون"
+    else:
+        slug = f"{family_key}-{add_on}"
+        href = f"/{slug}/"
+        accessory = "بار الدوش" if add_on == "bar" else "الشطّافة"
+        detail = "بار من نفس اللون" if add_on == "bar" else "مع القاعدة والنبريش"
+    name = f"{family_key}-{key}-order-choice"
+    return (f'<fieldset class="mixer-purchase-choice" data-mixer-purchase-choice="{slug}" '
+            f'data-addon-finish="{finish}" data-accessory-note="{detail}">'
+            '<legend>كيف بتحب تطلب الخلاط؟</legend><div class="mixer-purchase-choice-options">'
             f'<label><input type="radio" name="{name}" value="mixer" required>'
-            '<span><strong>الخلاط فقط</strong><small>بدون بار الدوش</small></span></label>'
-            f'<label><input type="radio" name="{name}" value="with-bar" required>'
-            '<span><strong>الخلاط مع بار الدوش</strong><small data-mixer-bar-price>بار من نفس اللون</small></span></label>'
-            '</div><small class="mixer-bar-choice-details">'
-            f'<a href="/{add_on}/">تفاصيل البار</a> · إذا اخترته، بيظهر كسطر مستقل بالسلة.</small></fieldset>')
+            f'<span><strong>الخلاط فقط</strong><small>بدون {accessory}</small></span></label>'
+            f'<label><input type="radio" name="{name}" value="with-addon" required>'
+            f'<span><strong>الخلاط مع {accessory}</strong><small data-mixer-accessory-price>{detail}</small></span></label>'
+            '</div><small class="mixer-purchase-choice-details">'
+            f'<a href="{href}">تفاصيل {accessory}</a> · الإضافة بتظهر بسطر مستقل بالسلة.</small></fieldset>')
 
 
 def install_mixer_choice_hooks(main):
     hook = '  purchaseCard.append(purchaseRow, addButton);'
     main = replace_once(main, hook, hook + """
-  const mixerBarChoice = screen.querySelector("[data-mixer-bar-choice]");
-  if (mixerBarChoice) addButton.before(mixerBarChoice);
-  const selectedMixerOrder = () => mixerBarChoice?.querySelector("input:checked")?.value;
-  const mixerBarPrice = () => {
-    if (!mixerBarChoice) return null;
-    const barId = mixerBarChoice.dataset.mixerBarChoice;
-    const finish = mixerBarChoice.dataset.addonFinish;
-    const bar = products[barId];
-    return bar && Number.isFinite(bar.prices?.[finish]) && !stockUnavailable(barId, finish)
-      ? unitPrice(bar, finish) : null;
+  const mixerPurchaseChoice = screen.querySelector("[data-mixer-purchase-choice]");
+  if (mixerPurchaseChoice) addButton.before(mixerPurchaseChoice);
+  const selectedMixerOrder = () => mixerPurchaseChoice?.querySelector("input:checked")?.value;
+  const mixerAccessoryPrice = () => {
+    if (!mixerPurchaseChoice) return null;
+    const addonId = mixerPurchaseChoice.dataset.mixerPurchaseChoice;
+    const finish = mixerPurchaseChoice.dataset.addonFinish;
+    const addon = products[addonId];
+    return addon && Number.isFinite(addon.prices?.[finish]) && !stockUnavailable(addonId, finish)
+      ? unitPrice(addon, finish) : null;
   };
 """)
     hook = '    if (!addButton.contains(cartTotal)) addButton.replaceChildren(cartLabel, cartTotal);'
     main = replace_once(main, hook, hook + """
-    if (mixerBarChoice) {
-      const price = mixerBarPrice();
-      const withBar = mixerBarChoice.querySelector('input[value="with-bar"]');
-      withBar.disabled = price === null;
-      if (withBar.disabled) withBar.checked = false;
-      mixerBarChoice.querySelector("[data-mixer-bar-price]").textContent =
-        price === null ? "البار غير متوفر" : "+ " + money(price) + " لكل خلاط";
+    if (mixerPurchaseChoice) {
+      const price = mixerAccessoryPrice();
+      const withAddon = mixerPurchaseChoice.querySelector('input[value="with-addon"]');
+      withAddon.disabled = price === null;
+      if (withAddon.disabled) withAddon.checked = false;
+      mixerPurchaseChoice.querySelector("[data-mixer-accessory-price]").textContent =
+        price === null ? "الإضافة غير متوفرة" : "+ " + money(price) + " لكل خلاط";
       const choice = selectedMixerOrder();
       addButton.disabled = !choice;
       if (!choice) {
         cartLabel.textContent = "اختَر طريقة الطلب";
         cartTotal.textContent = "";
-      } else if (choice === "with-bar" && price !== null) {
+      } else if (choice === "with-addon" && price !== null) {
         cartTotal.textContent = money(quantity * (unitPrice(product, orderColor()) + price));
       }
     }
 """)
     hook = '  syncOrder();\n  window.addEventListener(holidayPriceChange, syncOrder);'
-    main = replace_once(main, hook, """  mixerBarChoice?.addEventListener("change", syncOrder);
+    main = replace_once(main, hook, """  mixerPurchaseChoice?.addEventListener("change", syncOrder);
   if (id === "pop-up-basin-drain" && screen.dataset.mixerStartFinish) {
     choices.find(choice => choice.dataset.color === screen.dataset.mixerStartFinish)?.click();
   }
 """ + hook)
     hook = '    const bundled = addCatalogItem(id, orderColor(), quantity);'
     return replace_once(main, hook, """
-    if (mixerBarChoice) {
+    if (mixerPurchaseChoice) {
       const choice = selectedMixerOrder();
-      if (!choice || (choice === "with-bar" && mixerBarPrice() === null)) return;
-      if (choice === "with-bar") {
-        addCatalogItem(mixerBarChoice.dataset.mixerBarChoice, mixerBarChoice.dataset.addonFinish, quantity);
+      if (!choice || (choice === "with-addon" && mixerAccessoryPrice() === null)) return;
+      if (choice === "with-addon") {
+        addCatalogItem(mixerPurchaseChoice.dataset.mixerPurchaseChoice, mixerPurchaseChoice.dataset.addonFinish, quantity);
       }
     }
 """ + hook)
-
-
-def optional_addon(family_key, key, finish):
-    add_on = ADD_ON_KEYS.get(key)
-    if add_on is None:
-        return ""
-    if add_on in ADD_ON_PRICES:
-        slug = f"{family_key}-{add_on}"
-        display_name = "بار دوش دبل" if add_on == "bar" else "شطّافة مع القاعدة والنبريش"
-        static_price = ADD_ON_PRICES[add_on]
-    else:
-        slug, display_name, static_price = add_on, "صبّاب مغسلة POP-UP", None
-    price_markup = f"${static_price}" if static_price is not None else "…"
-    href = f"/{POPUP_SLUG}/{POPUP_VARIANTS[finish][0]}/" if slug == POPUP_SLUG else f"/{slug}/"
-    return (f'<aside class="mixer-set-addon" data-mixer-addon="{slug}" data-addon-finish="{finish}">'
-            f'<div><strong>إضافة اختيارية</strong><br><a href="{href}">{display_name}</a> '
-            f'<bdi lang="en" dir="ltr">· {finish}</bdi></div>'
-            '<button type="button" data-addon-add disabled>أضف للسلة · '
-            f'<bdi data-addon-price dir="ltr">{price_markup}</bdi></button>'
-            '<small>تُباع منفردة، وغير مشمولة بسعر الخلاط.</small>'
-            '<span class="addon-status" data-addon-status role="status"></span></aside>')
-
-
-ADDON_JS = """
-function refreshMixerAddons() {
-  for (const card of document.querySelectorAll("[data-mixer-addon]")) {
-    const id = card.dataset.mixerAddon;
-    const finish = card.dataset.addonFinish;
-    const product = products[id];
-    const valid = product && Number.isFinite(product.prices?.[finish]) && !stockUnavailable(id, finish);
-    const button = card.querySelector("[data-addon-add]");
-    button.disabled = !valid;
-    card.querySelector("[data-addon-price]").textContent = valid ? money(unitPrice(product, finish)) : "غير متوفر";
-  }
-}
-document.addEventListener("click", event => {
-  const button = event.target.closest("[data-addon-add]");
-  if (!button || button.disabled) return;
-  const card = button.closest("[data-mixer-addon]");
-  const id = card.dataset.mixerAddon, finish = card.dataset.addonFinish;
-  if (!Number.isFinite(products[id]?.prices?.[finish]) || stockUnavailable(id, finish)) return;
-  addCatalogItem(id, finish, 1);
-  card.querySelector("[data-addon-status]").textContent = "انضافت الإضافة للسلة بنفس اللون.";
-});
-window.addEventListener(holidayPriceChange, refreshMixerAddons);
-window.addEventListener("saad-private-invitation-change", refreshMixerAddons);
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", refreshMixerAddons);
-else refreshMixerAddons();
-"""
 
 
 def install_mixer_sets(out):
@@ -384,7 +336,6 @@ def install_mixer_sets(out):
             updated = re.sub(r'(<button class="action" data-add-cart[^>]*>).*?</button>', lambda m:
                              f'{m[1]}أضف إلى السلة · ${price}</button>', updated, count=1, flags=re.S)
             updated = re.sub(r'<p class="product-description">.*?</p>', lambda _:
-                             (optional_addon(family_key, key, finish) if german and key != "bath" else "") +
                              f'<p class="product-description">{escape(full_desc)}</p>'
                              f'<p class="mixer-set-rejoin"><a href="{family_route}">شاهد بقية قطع {family_name}</a></p>'
                              f'<p class="mixer-set-warranty mixer-set-warranty--product">{escape(WARRANTY)}</p>', updated, count=1, flags=re.S)
@@ -393,9 +344,9 @@ def install_mixer_sets(out):
             updated, count = re.subn(r'<div class="basin-batch-colors[^"]*">.*?</div></div>', lambda _:finish_markup, updated, count=1, flags=re.S)
             if count != 1 or 'basin-warranty' in updated:
                 raise ValueError(f"Unexpected inherited product details in {slug}")
-            if german and key == "bath":
+            if german and key in ADD_ON_KEYS:
                 updated = replace_once(updated, '<button class="action" data-add-cart',
-                                       bath_bar_choice(family_key, finish) + '<button class="action" disabled data-add-cart')
+                                       mixer_accessory_choice(family_key, key, finish) + '<button class="action" disabled data-add-cart')
             if milano or (german and key != "sprayer"):
                 updated = replace_once(updated, '<p class="price-tag">',
                                        f'<span class="velato-origin" lang="en" dir="ltr">Made in {country}</span><p class="price-tag">')
@@ -451,7 +402,7 @@ def install_mixer_sets(out):
                         '  if (mixerReturn) back.href = mixerReturn;\n'
                         '  back.setAttribute("aria-label", parent ===')
     popup_variant_pages(out)
-    main = install_mixer_choice_hooks(main) + "\n" + ADDON_JS
+    main = install_mixer_choice_hooks(main)
     latest = asset(out,"storefront-catalog.js",main.encode())
     share_entries = escape(dump(share)[1:-1], quote=True)
     for page in out.rglob("index.html"):
