@@ -46,6 +46,12 @@ LAYOUT_CSS = """
 #collections .collection-groups > a.collection-wide::after {
  content:"←"; position:absolute; inset-inline-end:17px; top:50%; transform:translateY(-50%); font-size:18px; color:#cfa979;
 }
+#collections .collection-groups > a.collection-paired-tone > strong {
+ color:#fcf4e7; font-weight:700;
+}
+#collections .collection-groups > a.collection-paired-tone > small.collection-english {
+ color:#d8b990; font-weight:450;
+}
 #collections .collection-groups > a.collection-wide--bath {
  color:#ebf1e9; border-color:#607d79;
  background:radial-gradient(ellipse at 98% 0%,#385b5970,transparent 64%),linear-gradient(115deg,#182324,#233332);
@@ -91,7 +97,8 @@ def arrange_collection_cards(section):
             *(cards[key] for key in mix),
             concealed,
             '<hr class="collection-divider" aria-hidden="true">',
-            *(cards[key] for key in bath),
+            *(cards[key].replace("<a href=", '<a class="collection-paired-tone" href=', 1)
+              for key in bath),
             jacuzzi,
             '<h2 class="collection-label collection-kitchen" lang="en" dir="ltr"><span>KITCHEN</span></h2>',
             *(cards[key] for key in kitchen),
