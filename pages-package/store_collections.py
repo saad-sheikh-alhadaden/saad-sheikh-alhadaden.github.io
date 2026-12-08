@@ -147,7 +147,7 @@ COLLECTION_CSS = """
   text-align: center;
 }
 .mixer-sets-collection .collection-title-en {
-  color: #e2bd91; letter-spacing: .16em; margin-bottom: 22px;
+  color: #e2bd91; margin-bottom: 22px;
 }
 .mixer-sets-intro {
   padding: clamp(20px,7vw,38px); border: 1px solid #8e6d4c;
@@ -242,6 +242,7 @@ def write_new_group(output, group, styles, mark, icons, share_image):
     search_title, search_description = title, description
     robots = ""
     page_class = ""
+    subtitle = f'<bdi lang="en" dir="ltr" class="collection-title-en">{escape(english)}</bdi>'
     if slug == JACUZZI_GROUP:
         search_title = "جاكوزي وغرف شاور وأحواض استحمام في دمشق | متجر سعد"
         search_description = ("تصفّح جاكوزي مفرد ومزدوج، غرف شاور، بانيوهات وأرضيات شاور من متجر سعد في دمشق. "
@@ -255,6 +256,7 @@ def write_new_group(output, group, styles, mark, icons, share_image):
         # Discoverable inside the store, but wait to index until products are published.
         robots = '<meta name="robots" content="noindex,follow">'
         page_class = " mixer-sets-collection"
+        subtitle = '<span class="collection-title-en" lang="ar">من علامات أخرى</span>'
         content = (
             '<div class="mixer-sets-intro">'
             '<p>أطقم من علامات مختارة، بصناعة إيطالية وصينية.</p>'
@@ -331,7 +333,7 @@ def write_new_group(output, group, styles, mark, icons, share_image):
   </header>
   <main class="panel collection-empty{page_class}">
     <h1>{arabic}</h1>
-    <bdi lang="en" dir="ltr" class="collection-title-en">{escape(english)}</bdi>
+    {subtitle}
     {content}
   </main>
 </div>
