@@ -105,13 +105,13 @@ LAYOUT_CSS = """
  color:#d8b990; font-weight:450;
 }
 #collections .collection-groups > a.collection-wide--bath {
- color:#ebf1e9; border-color:#607d79;
- background:radial-gradient(ellipse at 98% 0%,#385b5970,transparent 64%),linear-gradient(115deg,#182324,#233332);
+ color:#f3e5d1; border-color:#856746;
+ background:radial-gradient(ellipse at 98% 0%,#59442d3d,transparent 64%),linear-gradient(115deg,#201c18,#29231d);
 }
-#collections .collection-groups > a.collection-wide--bath > small { color:#bcd3ca; }
-#collections .collection-groups > a.collection-wide--bath::after { color:#c0d8cc; }
+#collections .collection-groups > a.collection-wide--bath > small { color:#d7bc98; }
+#collections .collection-groups > a.collection-wide--bath::after { color:#cdae86; }
 #collections .collection-groups > a.collection-wide--bath:focus-visible {
- outline:2px solid #c0d8cc; outline-offset:3px;
+ outline:2px solid #e4c69d; outline-offset:3px;
 }
 #collections .collection-groups > a.collection-wide--concealed {
  min-height:76px; margin-block-start:2px; padding-block:12px;
