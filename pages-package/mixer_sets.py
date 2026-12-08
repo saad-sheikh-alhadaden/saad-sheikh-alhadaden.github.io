@@ -39,11 +39,37 @@ MILANO = (
          "خلاط مغسلة ميني بجسم أسود هادئ، يحدّده إطار روز غولد عند القاعدة ومقبض طويل مفتوح. يجمع التصميم بين خطوط واضحة وحواف ناعمة.", 3),
     ),
 )
+GERMAN_PIECES = (
+    ("bath", "خلاط بانيو", "German Bath Mixer",
+     "خلاط بانيو جداري بمصبّ مسطّح ومقبض واحد. بار الدوش الدبل الظاهر بالصورة إضافة اختيارية تُطلب بشكل منفصل، وغير مشمول بسعر الخلاط.", 1),
+    ("bidet", "خلاط تواليت", "German Bidet Mixer",
+     "خلاط تواليت جداري بمقبض مسطّح ومخرج للنبريش. الشطّافة الظاهرة بالصورة إضافة منفصلة تشمل الشطّافة والقاعدة والنبريش.", 1),
+    ("basin", "خلاط مغسلة", "German Basin Mixer",
+     "خلاط مغسلة بجسم متدرّج الحواف ومصبّ مستقيم يوازي المقبض. فيك تضيف صبّاب POP-UP بنفس اللون، وبيتحاسب بشكل منفصل.", 1),
+    ("bar", "بار دوش دبل", "German Double Shower Bar",
+     "بار دوش دبل برأس مطري مربّع وسماعة يدوية. يُباع منفرداً؛ خلاط البانيو الظاهر بالصورة غير مشمول.", 1),
+    ("sprayer", "طقم شطّافة", "Bidet Sprayer Set",
+     "شطّافة مع القاعدة الجدارية والنبريش بنفس اللون. تُباع منفردة؛ خلاط التواليت الظاهر بالصورة غير مشمول.", 1),
+)
+GERMAN = (
+    ("german-brushed-gold", "BRUSHED GOLD", "براش غولد"),
+    ("german-gray", "GRAY", "رمادي"),
+)
+ADD_ON_KEYS = {"bath": "bar", "bidet": "sprayer", "basin": "pop-up-basin-drain"}
+ADD_ON_PRICES = {"bar": 100, "sprayer": 50}
+ADD_ON_IMAGE = {"bar": "bath", "sprayer": "bidet"}
 FAMILIES = (
     ("eurocube", "يورو كيوب", FINISH, "CHROME", "كروم", PRICE, "China", DESCRIPTION,
      "السعر موحّد للقطع الأربع. اختر القطعة لعرض تفاصيلها وإضافتها إلى السلة.",
      tuple((*piece, 1) for piece in PIECES)),
     MILANO,
+)
+FAMILIES += tuple(
+    (key, "خلاط ألماني", finish, finish, finish_ar, 150, "Germany",
+     f"خلاطات بانيو وتواليت ومغسلة بلون {finish_ar}. القطع تُطلب منفردة، ولكل خلاط إضافة اختيارية بتناسق مع لونه.",
+     "اختر القطعة، وإذا بتحب كمّلها بالإضافة المطابقة للون. أسعار الإضافات منفصلة عن أسعار الخلاطات.",
+     GERMAN_PIECES)
+    for key, finish, finish_ar in GERMAN
 )
 
 CSS = """
@@ -67,6 +93,16 @@ CSS = """
 .mixer-set-finish-label bdi{margin-inline-start:.35rem;font-weight:700}
 .mixer-set-rejoin{margin:1rem 0 0;font-size:.87rem}
 .mixer-set-rejoin a{text-underline-offset:.2em}
+.mixer-set-addon{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.45rem .7rem;
+ padding:.8rem;margin:1rem 0;border:1px solid #bca27b;border-radius:12px;background:#faf3e6;color:#332619}
+.mixer-set-addon a{color:inherit;text-underline-offset:.2em}
+.mixer-set-addon small{grid-column:1/-1;color:#624a31}
+.mixer-set-addon button{border:1px solid #8b6a43;border-radius:8px;padding:.55rem .65rem;
+ background:#32261b;color:#fff4e5;cursor:pointer;font:inherit;text-align:center}
+.mixer-set-addon button:disabled{opacity:.6;cursor:not-allowed}
+.mixer-set-addon .addon-status{grid-column:1/-1;font-size:.81rem}
+.mixer-set-addon .addon-status:empty{display:none}
+
 .mixer-set-card .mixer-set-origin{color:#e2c29d;letter-spacing:.035em;text-align:start}
 .mixer-set-warranty{max-width:62ch;margin:.7rem auto 1.2rem;padding:0 1rem;text-align:center;color:#dbb68c;font-size:.88rem;line-height:1.55}
 .product-copy .mixer-set-warranty,.mixer-set-warranty--product{margin:1rem 0 0;padding:.75rem 0 0;text-align:start;color:#725637;border-top:1px solid #c8ae8a}
@@ -98,6 +134,54 @@ def card(route, photo, title, caption, price=None):
     )
 
 
+def optional_addon(family_key, key, finish):
+    add_on = ADD_ON_KEYS.get(key)
+    if add_on is None:
+        return ""
+    if add_on in ADD_ON_PRICES:
+        slug = f"{family_key}-{add_on}"
+        display_name = "بار دوش دبل" if add_on == "bar" else "شطّافة مع القاعدة والنبريش"
+        static_price = ADD_ON_PRICES[add_on]
+    else:
+        slug, display_name, static_price = add_on, "صبّاب مغسلة POP-UP", None
+    price_markup = f"${static_price}" if static_price is not None else "…"
+    return (f'<aside class="mixer-set-addon" data-mixer-addon="{slug}" data-addon-finish="{finish}">'
+            f'<div><strong>إضافة اختيارية</strong><br><a href="/{slug}/">{display_name}</a> '
+            f'<bdi lang="en" dir="ltr">· {finish}</bdi></div>'
+            '<button type="button" data-addon-add disabled>أضف للسلة · '
+            f'<bdi data-addon-price dir="ltr">{price_markup}</bdi></button>'
+            '<small>تُباع منفردة، وغير مشمولة بسعر الخلاط.</small>'
+            '<span class="addon-status" data-addon-status role="status"></span></aside>')
+
+
+ADDON_JS = """
+function refreshMixerAddons() {
+  for (const card of document.querySelectorAll("[data-mixer-addon]")) {
+    const id = card.dataset.mixerAddon;
+    const finish = card.dataset.addonFinish;
+    const product = products[id];
+    const valid = product && Number.isFinite(product.prices?.[finish]) && !stockUnavailable(id, finish);
+    const button = card.querySelector("[data-addon-add]");
+    button.disabled = !valid;
+    card.querySelector("[data-addon-price]").textContent = valid ? money(unitPrice(product, finish)) : "غير متوفر";
+  }
+}
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-addon-add]");
+  if (!button || button.disabled) return;
+  const card = button.closest("[data-mixer-addon]");
+  const id = card.dataset.mixerAddon, finish = card.dataset.addonFinish;
+  if (!Number.isFinite(products[id]?.prices?.[finish]) || stockUnavailable(id, finish)) return;
+  addCatalogItem(id, finish, 1);
+  card.querySelector("[data-addon-status]").textContent = "انضافت الإضافة للسلة بنفس اللون.";
+});
+window.addEventListener(holidayPriceChange, refreshMixerAddons);
+window.addEventListener("saad-private-invitation-change", refreshMixerAddons);
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", refreshMixerAddons);
+else refreshMixerAddons();
+"""
+
+
 def install_mixer_sets(out):
     style = asset(out, "saad-mixer-sets.css", CSS.encode())
     template = (out / "basin-ch-030/index.html").read_text()
@@ -106,7 +190,7 @@ def install_mixer_sets(out):
     main = (out / original_catalog.lstrip("/")).read_text()
     panel_template = get_panel(template, "basin-ch-030")
     listing_panel = get_panel(listing_shell, "clearance")
-    share, records, outer_cards, family_pages, product_paths = {}, {}, [], [], []
+    share, records, outer_cards, family_pages, product_paths, return_paths = {}, {}, [], [], [], {}
     logo, = re.findall(r'<div class="milano-price-row">.*?</div>',
                       get_panel((out / "cobra/index.html").read_text(), "cobra-classic"), re.S)
     logo_img, = re.findall(r'<img\b[^>]*\balt="Milano Italy"[^>]*>', logo)
@@ -124,27 +208,37 @@ def install_mixer_sets(out):
                       lambda m: m[1]+escape(re.search(r'<title>(.*?)</title>',document,re.S)[1],quote=True)+'"',
                       document, count=1)
 
-    for family_order, (family_key, model, finish, finish_label, finish_ar, price, country, desc, prompt, pieces) in enumerate(FAMILIES):
+    for family_order, (family_key, model, finish, finish_label, finish_ar, base_price, country, desc, prompt, pieces) in enumerate(FAMILIES):
         family_route = f"{COLLECTION}{family_key}/"
         family_name = f"طقم {model}"
         milano = family_key == "milano"
+        german = country == "Germany"
+        return_paths[family_key + "-set"] = COLLECTION
         family_products, cards = [], []
         photos = {}
         for key, _, _, _, count in pieces:
-            filenames = [f"{family_key}-{key}-{i}.webp" for i in range(1, count + 1)] if milano else [f"{family_key}-{key}.webp"]
+            if german and key in ADD_ON_IMAGE:
+                photos[key] = photos[ADD_ON_IMAGE[key]]
+                continue
+            filenames = [f"{family_key}-{key}-{i}.webp" for i in range(1, count + 1)] if milano or german else [f"{family_key}-{key}.webp"]
             photos[key] = [asset(out, file, (MEDIA / file).read_bytes()) for file in filenames]
         cover = photos["bath"][0]
-        short_finish = "أسود وروز غولد" if milano else "كروم"
-        count_label = "3 قطع" if milano else "4 قطع"
+        short_finish = finish_label if german else finish_ar
+        count_label = "3 قطع" if milano or german else "4 قطع"
         origin_label = f'<small class="mixer-set-origin" lang="en" dir="ltr">Made in {country}</small>'
         outer_cards.append(card(family_route, cover, family_name, (logo_img if milano else "") +
-                                f'<small>{short_finish} · {count_label}</small>' + origin_label))
+                                ((f'<small lang="en" dir="ltr">{short_finish}</small>') if german
+                                 else f'<small>{short_finish} · {count_label}</small>') + origin_label))
         for i, (key, label, english, description, count) in enumerate(pieces):
-            slug = f"{family_key}-{key}-mixer"
+            add_on_item = german and key in ADD_ON_PRICES
+            price = ADD_ON_PRICES[key] if add_on_item else base_price
+            slug = f"{family_key}-{key}" if add_on_item else f"{family_key}-{key}-mixer"
             path = f"/{slug}/"
             product_paths.append(path)
-            family_products.append(path)
-            title = f"{label} {model}"
+            return_paths[slug] = family_route
+            if not add_on_item:
+                family_products.append(path)
+            title = ((label if key == "sprayer" else f"{label} ألماني") + f" · {finish_label}") if german else f"{label} {model}"
             photo, *rest = photos[key]
             full_desc = description
             records[slug] = {
@@ -154,7 +248,8 @@ def install_mixer_sets(out):
                 "images": {finish: photo}, "favoriteKey": f"saad-{slug}-favorite",
             }
             share[slug] = {"path": path, "title": f"{title} | {TEAM}", "label": "مشاركة المنتج"}
-            cards.append(card(path, photo, label, f'<small><bdi lang="en" dir="ltr">{english}</bdi></small>', price))
+            if not add_on_item:
+                cards.append(card(path, photo, label, f'<small><bdi lang="en" dir="ltr">{english}</bdi></small>', price))
             updated = replace_once(panel_template, 'id="basin-ch-030" data-basin-height-parent="/basin-mixers/short/"',
                                    f'id="{slug}" data-basin-height-parent="{family_route}"')
             updated, count = re.subn(r'<img\b[^>]*fetchpriority="high">', lambda _:
@@ -178,6 +273,7 @@ def install_mixer_sets(out):
             updated = re.sub(r'(<button class="action" data-add-cart[^>]*>).*?</button>', lambda m:
                              f'{m[1]}أضف إلى السلة · ${price}</button>', updated, count=1, flags=re.S)
             updated = re.sub(r'<p class="product-description">.*?</p>', lambda _:
+                             (optional_addon(family_key, key, finish) if german else "") +
                              f'<p class="product-description">{escape(full_desc)}</p>'
                              f'<p class="mixer-set-rejoin"><a href="{family_route}">شاهد بقية قطع {family_name}</a></p>'
                              f'<p class="mixer-set-warranty mixer-set-warranty--product">{escape(WARRANTY)}</p>', updated, count=1, flags=re.S)
@@ -186,9 +282,10 @@ def install_mixer_sets(out):
             updated, count = re.subn(r'<div class="basin-batch-colors[^"]*">.*?</div></div>', lambda _:finish_markup, updated, count=1, flags=re.S)
             if count != 1 or 'basin-warranty' in updated:
                 raise ValueError(f"Unexpected inherited product details in {slug}")
-            if milano:
+            if milano or (german and key != "sprayer"):
                 updated = replace_once(updated, '<p class="price-tag">',
-                                       '<span class="velato-origin" lang="en" dir="ltr">Made in Italy</span><p class="price-tag">')
+                                       f'<span class="velato-origin" lang="en" dir="ltr">Made in {country}</span><p class="price-tag">')
+            if milano:
                 updated = replace_once(updated, '<div class="qty">', logo + '<div class="qty">')
             schema = {
                 "@type": "Product", "url": BASE + path, "name": title, "alternateName": english,
@@ -197,7 +294,8 @@ def install_mixer_sets(out):
             }
             if slug in OUT_OF_STOCK and OUT_OF_STOCK[slug] is None:
                 schema["offers"]["availability"] = "https://schema.org/OutOfStock"
-            schema["countryOfOrigin"] = {"@type": "Country", "name": country}
+            if not (german and key == "sprayer"):
+                schema["countryOfOrigin"] = {"@type": "Country", "name": country}
             if milano:
                 schema["brand"] = {"@type": "Brand", "name": "Milano"}
             schemas = schema_tag(schema).replace('<script type=', '<script id="store-product-schema" type=', 1)
@@ -213,7 +311,7 @@ def install_mixer_sets(out):
                              ((family_name, family_route),), COLLECTION, family_products, cover))
 
     index_page = (COLLECTION, "mixer-sets", "أطقم خلاطات", "من علامات أخرى",
-                  "أطقم خلاطات من علامات أخرى في متجر سعد. تصفّح طقم يورو كيوب وطقم ميلانو الإيطالي.",
+                  "أطقم خلاطات من علامات أخرى في متجر سعد. تصفّح يورو كيوب وميلانو الإيطالي والطقم الألماني بلونين.",
                   "", '<div class="mixer-set-grid mixer-set-grid--index">' + "".join(outer_cards) + '</div>',
                   (), "/collections/", [page[0] for page in family_pages], family_pages[0][-1])
     for route, slug, name, subtitle, description, heading_copy, body, crumbs, back, item_paths, cover in (index_page, *family_pages):
@@ -231,14 +329,14 @@ def install_mixer_sets(out):
 
     main = replace_once(main, "const products = {", "const products = {" +
                         "".join(f'\n  "{slug}": {dump(record)},' for slug, record in records.items()))
-    main = replace_once(main, 'const categoryScreens = new Set([', 'const categoryScreens = new Set(["mixer-sets", "eurocube-set", "milano-set", ')
+    screens = dump(["mixer-sets", *(page[1] for page in family_pages)])[1:-1]
+    main = replace_once(main, 'const categoryScreens = new Set([', f'const categoryScreens = new Set([{screens}, ')
+    set_routes = dump({"mixer-sets": "/collections/", **return_paths})
     main = replace_once(main, '  back.setAttribute("aria-label", parent ===',
-                        '  if (active === "mixer-sets") back.href = "/collections/";\n'
-                        '  if (active === "eurocube-set") back.href = "/mixer-sets/";\n'
-                        '  if (active.startsWith("eurocube-") && active !== "eurocube-set") back.href = "/mixer-sets/eurocube/";\n'
-                        '  if (active === "milano-set") back.href = "/mixer-sets/";\n'
-                        '  if (["milano-bath-mixer", "milano-bidet-mixer", "milano-basin-mixer"].includes(active)) back.href = "/mixer-sets/milano/";\n'
+                        f'  const mixerReturn = ({set_routes})[active];\n'
+                        '  if (mixerReturn) back.href = mixerReturn;\n'
                         '  back.setAttribute("aria-label", parent ===')
+    main += "\n" + ADDON_JS
     latest = asset(out,"storefront-catalog.js",main.encode())
     share_entries = escape(dump(share)[1:-1], quote=True)
     for page in out.rglob("index.html"):
