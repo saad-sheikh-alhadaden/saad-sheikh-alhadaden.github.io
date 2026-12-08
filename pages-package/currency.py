@@ -45,18 +45,20 @@ PAYMENT_CONTROLS = """<fieldset class="cart-payment">
 </fieldset>"""
 
 INVOICE_DELIVERY = """<p id="invoice-delivery-status" role="status"></p>
+<small class="invoice-link-note">يُنشأ رابط مشفّر للفاتورة صالح لمدة 7 أيام لإرساله عبر واتساب.</small>
 <dialog id="invoice-delivery" dir="rtl" aria-labelledby="invoice-ready-title" aria-describedby="invoice-ready-instructions">
   <div class="invoice-delivery-heading">
     <h2 id="invoice-ready-title">الفاتورة جاهزة</h2>
     <button type="button" id="invoice-delivery-close" aria-label="إغلاق" autofocus>×</button>
   </div>
   <bdi id="invoice-ready-number" dir="ltr"></bdi>
-  <p id="invoice-ready-instructions">الصورة جاهزة للإرفاق. اختر واتساب ثم محادثة SAAD واضغط إرسال. ما في داعي تحفظها أولًا.</p>
-  <button type="button" id="invoice-whatsapp" class="action" disabled>إرسال الفاتورة عبر واتساب</button>
+  <p id="invoice-ready-instructions">افتح محادثة الشركة مباشرةً برسالة فيها رابط الفاتورة. الحفظ اختياري.</p>
+  <a id="invoice-whatsapp" class="action" role="link" aria-disabled="true" target="_blank" rel="noopener noreferrer">فتح محادثة SAAD عبر واتساب</a>
   <p id="invoice-share-status" role="status"></p>
+  <button type="button" id="invoice-link-retry" class="action" hidden>إعادة تجهيز رابط الفاتورة</button>
+  <a id="invoice-download" class="action" download>حفظ الفاتورة PDF</a>
   <details id="invoice-file-options">
-    <summary>خيارات تنزيل الفاتورة</summary>
-    <a id="invoice-download" class="action" download>تنزيل الفاتورة PDF</a>
+    <summary>حفظ صورة الفاتورة</summary>
     <div id="invoice-image-options"></div>
   </details>
 </dialog>"""
@@ -102,7 +104,10 @@ PAYMENT_STYLE = """
 #invoice-ready-instructions{margin:0 0 4px;font-size:.9375rem;line-height:1.55}
 #invoice-delivery .action{box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center}
 #invoice-whatsapp{min-height:44px;background:#dec090;border:1px solid #dec090;color:#282018;font:inherit;font-weight:700;cursor:pointer}
-#invoice-whatsapp:disabled{opacity:.55;cursor:default}
+#invoice-whatsapp[aria-disabled="true"]{opacity:.55;cursor:default}
+#invoice-link-retry[hidden]{display:none}
+#invoice-link-retry{min-height:44px;background:transparent;color:#dec090;border:1px solid #aa8f64}
+.invoice-link-note{display:block;margin:8px 0;color:inherit;line-height:1.55}
 #invoice-share-status{margin:0;color:#dec090;font-size:.875rem;line-height:1.55}
 #invoice-share-status:empty{display:none}
 #invoice-file-options summary{padding:9px 0;color:#dec090;font-size:.875rem;cursor:pointer}
@@ -193,7 +198,7 @@ def install_currency(output):
                       'يرجى تعبئة الاسم ورقم الهاتف والمحافظة والعنوان التفصيلي قبل إرسال الطلب.')
     js = replace_once(js, 'function renderCart() {',
                       "\n".join((SOURCE / name).read_text() for name in
-                                ("invoice-endpoint.js", "invoice.js", "invoice-file.js"))
+                                ("invoice-endpoint.js", "invoice.js", "invoice-render.js", "invoice-link.js", "invoice-file.js"))
                       + "\nfunction renderCart() {\n  invalidateInvoiceDelivery();")
     js = replace_once(js, 'row.append(name, details, remove);', """const actions = document.createElement("div");
     actions.className = "cart-line-actions";
@@ -242,3 +247,11 @@ def install_currency(output):
     page = output / "admin" / "exchange-rate" / "index.html"
     page.parent.mkdir(parents=True, exist_ok=True)
     page.write_text((SOURCE / "admin.html").read_text().replace("__RATE__", rate).replace("__ADMIN__", admin).replace("__STYLE__", css))
+
+    viewer_js = asset("invoice-view", "js", "\n".join((SOURCE / name).read_text() for name in
+        ("invoice-endpoint.js", "invoice-render.js", "invoice-link.js", "invoice-view.js")))
+    viewer_css = asset("invoice-view", "css", (SOURCE / "invoice-view.css").read_text())
+    viewer_page = output / "order-invoice" / "index.html"
+    viewer_page.parent.mkdir(exist_ok=True)
+    viewer_page.write_text((SOURCE / "invoice-view.html").read_text()
+        .replace("__SCRIPT__", viewer_js).replace("__STYLE__", viewer_css))
