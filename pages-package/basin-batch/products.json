@@ -419,5 +419,38 @@
         "milano-antique-c007-bronze-4.webp"
       ]
     }
+  },
+  {
+    "group": "short",
+    "slug": "basin-cascade",
+    "ar": "خلاط مغسلة آنتيك شلال",
+    "en": "Cascade Basin Mixer",
+    "prices": {
+      "BRUSHED ANTIQUE BRONZE": 80
+    },
+    "origin": null,
+    "description": "مصبّ عريض تتوسّطه فتحة مستطيلة، ينساب منه الماء كشلال فوق المغسلة. ويكرّر المقبض المسطّح التفريغ نفسه، فيجمع التصميم بين خطوط هندسية واضحة ودفء البرونز العتيق المصقول بخطوط دقيقة.",
+    "photos": {
+      "BRUSHED ANTIQUE BRONZE": [
+        "basin-cascade-brushed-antique-bronze-1.webp"
+      ]
+    }
+  },
+  {
+    "group": "short",
+    "slug": "basin-line",
+    "ar": "خلاط مغسلة آنتيك لاين",
+    "en": "Line Basin Mixer",
+    "prices": {
+      "GRAY": 190
+    },
+    "origin": "Italy",
+    "brand": "Milano",
+    "description": "ذراع رفيعة مائلة ترسم خطّاً فوق مصبّ أفقي ممتدّ، ينساب منه الماء على هيئة شلال. ويبرز اللون الرمادي تفاصيل الجسم الأسطواني من غير ما يطغى على بساطة الخطوط.",
+    "photos": {
+      "GRAY": [
+        "basin-line-gray-1.webp"
+      ]
+    }
   }
 ]

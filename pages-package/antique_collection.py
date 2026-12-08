@@ -26,7 +26,7 @@ REGULAR = (
     "milano-antique-c008", "milano-antique-c007",
     "basin-c-037", "antique", "basin-antique-05", "basin-antique-06",
     "basin-antique-07", "basin-antique-01", "basin-antique-02", "basin-antique-03",
-    "basin-antique-04", "antique-3in1-kitchen-mixer",
+    "basin-antique-04", "antique-3in1-kitchen-mixer", "basin-cascade",
 )
 CLEARANCE = ("clearance-antique-bath-bronze", "clearance-fn-91822h")
 

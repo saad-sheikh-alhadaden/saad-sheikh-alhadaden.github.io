@@ -17,6 +17,7 @@ PAINT = {
     "WHITE":"#f7f6f2",
     "CHROME":"linear-gradient(135deg,#70787d,#f2f4f4,#9ba2a8)",
     "GRAY":"#686b6d",
+    "BRUSHED ANTIQUE BRONZE":"linear-gradient(135deg,#402c20,#a37144,#694628)",
     "BRONZE":"linear-gradient(135deg,#57391d,#bf904e,#805523)",
     "BLACK":"#222",
     "BLACK AND ROSE GOLD":"linear-gradient(110deg,#222 48%,#bf8272 51%)",
