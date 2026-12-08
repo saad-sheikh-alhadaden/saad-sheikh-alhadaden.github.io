@@ -173,8 +173,17 @@ def polish_basin(out):
         if group=="tall":
             order.remove("/tall-goccia/")
             order.insert(2,"/tall-goccia/")
+            bronze = {"/basin-antique-05/", "/basin-c-037/", "/basin-antique-06/", "/basin-antique-07/"}
+            if not bronze.issubset(order):
+                raise ValueError("Missing card from the tall bronze grouping")
+            order = [route for route in order if route not in bronze] + [route for route in order if route in bronze]
             s = replace_once(s,panel,replace_card_sequence(panel,CARDS,order))
             s = reorder_schema(s,order)
+            # Start the four bronze cards together on a fresh grid row.
+            s = replace_once(s, '<meta charset="utf-8">',
+                '<meta charset="utf-8">\n<style>'
+                '#basin-mixers a.mixer-product[href="/basin-antique-05/"]{grid-column-start:1}'
+                '</style>')
         s,n = RETURN_TAG.subn(f'<script defer src="{script}"></script>',s)
         if n!=1:
             raise ValueError("Expected one basin return script in category")

@@ -356,5 +356,26 @@
         "basin-stilo-black-2.webp"
       ]
     }
+  },
+  {
+    "group": "tall",
+    "slug": "basin-87911",
+    "ar": "خلاط مغسلة ديكور 87911",
+    "en": "Tall Basin Mixer 87911",
+    "prices": {
+      "WHITE": 200,
+      "CHROME": 200
+    },
+    "origin": "Italy",
+    "brand": "Milano",
+    "description": "جسمٌ أسطوانيّ تعلوه خطوطٌ أفقية دقيقة: مصبّ مستطيل يتوسّطه تفريغ هندسي، ومقبض علوي رفيع يوازيه. يبرز تناسق هذه الخطوط إلى جانب المغسلة فوق السطح، بهدوء الأبيض أو بلمعان الكروم.",
+    "photos": {
+      "WHITE": [
+        "basin-87911-white-1.webp"
+      ],
+      "CHROME": [
+        "basin-87911-chrome-1.webp"
+      ]
+    }
   }
 ]
