@@ -68,8 +68,8 @@ function renderOrderInvoice(invoice) {
   <table><thead><tr><th>المنتج والتشطيب</th><th>الكمية</th><th>سعر القطعة</th><th>المجموع</th></tr></thead><tbody>${lines}</tbody></table>
   <div class="summary"><div>${invoice.saving ? `<span class="holiday-invoice-saving">${escapeText(invoice.savingLabel || holidayLabel)} <bdi dir="ltr">−${escapeText(invoice.saving)}</bdi></span>` : ""}${invoice.saving ? "الإجمالي بعد الحسم" : "الإجمالي بالدولار الأميركي"}<bdi dir="ltr">${escapeText(invoice.total)}</bdi></div><div class="delivery">
   <strong>التوصيل مجاني</strong>${!invoice.governorate ? "خلال 24 ساعة داخل دمشق و7 أيام خارجها" : invoice.governorate === "دمشق" ? "خلال 24 ساعة داخل دمشق" : "خلال 7 أيام خارج دمشق"}</div></div>
-  <div class="payment"><span><strong>طريقة الدفع</strong> · ${invoice.shamCash ? "شام كاش" : "الدفع عند الاستلام"}</span>
-  <span class="issue-status">${invoice.draft ? orderSummaryNotice : invoice.shamCash ? "بانتظار التحقق من التحويل" : "الدفع عند التسليم"}</span></div>
+  <div class="payment"><span><strong>طريقة الدفع</strong> · ${invoicePaymentLabel(invoice)}</span>
+  <span class="issue-status">${invoice.draft ? orderSummaryNotice : invoicePaymentStatus(invoice)}</span></div>
   <footer><bdi dir="ltr">SAAD1910.COM</bdi></footer>
   </main></html>`;
 }
@@ -103,6 +103,7 @@ function cartInvoiceData() {
     total: money(total),
     saving: savings > 0 ? money(savings) : null,
     savingLabel: savings > 0 ? storefrontDiscountLabel(cart.map(item => products[itemProduct(item)])) : null,
+    paymentMethod: selectedCheckoutPayment(),
     shamCash: useShamCash(),
     items,
     draft: true,

@@ -1,3 +1,27 @@
+// Old links carry only shamCash. Keep their payment wording intact.
+function invoicePaymentMethod(invoice) {
+  if (Object.prototype.hasOwnProperty.call(invoice, "paymentMethod")) return invoice.paymentMethod;
+  return invoice.shamCash ? "sham-cash" : "delivery";
+}
+
+function invoicePaymentLabel(invoice) {
+  switch (invoicePaymentMethod(invoice)) {
+    case "money-transfer": return "حوالة مالية";
+    case "sham-cash": return "شام كاش";
+    case "delivery": return "الدفع عند الاستلام";
+    default: return "لم تُحدّد بعد";
+  }
+}
+
+function invoicePaymentStatus(invoice) {
+  switch (invoicePaymentMethod(invoice)) {
+    case "money-transfer": return "بانتظار الحوالة وتأكيدها";
+    case "sham-cash": return "بانتظار التحقق من التحويل";
+    case "delivery": return "الدفع عند التسليم";
+    default: return "";
+  }
+}
+
 async function invoiceImage(source) {
   if (!source) return null;
   try {
@@ -87,7 +111,9 @@ async function makeInvoicePages(data) {
       label(data.total, 730, y + 58, "700 32px " + sans, "right", "ltr");
       label("التوصيل مجاني", 64, y + 30, "700 16px " + sans, "left");
       label(data.draft ? "حسب منطقة التوصيل" : data.governorate === "دمشق" ? "خلال 24 ساعة داخل دمشق" : "خلال 7 أيام خارج دمشق", 64, y + 52, "13px " + sans, "left");
-      label(data.shamCash ? "شام كاش · بانتظار التحقق من التحويل" : "الدفع عند الاستلام", 746, y + 98, "13px " + sans);
+      const method = invoicePaymentMethod(data);
+      const status = method === "sham-cash" || (!data.draft && method === "money-transfer") ? invoicePaymentStatus(data) : "";
+      label(invoicePaymentLabel(data) + (status ? " · " + status : ""), 746, y + 98, "13px " + sans);
     }
     fill("#bea58b", 48, 1073, 698, 1);
     label("SAAD1910.COM", 48, 1094, "11px " + sans, "left", "ltr");

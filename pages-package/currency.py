@@ -31,8 +31,11 @@ DELIVERY_CONTROLS = (
 
 PAYMENT_CONTROLS = """<fieldset class="cart-payment">
 <legend>طريقة الدفع</legend>
-<label><input type="radio" name="cart-payment" value="delivery" checked> الدفع عند الاستلام</label>
+<p id="cart-prepay-policy" hidden>لهالمحافظة، الدفع قبل الشحن. اختار شام كاش أو حوالة مالية.</p>
+<label data-payment-option="delivery"><input type="radio" name="cart-payment" value="delivery" checked> الدفع عند الاستلام</label>
 <label><input type="radio" name="cart-payment" value="sham-cash" aria-describedby="cart-sham-cash-note"> شام كاش</label>
+<label data-payment-option="money-transfer" hidden><input type="radio" name="cart-payment" value="money-transfer" aria-describedby="cart-money-transfer-note" disabled> حوالة مالية</label>
+<p id="cart-money-transfer-note" hidden>جهّز الطلب وتواصل مع الشركة عبر واتساب لتأخذ تفاصيل الحوالة قبل الدفع. الشحن بعد تأكيد التحويل.</p>
 <div id="cart-sham-cash-note" hidden>
 <p>مبلغ التحويل بالدولار الأميركي <bdi dir="ltr" id="cart-sham-cash-amount"></bdi></p>
 <img src="__SHAM_CASH_QR__" alt="رمز استلام شام كاش باسم أحمد منذر شيخ الحدادين" width="720" height="1016" loading="lazy" decoding="async">
@@ -65,7 +68,18 @@ INVOICE_DELIVERY = """<p id="invoice-delivery-status" role="status"></p>
 
 PAYMENT_SCRIPT = """
 const paymentControls = document.querySelector(".cart-payment");
-const useShamCash = () => paymentControls.querySelector('input[value="sham-cash"]').checked;
+const checkoutGovernorate = document.getElementById("customer-governorate");
+const prepaidGovernorates = new Set(["الحسكة", "الرقة", "دير الزور", "إدلب", "القنيطرة"]);
+const checkoutNeedsPrepayment = () => prepaidGovernorates.has(checkoutGovernorate.value);
+const paymentDelivery = paymentControls.querySelector('input[value="delivery"]');
+const paymentTransfer = paymentControls.querySelector('input[value="money-transfer"]');
+const selectedCheckoutPayment = () => {
+  const method = paymentControls.querySelector('input[name="cart-payment"]:checked')?.value;
+  if (method === "sham-cash") return method;
+  if (checkoutNeedsPrepayment()) return method === "money-transfer" ? method : "";
+  return method === "delivery" ? method : "";
+};
+const useShamCash = () => selectedCheckoutPayment() === "sham-cash";
 const shamCashNote = document.querySelector("#cart-sham-cash-note");
 const shamCashAmount = document.querySelector("#cart-sham-cash-amount");
 const walletField = document.querySelector("#cart-sham-cash-wallet");
@@ -82,10 +96,19 @@ document.querySelector("#cart-copy-wallet").addEventListener("click", async () =
   }
 });
 function updatePaymentNote() {
-  shamCashNote.hidden = !useShamCash();
+  const restricted = checkoutNeedsPrepayment();
+  paymentDelivery.closest("label").hidden = paymentDelivery.disabled = restricted;
+  paymentTransfer.closest("label").hidden = paymentTransfer.disabled = !restricted;
+  if (restricted && paymentDelivery.checked) paymentDelivery.checked = false;
+  if (!restricted && (paymentTransfer.checked || !selectedCheckoutPayment())) paymentDelivery.checked = true;
+  const method = selectedCheckoutPayment();
+  document.getElementById("cart-prepay-policy").hidden = !restricted;
+  document.getElementById("cart-money-transfer-note").hidden = method !== "money-transfer";
+  shamCashNote.hidden = method !== "sham-cash";
   sendOrder.textContent = "تجهيز الفاتورة والطلب";
 }
 paymentControls.addEventListener("change", updatePaymentNote);
+checkoutGovernorate.addEventListener("change", updatePaymentNote);
 window.addEventListener("pageshow", updatePaymentNote);
 updatePaymentNote();
 """
@@ -122,6 +145,7 @@ PAYMENT_STYLE = """
 .cart-payment{margin:0 0 16px;padding:12px;border:1px solid #aa8f6470;border-radius:12px}
 .cart-payment legend{padding-inline:6px;font-weight:700}
 .cart-payment label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.cart-payment label[hidden],.cart-payment p[hidden]{display:none}
 .cart-payment input{accent-color:#a47e48}
 .cart-payment p{margin:8px 0 0;font-size:.9em;line-height:1.55}
 #cart-sham-cash-note img{display:block;width:min(100%,220px);height:auto;margin:12px auto;border-radius:12px}

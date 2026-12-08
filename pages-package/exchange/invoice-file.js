@@ -51,8 +51,9 @@ function invoiceWhatsAppUrl(invoice, link) {
     "",
     "رقم الفاتورة: " + invoice.number,
     "إجمالي الطلب: " + invoice.total,
-    "طريقة الدفع: " + (invoice.shamCash ? "شام كاش" : "الدفع عند الاستلام"),
+    "طريقة الدفع: " + invoicePaymentLabel(invoice),
     "محافظة التوصيل: " + invoice.governorate,
+    ...(invoicePaymentMethod(invoice) === "money-transfer" ? ["يرجى تزويدي بتفاصيل الحوالة المالية قبل الدفع."] : []),
     "",
     "صورة الفاتورة وتفاصيل الطلب (الرابط صالح 7 أيام):",
     link,
@@ -103,7 +104,13 @@ invoiceWhatsApp.addEventListener("click", () => {
 });
 
 async function prepareInvoiceDelivery() {
+  updatePaymentNote();
   const snapshot = cartInvoiceData();
+  if (!snapshot.paymentMethod) {
+    invoiceStatus.textContent = "اختار شام كاش أو حوالة مالية قبل تجهيز الفاتورة.";
+    paymentControls.querySelector('input[value="sham-cash"]').focus();
+    return;
+  }
   const version = JSON.stringify(snapshot);
   if (preparedInvoice && invoiceRequest?.version === version) {
     invoiceDelivery.showModal();
@@ -156,7 +163,11 @@ async function prepareInvoiceDelivery() {
     invoiceLinkState = {serial, requestId:invoiceRequest.id};
     invoiceReadyNumber.textContent = number;
     invoiceInstructions.textContent = "افتح محادثة الشركة مباشرةً. الرسالة فيها رقم الطلب ورابط الفاتورة، والحفظ اختياري.";
-    if (invoice.shamCash) invoiceInstructions.textContent += " أرفق إيصال التحويل في المحادثة نفسها.";
+    if (invoicePaymentMethod(invoice) === "sham-cash") {
+      invoiceInstructions.textContent += " أرفق إيصال التحويل في المحادثة نفسها.";
+    } else if (invoicePaymentMethod(invoice) === "money-transfer") {
+      invoiceInstructions.textContent += " اطلب تفاصيل الحوالة من الشركة قبل الدفع.";
+    }
     prepareInvoiceLink();
     invoiceStatus.textContent = "";
   } catch {
