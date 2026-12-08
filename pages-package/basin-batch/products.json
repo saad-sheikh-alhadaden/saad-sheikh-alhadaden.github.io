@@ -314,5 +314,25 @@
         "basin-antique-07-bronze-1.webp"
       ]
     }
+  },
+  {
+    "group": "short",
+    "slug": "basin-vuoto",
+    "ar": "خلاط مغسلة Vuoto",
+    "en": "Vuoto Basin Mixer",
+    "prices": {
+      "BLACK": 160
+    },
+    "origin": "Italy",
+    "brand": null,
+    "card_origin": true,
+    "description": "ينطلق المصبّ من قاعدة مربّعة بخطّ مائل، وتمنحه الفتحة الطولية خفّة بصرية من دون ما يفقد حضوره. وبتتكرّر الفتحة بالمقبض، لتربط تفاصيل التصميم من القاعدة للمصبّ. باللون الأسود، بتبرز الخطوط الهندسية من دون أي زخرفة. صُنع في إيطاليا.",
+    "photos": {
+      "BLACK": [
+        "basin-vuoto-black-1.webp",
+        "basin-vuoto-black-2.webp",
+        "basin-vuoto-black-3.webp"
+      ]
+    }
   }
 ]

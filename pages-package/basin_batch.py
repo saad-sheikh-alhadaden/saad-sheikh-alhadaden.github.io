@@ -47,6 +47,7 @@ def install_basin_batch(out):
         slug, ar, en = (row[k] for k in ("slug","ar","en"))
         description, prices = row["description"], row["prices"]
         group, origin = row["group"], row.get("origin")
+        brand = row.get("brand", "Milano" if origin == "Italy" else None)
         route = f"/{slug}/"
         parent = f"{COLLECTION_URL}{group}/"
         if parent not in ("/basin-mixers/short/","/basin-mixers/tall/") or (out / slug).exists():
@@ -67,7 +68,7 @@ def install_basin_batch(out):
             "favoriteKey":f"saad-{slug}-favorite",
         }
         share_entries[slug] = {"path":route,"title":f"{ar} | {TEAM}","label":"مشاركة المنتج"}
-        by_group[group].append((route,ar,en,cover,price))
+        by_group[group].append((route,ar,en,cover,price, origin if row.get("card_origin") else None))
 
         panel = replace_once(template_panel,
             'id="goccia" data-basin-height-parent="/basin-mixers/short/"',
@@ -108,7 +109,7 @@ def install_basin_batch(out):
                        lambda _:f'<p class="product-description">{escape(description)}</p>',panel,count=1,flags=re.S)
         if origin:
             panel = panel.replace('<p class="price-tag">',f'<span class="velato-origin" lang="en" dir="ltr">Made in {origin}</span>\n        <p class="price-tag">',1)
-        if origin=="Italy":
+        if brand == "Milano":
             panel = panel.replace('<div class="qty">',logo+'<div class="qty">',1)
         schema = {
             "@type":"Product","url":BASE+route,"name":ar,"alternateName":en,
@@ -118,8 +119,8 @@ def install_basin_batch(out):
         }
         if origin:
             schema["countryOfOrigin"]={"@type":"Country","name":origin}
-        if origin=="Italy":
-            schema["brand"]={"@type":"Brand","name":"Milano"}
+        if brand:
+            schema["brand"]={"@type":"Brand","name":brand}
         if len(prices)>1:
             schema["offers"]={"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":min(prices.values()),
                               "highPrice":max(prices.values()),"offerCount":len(prices)}
@@ -138,8 +139,9 @@ def install_basin_batch(out):
             f'<a class="hero mixer-product" href="{route}"><img width="790" height="988" src="{cover}" '
             f'alt="{escape(ar)}" decoding="async" loading="lazy"><div class="mixer-product-copy">'
             f'<strong>{escape(ar)}</strong><small><bdi lang="en" dir="ltr">{escape(en)}</bdi></small> '
-            f'<span class="basin-card-price" dir="ltr">${price}</span></div></a>'
-            for route,ar,en,cover,price in cards)
+            + (f'<small lang="en" dir="ltr">Made in {origin}</small>' if origin else "")
+            + f'<span class="basin-card-price" dir="ltr">${price}</span></div></a>'
+            for route,ar,en,cover,price,origin in cards)
         panel_new,n = re.subn(r'(</div>\s*</section>)$',lambda m:cards_html+m[1],panel,count=1)
         if n!=1:
             raise ValueError("Missing basin mixer gallery")

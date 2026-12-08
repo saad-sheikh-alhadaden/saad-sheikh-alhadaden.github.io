@@ -11,6 +11,7 @@ OUT_OF_STOCK = {
     "seven": ["BRUSHED GOLD"],
     "dragon": ["GOLD"],
     "digital-waterfall": ["ROSE GOLD"],
+    "milano-bidet-mixer": None,
     "wall-toilet-milano-1b": None,
     "wall-toilet-milano-1w": None,
     "cabinet-v13": None,
