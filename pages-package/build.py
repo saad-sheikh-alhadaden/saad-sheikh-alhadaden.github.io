@@ -10,6 +10,7 @@ from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 
 from android_download import publish_android_download
+from antique_collection import publish_antique_collection
 from branches_page import optimize_branches
 from cube_product_page import slim_cube_product_page
 from catalog_search import install_catalog_search
@@ -219,5 +220,6 @@ publish_stock_availability(output)
 publish_home_previews(output)
 publish_private_invitation(output)
 publish_store_policy(output)
+publish_antique_collection(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
