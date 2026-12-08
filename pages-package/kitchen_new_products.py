@@ -1,0 +1,160 @@
+"""Publish the first kitchen accessory and the 3in1 kitchen mixer."""
+from html import escape
+from pathlib import Path
+import json
+import re
+from xml.etree import ElementTree as ET
+
+from goccia_products import (BASE, CATALOG, SCHEMA, TEAM, breadcrumb, dump,
+                             get_panel, personalize_head, replace_once, schema_tag)
+from home_showcase import asset
+
+MEDIA = Path(__file__).with_name("kitchen-new-media")
+FINISHES = {
+    "BRUSHED GOLD": ("ذهبي مفرّش", "linear-gradient(135deg,#9b7f4b,#ead9a2,#b59a60)"),
+    "BLACK": ("أسود", "#222"),
+    "SATIN": ("ساتان", "linear-gradient(135deg,#7f7f7f,#c7c7c7,#969696)"),
+    "CHROME": ("كروم", "linear-gradient(135deg,#70787d,#f2f4f4,#9ba2a8)"),
+    "GOLD": ("ذهبي", "linear-gradient(135deg,#956017,#ffd277,#ad6c14)"),
+    "ROSE GOLD": ("روز غولد", "linear-gradient(135deg,#9c5847,#ffc4a5,#a76350)"),
+}
+MODELS = (
+    ("pot-filler", "حنفية غاز", "Pot Filler", "ملحقات المجلى", "kitchen-accessories",
+     {"BRUSHED GOLD": 150, "BLACK": 150, "SATIN": 150},
+     "حنفية مياه جدارية بتصميم جديد للمطبخ. ذراعها المفصلي بيمتد فوق الغاز لتعبّي الطنجرة بالمي وهي بمكانها، من دون ما تشيلها لعند المجلى. وبعد الاستخدام، بينطوي الذراع باتجاه الحيط ليترك مساحة الطبخ فاضية."),
+    ("kitchen-3in1", "خلاط مجلى ثلاثي", "3in1", "خلاطات المجلى", "kitchen",
+     {"CHROME": 50, "BLACK": 60, "GOLD": 70, "ROSE GOLD": 70},
+     "خلاط مجلى 3in1 بخطوط هندسية وقاعدة مربّعة. يجمع مصبّه المرتفع مخرجين للمياه في رأس واحد، ويترك مساحة مريحة تحت الخلاط لتعبئة الأواني وغسلها."),
+)
+COLLECTION_ROUTES = {"kitchen":"/kitchen-mixers/", "kitchen-accessories":"/kitchen-accessories/"}
+
+
+def listing_card(route, title, model, image, price, color):
+    return (f'<a class="hero mixer-product" href="{route}"><img width="790" height="988" '
+            f'src="{image}" alt="{title} · {FINISHES[color][0]}" decoding="async" fetchpriority="high">'
+            f'<div class="mixer-product-copy"><strong>{title}</strong> '
+            f'<small><bdi lang="en" dir="ltr">{model}</bdi></small> <span dir="ltr">${price}</span></div></a>')
+
+
+def install_kitchen_new_products(out):
+    template = (out / "goccia/index.html").read_text()
+    original = get_panel(template, "goccia")
+    old_catalog, = CATALOG.findall(template)
+    catalog = (out / old_catalog.lstrip("/")).read_text()
+    records, shares, indexed = {}, {}, []
+    for slug, title, model, section, category, prices, description in MODELS:
+        route, parent = f"/{slug}/", COLLECTION_ROUTES[category]
+        dest = out / slug / "index.html"
+        assert not dest.exists(), f"Duplicate product: {slug}"
+        pictures = {}
+        for color in prices:
+            names = [f'{slug}-{color.lower().replace(" ", "-")}-{i}.webp' for i in (1, 2)]
+            pictures[color] = [asset(out, name, (MEDIA / name).read_bytes()) for name in names]
+        default = next(iter(prices))
+        cover, price = pictures[default][0], prices[default]
+        records[slug] = {
+            "category": category, "listOrder": 0.02, "listPath": route,
+            "listLabel": f"{title} · {model}", "name": f"{title} · {model}",
+            "search": f"{section} {title} {model} {' '.join(prices)} {' '.join(FINISHES[c][0] for c in prices)}",
+            "price": price, "prices": prices, "defaultColor": default,
+            "images": {color: images[0] for color, images in pictures.items()},
+            "favoriteKey": f"saad-{slug}-favorite",
+        }
+        shares[slug] = {"path":route,"title":f"{title} | {TEAM}","label":"مشاركة المنتج"}
+        panel = re.sub(r'<section\b[^>]*>', f'<section id="{slug}">', original, count=1)
+        panel = replace_once(panel, "خلاط مغسلة غوتشيا</h1>", f"{title}</h1>")
+        panel = panel.replace("Goccia Basin Mixer", model)
+        panel = re.sub(r'<img\b[^>]*fetchpriority="high">', f'<img width="790" height="988" src="{cover}" '
+                       f'alt="{title} · {FINISHES[default][0]}" decoding="async" fetchpriority="high">', panel, count=1)
+        thumbnails = "".join(
+            f'<button type="button" data-gallery-color="{color}" data-gallery-src="{path}" '
+            f'data-width="790" data-height="988" aria-label="{title} · {FINISHES[color][0]} · {i}" '
+            f'aria-pressed="{str(color==default and i==1).lower()}"{" hidden" if color!=default else ""}>'
+            f'<img width="790" height="988" src="{path}" alt="" loading="lazy" decoding="async"></button>'
+            for color,pics in pictures.items() for i,path in enumerate(pics,1))
+        panel,n = re.subn(r'(<div class="product-gallery"[^>]*>).*?(</div>)',
+                          lambda m:m[1]+thumbnails+m[2],panel,count=1,flags=re.S)
+        assert n == 1
+        swatches = "".join(
+            f'<button type="button" class="goccia-swatch" data-color="{color}" style="--store-finish:{FINISHES[color][1]}" '
+            f'aria-pressed="{str(color==default).lower()}"><span class="goccia-dot" aria-hidden="true"></span>'
+            f'<bdi lang="en" dir="ltr">{color}</bdi></button>' for color in prices)
+        panel,n = re.subn(r'(<div class="goccia-swatches"[^>]*>).*?(</div>)',
+                          lambda m:m[1]+swatches+m[2],panel,count=1,flags=re.S)
+        assert n == 1
+        panel = panel.replace("الألوان المتاحة</p>",f"الألوان المتاحة ({len(prices)})</p>",1).replace("$60",f"${price}")
+        panel = re.sub(r'<p class="category">.*?</p>',f'<p class="category"><a href="{parent}">{section}</a></p>',panel,count=1,flags=re.S)
+        panel = re.sub(r'<p class="product-description">.*?</p>',lambda _:f'<p class="product-description">{escape(description)}</p>',panel,count=1,flags=re.S)
+        panel = re.sub(r'<div class="warranty basin-warranty">.*?</div>',"",panel,count=1,flags=re.S)
+        offers = ({"@type":"Offer","url":BASE+route,"price":price,"priceCurrency":"USD"}
+                  if len(set(prices.values()))==1 else
+                  {"@type":"AggregateOffer","lowPrice":min(prices.values()),"highPrice":max(prices.values()),
+                   "offerCount":len(prices),"priceCurrency":"USD"})
+        schema = schema_tag({"@type":"Product","url":BASE+route,"name":title,"alternateName":model,
+            "description":description,"sku":slug,"color":list(prices),"offers":offers,
+            "image":[BASE+photo for pics in pictures.values() for photo in pics]})
+        document = personalize_head(replace_once(template, original, panel), route, f"{title} | {TEAM}",
+            description, schema.replace("<script type=", '<script id="store-product-schema" type=',1)
+            +breadcrumb((section,parent),(title,route)),cover)
+        document = re.sub(r'<script defer src="/assets/basin-section-return-[^"]+"></script>\s*','',document)
+        dest.parent.mkdir()
+        dest.write_text(document)
+        indexed.append(route)
+        card = listing_card(route,title,model,cover,price,default)
+        listing = out / parent.strip("/") / "index.html"
+        html = listing.read_text()
+        if category=="kitchen":
+            panel = get_panel(html,"kitchen")
+            marker = '<div class="cabinet-gallery">'
+            assert panel.count(marker)==1
+            html = replace_once(html,panel,panel.replace(marker,marker+card,1))
+            def list_schema(m):
+                node=json.loads(m[2])
+                if node.get("@type")!="CollectionPage" or not isinstance(node.get("mainEntity"),dict):
+                    return m[0]
+                data=node["mainEntity"]
+                if "itemListElement" not in data:
+                    return m[0]
+                items=data["itemListElement"]
+                items.insert(0,{"@type":"ListItem","url":BASE+route})
+                for position,item in enumerate(items,1):
+                    item["position"]=position
+                data["numberOfItems"]=len(items)
+                return m[1]+dump(node)+m[3]
+            html = SCHEMA.sub(list_schema,html)
+        else:
+            intro = ('<p class="catalog-intro">اكتشف ملحقات تسهّل الاستخدام اليومي بالمطبخ، '
+                     'من حنفية تعبئة الطناجر فوق الغاز إلى إضافات المجلى.</p>')
+            html = replace_once(html,'<p>الموديلات قريباً.</p></div></section>',
+                '</div>'+intro+'<div class="cabinet-gallery kitchen-accessory-products">'+card+'</div></section>')
+            html = re.sub(r'<meta name="robots" content="noindex,follow">\n?', "", html,count=1)
+            html = html.replace("ملحقات المجلى في متجر سعد. الموديلات قريباً.",
+                                "ملحقات المجلى من SAAD، منها حنفية مياه جدارية بذراع قابل للطي لتعبئة الطناجر فوق الغاز.")
+            html = html.replace("</head>",schema_tag({"@type":"CollectionPage","url":BASE+parent,"name":section,
+                "mainEntity":{"@type":"ItemList","numberOfItems":1,
+                    "itemListElement":[{"@type":"ListItem","position":1,"url":BASE+route}]}})+"</head>",1)
+            indexed.append(parent)
+        listing.write_text(html)
+
+    catalog = replace_once(catalog,"const products = {","const products = {"+
+        "".join(f'\n  "{slug}": {dump(record)},' for slug,record in records.items()))
+    # Keep normal section returns on direct visits, even with no same-tab history.
+    catalog = replace_once(catalog,'  back.hidden = active === "home";',
+        '  back.hidden = active === "home";\n'
+        '  if (active === "pot-filler") back.href = "/kitchen-accessories/";\n'
+        '  if (active === "kitchen-3in1") back.href = "/kitchen-mixers/";\n'
+        '  if (location.pathname === "/kitchen-accessories/" && active === "collections") back.href = "/collections/";')
+    updated = asset(out,"storefront-catalog.js",catalog.encode())
+    share_entries = escape(dump(shares)[1:-1],quote=True)
+    for page in out.rglob("index.html"):
+        html = page.read_text()
+        if old_catalog in html:
+            page.write_text(html.replace(old_catalog,updated)
+                            .replace('data-share-pages="{','data-share-pages="{'+share_entries+',',1))
+    ns="http://www.sitemaps.org/schemas/sitemap/0.9"
+    ET.register_namespace("",ns)
+    sitemap=out/"sitemap.xml"
+    tree=ET.parse(sitemap)
+    for route in indexed:
+        ET.SubElement(ET.SubElement(tree.getroot(),f"{{{ns}}}url"),f"{{{ns}}}loc").text=BASE+route
+    tree.write(sitemap,encoding="utf-8",xml_declaration=True)
