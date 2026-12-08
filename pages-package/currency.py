@@ -51,12 +51,14 @@ INVOICE_DELIVERY = """<p id="invoice-delivery-status" role="status"></p>
     <button type="button" id="invoice-delivery-close" aria-label="إغلاق" autofocus>×</button>
   </div>
   <bdi id="invoice-ready-number" dir="ltr"></bdi>
-  <p id="invoice-ready-instructions">احفظ الفاتورة أولًا لتوثيق طلبك، ثم أرفقها برسالة واتساب الشركة.</p>
-  <a id="invoice-download" class="action" download>تنزيل الفاتورة PDF</a>
-  <div id="invoice-image-options"></div>
-  <label class="invoice-save-confirmation"><input type="checkbox" id="invoice-save-confirmed" disabled> حفظت الفاتورة وجاهزة للإرفاق</label>
-  <p id="invoice-save-note" role="status"></p>
-  <a id="invoice-whatsapp" class="action" role="link" aria-disabled="true" target="_blank" rel="noopener noreferrer">فتح واتساب لإرفاق الفاتورة</a>
+  <p id="invoice-ready-instructions">الصورة جاهزة للإرفاق. اختر واتساب ثم محادثة SAAD واضغط إرسال. ما في داعي تحفظها أولًا.</p>
+  <button type="button" id="invoice-whatsapp" class="action" disabled>إرسال الفاتورة عبر واتساب</button>
+  <p id="invoice-share-status" role="status"></p>
+  <details id="invoice-file-options">
+    <summary>خيارات تنزيل الفاتورة</summary>
+    <a id="invoice-download" class="action" download>تنزيل الفاتورة PDF</a>
+    <div id="invoice-image-options"></div>
+  </details>
 </dialog>"""
 
 PAYMENT_SCRIPT = """
@@ -99,14 +101,13 @@ PAYMENT_STYLE = """
 #invoice-ready-number{justify-self:start;color:#dec090;font-size:.875rem}
 #invoice-ready-instructions{margin:0 0 4px;font-size:.9375rem;line-height:1.55}
 #invoice-delivery .action{box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center}
-#invoice-download{min-height:44px;background:#dec090;border-color:#dec090;color:#282018;font-weight:700}
-#invoice-image-options{display:grid;gap:6px}
-#invoice-image-options .action,#invoice-whatsapp{min-height:44px;background:transparent;border:1px solid #aa8f64;color:#f6eee1;font-size:.9375rem}
-#invoice-whatsapp[aria-disabled="true"]{opacity:.55;cursor:default}
-.invoice-save-confirmation{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.9375rem}
-.invoice-save-confirmation input{width:18px;height:18px;accent-color:#dec090}
-#invoice-save-note{margin:0;color:#dec090;font-size:.875rem;line-height:1.55}
-#invoice-save-note:empty{display:none}
+#invoice-whatsapp{min-height:44px;background:#dec090;border:1px solid #dec090;color:#282018;font:inherit;font-weight:700;cursor:pointer}
+#invoice-whatsapp:disabled{opacity:.55;cursor:default}
+#invoice-share-status{margin:0;color:#dec090;font-size:.875rem;line-height:1.55}
+#invoice-share-status:empty{display:none}
+#invoice-file-options summary{padding:9px 0;color:#dec090;font-size:.875rem;cursor:pointer}
+#invoice-image-options{display:grid;gap:6px;margin-top:6px}
+#invoice-download,#invoice-image-options .action{min-height:44px;background:transparent;border:1px solid #aa8f64;color:#f6eee1;font-size:.9375rem}
 #checkout #customer-name,#checkout #customer-phone,#checkout #customer-address,#checkout #customer-governorate{font-size:max(16px,1em);width:100%;max-width:100%;box-sizing:border-box}
 #checkout #customer-phone{direction:ltr;text-align:left}
 .cart-delivery{margin:0 0 16px;padding:12px 14px;border-inline-start:2px solid #c8a576;background:#a47e481a}

@@ -165,59 +165,64 @@ function addInvoiceImageLinks(container, pages, name, urls, className, summaryLa
   });
 }
 
-function invoiceWhatsAppUrl(invoice) {
-  const payment = invoice.shamCash ? "شام كاش" : "الدفع عند الاستلام";
-  const text = [
-    "مرحباً فريق SAAD،",
-    "",
-    "أودّ تأكيد طلبي عبر متجركم الإلكتروني.",
-    "",
-    "رقم الفاتورة: " + invoice.number,
-    ...(invoice.saving ? [(invoice.savingLabel || holidayLabel) + ": −" + invoice.saving] : []),
-    (invoice.saving ? "الإجمالي بعد الحسم: " : "إجمالي الطلب: ") + invoice.total,
-    "طريقة الدفع: " + payment,
-    "عنوان التوصيل: " + invoice.governorate + "، " + invoice.address,
-    "",
-    "يرجى تأكيد استلام الطلب وإفادتي بموعد التوصيل. شكرًا لكم.",
-  ].join("\n");
-  const url = new URL("https://wa.me/963944881127");
-  url.searchParams.set("text", text);
-  return url.href;
-}
-
 const invoiceDelivery = document.getElementById("invoice-delivery");
 const invoiceStatus = document.getElementById("invoice-delivery-status");
 const invoiceDownload = document.getElementById("invoice-download");
 const invoiceImageOptions = document.getElementById("invoice-image-options");
-const invoiceSaveConfirmed = document.getElementById("invoice-save-confirmed");
-const invoiceSaveNote = document.getElementById("invoice-save-note");
+const invoiceFileOptions = document.getElementById("invoice-file-options");
+const invoiceInstructions = document.getElementById("invoice-ready-instructions");
+const invoiceShareStatus = document.getElementById("invoice-share-status");
 const invoiceWhatsApp = document.getElementById("invoice-whatsapp");
 const invoiceReadyNumber = document.getElementById("invoice-ready-number");
 document.getElementById("invoice-delivery-close").addEventListener("click", () => invoiceDelivery.close());
 invoiceDelivery.addEventListener("close", () => sendOrder.focus({preventScroll:true}));
 let invoiceRequest;
 let preparedInvoice;
+let preparedInvoiceImages = [];
+let invoiceSharePending = false;
 const invoiceUrls = [];
-function updateInvoiceWhatsApp() {
-  const ready = Boolean(preparedInvoice && invoiceSaveConfirmed.checked);
-  invoiceWhatsApp.setAttribute("aria-disabled", String(!ready));
-  if (ready) invoiceWhatsApp.href = invoiceWhatsAppUrl(preparedInvoice);
-  else invoiceWhatsApp.removeAttribute("href");
+const invoiceManualHelp = "نزّل الصور من الخيارات أدناه وأرفقها في محادثة SAAD على واتساب: 0944881127.";
+
+function canShareInvoiceImages() {
+  if (!preparedInvoiceImages.length || typeof navigator.share !== "function" ||
+      typeof navigator.canShare !== "function") return false;
+  try {
+    return navigator.canShare({files: preparedInvoiceImages});
+  } catch {
+    return false;
+  }
 }
-invoiceSaveConfirmed.addEventListener("change", updateInvoiceWhatsApp);
-function invoiceSaveAttempted() {
-  invoiceSaveConfirmed.disabled = false;
-  invoiceSaveNote.textContent = "بعد الحفظ، أكّد حفظ الفاتورة. " +
-    (preparedInvoice?.shamCash ? "أرفق الفاتورة وإيصال التحويل داخل واتساب." : "أرفق الفاتورة داخل واتساب.");
+
+function showInvoiceShareFallback(message) {
+  invoiceShareStatus.textContent = message + " " + invoiceManualHelp;
+  invoiceFileOptions.open = true;
 }
-invoiceDownload.addEventListener("click", () => {
-  invoiceSaveAttempted();
-  if (preparedInvoice) invoiceSaveNote.textContent =
-    "إذا فتح الـPDF بالمعاينة، احفظه من قائمة المشاركة أو اختر حفظ الصورة. " +
-    (preparedInvoice.shamCash ? "أرفق إيصال التحويل أيضًا." : "");
-});
-invoiceImageOptions.addEventListener("click", event => {
-  if (event.target.closest("a[download]")) invoiceSaveAttempted();
+
+invoiceWhatsApp.addEventListener("click", async () => {
+  if (!preparedInvoice || invoiceSharePending) return;
+  if (JSON.stringify(cartInvoiceData()) !== invoiceRequest?.version) {
+    invalidateInvoiceDelivery();
+    invoiceStatus.textContent = "تغيّر الطلب. اضغط لتجهيز الفاتورة المحدّثة.";
+    return;
+  }
+  if (!canShareInvoiceImages()) {
+    showInvoiceShareFallback("المتصفح ما بيدعم إرفاق صورة الفاتورة مباشرة.");
+    return;
+  }
+  // Start the native share directly in the button gesture. The file is the payload;
+  // the complete invoice is in the image, so it does not depend on a caption.
+  const currentInvoice = preparedInvoice;
+  invoiceSharePending = true;
+  invoiceShareStatus.textContent = "";
+  try {
+    await navigator.share({files: preparedInvoiceImages});
+  } catch (error) {
+    if (preparedInvoice === currentInvoice && error?.name !== "AbortError") {
+      showInvoiceShareFallback("ما قدرنا نفتح مشاركة الفاتورة. فيك تعيد المحاولة.");
+    }
+  } finally {
+    invoiceSharePending = false;
+  }
 });
 
 async function prepareInvoiceDelivery() {
@@ -270,8 +275,19 @@ async function prepareInvoiceDelivery() {
     invoiceDownload.href = pdfUrl;
     invoiceDownload.download = number + ".pdf";
     addInvoiceImageLinks(invoiceImageOptions, pages, number, invoiceUrls, "action");
+    preparedInvoiceImages = pages.map((bytes, index) => {
+      const suffix = pages.length === 1 ? "" : "-" + (index + 1);
+      return new File([bytes], number + suffix + ".jpg", {type:"image/jpeg"});
+    });
     preparedInvoice = invoice;
     invoiceReadyNumber.textContent = number;
+    const canShare = canShareInvoiceImages();
+    invoiceWhatsApp.disabled = !canShare;
+    invoiceInstructions.textContent = canShare
+      ? "الصورة جاهزة للإرفاق. اختر واتساب ثم محادثة SAAD واضغط إرسال. ما في داعي تحفظها أولًا."
+      : "الفاتورة جاهزة، لكن هالمتصفح ما بيدعم مشاركة الصورة مباشرة.";
+    if (invoice.shamCash) invoiceInstructions.textContent += " أرفق إيصال التحويل في المحادثة نفسها.";
+    if (!canShare) showInvoiceShareFallback("ما رح ينفتح واتساب بدون الفاتورة.");
     invoiceStatus.textContent = "";
   } catch {
     invoiceStatus.textContent = "تعذّر تجهيز الفاتورة. جرّب مرة ثانية.";
@@ -288,10 +304,10 @@ function invalidateInvoiceDelivery() {
   preparedInvoice = undefined;
   invoiceDownload.removeAttribute("href");
   invoiceImageOptions.replaceChildren();
-  invoiceSaveConfirmed.checked = false;
-  invoiceSaveConfirmed.disabled = true;
-  invoiceSaveNote.textContent = "";
-  updateInvoiceWhatsApp();
+  preparedInvoiceImages = [];
+  invoiceWhatsApp.disabled = true;
+  invoiceShareStatus.textContent = "";
+  invoiceFileOptions.open = false;
 }
 document.getElementById("checkout").addEventListener("input", event => {
   if (!invoiceDelivery.contains(event.target)) invalidateInvoiceDelivery();
