@@ -112,14 +112,19 @@ prioritize_home_cover(output)
 publish_android_download(output, repo / "android-releases" / "saad-store.apk")
 publish_western_digits(output)
 
-# Apply the media controls to storefront and catalogue pages, including future uploads.
+# Replace legacy global photo controls with rules scoped to editorial photos and videos.
+# Keep the existing visual watermark, but not the old global iOS image restriction.
+legacy_photo_css = (repo / "storefront-assets" / "storefront-photos.css").read_bytes()
+watermark_start = legacy_photo_css.index(b"/* Attribute screenshots")
+photo_watermark = asset(output, "storefront-photo-watermark.css", legacy_photo_css[watermark_start:])
 media_guard = asset(output, "media-protection.js", (package / "media-protection.js").read_bytes())
 media_style = asset(output, "media-protection.css", (package / "media-protection.css").read_bytes())
 media_tags = f'<link rel="stylesheet" href="{media_style}">\n<script defer src="{media_guard}"></script>\n'
 for page in output.rglob("*.html"):
     if page.relative_to(output).parts[0] in {"admin", "order-invoice"}:
         continue
-    html = page.read_text(encoding="utf-8")
+    original = page.read_text(encoding="utf-8")
+    html = re.sub(r"/assets/storefront-photos-[a-f0-9]+\.css", lambda _: photo_watermark, original)
     updated, replacements = re.subn(
         r'<script defer src="/assets/storefront-photos-[a-f0-9]+\.js"></script>', lambda _: media_tags, html
     )
@@ -128,7 +133,7 @@ for page in output.rglob("*.html"):
             updated = html.replace("</head>", media_tags + "</head>", 1)
         elif '<meta charset="utf-8">' in html:
             updated = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + media_tags, 1)
-    if updated != html:
+    if updated != original:
         page.write_text(updated, encoding="utf-8")
 
 asset_links = output / ".well-known" / "assetlinks.json"

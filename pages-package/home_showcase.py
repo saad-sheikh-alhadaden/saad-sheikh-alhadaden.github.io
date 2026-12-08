@@ -380,7 +380,7 @@ def story_markup(story, portrait):
   <div class="heritage-copy">{copy.strip()}</div>
   <div class="heritage-portrait">
     <button type="button" class="heritage-photo-open" data-heritage-photo="photo" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة ماجد شيخ الحدادين">
-    <img class="heritage-original-portrait" src="{portrait}" width="880" height="1036" loading="lazy" decoding="async"
+    <img class="heritage-original-portrait" data-personal-photo src="{portrait}" width="880" height="1036" loading="lazy" decoding="async"
          alt="ماجد شيخ الحدادين">
   </button>
   </div>
@@ -394,7 +394,7 @@ def leadership_markup(portrait, philosophy, standards, executive):
     <p>أن نكون المرجع الأول والرمز الأبرز للأناقة والابتكار في عالم التجهيزات الصحية الفاخرة على مستوى سوريا والمنطقة لنمنح كل مساحة نلمسها هوية استثنائية تدوم عبر الأجيال..</p>
   </div>
   <button type="button" class="heritage-photo-open" data-heritage-photo="photo" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة سعد شيخ الحدادين">
-    <img src="{portrait}" width="480" height="600" alt="سعد شيخ الحدادين" loading="lazy" decoding="async">
+    <img data-personal-photo src="{portrait}" width="480" height="600" alt="سعد شيخ الحدادين" loading="lazy" decoding="async">
   </button>
 </div>
 <div class="heritage-philosophy" role="region" aria-labelledby="saad-philosophy-title" dir="rtl">
@@ -425,7 +425,7 @@ def leadership_markup(portrait, philosophy, standards, executive):
 </section>
 <figure class="heritage-executive-portrait">
   <button type="button" class="heritage-photo-open" data-heritage-photo="executive" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة أحمد شيخ الحدادين">
-    <img src="{executive}" width="1024" height="1536" alt="أحمد شيخ الحدادين" loading="lazy" decoding="async">
+    <img data-personal-photo src="{executive}" width="1024" height="1536" alt="أحمد شيخ الحدادين" loading="lazy" decoding="async">
   </button>
 </figure>
 <p class="vision-executive" lang="en" dir="ltr"><strong>Ahmad Sheikh Alhadaden</strong><span>CEO</span></p>
@@ -438,7 +438,7 @@ def generation_portrait(output, name, filename, photo_id, width, height, caption
     name = escape(name)
     return f"""<figure>
   <button type="button" class="heritage-photo-open" data-heritage-photo="{photo_id}" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة {name}">
-    <img src="{image}" width="{width}" height="{height}" alt="{name}" loading="lazy" decoding="async">
+    <img data-personal-photo src="{image}" width="{width}" height="{height}" alt="{name}" loading="lazy" decoding="async">
   </button>
   <figcaption><span>{name}</span>{caption}</figcaption>
 </figure>"""
@@ -594,7 +594,7 @@ def install_showcase(output, aura_cover):
                     f'''<div class="heritage-family-note" dir="rtl">
   <figure class="heritage-family-portrait">
     <button type="button" class="heritage-photo-open" data-heritage-photo="photo" aria-haspopup="dialog" aria-controls="heritage-photo-viewer" aria-label="تكبير صورة منذر شيخ الحدادين">
-    <img src="{father}" width="1280" height="1280" alt="منذر شيخ الحدادين" loading="lazy" decoding="async">
+    <img data-personal-photo src="{father}" width="1280" height="1280" alt="منذر شيخ الحدادين" loading="lazy" decoding="async">
   </button>
     <figcaption>منذر شيخ الحدادين</figcaption>
   </figure>

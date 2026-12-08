@@ -1,18 +1,20 @@
 // Limit built-in media saving controls without blocking document downloads,
 // navigation, gallery gestures, text selection or assistive technology.
 (() => {
-  const visual = element => element instanceof Element && element.closest("img, video");
-  const visualLink = element => element instanceof Element && element.closest("a:has(img), a:has(video)");
+  const protectedPhoto = "img[data-personal-photo], .exhibition-page img, #exhibition-viewer img";
+  const protectedControls = "button:has(img[data-personal-photo]), .exhibition-page :is(a, button):has(img)";
+  const protectedVisual = element => element instanceof Element &&
+    element.closest(protectedPhoto + ", " + protectedControls + ", video");
   let imageLink = null;
 
   document.addEventListener("pointerdown", event => {
-    imageLink = visual(event.target) ? visualLink(event.target) : null;
+    imageLink = protectedVisual(event.target) ? event.target.closest("a") : null;
   }, true);
   document.addEventListener("contextmenu", event => {
-    if (visual(event.target)) event.preventDefault();
+    if (protectedVisual(event.target)) event.preventDefault();
   }, true);
   document.addEventListener("dragstart", event => {
-    if (visual(event.target) || event.target === imageLink) event.preventDefault();
+    if (protectedVisual(event.target) || event.target === imageLink) event.preventDefault();
   }, true);
 
   const updateVideo = video => {

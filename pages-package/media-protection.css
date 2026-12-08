@@ -1,9 +1,14 @@
-img, video {
+img[data-personal-photo],
+.exhibition-page img,
+#exhibition-viewer img,
+video {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
 }
-a:has(img), button:has(img), a:has(video), button:has(video) {
+button:has(img[data-personal-photo]),
+.exhibition-page :is(a, button):has(img),
+a:has(video), button:has(video) {
   -webkit-touch-callout: none;
 }
