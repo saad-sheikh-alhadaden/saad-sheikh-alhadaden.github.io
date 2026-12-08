@@ -1,4 +1,4 @@
-"""Publish the first kitchen accessory and the 3in1 kitchen mixer."""
+"""Publish kitchen accessories and mixer models."""
 from html import escape
 from pathlib import Path
 import json
@@ -22,10 +22,15 @@ MODELS = (
     ("pot-filler", "حنفية غاز", "Pot Filler", "ملحقات المجلى", "kitchen-accessories",
      {"BRUSHED GOLD": 150, "BLACK": 150, "SATIN": 150},
      "حنفية مياه جدارية بتصميم جديد للمطبخ. ذراعها المفصلي بيمتد فوق الغاز لتعبّي الطنجرة بالمي وهي بمكانها، من دون ما تشيلها لعند المجلى. وبعد الاستخدام، بينطوي الذراع باتجاه الحيط ليترك مساحة الطبخ فاضية."),
-    ("kitchen-3in1", "خلاط مجلى ثلاثي", "3in1", "خلاطات المجلى", "kitchen",
+    ("kitchen-arc", "خلاط مجلى أرك", "Kitchen Mixer Arc", "خلاطات المجلى", "kitchen",
+     {"CHROME": 45, "BLACK": 55, "GOLD": 65, "BRUSHED GOLD": 75},
+     "خلاط مجلى برقبة مرنة على شكل قوس، ورأس رشّ يساعدك توجّه المي وين ما بتحتاج داخل الحوض. ارتفاع الرقبة بيعطيك مساحة مريحة لغسل الأواني الكبيرة."),
+    ("kitchen-3in1", "خلاط مجلى ثلاثي", "Kitchen Mixer 3 in 1", "خلاطات المجلى", "kitchen",
      {"CHROME": 50, "BLACK": 60, "GOLD": 70, "ROSE GOLD": 70},
      "خلاط مجلى 3in1 بخطوط هندسية وقاعدة مربّعة. يجمع مصبّه المرتفع مخرجين للمياه في رأس واحد، ويترك مساحة مريحة تحت الخلاط لتعبئة الأواني وغسلها."),
 )
+DEFAULT_COLORS = {"kitchen-3in1": "BLACK"}
+PHOTO_COUNTS = {"kitchen-arc": 1}
 COLLECTION_ROUTES = {"kitchen":"/kitchen-mixers/", "kitchen-accessories":"/kitchen-accessories/"}
 
 
@@ -48,12 +53,12 @@ def install_kitchen_new_products(out):
         assert not dest.exists(), f"Duplicate product: {slug}"
         pictures = {}
         for color in prices:
-            names = [f'{slug}-{color.lower().replace(" ", "-")}-{i}.webp' for i in (1, 2)]
+            names = [f'{slug}-{color.lower().replace(" ", "-")}-{i}.webp' for i in range(1, PHOTO_COUNTS.get(slug, 2) + 1)]
             pictures[color] = [asset(out, name, (MEDIA / name).read_bytes()) for name in names]
-        default = next(iter(prices))
+        default = DEFAULT_COLORS.get(slug, next(iter(prices)))
         cover, price = pictures[default][0], prices[default]
         records[slug] = {
-            "category": category, "listOrder": 0.02, "listPath": route,
+            "category": category, "listOrder": 0.03 if slug == "kitchen-arc" else 0.02, "listPath": route,
             "listLabel": f"{title} · {model}", "name": f"{title} · {model}",
             "search": f"{section} {title} {model} {' '.join(prices)} {' '.join(FINISHES[c][0] for c in prices)}",
             "price": price, "prices": prices, "defaultColor": default,
@@ -142,7 +147,7 @@ def install_kitchen_new_products(out):
     catalog = replace_once(catalog,'  back.hidden = active === "home";',
         '  back.hidden = active === "home";\n'
         '  if (active === "pot-filler") back.href = "/kitchen-accessories/";\n'
-        '  if (active === "kitchen-3in1") back.href = "/kitchen-mixers/";\n'
+        '  if (active === "kitchen-3in1" || active === "kitchen-arc") back.href = "/kitchen-mixers/";\n'
         '  if (location.pathname === "/kitchen-accessories/" && active === "collections") back.href = "/collections/";')
     updated = asset(out,"storefront-catalog.js",catalog.encode())
     share_entries = escape(dump(shares)[1:-1],quote=True)
