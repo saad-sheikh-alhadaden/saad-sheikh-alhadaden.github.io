@@ -334,5 +334,27 @@
         "basin-vuoto-black-3.webp"
       ]
     }
+  },
+  {
+    "group": "short",
+    "slug": "basin-stilo",
+    "ar": "خلاط مغسلة ستيلو",
+    "en": "Stilo Basin Mixer",
+    "prices": {
+      "GRAY": 85,
+      "BLACK": 85
+    },
+    "origin": null,
+    "description": "مصبّ عريض ومائل ينساب منه الماء على هيئة شلال. ويقابله مقبض مسطّح قريب من القاعدة، ليبقى خطّ المصبّ هو الأبرز في تصميم ستيلو. متوفّر بالرمادي والأسود.",
+    "photos": {
+      "GRAY": [
+        "basin-stilo-gray-1.webp",
+        "basin-stilo-gray-2.webp"
+      ],
+      "BLACK": [
+        "basin-stilo-black-1.webp",
+        "basin-stilo-black-2.webp"
+      ]
+    }
   }
 ]
