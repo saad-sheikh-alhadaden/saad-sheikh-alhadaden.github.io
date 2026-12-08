@@ -17,6 +17,7 @@ GROUPS = (
     ("mixers", "خلاطات فاخرة", "Trend of Mixers"),
     ("java-mix", "أطقم خلاطات JAVA MIX", "Mixer Sets"),
     ("basin-mixers", "خلاطات مغسلة", "Basin Mixers"),
+    ("mixer-sets", "أطقم خلاطات", "MIXER SETS"),
     ("encastre", "خلاطات دفن", "Encastre"),
     ("washbasins", "المغاسل والكبائن", "Basins & Vanities"),
     ("smart-showers", "الشاورات الذكية", "Smart Shower"),
@@ -33,7 +34,7 @@ CARD_LABELS = {
     "jacuzzis-bathtubs": "جاكوزي وأحواض حمام",
     "accessories": "إكسسوارات الحمام",
 }
-NEW_GROUPS = {"jacuzzis-bathtubs", "kitchen-sinks"}
+NEW_GROUPS = {"jacuzzis-bathtubs", "kitchen-sinks", "mixer-sets"}
 
 HOME_GRID_HEADING = '<div class="block"><h2>المجموعات</h2>'
 GRID = re.compile(
@@ -141,6 +142,21 @@ COLLECTION_CSS = """
 .store-social-links svg { width:21px; height:21px; }
 .collection-title-en { display: block; margin-bottom: 20px; }
 .collection-empty .action { width: fit-content; padding-inline: 16px; }
+.collection-empty.mixer-sets-collection {
+  max-width: 720px; margin: 0 auto; padding: 28px clamp(16px,5vw,36px);
+  text-align: center;
+}
+.mixer-sets-collection .collection-title-en {
+  color: #e2bd91; letter-spacing: .16em; margin-bottom: 22px;
+}
+.mixer-sets-intro {
+  padding: clamp(20px,7vw,38px); border: 1px solid #8e6d4c;
+  border-radius: 17px; color: #f0dfc8;
+  background: radial-gradient(ellipse at 85% 0%,#58402966,transparent 65%),#231c15;
+}
+.mixer-sets-intro p { margin: 0 0 10px; line-height: 1.65; }
+.mixer-sets-intro .mixer-sets-caption { color: #c9b297; font-size: .88rem; }
+.mixer-sets-intro .action { margin: 10px auto 0; min-height: 44px; }
 """
 
 
@@ -217,6 +233,8 @@ def write_new_group(output, group, styles, mark, icons, share_image):
     title = f"{arabic} | {BRAND_NAME}"
     description = f"مجموعة {arabic} لدى {BRAND_NAME}."
     search_title, search_description = title, description
+    robots = ""
+    page_class = ""
     if slug == JACUZZI_GROUP:
         search_title = "جاكوزي وغرف شاور وأحواض استحمام في دمشق | متجر سعد"
         search_description = ("تصفّح جاكوزي مفرد ومزدوج، غرف شاور، بانيوهات وأرضيات شاور من متجر سعد في دمشق. "
@@ -224,6 +242,18 @@ def write_new_group(output, group, styles, mark, icons, share_image):
     url = f"{SITE_URL}/{slug}/"
     style_tags = "\n".join(f'<link rel="stylesheet" href="{style}">' for style in styles)
     content = '<p>قريباً بتلاقوا موديلات هالمجموعة هون.</p><a href="/#contact" class="action">تواصل معنا</a>'
+    if slug == "mixer-sets":
+        description = "أطقم خلاطات من علامات مختارة، بصناعة إيطالية وصينية لدى متجر سعد."
+        search_description = description
+        # Discoverable inside the store, but wait to index until products are published.
+        robots = '<meta name="robots" content="noindex,follow">'
+        page_class = " mixer-sets-collection"
+        content = (
+            '<div class="mixer-sets-intro">'
+            '<p>أطقم من علامات مختارة، بصناعة إيطالية وصينية.</p>'
+            '<p class="mixer-sets-caption">الموديلات وتفاصيل كل طقم بتنضاف هون قريباً.</p>'
+            '<a href="/#contact" class="action">استفسر عن الأطقم</a></div>'
+        )
     if slug == JACUZZI_GROUP:
         style_tags += f'\n<link rel="stylesheet" href="{jacuzzi_styles(output)}">'
         card_styles = asset(output, "bath-card-dimensions.css", (JACUZZI_SOURCE / "card-dimensions.css").read_bytes())
@@ -270,7 +300,7 @@ def write_new_group(output, group, styles, mark, icons, share_image):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(search_title)}</title>
 <meta name="description" content="{escape(search_description)}">
-<link rel="canonical" href="{url}">
+<link rel="canonical" href="{url}">{robots}
 <link rel="icon" type="image/png" sizes="32x32" href="{icons['icon-32.png']}">
 <link rel="apple-touch-icon" sizes="180x180" href="{icons['touch-180.png']}">
 <meta property="og:type" content="website">
@@ -292,7 +322,7 @@ def write_new_group(output, group, styles, mark, icons, share_image):
     </a>
     <a class="circle" id="back" href="/#collections" aria-label="العودة للمجموعات">رجوع</a>
   </header>
-  <main class="panel collection-empty">
+  <main class="panel collection-empty{page_class}">
     <h1>{arabic}</h1>
     <bdi lang="en" dir="ltr" class="collection-title-en">{escape(english)}</bdi>
     {content}

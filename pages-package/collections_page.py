@@ -46,22 +46,41 @@ LAYOUT_CSS = """
 #collections .collection-groups > a.collection-wide::after {
  content:"←"; position:absolute; inset-inline-end:17px; top:50%; transform:translateY(-50%); font-size:18px; color:#cfa979;
 }
+#collections .collection-groups > a.collection-wide--concealed {
+ min-height:76px; margin-block-start:2px; padding-block:12px;
+ border-color:#a17c52; color:#fae8d0;
+ background: radial-gradient(ellipse at 98% 0%,#553c2890,transparent 66%),#241d17;
+}
+#collections .collection-groups > a.collection-wide--concealed > strong {
+ font-size:clamp(1rem,4.35vw,1.22rem); line-height:1.26;
+}
+#collections .collection-groups > a.collection-wide--concealed > small { color:#dac0a0; }
+#collections .collection-groups > a.collection-wide--concealed:focus-visible {
+ outline:2px solid #efcfa5; outline-offset:3px;
+}
 """
 
 
 def arrange_collection_cards(section):
     def arrange(match):
         cards = {card[1]: card[0] for card in CARD.finditer(match[2])}
-        mix = ("mixers", "java-mix", "basin-mixers", "encastre")
+        mix = ("mixers", "java-mix", "basin-mixers", "mixer-sets")
         bath = ("washbasins", "smart-showers", "toilets", "accessories")
         kitchen = ("kitchen-mixers", "kitchen-sinks")
-        if set(cards) != set((*mix, *bath, "jacuzzis-bathtubs", *kitchen)):
+        if set(cards) != set((*mix, "encastre", *bath, "jacuzzis-bathtubs", *kitchen)):
             raise ValueError("Unexpected cards in the standalone collection grid")
         jacuzzi = cards["jacuzzis-bathtubs"].replace(
             "<a href=", '<a class="collection-wide" href=', 1
         )
+        concealed = cards["encastre"].replace(
+            "<a href=", '<a class="collection-wide collection-wide--concealed" href=', 1
+        )
+        concealed = concealed.replace(
+            '<small class="collection-english">', '<small class="collection-english">شاورات، مغاسل وتواليت · ', 1
+        )
         return match[1] + "\n" + "\n".join((
             *(cards[key] for key in mix),
+            concealed,
             '<hr class="collection-divider" aria-hidden="true">',
             *(cards[key] for key in bath),
             jacuzzi,
