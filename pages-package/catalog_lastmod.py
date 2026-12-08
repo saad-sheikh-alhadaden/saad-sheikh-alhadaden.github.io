@@ -10,6 +10,7 @@ BASE = "https://saad1910.com"
 # when the primary content, merchant details, or meaningful links changed.
 # Leave undated entries with no reliable release date alone.
 RELEASES = {
+    "2026-12-09": ("tecnica-lusso", "mixers"),
     "2026-12-08": (
         "antique-collection",
         "milano-antique-c008",

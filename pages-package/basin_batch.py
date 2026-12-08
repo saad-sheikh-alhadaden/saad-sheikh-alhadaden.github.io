@@ -45,6 +45,7 @@ def install_basin_batch(out):
     by_group = {"tall": [], "short": []}
     paths = []
     antique_products = []
+    luxury_cards = []
     for order,row in enumerate(rows):
         slug, ar, en = (row[k] for k in ("slug","ar","en"))
         description, prices = row["description"], row["prices"]
@@ -52,8 +53,9 @@ def install_basin_batch(out):
         brand = row.get("brand", "Milano" if origin == "Italy" else None)
         route = f"/{slug}/"
         antique = group == "antique"
-        parent = "/antique-collection/" if antique else f"{COLLECTION_URL}{group}/"
-        if group not in {*by_group, "antique"} or (out / slug).exists():
+        luxury = group == "luxury"
+        parent = "/antique-collection/" if antique else "/mixers/" if luxury else f"{COLLECTION_URL}{group}/"
+        if group not in {*by_group, "antique", "luxury"} or (out / slug).exists():
             raise ValueError(f"Bad or duplicate basin mixer route: {route}")
         paths.append(route)
         photos = {color:[asset(out,f,(MEDIA/f).read_bytes()) for f in filenames]
@@ -63,16 +65,25 @@ def install_basin_batch(out):
         default = next(iter(prices))
         cover = photos[default][0]
         price = prices[default]
+        list_order = 0.3 + order/100
+        if luxury:
+            # Put the shared search record beside the corresponding listing card.
+            anchor = re.escape(row["after"])
+            pattern = rf'^  "{anchor}": \{{.*?^  \}},'
+            prior, = re.findall(pattern, catalog, re.M | re.S)
+            list_order = float(re.search(r'"listOrder":\s*(\d+(?:\.\d+)?)', prior)[1]) + .25
         records[slug] = {
-            "listOrder": 0.3 + order/100, "listPath": route, "listLabel": f"{ar} · {en}",
+            "listOrder": list_order, "listPath": route, "listLabel": f"{ar} · {en}",
             "name": f"{ar} · {en}", "search": f"{AR} {ar} {en} {' '.join(prices)}",
-            "category": "antique-collection" if antique else COLLECTION, "price": price, "prices":prices, "defaultColor": default,
+            "category": "antique-collection" if antique else "mixers" if luxury else COLLECTION, "price": price, "prices":prices, "defaultColor": default,
             "images":{color:images[0] for color,images in photos.items()},
             "favoriteKey":f"saad-{slug}-favorite",
         }
         share_entries[slug] = {"path":route,"title":f"{ar} | {TEAM}","label":"مشاركة المنتج"}
         if antique:
             antique_products.append(slug)
+        elif luxury:
+            luxury_cards.append((f'/{row["after"]}/', route, ar, en, cover, price))
         else:
             by_group[group].append((route,ar,en,cover,price, origin if row.get("card_origin") else None))
 
@@ -108,7 +119,8 @@ def install_basin_batch(out):
         panel = re.sub(r'<p class="goccia-finish-heading"[^>]*>.*?</p>\s*<div class="goccia-swatches"[^>]*>.*?</div>',
                        lambda _:colors,panel,count=1,flags=re.S)
         panel = panel.replace("$60",f"${price}")
-        label = "آنتيك" if antique else ("خلاطات مغسلة مرتفعة" if group=="tall" else "خلاطات مغسلة قصيرة")
+        label = ("آنتيك" if antique else "الخلاطات الفاخرة" if luxury
+                 else "خلاطات مغسلة مرتفعة" if group=="tall" else "خلاطات مغسلة قصيرة")
         if antique:
             panel = re.sub(r'<div class="warranty">.*?</div>', "", panel, count=1, flags=re.S)
         panel = replace_once(panel,'<p class="category"><a href="/basin-mixers/">خلاطات مغسلة</a></p>',
@@ -134,7 +146,7 @@ def install_basin_batch(out):
                               "highPrice":max(prices.values()),"offerCount":len(prices)}
         document = personalize_head(replace_once(template,template_panel,panel),route,f"{ar} | {TEAM}",
             description,schema_tag(schema).replace('<script type=', '<script id="store-product-schema" type=', 1)+
-            breadcrumb(*(((label,parent),(ar,route)) if antique else
+            breadcrumb(*(((label,parent),(ar,route)) if antique or luxury else
                          ((AR,COLLECTION_URL),(label,parent),(ar,route)))),cover)
         if antique:
             document = re.sub(r'<script defer src="/assets/basin-section-return-[^"]+"></script>\s*', "", document)
@@ -170,6 +182,34 @@ def install_basin_batch(out):
         s=re.sub(r'<script type="application/ld\+json">(.*?)</script>',collection_schema,s)
         dest.write_text(s)
 
+    def add_luxury_cards(document, required=False):
+        for anchor, route, ar, en, cover, price in luxury_cards:
+            card = (f'<a class="hero mixer-product" href="{route}"><img width="790" height="988" '
+                    f'src="{cover}" alt="{escape(ar)} · كروم" decoding="async" loading="lazy">'
+                    f'<div class="mixer-product-copy"><strong>{escape(ar)}</strong>'
+                    f'<small><bdi lang="en" dir="ltr">{escape(en)}</bdi></small> '
+                    f'<span dir="ltr">${price}</span></div></a>')
+            pattern = r'<a class="[^"]*\bmixer-product\b[^"]*" href="' + re.escape(anchor) + r'">.*?</a>'
+            document, count = re.subn(pattern, lambda m: m[0] + "\n      " + card, document, flags=re.S)
+            if count > 1 or (required and count != 1):
+                raise ValueError(f"Unexpected luxury mixer anchor {anchor}: {count}")
+            def listing_schema(m):
+                node = json.loads(m[1])
+                if node.get("@type") != "CollectionPage" or node.get("url") != BASE + "/mixers/":
+                    return m[0]
+                listing = node["mainEntity"]
+                entries = listing["itemListElement"]
+                index, = [i for i, item in enumerate(entries) if item["url"] == BASE + anchor]
+                entries.insert(index + 1, {"@type": "ListItem", "url": BASE + route, "name": f"{ar} {en}"})
+                for position, item in enumerate(entries, 1):
+                    item["position"] = position
+                listing["numberOfItems"] = len(entries)
+                return '<script type="application/ld+json">' + dump(node) + '</script>'
+            if count:
+                document = re.sub(r'<script type="application/ld\+json">(.*?)</script>',
+                                  listing_schema, document, flags=re.S)
+        return document
+
     catalog = replace_once(catalog,"const products = {","const products = {"+
         "".join(f'\n  "{slug}": {dump(record)},' for slug,record in records.items()))
     if antique_products:
@@ -181,6 +221,7 @@ def install_basin_batch(out):
     for page in out.rglob("index.html"):
         document=page.read_text()
         if CATALOG.search(document) and old_catalog in document:
+            document = add_luxury_cards(document, required=page == out / "mixers" / "index.html")
             page.write_text(document.replace(old_catalog,new_catalog)
                             .replace('data-share-pages="{','data-share-pages="{'+encoded_share+',',1))
     ns="http://www.sitemaps.org/schemas/sitemap/0.9"

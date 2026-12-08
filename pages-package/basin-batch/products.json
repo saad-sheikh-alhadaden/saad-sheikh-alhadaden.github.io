@@ -560,5 +560,26 @@
         "toki-basin-tap-bronze-2.webp"
       ]
     }
+  },
+  {
+    "slug": "tecnica-lusso",
+    "ar": "خلاط مغسلة تيكنيكا لوسو",
+    "en": "Tecnica Lusso",
+    "group": "luxury",
+    "after": "digital-waterfall",
+    "prices": {
+      "CHROME": 500
+    },
+    "origin": "Italy",
+    "brand": "Milano",
+    "description": "خلاط مغسلة رقمي بلمسة كروم لامعة. تعرض شاشته درجة حرارة المياه أثناء الاستخدام وتستمد طاقتها من تدفّق المياه، مع مكان مخصّص لإسناد الهاتف على السطح العلوي.",
+    "photos": {
+      "CHROME": [
+        "tecnica-lusso-chrome-1.webp",
+        "tecnica-lusso-chrome-2.webp",
+        "tecnica-lusso-chrome-3.webp",
+        "tecnica-lusso-chrome-4.webp"
+      ]
+    }
   }
 ]
