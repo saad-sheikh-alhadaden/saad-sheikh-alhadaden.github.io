@@ -45,16 +45,51 @@ def listing_kinds(row):
 
 CSS = """
 #home a.saad-clearance-teaser {
- display:flex; align-items:center; gap:11px; min-height:74px; padding:11px 14px;
+ display:flex; align-items:center; gap:clamp(8px,2.7vw,17px);
+ min-height:114px; padding:13px clamp(10px,3.8vw,22px);
+ border:1px solid #ac8459; border-radius:17px;
  text-decoration:none; box-sizing:border-box;
+ background: radial-gradient(ellipse at 98% 20%,#74513083,transparent 58%),
+   linear-gradient(110deg,#3b2a1c,#261e17 64%,#322417);
+ box-shadow:inset 0 1px 0 #f0c89529,0 5px 16px #0e0a0670;
 }
-#home a.saad-clearance-teaser:has(.saad-clearance-teaser__photo) { min-height:94px; gap:clamp(7px,2.1vw,11px); }
+#home a.saad-clearance-teaser .saad-clearance-teaser__icon {
+ box-sizing:border-box; flex:0 0 clamp(44px,13vw,60px);
+ width:clamp(44px,13vw,60px); height:clamp(44px,13vw,60px);
+ border:1px solid #f3cd9480; border-radius:14px; color:#2c190f;
+ background:linear-gradient(145deg,#f7d6a5,#c48f58);
+ box-shadow:0 3px 12px #160e0980,inset 0 1px 0 #ffe9c9b0;
+}
+#home a.saad-clearance-teaser .saad-clearance-teaser__icon svg {
+ width:clamp(26px,8vw,33px); height:clamp(26px,8vw,33px);
+ stroke-width:1.55; filter:none;
+}
+#home a.saad-clearance-teaser .saad-clearance-teaser__copy { gap:3px; }
+#home a.saad-clearance-teaser .saad-clearance-teaser__copy strong {
+ display:flex; flex-wrap:wrap; align-items:baseline; gap:1px 7px;
+ line-height:1.12; color:#fff0d9;
+}
+#home a.saad-clearance-teaser .saad-clearance-teaser__lead {
+ font-size:clamp(22px,6.1vw,30px); font-weight:800;
+}
+#home a.saad-clearance-teaser .saad-clearance-teaser__name {
+ font-size:clamp(15px,4.35vw,22px); font-weight:750; white-space:nowrap;
+}
+#home a.saad-clearance-teaser .saad-clearance-teaser__copy small {
+ color:#eed0a6; font-size:clamp(.72rem,3.15vw,.91rem); margin-block-start:3px;
+}
 #home a.saad-clearance-teaser .saad-clearance-teaser__photo {
- display:block; flex:none; width:clamp(54px,19%,82px); height:auto;
- aspect-ratio:702/817; object-fit:contain; border-radius:8px;
+ display:block; flex:none; width:clamp(44px,17%,82px); height:auto;
+ aspect-ratio:702/817; object-fit:contain; border-radius:9px;
 }
 #home a.saad-clearance-teaser:focus-visible {outline:2px solid #efcfa5; outline-offset:3px;}
-#home a.saad-clearance-teaser .saad-clearance-teaser__chevron {transform:rotate(90deg);}
+#home a.saad-clearance-teaser .saad-clearance-teaser__chevron {
+ width:18px;height:18px;color:#edc498;transform:rotate(90deg);
+}
+@media (max-width:360px) {
+ #home a.saad-clearance-teaser .saad-clearance-teaser__chevron {width:13px;height:13px;}
+ #home a.saad-clearance-teaser {gap:7px;}
+}
 #clearance .clearance-note {max-width:38ch; margin:.35rem auto 0;color:#e3c9a6;font-size:.92rem;line-height:1.55;text-align:center;}
 #clearance .cabinet-gallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;}
 @media (max-width:560px) {
