@@ -29,7 +29,7 @@ MODELS = (
      {"CHROME": 50, "BLACK": 60, "GOLD": 70, "ROSE GOLD": 70},
      "خلاط مجلى 3in1 بخطوط هندسية وقاعدة مربّعة. يجمع مصبّه المرتفع مخرجين للمياه في رأس واحد، ويترك مساحة مريحة تحت الخلاط لتعبئة الأواني وغسلها."),
 )
-DEFAULT_COLORS = {"kitchen-3in1": "BLACK"}
+DEFAULT_COLORS = {"kitchen-arc": "GOLD", "kitchen-3in1": "BLACK"}
 PHOTO_COUNTS = {"kitchen-arc": 1}
 COLLECTION_ROUTES = {"kitchen":"/kitchen-mixers/", "kitchen-accessories":"/kitchen-accessories/"}
 
