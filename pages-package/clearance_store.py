@@ -70,11 +70,10 @@ CSS = """
 #clearance .clearance-price {align-self:flex-end;margin-top:auto;padding-top:.28rem;}
 #clearance .clearance-copy small {color:#bfb09e;}
 #clearance .clearance-price {color:#ffe0aa;font-size:clamp(1.05rem,5vw,1.35rem);font-weight:750;}
-section[data-clearance-product] .clearance-note {
- color:#735632; border:1px solid #bba382; width:fit-content;
- border-radius:999px; padding:.25rem .65rem; margin:.5rem 0; font-size:.78rem;
+#clearance .clearance-policy {
+ margin:.4rem auto .7rem;padding-inline:16px;max-width:48ch;
+ color:#d5c2a8;font-size:clamp(.76rem,2.95vw,.9rem);line-height:1.55;text-align:center;
 }
-section[data-clearance-product] .qty[hidden] {display:none!important;}
 section[data-clearance-product] .clearance-formatted-price {
  direction:ltr; unicode-bidi:isolate; white-space:nowrap; font-variant-numeric:tabular-nums;
 }
@@ -87,14 +86,20 @@ section[data-clearance-product] .clearance-formatted-price .clearance-price-cent
 }
 
 section[data-clearance-product] .clearance-color {
- display:flex;align-items:center;gap:.45rem;margin:.5rem 0 .85rem;
+ display:flex;flex-wrap:wrap;align-items:center;gap:.55rem .7rem;margin:.75rem 0 1rem;
 }
-section[data-clearance-product] .clearance-color .goccia-swatch {
- display:inline-flex;flex-direction:row;align-items:center;gap:.35rem;
- padding:0;min-height:0;border:0;box-shadow:none;background:none;min-width:0;color:#30271b;font-size:.78rem;
+section[data-clearance-product] .clearance-finish {
+ display:inline-flex;align-items:center;justify-content:flex-start;gap:.62rem;
+ border:0;background:none;color:#30271b;margin:0;padding:0;
+ min-height:24px;min-width:0;font:inherit;line-height:1.25;text-align:start;
 }
-section[data-clearance-product] .clearance-color .goccia-dot {
- display:block;width:.85rem;height:.85rem;margin:0;border:1px solid #756858;box-shadow:none;
+section[data-clearance-product] .clearance-finish > bdi {
+ font-size:.78rem;font-weight:750;line-height:1.25;
+}
+section[data-clearance-product] .clearance-finish-dot {
+ flex:0 0 .95rem;width:.95rem;height:.95rem;box-sizing:border-box;
+ border:1px solid #756858;border-radius:50%;background:var(--store-finish);
+ box-shadow:0 0 0 2px #f4eddd,0 0 0 3px #8f7759;
 }
 section[data-clearance-product] .basin-warranty {
  padding:.8rem 0 0;margin:.9rem 0 0;border:0;border-top:1px solid #c0aa8c;background:none;border-radius:0;
@@ -157,7 +162,7 @@ def install_clearance(out):
         records[slug]={
             "name":f"{ar} · {en}","listLabel":f"{ar} · {en}","listPath":route,
             "listOrder":70+order/10,"search":f"{TITLE_AR} {ar} {en} {color}",
-            "category":"clearance","price":price,"finalClearancePrice":True,"maxOrderQuantity":1,
+            "category":"clearance","price":price,"finalClearancePrice":True,
             "defaultColor":color,"images":{color:cover},"favoriteKey":f"saad-{slug}-favorite",
         }
         kinds = listing_kinds(row)
@@ -193,15 +198,15 @@ def install_clearance(out):
                        '<p class="price-tag clearance-formatted-price" dir="ltr">'
                        '<span class="clearance-price-currency">$</span>'
                        f'<span class="clearance-price-dollars">{dollars}</span>'
-                       f'<span class="clearance-price-cents">.{cents}</span></p>'
-                       f'<p class="clearance-note">{NOTE} {STOCK_NOTE}</p>',updated,count=1)
+                       f'<span class="clearance-price-cents">.{cents}</span></p>',updated,count=1)
         updated=re.sub(r'(<button class="action" data-add-cart[^>]*>).*?</button>',lambda m:
                        f'{m[1]}أضف إلى السلة — ${price_label}</button>',updated,count=1,flags=re.S)
         updated=re.sub(r'<p class="product-description">.*?</p>',lambda _:
                        f'<p class="product-description">{escape(description)}</p>',updated,count=1,flags=re.S)
-        swatch=(f'<div class="clearance-color"><span>اللون:</span><div class="goccia-swatches">'
-                f'<button type="button" class="goccia-swatch" data-color="{color}" style="--store-finish:{paint}" '
-                f'aria-pressed="true"><span class="goccia-dot" aria-hidden="true"></span><bdi lang="en" dir="ltr">{color}</bdi></button></div></div>')
+        swatch=(f'<div class="clearance-color"><span>اللون:</span>'
+                f'<button type="button" class="clearance-finish" data-color="{escape(color)}" style="--store-finish:{paint}" '
+                f'aria-pressed="true"><span class="clearance-finish-dot" aria-hidden="true"></span>'
+                f'<bdi lang="en" dir="ltr">{escape(color)}</bdi></button></div>')
         if pattern:
             swatch=(f'<div class="clearance-color"><span>النقشة:</span>'
                     f'<span>{escape(pattern)}</span></div>')
@@ -234,8 +239,9 @@ def install_clearance(out):
         for kind, name in LISTING_KINDS.items() if kind in present
     )
     listing=(f'<section class="panel" id="clearance"><header class="cabinet-heading">'
-             '<h1 data-screen-heading>تصفية مختارات <bdi lang="en" dir="ltr">SAAD</bdi></h1></header>'
-             '<div class="clearance-toolbar"><p class="clearance-note">أسعار نهائية · كمية محدودة</p>'
+             '<h1 data-screen-heading>تصفية مختارات <bdi lang="en" dir="ltr">SAAD</bdi></h1>'
+             f'<p class="clearance-policy">{escape(NOTE)}</p></header>'
+             f'<div class="clearance-toolbar"><p class="clearance-note">{escape(STOCK_NOTE)}</p>'
              '<label class="clearance-picker" data-clearance-picker hidden>'
              '<span class="clearance-announce">فرز حسب نوع القطعة</span>'
              f'<select data-clearance-filter aria-controls="clearance-gallery">{options}</select>'
@@ -292,37 +298,8 @@ function paintHolidayUnitPrice(output, text, original, product) {""")
                       'back.href = parent === "clearance" ? "/clearance/" : parent === "collections" ? "/collections/" :')
     main=replace_once(main,'  back.setAttribute("aria-label", parent ===',
                       '  if (active === "clearance") back.href = "/#clearance-preview";\n  back.setAttribute("aria-label", parent ===')
-    main=replace_once(main,'  for (const button of screen.querySelectorAll("[data-quantity-change]")) {\n    button.addEventListener',
-                      '  if (product.maxOrderQuantity === 1) {\n    quantityLabel.textContent = "قطعة واحدة فقط";\n    quantityControls.hidden = true;\n  }\n  for (const button of screen.querySelectorAll("[data-quantity-change]")) {\n    button.addEventListener')
-    main=replace_once(main,'Math.min(99, Math.max(1, quantity + Number(button.dataset.quantityChange)))',
-                      'Math.min(product.maxOrderQuantity ?? 99, Math.max(1, quantity + Number(button.dataset.quantityChange)))')
-    main=replace_once(main,'  if (entry) entry.qty += quantity;',
-                      """  if (products[id].maxOrderQuantity === 1) {
-    if (!entry) cart.push({product: id, color, qty: 1});
-    persistCart();
-    renderCart();
-    return {product: products[id], color, quantity: 1, alreadyPresent: !!entry};
-  }
-  if (entry) entry.qty += quantity;""")
-    main=replace_once(main,'"الطقم موجود بالسلة" : "أُضيف إلى السلة"',
-                      '(product.maxOrderQuantity === 1 ? "القطعة موجودة بالسلة" : "الطقم موجود بالسلة") : "أُضيف إلى السلة"')
-    main=replace_once(main,'    const button = document.createElement("button");\n    button.type = "button";\n    button.dataset.cartQuantityChange',
-                      '    const button = document.createElement("button");\n    button.type = "button";\n    button.dataset.cartQuantityChange')
-    main=replace_once(main,'  group.append(label, step(-1, "−", "إنقاص الكمية"), value, step(1, "+", "زيادة الكمية"));',
-                      '  if (product.maxOrderQuantity === 1) group.append(label, value);\n  else group.append(label, step(-1, "−", "إنقاص الكمية"), value, step(1, "+", "زيادة الكمية"));')
-    main=replace_once(main,'const persistCart = () => {',
-                      """const limitedSeen = new Set();
-cart = cart.filter(item => {
-  const id = itemProduct(item);
-  if (products[id].maxOrderQuantity !== 1) return true;
-  if (limitedSeen.has(id)) return false;
-  limitedSeen.add(id);
-  item.qty = 1;
-  return true;
-});
-const persistCart = () => {""")
     main=replace_once(main,'  let total = 0, original = 0, count = 0;',
-                      """  if (cart.some(item => products[itemProduct(item)].maxOrderQuantity === 1)) {
+                      """  if (cart.some(item => products[itemProduct(item)].category === "clearance")) {
     const note = document.createElement("p");
     note.className = "clearance-cart-note";
     note.textContent = "كمية محدودة.";
