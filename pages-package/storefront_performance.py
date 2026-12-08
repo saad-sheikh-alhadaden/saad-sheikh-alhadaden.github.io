@@ -13,6 +13,7 @@ from stand_toilets import JACUZZI_GROUP, JACUZZI_SOURCE
 
 SOURCE = Path(__file__).with_name('performance')
 JACUZZI_DISCOUNT_CAP = 10
+NO_DISCOUNT_SLUGS = frozenset({"grohe-cistern"})
 JACUZZI_CAP_SLUGS = frozenset(
     p["slug"] for p in json.loads((JACUZZI_SOURCE / "products.json").read_text())
     if re.search(r"\bJacuzzi\b", p["en"], re.I)
@@ -22,6 +23,7 @@ def holiday_offer_script():
     paths = json.dumps(sorted(f"/{slug}/" for slug in JACUZZI_CAP_SLUGS))
     return (f"const jacuzziDiscountCap = {JACUZZI_DISCOUNT_CAP};\n"
             f"const jacuzziDiscountPaths = new Set({paths});\n"
+            f"const noDiscountPaths = new Set({json.dumps(sorted(f'/{slug}/' for slug in NO_DISCOUNT_SLUGS))});\n"
             + (SOURCE / "holiday-offer.js").read_text())
 WESTERN_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٪", "01234567890123456789%")
 INLINE_CODE = re.compile(r'(<(?:script|style)\b[^>]*>.*?</(?:script|style)\s*>)', re.I | re.S)
@@ -98,7 +100,9 @@ def catalog_script(source, lists):
             edition, model = legacy.groups()
             path = product_path(edition, '', model)
         extras = {'listOrder': index[key], 'listPath': path}
-        if key in JACUZZI_CAP_SLUGS:
+        if key in NO_DISCOUNT_SLUGS:
+            extras['maxDiscountRate'] = 0
+        elif key in JACUZZI_CAP_SLUGS:
             extras['maxDiscountRate'] = JACUZZI_DISCOUNT_CAP
         name = re.match(r'\s*(?:"name"|name):\s*("(?:\\.|[^"\\])*")', match.string[match.end():match.end() + 700])
         if not name or json.loads(name[1]) != label:

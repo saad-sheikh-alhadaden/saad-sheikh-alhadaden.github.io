@@ -89,8 +89,9 @@ function paintHolidayCards() {
     if (node.closest("#clearance, .saad-clearance-teaser")) return 0;
     const base = storefrontDiscount();
     const href = node.closest("a[href]")?.href;
-    return href && jacuzziDiscountPaths.has(new URL(href).pathname)
-      ? Math.min(base, jacuzziDiscountCap) : base;
+    const path = href ? new URL(href).pathname : "";
+    if (noDiscountPaths.has(path)) return 0;
+    return jacuzziDiscountPaths.has(path) ? Math.min(base, jacuzziDiscountCap) : base;
   }
   for (const pair of document.querySelectorAll("[data-holiday-card-price]")) {
     const rate = cardRate(pair);
