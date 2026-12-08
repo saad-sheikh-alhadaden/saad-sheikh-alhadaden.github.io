@@ -46,6 +46,15 @@ LAYOUT_CSS = """
 #collections .collection-groups > a.collection-wide::after {
  content:"←"; position:absolute; inset-inline-end:17px; top:50%; transform:translateY(-50%); font-size:18px; color:#cfa979;
 }
+#collections .collection-groups > a.collection-wide--bath {
+ color:#ebf1e9; border-color:#607d79;
+ background:radial-gradient(ellipse at 98% 0%,#385b5970,transparent 64%),linear-gradient(115deg,#182324,#233332);
+}
+#collections .collection-groups > a.collection-wide--bath > small { color:#bcd3ca; }
+#collections .collection-groups > a.collection-wide--bath::after { color:#c0d8cc; }
+#collections .collection-groups > a.collection-wide--bath:focus-visible {
+ outline:2px solid #c0d8cc; outline-offset:3px;
+}
 #collections .collection-groups > a.collection-wide--concealed {
  min-height:76px; margin-block-start:2px; padding-block:12px;
  border-color:#a17c52; color:#fae8d0;
@@ -70,7 +79,7 @@ def arrange_collection_cards(section):
         if set(cards) != set((*mix, "encastre", *bath, "jacuzzis-bathtubs", *kitchen)):
             raise ValueError("Unexpected cards in the standalone collection grid")
         jacuzzi = cards["jacuzzis-bathtubs"].replace(
-            "<a href=", '<a class="collection-wide" href=', 1
+            "<a href=", '<a class="collection-wide collection-wide--bath" href=', 1
         )
         concealed = cards["encastre"].replace(
             "<a href=", '<a class="collection-wide collection-wide--concealed" href=', 1
