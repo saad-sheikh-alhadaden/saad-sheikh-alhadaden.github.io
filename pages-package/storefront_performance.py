@@ -9,8 +9,20 @@ from java_search_pages import product_path
 from image_policy import PageImages
 from card_text_direction import isolate_card_text
 from kitchen_rows import HANDLES, RETURN_SCRIPT, apply_rows, kitchen_rows
+from stand_toilets import JACUZZI_GROUP, JACUZZI_SOURCE
 
 SOURCE = Path(__file__).with_name('performance')
+JACUZZI_DISCOUNT_CAP = 10
+JACUZZI_CAP_SLUGS = frozenset(
+    p["slug"] for p in json.loads((JACUZZI_SOURCE / "products.json").read_text())
+    if re.search(r"\bJacuzzi\b", p["en"], re.I)
+)
+
+def holiday_offer_script():
+    paths = json.dumps(sorted(f"/{slug}/" for slug in JACUZZI_CAP_SLUGS))
+    return (f"const jacuzziDiscountCap = {JACUZZI_DISCOUNT_CAP};\n"
+            f"const jacuzziDiscountPaths = new Set({paths});\n"
+            + (SOURCE / "holiday-offer.js").read_text())
 WESTERN_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٪", "01234567890123456789%")
 INLINE_CODE = re.compile(r'(<(?:script|style)\b[^>]*>.*?</(?:script|style)\s*>)', re.I | re.S)
 LIST_LINK = re.compile(r'<a href="([^"]*)" data-(search-product|saved)="([^"]+)" hidden>([^<]*)</a>')
@@ -86,6 +98,8 @@ def catalog_script(source, lists):
             edition, model = legacy.groups()
             path = product_path(edition, '', model)
         extras = {'listOrder': index[key], 'listPath': path}
+        if key in JACUZZI_CAP_SLUGS:
+            extras['maxDiscountRate'] = JACUZZI_DISCOUNT_CAP
         name = re.match(r'\s*(?:"name"|name):\s*("(?:\\.|[^"\\])*")', match.string[match.end():match.end() + 700])
         if not name or json.loads(name[1]) != label:
             extras['listLabel'] = label
@@ -103,7 +117,7 @@ def catalog_script(source, lists):
     source = (SOURCE / 'catalog.js').read_text() + '\n' + source[source.index('function openLinkedProduct('):]
     source = once(source, 'const noMatch = document.querySelector("#no-match");\n', '')
     source = once(source, 'const cartKey =', (SOURCE / 'product-schema.js').read_text() + '\nconst cartKey =')
-    source = once(source, '    const priceText = pendingPrice', '''    selectedPrices.set(id, {price: pendingPrice ? null : holidayPriceAtRate(originalUnitPrice(product, orderColor()), product.finalClearancePrice ? 0 : holidayRate)});
+    source = once(source, '    const priceText = pendingPrice', '''    selectedPrices.set(id, {price: pendingPrice ? null : holidayPriceAtRate(originalUnitPrice(product, orderColor()), holidayRateForProduct(product, holidayRate))});
     if (!screen.hidden) renderProductSchema(screen);
     const priceText = pendingPrice''')
     source = once(source, '  selectJavaModel?.(active);', '''  if (active === 'favorites') renderCatalogFavorites();
@@ -242,10 +256,10 @@ def install_holiday_pricing(main):
     original_price = '''function unitPrice(product, color) {
   return product.prices?.[color] ?? product.price;
 }'''
-    main = once(main, original_price, (SOURCE / "holiday-offer.js").read_text() + "\n"
+    main = once(main, original_price, holiday_offer_script() + "\n"
                 + original_price.replace("function unitPrice", "function originalUnitPrice") + '''
 function unitPrice(product, color) {
-  return holidayUnitPrice(originalUnitPrice(product, color));
+  return holidayUnitPrice(originalUnitPrice(product, color), product);
 }''')
     main = once(main, '  let total = 0, count = 0;', '  let total = 0, original = 0, count = 0;')
     main = once(main, '    total += subtotal;', '''    total += subtotal;
@@ -253,12 +267,12 @@ function unitPrice(product, color) {
     main = once(main, '  document.querySelector("#cart-total").textContent = cart.length ? `الإجمالي: ${cartMoney(total)}` : "";', '''  const savings = holidaySavings(original, total);
   const savingLine = document.getElementById("holiday-cart-line");
   savingLine.hidden = savings <= 0;
-  if (savings > 0) savingLine.querySelector("span").textContent = storefrontDiscountLabel();
+  if (savings > 0) savingLine.querySelector("span").textContent = storefrontDiscountLabel(cart.map(item => products[itemProduct(item)]));
   savingLine.querySelector("bdi").textContent = savings > 0 ? "−" + cartMoney(savings) : "";
   const totalLabel = savings > 0 ? "الإجمالي بعد الحسم" : "الإجمالي";
   document.querySelector("#cart-total").textContent = cart.length ? `${totalLabel}: ${cartMoney(total)}` : "";''')
     main = once(main, '    if (unitPriceOutput.textContent !== priceText) unitPriceOutput.textContent = priceText;',
-                '    paintHolidayUnitPrice(unitPriceOutput, priceText, pendingPrice ? null : originalUnitPrice(product, orderColor()));')
+                '    paintHolidayUnitPrice(unitPriceOutput, priceText, pendingPrice ? null : originalUnitPrice(product, orderColor()), product);')
     main = once(main, '  syncOrder();\n  addButton.addEventListener("click",', '''  syncOrder();
   window.addEventListener(holidayPriceChange, syncOrder);
   addButton.addEventListener("click",''')
@@ -266,7 +280,7 @@ function unitPrice(product, color) {
     main = once(main, '  for (const group of groups) group.addEventListener("change", update);',
                 '  window.addEventListener(holidayPriceChange, update);\n'
                 '  for (const group of groups) group.addEventListener("change", update);')
-    main = once(main, '    price.textContent = money(unit);', '''    paintHolidayUnitPrice(price, money(unit), originalUnitPrice(products[model.id], color));''')
+    main = once(main, '    price.textContent = money(unit);', '''    paintHolidayUnitPrice(price, money(unit), originalUnitPrice(products[model.id], color), products[model.id]);''')
     main = once(main, '  function showPhoto() {', '  window.addEventListener(holidayPriceChange, updateOrder);\n\n  function showPhoto() {')
     return main + '''
 installHolidayOffer(() => {
@@ -280,14 +294,21 @@ installHolidayOffer(() => {
 def publish_holiday_offer(output):
     css = asset(output, "holiday-offer.css", (SOURCE / "holiday-offer.css").read_bytes())
     standalone = ('(() => {\nconst money = value => "$" + value.toLocaleString("en-US");\n'
-                  + (SOURCE / "holiday-offer.js").read_text() + '\ninstallHolidayOffer();\n})();')
+                  + holiday_offer_script() + '\ninstallHolidayOffer();\n})();')
     script = asset(output, "holiday-offer.js", standalone.encode())
     header = re.compile(r'(<header class="top"[^>]*>.*?)(</header>)', re.S)
     for path in output.rglob("index.html"):
         page = path.read_text()
         if not header.search(page):
             continue
-        page = header.sub(lambda match: match[1] + HOLIDAY_BANNER + match[2], page, count=1)
+        banner = HOLIDAY_BANNER
+        section = path.relative_to(output).parts[0]
+        if section == JACUZZI_GROUP or section in JACUZZI_CAP_SLUGS:
+            banner = (banner.replace("data-holiday-banner", f'data-holiday-banner data-holiday-cap="{JACUZZI_DISCOUNT_CAP}"')
+                      .replace('dir="ltr">20%</bdi><span class="holiday-banner-scope">',
+                               f'dir="ltr">{JACUZZI_DISCOUNT_CAP}%</bdi><span class="holiday-banner-scope">', 1)
+                      .replace('حسم على منتجات <bdi lang="en" dir="ltr">SAAD</bdi>', 'حسم على الجاكوزي'))
+        page = header.sub(lambda match: match[1] + banner + match[2], page, count=1)
         assets = f'<link rel="stylesheet" href="{css}">'
         if '/assets/storefront-catalog-' not in page:
             assets += f'<script defer src="{script}"></script>'

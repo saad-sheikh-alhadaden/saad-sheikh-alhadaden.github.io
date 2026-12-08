@@ -14,7 +14,8 @@ for (const [sku, p] of Object.entries(records)) {
     const price = p.prices?.[variant] ?? p.price;
     if (Number.isFinite(price) && price > 0) prices[variant] = price;
   }
-  if (Object.keys(prices).length) clean[sku] = {prices, final: !!p.finalClearancePrice, one: p.maxOrderQuantity === 1};
+  if (Object.keys(prices).length) clean[sku] = {prices, final: !!p.finalClearancePrice, one: p.maxOrderQuantity === 1,
+    ...(Number.isInteger(p.maxDiscountRate) ? {maxDiscountRate: p.maxDiscountRate} : {})};
 }
 if (Object.keys(clean).length < 300) throw new Error("Incomplete price catalog");
 process.stdout.write(JSON.stringify(clean));

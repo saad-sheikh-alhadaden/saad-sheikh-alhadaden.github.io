@@ -262,11 +262,7 @@ def install_clearance(out):
 
     main=replace_once(catalog,"const products = {","const products = {"+
                       "".join(f'\n  "{slug}": {dump(record)},' for slug,record in records.items()))
-    main=replace_once(main,'  return holidayUnitPrice(originalUnitPrice(product, color));',
-                      '  const original = originalUnitPrice(product, color);\n  return product.finalClearancePrice ? original : holidayUnitPrice(original);')
-    main=replace_once(main,'pendingPrice ? null : originalUnitPrice(product, orderColor())',
-                      'pendingPrice || product.finalClearancePrice ? null : originalUnitPrice(product, orderColor())')
-    main=replace_once(main,'function paintHolidayUnitPrice(output, text, original) {',
+    main=replace_once(main,'function paintHolidayUnitPrice(output, text, original, product) {',
                       r"""function paintClearanceAmount(output, text) {
   const match = /^(\$)([0-9,]+)(\.[0-9]{2})$/.exec(text);
   output.classList.toggle("clearance-formatted-price", Boolean(match));
@@ -283,16 +279,14 @@ def install_clearance(out):
     return part;
   }));
 }
-function paintHolidayUnitPrice(output, text, original) {""")
-    main=replace_once(main,'    paintHolidayUnitPrice(unitPriceOutput, priceText, pendingPrice || product.finalClearancePrice ? null : originalUnitPrice(product, orderColor()));',
+function paintHolidayUnitPrice(output, text, original, product) {""")
+    main=replace_once(main,'    paintHolidayUnitPrice(unitPriceOutput, priceText, pendingPrice ? null : originalUnitPrice(product, orderColor()), product);',
                       '''    if (screen.hasAttribute("data-clearance-product")) paintClearanceAmount(unitPriceOutput, priceText);
-    else paintHolidayUnitPrice(unitPriceOutput, priceText, pendingPrice || product.finalClearancePrice ? null : originalUnitPrice(product, orderColor()));''')
+    else paintHolidayUnitPrice(unitPriceOutput, priceText, pendingPrice ? null : originalUnitPrice(product, orderColor()), product);''')
     main=replace_once(main,'    cartTotal.textContent = money(quantity * unitPrice(product, orderColor()));',
                       '''    const buttonAmount = money(quantity * unitPrice(product, orderColor()));
     if (screen.hasAttribute("data-clearance-product")) paintClearanceAmount(cartTotal, buttonAmount);
     else cartTotal.textContent = buttonAmount;''')
-    main=replace_once(main,'holidayPricingActive ? holidaySchemaPrices(initialProductData)',
-                      'holidayPricingActive && !product.finalClearancePrice ? holidaySchemaPrices(initialProductData)')
     main=replace_once(main,'const categoryScreens = new Set([','const categoryScreens = new Set(["clearance", ')
     main=replace_once(main,'back.href = parent === "collections" ? "/collections/" :',
                       'back.href = parent === "clearance" ? "/clearance/" : parent === "collections" ? "/collections/" :')

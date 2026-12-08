@@ -102,7 +102,7 @@ function cartInvoiceData() {
     address: value("customer-address") || "—",
     total: money(total),
     saving: savings > 0 ? money(savings) : null,
-    savingLabel: savings > 0 ? storefrontDiscountLabel() : null,
+    savingLabel: savings > 0 ? storefrontDiscountLabel(cart.map(item => products[itemProduct(item)])) : null,
     shamCash: useShamCash(),
     items,
     draft: true,

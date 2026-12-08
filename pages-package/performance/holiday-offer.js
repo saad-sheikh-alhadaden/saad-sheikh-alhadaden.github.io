@@ -21,12 +21,17 @@ function privateInvitationRate() {
 function storefrontDiscount() {
   return holidayRate || privateInvitationRate();
 }
-function storefrontDiscountLabel() {
-  return holidayPricingActive ? `${holidayLabel} (${holidayRate}%)` : `حسم الدعوة الخاصة (${privateInvitationRate()}%)`;
+function holidayRateForProduct(product, rate = storefrontDiscount()) {
+  if (product?.finalClearancePrice) return 0;
+  return Math.min(rate, product?.maxDiscountRate ?? 100);
 }
-function holidayUnitPrice(price) {
-  const discount = storefrontDiscount();
-  return holidayPriceAtRate(price, discount);
+function storefrontDiscountLabel(items) {
+  const rates = new Set(items.map(product => holidayRateForProduct(product)).filter(Boolean));
+  const label = holidayPricingActive ? holidayLabel : "حسم الدعوة الخاصة";
+  return rates.size === 1 ? `${label} (${[...rates][0]}%)` : label;
+}
+function holidayUnitPrice(price, product) {
+  return holidayPriceAtRate(price, holidayRateForProduct(product));
 }
 
 function holidaySavings(original, total) {
@@ -47,8 +52,9 @@ function holidayMoneyPair(original, current) {
   return pair;
 }
 
-function paintHolidayUnitPrice(output, text, original) {
-  const discounted = storefrontDiscount() && Number.isFinite(original) && original > 0;
+function paintHolidayUnitPrice(output, text, original, product) {
+  const rate = holidayRateForProduct(product);
+  const discounted = rate && Number.isFinite(original) && original > 0;
   let note = output.nextElementSibling;
   if (!note?.matches(".holiday-product-note")) note = null;
   if (discounted) {
@@ -58,7 +64,7 @@ function paintHolidayUnitPrice(output, text, original) {
       note.dir = "rtl";
       output.after(note);
     }
-    const noteText = holidayPricingActive ? `حسم ${holidayRate}% بمناسبة عيد التحرير` : `حسم ${privateInvitationRate()}% بدعوة خاصة`;
+    const noteText = holidayPricingActive ? `حسم ${rate}% بمناسبة عيد التحرير` : `حسم ${rate}% بدعوة خاصة`;
     if (note.textContent !== noteText) {
       const [beforePercent, rateText, afterPercent] = noteText.split(/(\d+%)/);
       const percent = document.createElement("bdi");
@@ -79,14 +85,22 @@ function paintHolidayUnitPrice(output, text, original) {
 
 function paintHolidayCards() {
   const cardPrices = "main :is(.mixer-product-copy, .java-finish-copy, .aura-finish-copy, .concealed-accessory-price, .jacuzzi-card-price, .velato-card, .toilet-matching-product)";
-  const rate = storefrontDiscount();
+  function cardRate(node) {
+    if (node.closest("#clearance, .saad-clearance-teaser")) return 0;
+    const base = storefrontDiscount();
+    const href = node.closest("a[href]")?.href;
+    return href && jacuzziDiscountPaths.has(new URL(href).pathname)
+      ? Math.min(base, jacuzziDiscountCap) : base;
+  }
   for (const pair of document.querySelectorAll("[data-holiday-card-price]")) {
+    const rate = cardRate(pair);
     if (!rate || Number(pair.dataset.holidayCardPrice) !== rate)
       pair.replaceWith(document.createTextNode(pair.querySelector("del").textContent));
   }
-  if (!rate) return;
+  if (!storefrontDiscount()) return;
   for (const price of document.querySelectorAll(cardPrices)) {
-    if (price.closest("#clearance, .saad-clearance-teaser")) continue;
+    const rate = cardRate(price);
+    if (!rate) continue;
     const walker = document.createTreeWalker(price, NodeFilter.SHOW_TEXT);
     const amounts = [];
     while (walker.nextNode()) {
@@ -105,7 +119,7 @@ function paintHolidayCards() {
           fragment.append(part);
           continue;
         }
-        const pair = holidayMoneyPair(part, money(holidayUnitPrice(original)));
+        const pair = holidayMoneyPair(part, money(holidayPriceAtRate(original, rate)));
         pair.dataset.holidayCardPrice = String(rate);
         fragment.append(pair);
       }
@@ -120,11 +134,12 @@ function installHolidayOffer(onPriceChange = () => {}) {
     for (const banner of document.querySelectorAll("[data-holiday-banner]")) {
       banner.hidden = !holidayPricingActive;
       const percent = banner.querySelector(".holiday-banner-percent");
-      if (percent && holidayRate) percent.textContent = holidayRate + "%";
+      const scoped = banner.hasAttribute("data-holiday-cap");
+      if (percent && holidayRate) percent.textContent = Math.min(holidayRate, Number(banner.dataset.holidayCap || 100)) + "%";
       const today = banner.querySelector("[data-holiday-today]");
       const continuation = banner.querySelector("[data-holiday-continues]");
-      if (today) today.hidden = holidayRate !== 25;
-      if (continuation) continuation.hidden = holidayRate !== 25;
+      if (today) today.hidden = scoped || holidayRate !== 25;
+      if (continuation) continuation.hidden = scoped || holidayRate !== 25;
       banner.parentElement.toggleAttribute("data-holiday-active", holidayPricingActive);
     }
     paintHolidayCards();
