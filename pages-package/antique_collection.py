@@ -24,11 +24,34 @@ MODEL = re.compile(r'<p class="product-model-name"[^>]*>(.*?)</p>', re.S)
 NAME = re.compile(r'<h1\b[^>]*>(.*?)</h1>', re.S)
 REGULAR = (
     "milano-antique-c008", "milano-antique-c007",
+    "antique-wall-c901", "antique-wall-c902", "antique-toilet-c400",
+    "antique-shattaf", "antique-angle-valve", "toki-basin-tap",
     "basin-c-037", "antique", "basin-antique-05", "basin-antique-06",
     "basin-antique-07", "basin-antique-01", "basin-antique-02", "basin-antique-03",
     "basin-antique-04", "antique-3in1-kitchen-mixer", "basin-cascade",
 )
 CLEARANCE = ("clearance-antique-bath-bronze", "clearance-fn-91822h")
+
+SHATTAF = "antique-shattaf"
+VALVE = "antique-angle-valve"
+MIXER = "antique-toilet-c400"
+RELATED = {
+    SHATTAF: (("خط ماء واحد", VALVE), ("خطّان: بارد وساخن", MIXER)),
+    VALVE: (("الشطّاف المطابق", SHATTAF),),
+    MIXER: (("الشطّاف المطابق", SHATTAF),),
+}
+RELATED_STYLE = """
+.antique-related{margin:1rem 0;padding:.75rem;border:1px solid #a68b6659;border-radius:12px}
+.antique-related h2{margin:0 0 .45rem;font-size:1rem}
+.antique-related p{margin:.5rem 0 0;font-size:.8rem}
+.antique-related ul{display:grid;gap:.45rem;list-style:none;padding:0;margin:0}
+.antique-related a{display:grid;gap:.18rem;padding:.5rem .65rem;border:1px solid #a68b6659;border-radius:8px;
+color:inherit;text-decoration:none}
+.antique-related a small{font-size:.77rem}
+.antique-related a span{text-decoration:underline;text-underline-offset:.18em}
+.antique-related a:focus-visible{outline:2px solid #c49862;outline-offset:2px}
+"""
+
 
 CSS = """
 #collections .collection-groups > .antique-collection-strip{
@@ -60,10 +83,14 @@ RETURN_JS = """
   const back = document.getElementById("back");
   if (!back || !document.referrer) return;
   const previous = new URL(document.referrer);
-  if (previous.origin !== location.origin || previous.pathname !== "/antique-collection/") return;
+  if (previous.origin !== location.origin) return;
+  const fromAntique = previous.pathname === "/antique-collection/";
+  const fromFittings = previous.pathname === "/bathroom-fittings/" &&
+    ["/antique-shattaf/", "/antique-angle-valve/"].includes(location.pathname);
+  if (!fromAntique && !fromFittings) return;
   const sync = () => {
-    back.href = "/antique-collection/";
-    back.setAttribute("aria-label", "العودة لآنتيك");
+    back.href = previous.pathname;
+    back.setAttribute("aria-label", fromAntique ? "العودة لآنتيك" : "العودة لملحقات الحمّام");
   };
   sync();
   addEventListener("pageshow", sync);
@@ -130,12 +157,65 @@ def product_card(out, slug, first=False):
     priority = 'fetchpriority="high"' if first else 'loading="lazy"'
     subtitle = f'<small><bdi lang="en" dir="ltr">{escape(model)}</bdi></small>' if model else ""
     fixed = '<small class="antique-final-note">سعر نهائي</small>' if slug in CLEARANCE else ""
+    if slug == "toki-basin-tap":
+        fixed = '<small class="antique-final-note">السعر للحنفية الواحدة</small>'
     return (
         f'<a class="{classes}" href="/{slug}/">{status}<img width="790" height="988" '
         f'src="{photo}" alt="{escape(name, quote=True)}" decoding="async" {priority}>'
         f'<div class="mixer-product-copy"><strong>{escape(name)}</strong>{subtitle}{fixed}'
         f' <span class="basin-card-price" dir="ltr">{price}</span></div></a>'
     )
+
+
+def publish_antique_fitting_cards(out):
+    page = out / "bathroom-fittings/index.html"
+    document = page.read_text(encoding="utf-8")
+    panel = get_panel(document, "bathroom-fittings")
+    # Keep the existing outer grids unchanged; only the sprayer row gets three columns.
+    def existing_card(slug):
+        pattern = rf'<a\b[^>]*href="/{slug}/"[^>]*>.*?</a>'
+        card, = re.findall(pattern, panel, re.S)
+        return card
+    cube = existing_card("toilet-shattaf-cube")
+    round_card = existing_card("toilet-shattaf-round")
+    opening = '<div class="cabinet-gallery">'
+    adjacent = opening + cube + round_card
+    if panel.count(adjacent) != 1:
+        raise ValueError("Expected adjacent Cube and Round sprayer cards at the start of their row")
+    updated = panel.replace(adjacent, '<div class="cabinet-gallery drain-row antique-shattaf-row">' +
+                            cube + product_card(out, SHATTAF) + round_card + '</div>' + opening, 1)
+    cube_valve = existing_card("cube-angle-valve")
+    popup = existing_card("pop-up-basin-drain")
+    if updated.count(cube_valve + popup) != 1:
+        raise ValueError("Expected CUBE valve before pop-up drain")
+    updated = updated.replace(cube_valve + popup, cube_valve + product_card(out, VALVE) + popup, 1)
+    document = document.replace(panel, updated, 1)
+
+    def update_list(match):
+        data = json.loads(match[1])
+        if not isinstance(data, dict) or data.get("@type") != "CollectionPage":
+            return match[0]
+        listing = data["mainEntity"]
+        items = listing["itemListElement"]
+        for anchor, slug in (("toilet-shattaf-cube", SHATTAF), ("cube-angle-valve", VALVE)):
+            index = next(i for i, item in enumerate(items) if urlsplit(item["url"]).path == f"/{anchor}/")
+            items.insert(index + 1, {"@type": "ListItem", "url": BASE + f"/{slug}/",
+                                     "name": product(out, slug)[0]})
+        for i, item in enumerate(items, 1):
+            item["position"] = i
+        listing["numberOfItems"] = len(items)
+        return schema_block(data)
+
+    page.write_text(SCHEMA.sub(update_list, document), encoding="utf-8")
+
+
+def related_markup(out, slug):
+    heading = "اختَر التوصيل حسب التمديدات" if slug == SHATTAF else "قطعة متوافقة"
+    entries = "".join(f'<li><a href="/{target}/"><small>{escape(label)}</small>'
+                      f'<span>{escape(product(out, target)[0])}</span></a></li>'
+                      for label, target in RELATED[slug])
+    return (f'<aside class="antique-related" aria-label="{heading}"><h2>{heading}</h2><ul>{entries}</ul>'
+            '<p>كل قطعة تُباع بشكل منفصل.</p></aside>')
 
 
 def publish_antique_collection(out):
@@ -204,6 +284,8 @@ def publish_antique_collection(out):
                                 + schema_block(breadcrumbs) + "\n</head>", 1)
     path.parent.mkdir()
     path.write_text(document, encoding="utf-8")
+    publish_antique_fitting_cards(out)
+    related_css = asset(out, "antique-related.css", RELATED_STYLE.encode())
     return_script = asset(out, "antique-collection-return.js", RETURN_JS.encode())
     for slug in REGULAR + CLEARANCE:
         existing = out / slug / "index.html"
@@ -212,6 +294,13 @@ def publish_antique_collection(out):
         if not hook:
             raise ValueError(f"Missing storefront back script: {slug}")
         html = html[:hook.end()] + f'\n<script defer src="{return_script}"></script>' + html[hook.end():]
+        if slug in RELATED:
+            detail = get_panel(html, slug)
+            insertion = '<div class="qty">'
+            if detail.count(insertion) != 1:
+                raise ValueError(f"Missing Antique accessory quantity: {slug}")
+            html = html.replace(detail, detail.replace(insertion, related_markup(out, slug) + insertion, 1), 1)
+            html = html.replace("</head>", f'<link rel="stylesheet" href="{related_css}">\n</head>', 1)
         existing.write_text(html, encoding="utf-8")
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", ns)

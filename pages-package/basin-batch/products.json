@@ -452,5 +452,113 @@
         "basin-line-gray-1.webp"
       ]
     }
+  },
+  {
+    "group": "antique",
+    "slug": "antique-wall-c901",
+    "sku": "C901",
+    "ar": "خلاط جداري آنتيك C901",
+    "en": "Antique Wall Mixer C901",
+    "prices": {
+      "BRONZE": 150
+    },
+    "origin": "Italy",
+    "brand": null,
+    "description": "خلاط جداري بمصبّ منحنٍ ومقبضين متصالبين بأطراف مستديرة. يليق لونه البرونزي بالمغسلة أو مجلى المطبخ، بحسب موضع تمديدات المياه الجدارية.",
+    "photos": {
+      "BRONZE": [
+        "antique-wall-c901-bronze-1.webp"
+      ]
+    }
+  },
+  {
+    "group": "antique",
+    "slug": "antique-wall-c902",
+    "sku": "C902",
+    "ar": "خلاط جداري آنتيك C902",
+    "en": "Antique Wall Mixer C902",
+    "prices": {
+      "BRONZE": 150
+    },
+    "origin": "Italy",
+    "brand": null,
+    "description": "مقبضان دائريان بزخارف بارزة، تتكرّر تفاصيلهما على قواعد التثبيت، ويعلوهما مصبّ منحنٍ. مناسب للمغسلة أو لمجلى المطبخ بحسب موضع التمديدات الجدارية.",
+    "photos": {
+      "BRONZE": [
+        "antique-wall-c902-bronze-1.webp"
+      ]
+    }
+  },
+  {
+    "group": "antique",
+    "slug": "antique-toilet-c400",
+    "sku": "C400",
+    "ar": "خلاط تواليت آنتيك C400",
+    "en": "Antique Toilet Mixer C400",
+    "prices": {
+      "BRONZE": 150
+    },
+    "origin": "Italy",
+    "brand": null,
+    "description": "خلاط تواليت جداري برونزي بمقبضين متصالبين وقواعد دائرية مزخرفة. يُختار عند توفر خطّين، بارد وساخن، لتوصيل شطّاف آنتيك. الشطّاف يُباع بشكل منفصل.",
+    "photos": {
+      "BRONZE": [
+        "antique-toilet-c400-bronze-1.webp",
+        "antique-toilet-c400-bronze-2.webp"
+      ]
+    }
+  },
+  {
+    "group": "antique",
+    "slug": "antique-shattaf",
+    "ar": "شطّاف آنتيك",
+    "en": "Antique Toilet Shattaf",
+    "prices": {
+      "BRONZE": 50
+    },
+    "origin": "Italy",
+    "brand": null,
+    "description": "شطّاف يدوي بلون برونزي، برأس دائري وذراع ضغط جانبية. اختر طريقة التوصيل حسب التمديدات عندك: محبس زاوية لخط واحد، أو خلاط تواليت C400 لخطّين، بارد وساخن. كل قطعة تُباع بشكل منفصل.",
+    "photos": {
+      "BRONZE": [
+        "antique-shattaf-bronze-1.webp"
+      ]
+    }
+  },
+  {
+    "group": "antique",
+    "slug": "antique-angle-valve",
+    "ar": "محبس زاوية آنتيك",
+    "en": "Antique Angle Valve",
+    "prices": {
+      "BRONZE": 40
+    },
+    "origin": "Italy",
+    "brand": null,
+    "description": "محبس زاوية جداري بلون برونزي، بزخارف بارزة حول المقبض والقاعدة. يُستخدم لتوصيل شطّاف آنتيك عند توفر خط ماء واحد. الشطّاف يُباع بشكل منفصل.",
+    "photos": {
+      "BRONZE": [
+        "antique-angle-valve-bronze-1.webp",
+        "antique-angle-valve-bronze-2.webp"
+      ]
+    }
+  },
+  {
+    "group": "antique",
+    "slug": "toki-basin-tap",
+    "ar": "حنفية جرن توكي",
+    "en": "Toki Basin Tap",
+    "prices": {
+      "BRONZE": 70
+    },
+    "origin": "Italy",
+    "brand": null,
+    "description": "حنفية جدارية برونزية بمقبض مزخرف ومصبّ على هيئة رأس تنّين. يمكن تركيب حنفيتين جنباً إلى جنب فوق الجرن، على طراز الحمّام العثماني، كما في الصورة. السعر للحنفية الواحدة.",
+    "photos": {
+      "BRONZE": [
+        "toki-basin-tap-bronze-1.webp",
+        "toki-basin-tap-bronze-2.webp"
+      ]
+    }
   }
 ]
