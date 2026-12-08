@@ -29,27 +29,53 @@ REGULAR = (
     "basin-c-037", "antique", "basin-antique-05", "basin-antique-06",
     "basin-antique-07", "basin-antique-01", "basin-antique-02", "basin-antique-03",
     "basin-antique-04", "antique-3in1-kitchen-mixer", "basin-cascade",
+    "pop-up-basin-drain/bronze", "floor-toilet-st-607", "wall-toilet-antique-arabesque", "st-122dg",
 )
 CLEARANCE = ("clearance-antique-bath-bronze", "clearance-fn-91822h")
 
 SHATTAF = "antique-shattaf"
 VALVE = "antique-angle-valve"
 MIXER = "antique-toilet-c400"
+POPUP = "pop-up-basin-drain"
+BRONZE_VARIANT = f"{POPUP}/bronze"
+PRODUCT_HEADINGS = {
+    BRONZE_VARIANT: ("صبّاب مغسلة", "POP-UP · BRONZE"),
+    "floor-toilet-st-607": ("تواليت أرضي أرابيسك آنتيك", "Floor Toilet Arabesque · S.T 607"),
+    "st-122dg": ("خلاط مغسلة دفن S.T 122FG", "Brushed Gold"),
+}
+WARRANTY_TITLE = "كفالة SAAD الذهبية"
+WARRANTY_TERM = "خمس سنوات من الكفالة، تشمل التبديل خلال أول سنتين."
+WARRANTY_CSS = """
+.antique-gold-warranty {display:grid;gap:4px;margin:1.2rem 0 .2rem;padding:.8rem 1rem;border-block-start:1px solid #ad8b536b;}
+.antique-gold-warranty strong {font-size:1rem;color:#785321;}
+.antique-gold-warranty span {font-size:.875rem;line-height:1.55;}
+.antique-showroom .antique-collection-warranty {margin:.75rem auto 1.15rem;text-align:center;color:#e3c598;font-size:.81rem;line-height:1.55;}
+#pop-up-basin-drain .antique-gold-warranty--bronze {display:none;}
+#pop-up-basin-drain:has(button[data-color="BRONZE"][aria-pressed="true"]) .antique-gold-warranty--bronze {display:grid;}
+"""
+
 RELATED = {
     SHATTAF: (("خط ماء واحد", VALVE), ("خطّان: بارد وساخن", MIXER)),
     VALVE: (("الشطّاف المطابق", SHATTAF),),
     MIXER: (("الشطّاف المطابق", SHATTAF),),
 }
 RELATED_STYLE = """
-.antique-related{margin:1rem 0;padding:.75rem;border:1px solid #a68b6659;border-radius:12px}
-.antique-related h2{margin:0 0 .45rem;font-size:1rem}
-.antique-related p{margin:.5rem 0 0;font-size:.8rem}
-.antique-related ul{display:grid;gap:.45rem;list-style:none;padding:0;margin:0}
-.antique-related a{display:grid;gap:.18rem;padding:.5rem .65rem;border:1px solid #a68b6659;border-radius:8px;
-color:inherit;text-decoration:none}
-.antique-related a small{font-size:.77rem}
-.antique-related a span{text-decoration:underline;text-underline-offset:.18em}
-.antique-related a:focus-visible{outline:2px solid #c49862;outline-offset:2px}
+.antique-options {box-sizing:border-box;margin:0;padding:0 16px 14px;min-width:0;background:#f3eee4;color:#292119;}
+.antique-options__heading {display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+margin:0 0 .45rem;border-block-start:1px solid #a68b6659;padding-top:.65rem;}
+.antique-options__heading h2 {margin:0;font:650 .83rem/1.35 system-ui;color:#5e4628;}
+.antique-options__heading small {font-size:.66rem;color:#6b5945;}
+.antique-options__choices {display:flex;gap:8px;align-items:stretch;}
+.antique-options__card {display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:6px;max-width:210px;
+min-width:0;flex:1;padding:5px;border:1px solid #ad8b5373;border-radius:10px;text-decoration:none;color:inherit;background:#f8f3e8;}
+.antique-options__card:hover,.antique-options__card:focus-visible {border-color:#8e6633;background:#eee3cf;}
+.antique-options__card:focus-visible {outline:2px solid #8e6633;outline-offset:2px;}
+.antique-options__card img {width:46px;height:58px;object-fit:cover;border-radius:6px;display:block;}
+.antique-options__copy {display:grid;gap:3px;min-width:0;}
+.antique-options__copy strong {font:650 .71rem/1.35 system-ui;overflow-wrap:anywhere;}
+.antique-options__copy small {font-size:.65rem;line-height:1.3;color:#704d24;}
+@media (max-width:355px) {.antique-options__card{grid-template-columns:37px minmax(0,1fr);}
+.antique-options__card img{width:37px;height:47px;}.antique-options{padding-inline:10px;}}
 """
 
 
@@ -131,7 +157,7 @@ def collection_schema(routes):
 
 def product(out, slug):
     document = (out / slug / "index.html").read_text(encoding="utf-8")
-    panel = get_panel(document, slug)
+    panel = get_panel(document, POPUP if slug == BRONZE_VARIANT else slug)
     price, name = (plain(pattern.search(panel)[1]) for pattern in (PRICE, NAME))
     if not re.fullmatch(r"\$[\d,]+(?:\.\d{1,2})?", price):
         raise ValueError(f"Unexpected base price on Antique product {slug}: {price}")
@@ -146,6 +172,8 @@ def product(out, slug):
             if isinstance(data, dict) and data.get("@type") == "Product":
                 alternate = data.get("alternateName", "")
                 break
+    if slug in PRODUCT_HEADINGS:
+        name, alternate = PRODUCT_HEADINGS[slug]
     return name, alternate, price, image
 
 
@@ -210,12 +238,62 @@ def publish_antique_fitting_cards(out):
 
 
 def related_markup(out, slug):
-    heading = "اختَر التوصيل حسب التمديدات" if slug == SHATTAF else "قطعة متوافقة"
-    entries = "".join(f'<li><a href="/{target}/"><small>{escape(label)}</small>'
-                      f'<span>{escape(product(out, target)[0])}</span></a></li>'
-                      for label, target in RELATED[slug])
-    return (f'<aside class="antique-related" aria-label="{heading}"><h2>{heading}</h2><ul>{entries}</ul>'
-            '<p>كل قطعة تُباع بشكل منفصل.</p></aside>')
+    heading = "التوصيل حسب التمديدات" if slug == SHATTAF else "يناسب هالقطعة"
+    entries = []
+    for label, target in RELATED[slug]:
+        name, _, _, photo = product(out, target)
+        entries.append(f'<a class="antique-options__card" href="/{target}/">'
+                       f'<img src="{photo}" alt="" width="46" height="58" loading="lazy" decoding="async">'
+                       f'<span class="antique-options__copy"><strong>{escape(name)}</strong>'
+                       f'<small>{escape(label)}</small></span></a>')
+    return (f'<aside class="antique-options" aria-label="{heading}"><div class="antique-options__heading">'
+            f'<h2>{heading}</h2><small>تُباع منفصلة</small></div>'
+            '<div class="antique-options__choices">' + "".join(entries) + '</div></aside>')
+
+
+def attach_stylesheet(document, css):
+    tag = f'<link rel="stylesheet" href="{css}">'
+    if "</head>" in document:
+        return document.replace("</head>", tag + "\n</head>", 1)
+    # Older standalone product shells have an implicit HTML head.
+    updated, count = re.subn(r'(<meta charset="utf-8"[^>]*>)', lambda m:m[1]+"\n"+tag,
+                             document, count=1)
+    if count != 1:
+        raise ValueError(f"Missing head anchor for {css}")
+    return updated
+
+
+def add_warranty(document, slug, css):
+    detail = get_panel(document, slug)
+    # Retain specific existing finish warranties; replace only general warranty blocks,
+    # leaving product descriptions, controls and documented conditions untouched.
+    simple = re.compile(r'<(?:div|p) class="(?:warranty|velato-warranty)(?: basin-warranty)?"[^>]*>[^<]*(?:<(?!/?(?:div|p)\b)[^>]+>[^<]*)*</(?:div|p)>')
+    terms = [WARRANTY_TERM]
+    def keep_or_replace(match):
+        words = plain(match[0])
+        if "كفالة" not in words or not ("تبديل" in words or "استبدال" in words):
+            return match[0]
+        if "فوري" in words:
+            terms[0] = terms[0].replace("التبديل خلال", "التبديل الفوري خلال")
+        if "صيانة" in words and len(terms) == 1:
+            terms.append("وتستمر الصيانة خلال السنوات الثلاث التالية.")
+        return ""
+    detail_with_warranty = simple.sub(keep_or_replace, detail)
+    extra = ' antique-gold-warranty--bronze' if slug == POPUP else ''
+    warranty = (f'<aside class="antique-gold-warranty{extra}" aria-label="{WARRANTY_TITLE}">'
+                f'<strong>{WARRANTY_TITLE}</strong><span>{" ".join(terms)}</span></aside>')
+    # Insert inside the product-info column, after the buying controls and description.
+    opening = re.search(r'<div\b[^>]*class="[^"]*\bproduct-info\b[^"]*"[^>]*>', detail_with_warranty)
+    if not opening:
+        raise ValueError(f"Missing product-info for Antique warranty: {slug}")
+    depth = 1
+    for match in re.finditer(r'<(/?)div\b[^>]*>', detail_with_warranty[opening.end():]):
+        depth += -1 if match[1] else 1
+        if not depth:
+            offset = opening.end() + match.start()
+            updated = detail_with_warranty[:offset] + warranty + detail_with_warranty[offset:]
+            return attach_stylesheet(document.replace(detail, updated, 1), css)
+    raise ValueError(f"Missing product-info end for Antique warranty: {slug}")
 
 
 def publish_antique_collection(out):
@@ -227,6 +305,8 @@ def publish_antique_collection(out):
     cover = product(out, "basin-c-037")[-1]
     css = asset(out, "antique-collection.css", CSS.encode())
     tag = f'<link rel="stylesheet" href="{css}">'
+    warranty_css = asset(out, "antique-warranty.css", WARRANTY_CSS.encode())
+    warranty_tag = f'<link rel="stylesheet" href="{warranty_css}">'
     strip = (
         f'<a class="antique-collection-strip" href="{ROUTE}"><span class="antique-collection-thumb">'
         f'<img src="{cover}" alt="" width="44" height="44" decoding="async"></span>'
@@ -258,6 +338,7 @@ def publish_antique_collection(out):
     panel = (
         '<section class="panel antique-showroom" id="collections">' + heading +
         '<p class="antique-caption">خطوط كلاسيكية وتفاصيل تستعيد روح القطع العتيقة، من المغسلة إلى المجلى.</p>'
+        f'<p class="antique-collection-warranty">{WARRANTY_TITLE} · 5 سنوات، مع التبديل في أول سنتين</p>'
         '<div class="cabinet-gallery">' + regular + '</div>'
         '<h2 class="antique-clearance-heading">آنتيك من التصفية</h2>'
         '<div class="cabinet-gallery" id="clearance">' + final + '</div></section>'
@@ -280,7 +361,7 @@ def publish_antique_collection(out):
     # Use the same non-overlapping product-card layout as the original catalogues.
     layout = re.search(r'<link rel="stylesheet" href="/assets/catalog-card-layout-[a-f0-9]+\.css">',
                        (out / "basin-mixers/tall/index.html").read_text(encoding="utf-8"))[0]
-    document = document.replace("</head>", layout + tag + schema_block(collection_schema(REGULAR + CLEARANCE))
+    document = document.replace("</head>", layout + tag + warranty_tag + schema_block(collection_schema(REGULAR + CLEARANCE))
                                 + schema_block(breadcrumbs) + "\n</head>", 1)
     path.parent.mkdir()
     path.write_text(document, encoding="utf-8")
@@ -294,14 +375,37 @@ def publish_antique_collection(out):
         if not hook:
             raise ValueError(f"Missing storefront back script: {slug}")
         html = html[:hook.end()] + f'\n<script defer src="{return_script}"></script>' + html[hook.end():]
+        panel_slug = POPUP if slug == BRONZE_VARIANT else slug
         if slug in RELATED:
             detail = get_panel(html, slug)
-            insertion = '<div class="qty">'
+            insertion = '<div class="product-info">'
             if detail.count(insertion) != 1:
-                raise ValueError(f"Missing Antique accessory quantity: {slug}")
+                raise ValueError(f"Missing Antique photo area: {slug}")
             html = html.replace(detail, detail.replace(insertion, related_markup(out, slug) + insertion, 1), 1)
-            html = html.replace("</head>", f'<link rel="stylesheet" href="{related_css}">\n</head>', 1)
+            html = attach_stylesheet(html, related_css)
+        html = add_warranty(html, panel_slug, warranty_css)
         existing.write_text(html, encoding="utf-8")
+    # Show the same warranty if Bronze is chosen on the canonical POP-UP
+    # or via the existing alternate-finish entry points.
+    for route in (POPUP, f"{POPUP}/gray", f"{POPUP}/brushed-gold"):
+        variant = out / route / "index.html"
+        variant.write_text(add_warranty(variant.read_text(encoding="utf-8"), POPUP, warranty_css), encoding="utf-8")
+    # Include the Bronze image on the original product's image map, not a second SKU.
+    image_map = out / "product-images.xml"
+    tree = ET.parse(image_map)
+    ns_img = "http://www.google.com/schemas/sitemap-image/1.1"
+    ns_url = "http://www.sitemaps.org/schemas/sitemap/0.9"
+    for entry in tree.getroot():
+        if entry.findtext(f"{{{ns_url}}}loc") == BASE + f"/{POPUP}/":
+            photo = BASE + product(out, BRONZE_VARIANT)[-1]
+            if photo not in {i.findtext(f"{{{ns_img}}}loc") for i in entry.findall(f"{{{ns_img}}}image")}:
+                ET.SubElement(ET.SubElement(entry, f"{{{ns_img}}}image"), f"{{{ns_img}}}loc").text = photo
+                ET.register_namespace("", ns_url)
+                ET.register_namespace("image", ns_img)
+                tree.write(image_map, encoding="utf-8", xml_declaration=True)
+            break
+    else:
+        raise ValueError("Missing canonical POP-UP image sitemap entry")
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", ns)
     sitemap = out / "sitemap.xml"

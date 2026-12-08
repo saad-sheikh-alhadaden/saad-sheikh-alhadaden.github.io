@@ -2,6 +2,7 @@
 
 from html import escape
 from pathlib import Path
+import json
 import re
 from xml.etree import ElementTree as ET
 
@@ -140,14 +141,56 @@ def card(route, photo, title, caption, price=None):
 POPUP_VARIANTS = {
     "BRUSHED GOLD": ("brushed-gold", "ذهبي مفرّش"),
     "GRAY": ("gray", "رمادي"),
+    "BRONZE": ("bronze", "برونزي"),
 }
 POPUP_SLUG = "pop-up-basin-drain"
 
 
+def install_popup_bronze(out, main):
+    name = "pop-up-basin-drain-bronze-charcoal.webp"
+    photo = f"/assets/{name}"
+    (out / photo.lstrip("/")).write_bytes((Path(__file__).with_name("popup-bronze") / name).read_bytes())
+    # Preserve the shared SKU, Chrome default, and all existing prices.
+    expression = re.compile(r'(?m)^([ \t]*"pop-up-basin-drain": )({[^\n]*})(,)$')
+    def updated_record(match):
+        product = json.loads(match[2])
+        for key, value in (("prices", 20), ("images", photo), ("colorLabels", "برونزي")):
+            if "BRONZE" in product[key]:
+                raise ValueError(f"Existing POP-UP Bronze entry in {key}")
+            product[key]["BRONZE"] = value
+        product["search"] = product.get("search", product["name"]) + " BRONZE برونزي برونز آنتيك"
+        return match[1] + dump(product) + match[3]
+    main, count = expression.subn(updated_record, main)
+    if count != 1:
+        raise ValueError("Missing or repeated POP-UP catalog data")
+    return main
+
+
 def popup_variant_pages(out):
-    original = (out / POPUP_SLUG / "index.html").read_text()
+    path = out / POPUP_SLUG / "index.html"
+    original = path.read_text()
     panel = get_panel(original, POPUP_SLUG)
     stem = "/assets/pop-up-basin-drain-"
+    bronze = f"{stem}bronze-charcoal.webp"
+    swatch = ('<button class="option" type="button" data-color="BRONZE" '
+              'data-photo-label="صباب تصريف مغسلة كبس · برونزي" aria-pressed="false"><bdi>BRONZE</bdi></button>')
+    panel, n = re.subn(r'(<div class="options" aria-label="الألوان المتوفرة">[^\n]*)(</div>)',
+                       lambda m:m[1]+swatch+m[2],panel,count=1)
+    if n != 1:
+        raise ValueError("Missing POP-UP finish picker")
+    original = original.replace(get_panel(original,POPUP_SLUG),panel,1)
+    def metadata(m):
+        product = json.loads(m[2])
+        if product.get("@type") != "Product":
+            return m[0]
+        product["image"].append(BASE + bronze)
+        product["color"].append("برونزي")
+        product["offers"]["offerCount"] = len(product["color"])
+        product["description"] = product["description"].rstrip(".") + "، وبرونزي."
+        return m[1]+dump(product)+"</script>"
+    original = re.sub(r'(<script[^>]*type="application/ld\+json"[^>]*>)(.*?)</script>',
+                      metadata,original,flags=re.S)
+    path.write_text(original)
     for finish, (key, label) in POPUP_VARIANTS.items():
         photo = f"{stem}{key}-charcoal.webp"
         if not (out / photo.lstrip("/")).exists():
@@ -162,10 +205,15 @@ def popup_variant_pages(out):
             return re.sub(r'aria-pressed="(?:true|false)"',
                           f'aria-pressed="{str(color == finish).lower()}"', button, count=1)
         changed = re.sub(r'<button\b[^>]*\bdata-color="([^"]+)"[^>]*>', selected, changed)
+        if finish == "BRONZE":
+            changed = re.sub(r'(<p class="price-tag"[^>]*>)\$10</p>',r'\g<1>$20</p>',changed,count=1)
         page = replace_once(original, panel, changed)
         page = re.sub(r'(<link\b[^>]*rel="preload"[^>]*href=")' + re.escape(stem+"chrome-charcoal.webp")+r'"',
                       lambda m:m[1]+photo+'"', page)
-        # Both routes keep the original canonical page and the same catalog SKU.
+        if finish == "BRONZE":
+            page = re.sub(r'(<meta[^>]+(?:property="og:image"|name="twitter:image")[^>]*content=")[^"]+',
+                          lambda m:m[1]+BASE+photo,page)
+        # Keep the canonical product page and same catalog SKU across all finishes.
         write(out, f"/{POPUP_SLUG}/{key}/", page)
 
 
@@ -401,6 +449,7 @@ def install_mixer_sets(out):
                         f'  const mixerReturn = ({set_routes})[active];\n'
                         '  if (mixerReturn) back.href = mixerReturn;\n'
                         '  back.setAttribute("aria-label", parent ===')
+    main = install_popup_bronze(out, main)
     popup_variant_pages(out)
     main = install_mixer_choice_hooks(main)
     latest = asset(out,"storefront-catalog.js",main.encode())
