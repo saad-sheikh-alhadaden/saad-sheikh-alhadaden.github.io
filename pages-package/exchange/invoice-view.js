@@ -20,7 +20,7 @@ invoiceViewClose.addEventListener("click", () => {
   invoiceViewClose.hidden = true;
   const closed = document.getElementById("invoice-view-closed");
   closed.hidden = false;
-  closed.querySelector("h1").focus({preventScroll:true});
+  closed.querySelector("h2").focus({preventScroll:true});
   // A web page cannot force-close the host app's browser.
   // Return when browser history exists, otherwise hide the invoice in place.
   if (history.length > 1 && (document.referrer || history.length > 2)) history.back();
