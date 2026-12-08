@@ -1,5 +1,31 @@
 const holidayLabel = "الحسم";
 const invoiceViewStatus = document.getElementById("invoice-view-status");
+const invoiceViewClose = document.getElementById("invoice-view-close");
+const invoiceViewUrls = [];
+let invoiceViewClosed = false;
+function invoiceViewUrl(blob) {
+  const url = URL.createObjectURL(blob);
+  invoiceViewUrls.push(url);
+  return url;
+}
+
+invoiceViewClose.addEventListener("click", () => {
+  invoiceViewClosed = true;
+  for (const url of invoiceViewUrls.splice(0)) URL.revokeObjectURL(url);
+  document.getElementById("invoice-view-download").removeAttribute("href");
+  document.getElementById("invoice-view-pages").replaceChildren();
+  document.getElementById("invoice-view-number").textContent = "";
+  invoiceViewStatus.textContent = "";
+  document.getElementById("invoice-view-content").hidden = true;
+  invoiceViewClose.hidden = true;
+  const closed = document.getElementById("invoice-view-closed");
+  closed.hidden = false;
+  closed.querySelector("h1").focus({preventScroll:true});
+  // A web page cannot force-close the host app's browser.
+  // Return when browser history exists, otherwise hide the invoice in place.
+  if (history.length > 1 && (document.referrer || history.length > 2)) history.back();
+  else if (window.opener) window.close();
+});
 
 async function viewSharedInvoice() {
   const match = invoiceShareKeyPattern.exec(location.hash.slice(1));
@@ -10,28 +36,31 @@ async function viewSharedInvoice() {
   const [, id, key] = match;
   try {
     const result = await invoiceLinkCall({op:"read",id});
+    if (invoiceViewClosed) return;
     if (!result) {
       invoiceViewStatus.textContent = "رابط الفاتورة غير متاح أو انتهت صلاحيته. تفاصيل الطلب الأساسية موجودة برسالة واتساب.";
       return;
     }
     const invoice = await decryptInvoiceFromLink(id,key,result.payload);
     const {pages,pixelWidth,pixelHeight} = await makeInvoicePages(invoice);
+    if (invoiceViewClosed) return;
     document.getElementById("invoice-view-number").textContent = invoice.number;
     const container = document.getElementById("invoice-view-pages");
     pages.forEach((bytes,index) => {
       const photo = document.createElement("img");
-      photo.src = URL.createObjectURL(new Blob([bytes],{type:"image/jpeg"}));
+      photo.src = invoiceViewUrl(new Blob([bytes],{type:"image/jpeg"}));
       photo.alt = "صورة الفاتورة " + invoice.number + " · صفحة " + (index + 1);
       photo.width = pixelWidth;
       photo.height = pixelHeight;
       container.append(photo);
     });
     const download = document.getElementById("invoice-view-download");
-    download.href = URL.createObjectURL(invoicePdf(pages,pixelWidth,pixelHeight));
+    download.href = invoiceViewUrl(invoicePdf(pages,pixelWidth,pixelHeight));
     download.download = invoice.number + ".pdf";
     download.hidden = false;
     invoiceViewStatus.textContent = "";
   } catch {
+    if (invoiceViewClosed) return;
     invoiceViewStatus.textContent = "ما قدرنا نفتح الفاتورة. تأكد إن الرابط كامل وأعد تحميل الصفحة.";
   }
 }

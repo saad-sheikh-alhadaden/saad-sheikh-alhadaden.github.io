@@ -1,5 +1,5 @@
 body{margin:0;background:#1a1713;color:#f5eee4;font-family:system-ui,sans-serif}
-main{width:min(920px,calc(100% - 32px));margin:28px auto;text-align:center}
+main{position:relative;width:min(920px,calc(100% - 32px));margin:0 auto;padding:24px 0 28px;text-align:center}
 .brand,#invoice-view-number{color:#dec090}
 .brand{font-size:.875rem;letter-spacing:.13em}
 h1{font-size:clamp(1.45rem,4vw,2rem);margin:.65rem 0}
@@ -7,3 +7,8 @@ h1{font-size:clamp(1.45rem,4vw,2rem);margin:.65rem 0}
 #invoice-view-download{display:inline-block;margin:16px 0;padding:13px 22px;background:#dec090;color:#252018;text-decoration:none;border-radius:10px;font-weight:700}
 #invoice-view-download[hidden]{display:none}
 #invoice-view-pages img{display:block;width:100%;max-width:794px;height:auto;margin:12px auto;border-radius:6px}
+#invoice-view-close{position:absolute;inset-block-start:18px;inset-inline-end:0;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #aa8f64;border-radius:50%;background:#252018;color:#f5eee4;font:1.75rem/1 system-ui,sans-serif;cursor:pointer}
+#invoice-view-close[hidden]{display:none}
+#invoice-view-close:focus-visible{outline:2px solid #dec090;outline-offset:3px}
+#invoice-view-content>.brand{padding-inline:48px}
+#invoice-view-closed:focus-within h1{outline:none}

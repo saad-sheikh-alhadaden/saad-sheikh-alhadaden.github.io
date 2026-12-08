@@ -88,7 +88,7 @@ install_java_search_pages(output, java_covers, java_products)
 analytics = asset(output, "store-analytics.js", (package / "store-analytics.js").read_bytes())
 tag = f'<script defer src="{analytics}" data-measurement-id="G-D7697DTJDB"></script>'
 for page in output.rglob("index.html"):
-    if page.relative_to(output).parts[0] == "admin":
+    if page.relative_to(output).parts[0] in {"admin", "order-invoice"}:
         continue
     html = page.read_text()
     charset = '<meta charset="utf-8">'
@@ -113,7 +113,7 @@ media_guard = asset(output, "media-protection.js", (package / "media-protection.
 media_style = asset(output, "media-protection.css", (package / "media-protection.css").read_bytes())
 media_tags = f'<link rel="stylesheet" href="{media_style}">\n<script defer src="{media_guard}"></script>\n'
 for page in output.rglob("*.html"):
-    if page.relative_to(output).parts[0] == "admin":
+    if page.relative_to(output).parts[0] in {"admin", "order-invoice"}:
         continue
     html = page.read_text(encoding="utf-8")
     updated, replacements = re.subn(

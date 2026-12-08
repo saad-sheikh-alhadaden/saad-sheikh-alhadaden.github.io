@@ -75,8 +75,8 @@ async function prepareInvoiceLink() {
     const result = await invoiceLinkCall({op:"create",id,payload,serial:state.serial,requestId:state.requestId});
     if (state !== invoiceLinkState) return;
     if (!result?.created) throw new Error("Invoice link unavailable");
-    invoiceWhatsApp.href = invoiceWhatsAppUrl(preparedInvoice,url);
-    invoiceWhatsApp.removeAttribute("aria-disabled");
+    state.whatsAppUrl = invoiceWhatsAppUrl(preparedInvoice,url);
+    invoiceWhatsApp.disabled = false;
     invoiceShareStatus.textContent = "";
   } catch {
     if (state === invoiceLinkState) {
@@ -87,14 +87,19 @@ async function prepareInvoiceLink() {
 }
 
 invoiceRetry.addEventListener("click",prepareInvoiceLink);
-invoiceWhatsApp.addEventListener("click",event => {
-  if (!preparedInvoice || !invoiceWhatsApp.hasAttribute("href")) {
-    event.preventDefault();
-  } else if (JSON.stringify(cartInvoiceData()) !== invoiceRequest?.version) {
-    event.preventDefault();
+invoiceWhatsApp.addEventListener("click", () => {
+  const draftUrl = invoiceLinkState?.whatsAppUrl;
+  if (!preparedInvoice || !draftUrl) return;
+  if (JSON.stringify(cartInvoiceData()) !== invoiceRequest?.version) {
     invalidateInvoiceDelivery();
     invoiceStatus.textContent = "تغيّر الطلب. اضغط لتجهيز الفاتورة المحدّثة.";
+    return;
   }
+  // Keep the invoice link and its key out of automatic analytics link_url.
+  (function () { window.dataLayer?.push(arguments); })("event","click",{
+    outbound:true,link_domain:"wa.me",link_url:"https://wa.me/963944881127",link_id:"invoice-whatsapp",
+  });
+  window.open(draftUrl,"_blank","noopener,noreferrer");
 });
 
 async function prepareInvoiceDelivery() {
@@ -170,8 +175,7 @@ function invalidateInvoiceDelivery() {
   invoiceDownload.removeAttribute("href");
   invoiceImageOptions.replaceChildren();
   invoiceLinkState = undefined;
-  invoiceWhatsApp.removeAttribute("href");
-  invoiceWhatsApp.setAttribute("aria-disabled","true");
+  invoiceWhatsApp.disabled = true;
   invoiceRetry.hidden = true;
   invoiceShareStatus.textContent = "";
   invoiceFileOptions.open = false;

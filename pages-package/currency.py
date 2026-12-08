@@ -53,7 +53,7 @@ INVOICE_DELIVERY = """<p id="invoice-delivery-status" role="status"></p>
   </div>
   <bdi id="invoice-ready-number" dir="ltr"></bdi>
   <p id="invoice-ready-instructions">افتح محادثة الشركة مباشرةً برسالة فيها رابط الفاتورة. الحفظ اختياري.</p>
-  <a id="invoice-whatsapp" class="action" role="link" aria-disabled="true" target="_blank" rel="noopener noreferrer">فتح محادثة SAAD عبر واتساب</a>
+  <button type="button" id="invoice-whatsapp" class="action" disabled>فتح محادثة SAAD عبر واتساب</button>
   <p id="invoice-share-status" role="status"></p>
   <button type="button" id="invoice-link-retry" class="action" hidden>إعادة تجهيز رابط الفاتورة</button>
   <a id="invoice-download" class="action" download>حفظ الفاتورة PDF</a>
@@ -104,7 +104,7 @@ PAYMENT_STYLE = """
 #invoice-ready-instructions{margin:0 0 4px;font-size:.9375rem;line-height:1.55}
 #invoice-delivery .action{box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center}
 #invoice-whatsapp{min-height:44px;background:#dec090;border:1px solid #dec090;color:#282018;font:inherit;font-weight:700;cursor:pointer}
-#invoice-whatsapp[aria-disabled="true"]{opacity:.55;cursor:default}
+#invoice-whatsapp:disabled{opacity:.55;cursor:default}
 #invoice-link-retry[hidden]{display:none}
 #invoice-link-retry{min-height:44px;background:transparent;color:#dec090;border:1px solid #aa8f64}
 .invoice-link-note{display:block;margin:8px 0;color:inherit;line-height:1.55}
