@@ -577,6 +577,28 @@ def add_stand_toilets(output):
     fitting_cards_by_slug = dict(zip((p["slug"] for p in fitting_products), fitting_product_cards, strict=True))
     drain_cards = [fitting_cards_by_slug.pop(slug) for slug in drain_slugs]
     fitting_cards.extend(fitting_cards_by_slug.pop(slug) for slug in DOUBLE_SHOWER_BARS)
+    # Cross-list the existing families without creating separate products or prices.
+    shower_cards = []
+    for model in ("rain-shower-head-304", "hand-shower-set"):
+        original, = re.findall(
+            rf'<a class="concealed-accessory-card family-listing" href="/{model}/">(.*?)</a>',
+            template, re.S,
+        )
+        cover, = re.findall(r'<img\b[^>]*src="([^"]+)"', original)
+        ar, = re.findall(r'<strong>(.*?)</strong>', original)
+        en, = re.findall(r'<bdi lang="en" dir="ltr">(.*?)</bdi>', original)
+        forms, = re.findall(r'<span class="family-card-forms">(.*?)</span>', original)
+        amount, = re.findall(r'<span class="concealed-accessory-price"><b>(.*?)</b>', original)
+        shower_cards.append(catalog_card(
+            f"/{model}/?from={BATHROOM_FITTINGS}", cover, f"{ar} — {en}",
+            bilingual_card_name(ar, en) + f'<small lang="ar" dir="rtl">{forms}</small>',
+            f'<span dir="rtl">{amount}</span>',
+        ))
+    remaining_fitting_cards = []
+    for slug, card in fitting_cards_by_slug.items():
+        remaining_fitting_cards.append(card)
+        if slug == "bidet-sprayer-set-with-shut-off-valve":
+            remaining_fitting_cards.extend(shower_cards)
     oval_mirror_cover = "led-mirror-oval-front-cover.webp"
     copyfile(mirror_source / oval_mirror_cover, assets / oval_mirror_cover)
     mirror_entry = category_tiles([
@@ -586,7 +608,7 @@ def add_stand_toilets(output):
     fittings_list = (
         '<div class="bathroom-fittings-layout"><div class="cabinet-gallery">' + "".join(fitting_cards)
         + '</div><div class="cabinet-gallery drain-row">' + "".join(drain_cards)
-        + '</div><div class="cabinet-gallery">' + "".join(fitting_cards_by_slug.values()) + '</div></div>'
+        + '</div><div class="cabinet-gallery">' + "".join(remaining_fitting_cards) + '</div></div>'
     )
     mirror_options = escape(json.dumps([
         {"id": p["slug"], "size": p["size"], "ar": p["ar"], "en": p["en"], "description": p["description"]}
