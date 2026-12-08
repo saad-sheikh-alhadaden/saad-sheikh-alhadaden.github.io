@@ -14,9 +14,10 @@ FAMILY = "/mixer-sets/eurocube/"
 FAMILY_NAME = "طقم يورو كيوب"
 FINISH = "CHROME"
 PRICE = 75
+WARRANTY = "كفالة 5 سنوات على جميع موديلات القسم، مع تبديل خلال أول سنتين."
 DESCRIPTION = (
     "أربع خلاطات بتصميم موحّد يجمع خطوطاً مستقيمة وزوايا مربّعة وفتحة مميّزة بالمقبض، بلون كروم لامع. "
-    "التصميم مستوحى من GROHE Eurocube. هذه المجموعة ليست من تصنيع GROHE."
+    "التصميم مستوحى من GROHE Eurocube."
 )
 PIECES = (
     ("bath", "خلاط بانيو", "Eurocube Bath Mixer", "خلاط بانيو جداري من مجموعة يورو كيوب، بمقبض هندسي ومصب مستقيم بلون كروم لامع."),
@@ -44,6 +45,9 @@ CSS = """
 .mixer-set-finish-label bdi{margin-inline-start:.35rem;font-weight:700}
 .mixer-set-rejoin{margin:1rem 0 0;font-size:.87rem}
 .mixer-set-rejoin a{text-underline-offset:.2em}
+.mixer-set-card .mixer-set-origin{color:#e2c29d;letter-spacing:.035em;text-align:start}
+.mixer-set-warranty{max-width:62ch;margin:.7rem auto 1.2rem;padding:0 1rem;text-align:center;color:#dbb68c;font-size:.88rem;line-height:1.55}
+.product-copy .mixer-set-warranty,.mixer-set-warranty--product{margin:1rem 0 0;padding:.75rem 0 0;text-align:start;color:#725637;border-top:1px solid #c8ae8a}
 """
 
 
@@ -101,7 +105,7 @@ def install_mixer_sets(out):
         product_paths.append(path)
         title = f"{label} يورو كيوب"
         photo = photos[key]
-        full_desc = description + " قطعة مستقلة من الطقم، وليست من تصنيع GROHE."
+        full_desc = description
         records[slug] = {
             "name": title, "listLabel": f"{title} · {english}", "listPath": path,
             "listOrder": 68 + i/10, "search": f"{title} {english} كروم Chrome طقم خلاطات",
@@ -130,7 +134,8 @@ def install_mixer_sets(out):
                          f'{m[1]}أضف إلى السلة · ${PRICE}</button>', updated, count=1, flags=re.S)
         updated = re.sub(r'<p class="product-description">.*?</p>', lambda _:
                          f'<p class="product-description">{escape(full_desc)}</p>'
-                         f'<p class="mixer-set-rejoin"><a href="{FAMILY}">شاهد بقية قطع {FAMILY_NAME}</a></p>', updated, count=1, flags=re.S)
+                         f'<p class="mixer-set-rejoin"><a href="{FAMILY}">شاهد بقية قطع {FAMILY_NAME}</a></p>'
+                         f'<p class="mixer-set-warranty mixer-set-warranty--product">{escape(WARRANTY)}</p>', updated, count=1, flags=re.S)
         updated = re.sub(r'<(?:div|aside) class="warranty basin-warranty"[^>]*>.*?</(?:div|aside)>', "", updated, flags=re.S)
         finish = f'<p class="mixer-set-finish-label">اللون: <bdi lang="en" dir="ltr">{FINISH}</bdi></p>'
         updated, count = re.subn(r'<div class="basin-batch-colors[^"]*">.*?</div></div>', lambda _:finish, updated, count=1, flags=re.S)
@@ -149,15 +154,15 @@ def install_mixer_sets(out):
 
     for route, slug, name, subtitle, description, body, crumbs, back in (
         (COLLECTION, "mixer-sets", "أطقم خلاطات", "من علامات أخرى", "أطقم خلاطات من علامات أخرى في متجر سعد. تصفّح طقم يورو كيوب الكروم واختَر القطعة.",
-         '<div class="mixer-set-grid mixer-set-grid--index">' + card(FAMILY, cover, FAMILY_NAME, '<small>كروم · 4 قطع</small>') + '</div>', (), "/collections/"),
+         '<div class="mixer-set-grid mixer-set-grid--index">' + card(FAMILY, cover, FAMILY_NAME, '<small>كروم · 4 قطع</small><small class="mixer-set-origin" lang="en" dir="ltr">Made in China</small>') + '</div>', (), "/collections/"),
         (FAMILY, "eurocube-set", FAMILY_NAME, "كروم · 4 قطع", DESCRIPTION,
-         '<p class="mixer-set-summary">كل خلاط بسعر مستقل. اختر القطعة لعرض تفاصيلها وإضافتها إلى السلة.</p>'
+         '<p class="mixer-set-summary">السعر موحّد للقطع الأربع. اختر القطعة لعرض تفاصيلها وإضافتها إلى السلة.</p>'
          '<div class="mixer-set-grid">' + "".join(cards) + '</div>', ((FAMILY_NAME,FAMILY),), COLLECTION),
     ):
         panel = (f'<section class="panel" id="{slug}"><header class="mixer-set-heading">'
                  f'<h1 data-screen-heading>{name}</h1><span class="mixer-set-kicker">{subtitle}</span>'
                  + (f'<p class="mixer-set-summary">{escape(description)}</p>' if route == FAMILY else "")
-                 + f'</header>{body}</section>')
+                 + f'</header>{body}<p class="mixer-set-warranty">{escape(WARRANTY)}</p></section>')
         item_paths = product_paths if route == FAMILY else [FAMILY]
         schemas = schema_tag({"@type": "CollectionPage", "url": BASE + route, "name": name, "description": description,
             "mainEntity": {"@type":"ItemList", "itemListElement": [
