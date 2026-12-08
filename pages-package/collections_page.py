@@ -17,6 +17,10 @@ TITLE = "المجموعات | شركة سعد شيخ الحدادين"
 
 GRID = re.compile(r'(<div class="collections category-list collection-groups">)(.*?)</div>', re.S)
 CARD = re.compile(r'<a href="/([a-z-]+)/"[^>]*>.*?</a>', re.S)
+KITCHEN_MARKS = {
+    "kitchen-mixers": '<path d="M7 20h10m-5 0v-8a5 5 0 0 1 10 0v2h-4m-6 2H8m0-2v4"/>',
+    "kitchen-sinks": '<rect x="3" y="7" width="18" height="13" rx="3"/><rect x="6" y="10" width="12" height="7" rx="2"/><path d="M11 4h2"/><circle cx="12" cy="13.5" r=".7"/>',
+}
 LAYOUT_CSS = """
 #collections .collection-groups > .collection-divider { border:0; grid-column:1/-1; height:1px; margin:9px 2px 6px; background:linear-gradient(to left,#a47e4912,#a47e4975,#a47e4912); }
 #collections .collection-groups > .collection-label {
@@ -45,6 +49,26 @@ LAYOUT_CSS = """
 }
 #collections .collection-groups > a.collection-wide::after {
  content:"←"; position:absolute; inset-inline-end:17px; top:50%; transform:translateY(-50%); font-size:18px; color:#cfa979;
+}
+#collections .collection-groups > a.collection-kitchen-card {
+ min-height:102px; gap:4px;
+ border:1px solid #806346;
+ background: radial-gradient(ellipse at 50% 0%,#72543b42,transparent 58%),
+   linear-gradient(148deg,#2c231b,#1b1815 70%);
+ box-shadow:inset 0 1px 0 #e1b68222;
+}
+#collections .collection-groups > a.collection-kitchen-card > .collection-kitchen-mark {
+ display:block; justify-self:center; width:24px; height:24px; color:#d5a77e;
+ margin-block-end:3px;
+}
+#collections .collection-groups > a.collection-kitchen-card > strong {
+ color:#fcf1e2; line-height:1.3;
+}
+#collections .collection-groups > a.collection-kitchen-card > small {
+ color:#d9b795; font-size:.8rem;
+}
+#collections .collection-groups > a.collection-kitchen-card:focus-visible {
+ outline:2px solid #efcfa5; outline-offset:3px;
 }
 #collections .collection-groups > a.collection-paired-tone > strong {
  color:#fcf4e7; font-weight:700;
@@ -101,7 +125,11 @@ def arrange_collection_cards(section):
               for key in bath),
             jacuzzi,
             '<h2 class="collection-label collection-kitchen" lang="en" dir="ltr"><span>KITCHEN</span></h2>',
-            *(cards[key] for key in kitchen),
+            *(cards[key].replace("<a href=", '<a class="collection-kitchen-card" href=', 1)
+              .replace("><strong>", '><svg class="collection-kitchen-mark" aria-hidden="true" '
+                       'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" '
+                       'stroke-linecap="round" stroke-linejoin="round">' + KITCHEN_MARKS[key] + '</svg><strong>', 1)
+              for key in kitchen),
         )) + "\n</div>"
 
     section, count = GRID.subn(arrange, section)
