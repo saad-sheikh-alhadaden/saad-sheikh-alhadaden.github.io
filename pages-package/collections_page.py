@@ -13,6 +13,19 @@ HEADER = re.compile(r'<header class="top">.*?</header>', re.S)
 SHARE_OPTIONS = re.compile(r'data-share-pages="([^"]*)"')
 URL = "https://saad1910.com/collections/"
 TITLE = "المجموعات | شركة سعد شيخ الحدادين"
+KITCHEN_ACCESSORIES = "/kitchen-accessories/"
+KITCHEN_ACCESSORIES_AR = "ملحقات المجلى"
+KITCHEN_ACCESSORIES_EN = "Kitchen Sink Accessories"
+KITCHEN_ACCESSORIES_TITLE = KITCHEN_ACCESSORIES_AR + " | شركة سعد شيخ الحدادين"
+KITCHEN_ACCESSORIES_CARD = (
+    f'<a class="collection-wide collection-kitchen-extra" href="{KITCHEN_ACCESSORIES}">'
+    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M7 8v-2a3 3 0 0 1 6 0v3m-9 0h16c0 5-3 8-8 8s-8-3-8-8Zm4 11h8"/><path d="M17 5v3m-1.5-1.5h3"/>'
+    f'</svg><strong>{KITCHEN_ACCESSORIES_AR}</strong>'
+    f'<small class="collection-english"><bdi lang="en" dir="ltr">{KITCHEN_ACCESSORIES_EN}</bdi></small></a>'
+)
+
 
 
 GRID = re.compile(r'(<div class="collections category-list collection-groups">)(.*?)</div>', re.S)
@@ -68,6 +81,21 @@ LAYOUT_CSS = """
  color:#d9b795; font-size:.8rem;
 }
 #collections .collection-groups > a.collection-kitchen-card:focus-visible {
+ outline:2px solid #efcfa5; outline-offset:3px;
+}
+#collections .collection-groups > a.collection-kitchen-extra {
+ min-height:54px; grid-template-columns:24px minmax(0,1fr);
+ align-items:center; column-gap:11px; row-gap:1px; border-color:#6f5941;
+ background:#211c17; color:#f5e8d7; padding-block:8px;
+}
+#collections .collection-groups > a.collection-kitchen-extra > svg {
+ grid-row:1/3; width:23px; height:23px; color:#d5a77e;
+}
+#collections .collection-groups > a.collection-kitchen-extra > strong {grid-column:2;line-height:1.25}
+#collections .collection-groups > a.collection-kitchen-extra > small {
+ grid-column:2; color:#c8aa89; font-size:.72rem; line-height:1.25;
+}
+#collections .collection-groups > a.collection-kitchen-extra:focus-visible {
  outline:2px solid #efcfa5; outline-offset:3px;
 }
 #collections .collection-groups > a.collection-paired-tone > strong {
@@ -130,6 +158,7 @@ def arrange_collection_cards(section):
                        'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" '
                        'stroke-linecap="round" stroke-linejoin="round">' + KITCHEN_MARKS[key] + '</svg><strong>', 1)
               for key in kitchen),
+            KITCHEN_ACCESSORIES_CARD,
         )) + "\n</div>"
 
     section, count = GRID.subn(arrange, section)
@@ -256,5 +285,43 @@ def publish_collections(output):
     destination = output / "collections" / "index.html"
     destination.parent.mkdir(exist_ok=True)
     destination.write_text(page)
+    publish_kitchen_accessories(output, page)
     sitemap = output / "sitemap.xml"
     sitemap.write_text(sitemap.read_text().replace("</urlset>", f"<url><loc>{URL}</loc></url></urlset>", 1))
+
+def publish_kitchen_accessories(output, template):
+    """Reuse the collections shell while the first accessory models are pending."""
+    desc = "ملحقات المجلى في متجر سعد. الموديلات قريباً."
+    url = "https://saad1910.com" + KITCHEN_ACCESSORIES
+    head, body = template.split("</head>", 1)
+    head = head.replace(TITLE, KITCHEN_ACCESSORIES_TITLE)
+    head = head.replace(URL, url)
+    head = re.sub(r'(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*',
+                  lambda m: m[1]+desc, head)
+    # This empty page is linked for shoppers, but not submitted for indexing yet.
+    head = re.sub(r'<meta name="robots"[^>]*>\n?', "", head)
+    head += '<meta name="robots" content="noindex,follow">\n'
+    head += """<style>
+    .kitchen-accessory-intro {max-width:36rem;margin:10px auto 30px;padding:24px 12px;text-align:center}
+    .kitchen-accessory-intro h1 {margin:0;color:#f5e8d7;font-size:clamp(1.55rem,6vw,2.4rem)}
+    .kitchen-accessory-intro .kitchen-accessory-en {display:block;margin:.45rem 0 1.15rem;color:#c8aa89}
+    .kitchen-accessory-intro p {margin:0 auto;width:fit-content;padding:.6rem 1rem;color:#e4d7c6;
+      border-top:1px solid #705638}
+    </style>"""
+    replacement = ('<section class="panel" id="collections">'
+                   f'<div class="kitchen-accessory-intro"><h1 data-screen-heading>{KITCHEN_ACCESSORIES_AR}</h1>'
+                   f'<small class="kitchen-accessory-en" lang="en" dir="ltr">{KITCHEN_ACCESSORIES_EN}</small>'
+                   '<p>الموديلات قريباً.</p></div></section>')
+    body, count = COLLECTIONS.subn(lambda _: replacement, body, count=1)
+    if count != 1:
+        raise ValueError("Missing kitchen accessories shell")
+    back = re.compile(r'(<a\b[^>]*\bid="back"[^>]*\bhref=")[^"]+"')
+    body, count = back.subn(lambda m:m[1]+'/collections/"', body, count=1)
+    if count != 1:
+        raise ValueError("Missing kitchen accessories back link")
+    share = {"path": KITCHEN_ACCESSORIES, "title": KITCHEN_ACCESSORIES_TITLE, "label": "مشاركة ملحقات المجلى"}
+    options = escape(json.dumps({"collections": share, "home": share}, ensure_ascii=False), quote=True)
+    body = SHARE_OPTIONS.sub(lambda _: f'data-share-pages="{options}"', body, count=1)
+    dest = output / KITCHEN_ACCESSORIES.strip("/") / "index.html"
+    dest.parent.mkdir(exist_ok=True)
+    dest.write_text(head + '</head>' + body)

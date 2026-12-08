@@ -11,7 +11,7 @@ from industrial_sinks import FINISHES as STEEL_FINISHES, GRADES, GRADE_CSS, STAI
 from meccanica_product import BASE, CATALOG, TEAM, dump, replace_once
 
 COLLECTION = "kitchen-sinks"
-COLLECTION_AR = "أحواض مجلى"
+COLLECTION_AR = "أحواض المجلى"
 COLLECTION_EN = "Kitchen Sinks"
 COLLECTION_URL = f"/{COLLECTION}/"
 COLOR = "BLACK"

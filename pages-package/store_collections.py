@@ -30,7 +30,7 @@ GROUPS = (
 CARD_LABELS = {
     "basin-mixers": "خلاطات المغسلة",
     "kitchen-mixers": "خلاطات المجلى",
-    "kitchen-sinks": "أحواض مجلى",
+    "kitchen-sinks": "أحواض المجلى",
     "jacuzzis-bathtubs": "جاكوزي وأحواض حمام",
     "accessories": "إكسسوارات الحمام",
 }
