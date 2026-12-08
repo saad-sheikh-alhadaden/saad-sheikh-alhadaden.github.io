@@ -190,6 +190,7 @@ for field, text in (("title", "متجر سعد الإلكتروني"), ("descrip
         raise ValueError(f"Expected at most one homepage twitter:{field} tag")
 homepage.write_text(home_html, encoding="utf-8")
 install_home_clearance(output)
+# Clearance uses the shared quantity controls. Apply existing sold-out flags after its pages exist.
 install_clearance(output)
 install_store_back(output)
 install_reviews(output, package)
