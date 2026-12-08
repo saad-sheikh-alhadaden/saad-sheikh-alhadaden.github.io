@@ -28,6 +28,7 @@ from home_clearance import install_home_clearance
 from clearance_store import install_clearance
 from mixer_sets import install_mixer_sets
 from store_back import install_store_back
+from store_policy import publish_store_policy
 from saad_reviews import install_reviews
 from saad_image_sitemap import complete_image_sitemap
 from java_editions import update_java_editions
@@ -217,5 +218,6 @@ print(f"Audited {photo_pages} product pages, refined {photo_labels} image descri
 publish_stock_availability(output)
 publish_home_previews(output)
 publish_private_invitation(output)
+publish_store_policy(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
