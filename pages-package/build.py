@@ -113,11 +113,17 @@ prioritize_home_cover(output)
 publish_android_download(output, repo / "android-releases" / "saad-store.apk")
 publish_western_digits(output)
 
-# Replace legacy global photo controls with rules scoped to editorial photos and videos.
-# Keep the existing visual watermark, but not the old global iOS image restriction.
+# Retain the legacy photo layout but scope saving restrictions to marked media.
+# Product photos already carry their artwork. Do not fetch the unpublished
+# overlay from every visible product card; it has never rendered here.
 legacy_photo_css = (repo / "storefront-assets" / "storefront-photos.css").read_bytes()
 watermark_start = legacy_photo_css.index(b"/* Attribute screenshots")
-photo_watermark = asset(output, "storefront-photo-watermark.css", legacy_photo_css[watermark_start:])
+photo_layout = legacy_photo_css[watermark_start:]
+unpublished_overlay = b'  background: url("saad-watermark-gold.webp") center / contain no-repeat;\n'
+if photo_layout.count(unpublished_overlay) != 1:
+    raise ValueError("Unexpected legacy photo overlay declaration")
+photo_layout = photo_layout.replace(unpublished_overlay, b"", 1)
+photo_watermark = asset(output, "storefront-photo-watermark.css", photo_layout)
 media_guard = asset(output, "media-protection.js", (package / "media-protection.js").read_bytes())
 media_style = asset(output, "media-protection.css", (package / "media-protection.css").read_bytes())
 media_tags = f'<link rel="stylesheet" href="{media_style}">\n<script defer src="{media_guard}"></script>\n'
