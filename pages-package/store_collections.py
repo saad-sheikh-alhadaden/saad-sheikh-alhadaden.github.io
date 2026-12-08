@@ -178,6 +178,10 @@ def collection_card(slug, arabic, english):
     if slug == "mixer-sets":
         return (f'<a href="{href}"><strong>{escape(arabic)}</strong>'
                 '<small class="collection-english" lang="ar">من علامات أخرى</small></a>')
+    if slug == "basin-mixers":
+        return (f'<a href="{href}"><strong>{escape(CARD_LABELS[slug])}</strong>'
+                '<small class="collection-english" lang="ar">موديلات '
+                '<bdi lang="en" dir="ltr">MINI</bdi> و<bdi lang="en" dir="ltr">TOP</bdi></small></a>')
     label = escape(CARD_LABELS.get(slug, arabic))
     return (f'<a href="{href}"><strong>{label}</strong>'
             f'<small class="collection-english"><bdi lang="en" dir="ltr">'
