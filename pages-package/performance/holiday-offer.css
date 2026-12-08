@@ -157,3 +157,60 @@ main .holiday-price-pair[data-holiday-card-price] > strong[dir="ltr"] {
   font-size: .95rem;
 }
 .holiday-cart-line bdi { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.holiday-countdown-strip[hidden] { display: none; }
+.holiday-countdown-strip {
+  box-sizing: border-box;
+  width: min(100%, 30rem);
+  margin: .55rem auto .32rem;
+  padding: .38rem clamp(.35rem, 2vw, .75rem);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(.45rem, 2.5vw, .95rem);
+  border: 1px solid #b196675e;
+  border-radius: .65rem;
+  background: linear-gradient(110deg, #33281bd1, #221b15 62%, #2d231a);
+  box-shadow: inset 0 1px 0 #f0d7b218;
+}
+.holiday-countdown-label {
+  color: #efd7af;
+  font-size: clamp(.71rem, 3.2vw, .94rem);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.holiday-countdown-clock {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  gap: clamp(.2rem, 1.1vw, .42rem);
+  direction: ltr;
+}
+.holiday-countdown-tile {
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  gap: .11rem;
+  min-inline-size: clamp(2.35rem, 10.1vw, 3.7rem);
+  padding: .24rem .22rem .2rem;
+  border: 1px solid #bda0737d;
+  border-radius: .39rem;
+  background: linear-gradient(#3d3021 0 49%, #6d5537 50%, #2b2219 52% 100%);
+  box-shadow: 0 2px 6px #0003, inset 0 1px #fff1;
+}
+.holiday-countdown-number {
+  display: block;
+  color: #ffe4b9;
+  font-size: clamp(1.13rem, 5.2vw, 1.63rem);
+  line-height: 1.06;
+  font-weight: 720;
+  font-variant-numeric: lining-nums tabular-nums;
+  transform-origin: 50% 50%;
+}
+.holiday-countdown-tile small {
+  color: #e1c7a2;
+  font-size: clamp(.58rem, 2.6vw, .7rem);
+  line-height: 1.15;
+}
+@media (max-width: 290px) {
+  .holiday-countdown-strip { flex-wrap: wrap; row-gap: .3rem; }
+}

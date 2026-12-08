@@ -138,37 +138,58 @@ function installHolidayOffer(onPriceChange = () => {}) {
       const percent = banner.querySelector(".holiday-banner-percent");
       const scoped = banner.hasAttribute("data-holiday-cap");
       if (percent && holidayRate) percent.textContent = Math.min(holidayRate, Number(banner.dataset.holidayCap || 100)) + "%";
-      const today = banner.querySelector("[data-holiday-today]");
       const continuation = banner.querySelector("[data-holiday-continues]");
-      if (today) today.hidden = scoped || holidayRate !== 25;
       if (continuation) continuation.hidden = scoped || holidayRate !== 25;
       banner.parentElement.toggleAttribute("data-holiday-active", showBanner);
     }
     paintHolidayCards();
   }
 
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
   function paintCountdown(now) {
-    if (holidayRate !== 25 || now >= holidaySpecialEnd) return null;
-    const remaining = holidaySpecialEnd - now;
-    const minutes = Math.ceil(remaining / 60000);
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    const digits = value => String(value).padStart(2, "0");
-    for (const today of document.querySelectorAll(
-      "[data-holiday-banner]:not([hidden]) [data-holiday-today]:not([hidden])"
-    )) {
-      let amount = today.querySelector("[data-holiday-countdown]");
-      if (!amount) {
-        amount = document.createElement("bdi");
-        amount.dir = "ltr";
-        amount.setAttribute("data-holiday-countdown", "");
-        amount.setAttribute("role", "timer");
-        today.replaceChildren("باقي على نهاية حسم اليوم · ", amount);
+    const active = holidayRate === 25 && now < holidaySpecialEnd;
+    const total = active ? Math.ceil((holidaySpecialEnd - now) / 1000) : 0;
+    const units = [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60];
+    let visible = false;
+    for (const banner of document.querySelectorAll("[data-holiday-banner]")) {
+      let strip = banner.querySelector("[data-holiday-flip-strip]");
+      if (!active || banner.hidden || banner.hasAttribute("data-holiday-cap")) {
+        if (strip) strip.hidden = true;
+        continue;
       }
-      amount.textContent = digits(hours) + ":" + digits(mins);
-      amount.setAttribute("aria-label", hours + " ساعة و" + mins + " دقيقة");
+      if (!strip) {
+        const dateLine = banner.querySelector(".holiday-banner-date");
+        if (!dateLine) continue;
+        strip = document.createElement("div");
+        strip.className = "holiday-countdown-strip";
+        strip.setAttribute("data-holiday-flip-strip", "");
+        strip.innerHTML = '<span class="holiday-countdown-label">ينتهي حسم اليوم خلال</span>' +
+          '<div class="holiday-countdown-clock" role="timer" dir="ltr">' +
+          ["ساعة", "دقيقة", "ثانية"].map(label =>
+            '<span class="holiday-countdown-tile" aria-hidden="true"><span class="holiday-countdown-number"></span>' +
+            '<small lang="ar" dir="rtl">' + label + '</small></span>').join("") + '</div>';
+        dateLine.before(strip);
+      }
+      strip.hidden = false;
+      visible = true;
+      strip.querySelectorAll(".holiday-countdown-number").forEach((number, i) => {
+        const digits = String(units[i]).padStart(2, "0");
+        if (number.textContent === digits) return;
+        const flip = number.textContent && !reduceMotion.matches;
+        number.textContent = digits;
+        if (flip && typeof number.animate === "function") {
+          number.animate([
+            { transform: "perspective(6rem) rotateX(-76deg)", opacity: .52 },
+            { transform: "perspective(6rem) rotateX(0deg)", opacity: 1 }
+          ], { duration: 250, easing: "cubic-bezier(.18,.7,.24,1)" });
+        }
+      });
+      strip.querySelector("[role=timer]").setAttribute(
+        "aria-label", units[0] + " ساعة و" + units[1] + " دقيقة و" + units[2] + " ثانية"
+      );
     }
-    return holidaySpecialEnd - (minutes - 1) * 60000;
+    return visible ? holidaySpecialEnd - (total - 1) * 1000 : null;
   }
 
   function refresh() {
@@ -182,8 +203,8 @@ function installHolidayOffer(onPriceChange = () => {}) {
       paint();
     }
     const next = [holidayStart, holidaySpecialStart, holidaySpecialEnd, holidayEnd].find(time => time > now) ?? null;
-    const nextMinute = paintCountdown(now);
-    const wakeAt = Math.min(next ?? Infinity, nextMinute ?? Infinity);
+    const nextSecond = paintCountdown(now);
+    const wakeAt = Math.min(next ?? Infinity, nextSecond ?? Infinity);
     if (Number.isFinite(wakeAt)) {
       timer = window.setTimeout(refresh, Math.min(wakeAt - now, 2147483647));
     }
