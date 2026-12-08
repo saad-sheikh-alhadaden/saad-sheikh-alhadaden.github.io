@@ -147,6 +147,30 @@ function installHolidayOffer(onPriceChange = () => {}) {
     paintHolidayCards();
   }
 
+  function paintCountdown(now) {
+    if (holidayRate !== 25 || now >= holidaySpecialEnd) return null;
+    const remaining = holidaySpecialEnd - now;
+    const minutes = Math.ceil(remaining / 60000);
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    const digits = value => String(value).padStart(2, "0");
+    for (const today of document.querySelectorAll(
+      "[data-holiday-banner]:not([hidden]) [data-holiday-today]:not([hidden])"
+    )) {
+      let amount = today.querySelector("[data-holiday-countdown]");
+      if (!amount) {
+        amount = document.createElement("bdi");
+        amount.dir = "ltr";
+        amount.setAttribute("data-holiday-countdown", "");
+        amount.setAttribute("role", "timer");
+        today.replaceChildren("باقي على نهاية حسم اليوم · ", amount);
+      }
+      amount.textContent = digits(hours) + ":" + digits(mins);
+      amount.setAttribute("aria-label", hours + " ساعة و" + mins + " دقيقة");
+    }
+    return holidaySpecialEnd - (minutes - 1) * 60000;
+  }
+
   function refresh() {
     window.clearTimeout(timer);
     const now = Date.now();
@@ -158,7 +182,11 @@ function installHolidayOffer(onPriceChange = () => {}) {
       paint();
     }
     const next = [holidayStart, holidaySpecialStart, holidaySpecialEnd, holidayEnd].find(time => time > now) ?? null;
-    if (next !== null) timer = window.setTimeout(refresh, Math.min(next - now, 2147483647));
+    const nextMinute = paintCountdown(now);
+    const wakeAt = Math.min(next ?? Infinity, nextMinute ?? Infinity);
+    if (Number.isFinite(wakeAt)) {
+      timer = window.setTimeout(refresh, Math.min(wakeAt - now, 2147483647));
+    }
   }
 
   window.addEventListener("saad-private-invitation-change", () => {
