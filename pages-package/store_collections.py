@@ -175,6 +175,9 @@ def collection_card(slug, arabic, english):
             '<small class="collection-brand-caption" lang="ar">أطقم خلاطات للبيت كامل</small>'
             '<small class="collection-brand-detail" lang="ar"><bdi dir="ltr">5</bdi> قطع بكل موديل</small></a>'
         )
+    if slug == "mixer-sets":
+        return (f'<a href="{href}"><strong>{escape(arabic)}</strong>'
+                '<small class="collection-english" lang="ar">من علامات مختارة</small></a>')
     label = escape(CARD_LABELS.get(slug, arabic))
     return (f'<a href="{href}"><strong>{label}</strong>'
             f'<small class="collection-english"><bdi lang="en" dir="ltr">'
