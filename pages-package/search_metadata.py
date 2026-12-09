@@ -2,7 +2,7 @@
 
 import json
 import re
-from html import unescape
+from html import escape, unescape
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
@@ -21,6 +21,36 @@ PUBLIC_COLLECTIONS = {
 }
 COLLECTIONS_URL = HOST + "/collections/"
 COLLECTION_URLS = frozenset(HOST + route for route in PUBLIC_COLLECTIONS)
+
+
+# Match how buyers describe these exact products in Syria without changing titles.
+BUYER_DESCRIPTIONS = {
+    "/shower-ferrari/": (
+        "شاور فيراري الذكي Shower Ferrari من متجر سعد بدمشق. "
+        "شاشة حرارة، رش مطري ونفاثات للجسم. شوف السعر وصور الرمادي والذهبي المفرّش."
+    ),
+    "/rectangular-shower-cabin-back-jets/": (
+        "بكادوش حمام مستطيل 120 × 80 سم من متجر سعد بدمشق. "
+        "غرفة شاور بزجاج شفاف وإطار أبيض، مع دش يدوي ونفاثات لمساج الظهر."
+    ),
+    "/square-shower-cabin-back-jets/": (
+        "بكادوش حمام مربّع 90 × 90 أو 100 × 100 سم من متجر سعد بدمشق. "
+        "غرفة شاور بإطار أبيض، مع دش علوي ويدوي ونفاثات لمساج الظهر."
+    ),
+}
+
+
+def update_buyer_description(route, document):
+    description = BUYER_DESCRIPTIONS.get(route)
+    if not description:
+        return document
+    links = list(CANONICAL.finditer(document))
+    head = document[:links[0].end()] if links else ""
+    if len(links) != 1 or links[0][1] != HOST + route or len(DESCRIPTION.findall(head)) != 1:
+        raise ValueError(f"Missing or ambiguous search description at {route}")
+    head = DESCRIPTION.sub(lambda _: f'<meta name="description" content="{escape(description, quote=True)}">',
+                           head, count=1)
+    return head + document[links[0].end():]
 
 
 def _text(markup):
@@ -113,5 +143,9 @@ def install_search_metadata(output):
         if new:
             metadata = "".join(schema_tag(node).replace("<script ",
                 '<script data-saad-search-metadata ', 1) + "\n" for node in new)
-            page.write_text(head + "\n" + metadata.rstrip("\n") + body, encoding="utf-8")
+            head += "\n" + metadata.rstrip("\n")
+        document = head + body
+        updated = update_buyer_description(urlsplit(url).path, document)
+        if new or updated != document:
+            page.write_text(updated, encoding="utf-8")
     print(f"Added search metadata: {counts['product_trails']} product trails, {counts['collections']} collections.")
