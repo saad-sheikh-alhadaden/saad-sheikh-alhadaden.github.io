@@ -20,6 +20,11 @@ OUT_OF_STOCK = {
     "tissue-holder": ["ROSE GOLD"],
     "deck-mount-soap-dispenser": ["BRUSHED GOLD", "GOLD", "ROSE GOLD", "GRAY"],
     "wall-towel-rack": ["GRAY"],
+    "wall-toilet-round-ivore": None,
+    "wall-toilet-st-b02": None,
+    "granite-pearl-white-rounded-illuminated": ["80x50"],
+    "cabinet-vivion": None,
+    "cabinet-l101-w": None,
 }
 VARIANT_LABELS = {
     "seven": "ذهبي مفرّش",
@@ -29,6 +34,7 @@ VARIANT_LABELS = {
     "tissue-holder": "روز غولد",
     "deck-mount-soap-dispenser": "4 ألوان",
     "wall-towel-rack": "رمادي",
+    "granite-pearl-white-rounded-illuminated": "80×50 سم",
 }
 LABEL = "نفدت الكمية"
 RESTOCK = "سيتوفر مجدداً"
@@ -79,7 +85,7 @@ const stockUnavailable = (id, variant) => {{
   if (!Object.hasOwn(storefrontStock, id)) return false;
   const blocked = storefrontStock[id];
   const finish = String(variant ?? "").trim().toUpperCase().split("|", 1)[0].replace(/-(BIDET|BOX)$/, "");
-  return blocked === null || blocked.includes(finish);
+  return blocked === null || blocked.some(value => String(value).trim().toUpperCase() === finish);
 }};
 '''
     script = replace_once(script, 'const cartKey =', helper + '\nconst cartKey =')
