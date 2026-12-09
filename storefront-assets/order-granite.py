@@ -601,6 +601,299 @@ def format_pedestal_section(match):
     return section.replace('class="vanity-detail"', 'class="vanity-detail" data-pedestal-detail', 1)
 
 
+# These routes were confirmed as self-canonical on the public store.
+OFFICIAL_CANONICAL_PATHS = """/
+/01-decorative-vessel-basin/
+/02-decorative-vessel-basin/
+/03-decorative-vessel-basin/
+/04-decorative-vessel-basin/
+/05-decorative-vessel-basin/
+/06-decorative-vessel-basin/
+/07-decorative-vessel-basin/
+/08-decorative-vessel-basin/
+/09-decorative-vessel-basin/
+/10-decorative-vessel-basin/
+/11-decorative-vessel-basin/
+/12-decorative-vessel-basin/
+/13-decorative-vessel-basin/
+/14-decorative-vessel-basin/
+/15-decorative-vessel-basin/
+/16-decorative-vessel-basin/
+/17-decorative-vessel-basin/
+/18-decorative-vessel-basin/
+/19-decorative-vessel-basin/
+/20-decorative-vessel-basin/
+/21-decorative-vessel-basin/
+/22-decorative-vessel-basin/
+/23-decorative-vessel-basin/
+/anello/
+/antique-3in1-kitchen-mixer/
+/antique/
+/avatar/
+/b005-decorative-vessel-basin/
+/b1-decorative-vessel-basin/
+/b15-decorative-vessel-basin/
+/b16-decorative-vessel-basin/
+/b2-decorative-vessel-basin/
+/b4-decorative-vessel-basin/
+/b5-decorative-vessel-basin/
+/b6-decorative-vessel-basin/
+/bathroom-fixtures-damascus/
+/branches/
+/bubbles-b-decorative-vessel-basin/
+/bubbles-w-decorative-vessel-basin/
+/cabinet-a609/
+/cabinet-a611/
+/cabinet-a619/
+/cabinet-a621/
+/cabinet-a624/
+/cabinet-a630/
+/cabinet-b604/
+/cabinet-b630/
+/cabinet-d608/
+/cabinet-golf/
+/cabinet-l101-w/
+/cabinet-l601-w/
+/cabinet-l800/
+/cabinet-l850-h/
+/cabinet-luxury/
+/cabinet-omega/
+/cabinet-s-t5030/
+/cabinet-v1-leather/
+/cabinet-v13/
+/cabinet-v20/
+/cabinet-v24/
+/cabinet-vivion-dube/
+/cabinet-vivion/
+/cabinet-z605/
+/cascata-oro-chrome-concealed-basin/
+/cascata-oro-chrome-concealed-set/
+/cascata-oro-chrome-concealed-shower/
+/cascata-oro-concealed-basin/
+/cascata-oro-concealed-set/
+/cascata-oro-concealed-shower/
+/cascata-oro-concealed-toilet/
+/cobra-plus-2027/
+/cobra/
+/concealed-accessory/
+/concealed-basin-mixer/
+/concealed-sets/
+/concealed-shower-mixer/
+/concealed-shower-smartactive-cube/
+/concealed-shower-smartactive-round/
+/concealed-shower-smartcontrol-round/
+/concealed-toilet-mixer/
+/cube-2-outlet-concealed-shower/
+/cube-3-outlet-concealed-shower/
+/decorative-vessel-basins/
+/die-freestanding-basin/
+/digital-waterfall/
+/dinosaur/
+/dragon/
+/eclipse-flow-concealed-basin/
+/eclipse-flow-concealed-set/
+/eclipse-flow-concealed-shower/
+/elevate/
+/encastre/
+/fiamma-pro-kitchen-mixer/
+/fima-galileo-kitchen-mixer/
+/floor-ceiling-wall-mixers/
+/floor-toilet-sofa/
+/freestanding-pedestal-basins/
+/gessi-meccanica-316-kitchen-mixer/
+/gessi-venti-semi-pro/
+/granite-basins/
+/granite-black-gray-60x50/
+/granite-black-kadhabi-illuminated/
+/granite-black-kadhabi-rounded-illuminated/
+/granite-pearl-white-rounded-illuminated/
+/granite-silver-gray-illuminated/
+/granite-silver-gray/
+/granite-travertino-illuminated/
+/granite-travertino/
+/granite-tundra-gray-wudu/
+/granite-white-gold-gray-illuminated/
+/granite-white-gold-gray/
+/granite-white-gray-illuminated/
+/granite-white-gray-wudu/
+/granite-white-gray/
+/grohe-bath-spout/
+/grohe-cistern/
+/grohe-concealed-shower-mixer-body/
+/grohe-concealed-toilet-mixer-body/
+/grohe-essence-basin-mixer/
+/grohe-essentials-master/
+/grohe-flush-plate/
+/grohe-tempesta-shattaf/
+/grohe-universal-concealed-body/
+/grohe-wall-outlet/
+/grohe/
+/grohtherm-smartcontrol/
+/hand-shower-set/
+/head-shower-a3/
+/head-shower-c7/
+/head-shower-ferrari/
+/head-shower/
+/java-mix-cube-kitchen-mixer/
+/java-mix-cube-wall-kitchen-mixer/
+/java-mix-mini-basin-mixer/
+/java-mix-shower-mixer/
+/java-mix-tall-mixer/
+/java-mix-toilet-mixer/
+/java-mix-wall-kitchen-mixer/
+/java-mix/
+/joyou-kitchen-mixer/
+/kitchen-mixers-damascus/
+/kitchen-mixers/
+/lc-01-decorative-vessel-basin/
+/like/
+/love/
+/lunaire-digital-blus-concealed-basin/
+/lunaire-digital-blus-concealed-set/
+/lunaire-digital-blus-concealed-shower/
+/luxury-3-outlet/
+/magic-360-kitchen-mixer/
+/mamoli-kitchen-mixer/
+/mcpoloo-117-kitchen-mixer/
+/milano-quadro-kitchen-mixer/
+/mixers/
+/morix/
+/nero-white-kitchen-mixer/
+/nerodoro-kitchen-mixer/
+/nobili-3in1-kitchen-mixer/
+/octagon-concealed-basin/
+/octagon-concealed-set/
+/octagon-concealed-shower/
+/origini/
+/p005-decorative-vessel-basin/
+/pelle/
+/perle/
+/piano-wall-kitchen-mixer/
+/piega-freestanding-basin/
+/plaiting/
+/porcelain/
+/prisma-freestanding-basin/
+/r400-decorative-vessel-basin/
+/r500-decorative-vessel-basin/
+/rain-shower-head-304/
+/rainshower-smartactive-hand-shower/
+/rainshower-smartactive/
+/rapido-smartbox/
+/ray-ban-kitchen-mixer/
+/revirs-porcelain-basin/
+/roccia-freestanding-basin/
+/round-wall-hung-basin/
+/rs-kitchen-mixer/
+/sea-shell/
+/seven/
+/shower-arm/
+/shower-art/
+/shower-elite/
+/shower-ferrari/
+/shower-fish/
+/shower-hydro-nova/
+/shower-jet/
+/shower-lumina/
+/shower-mcpoloo/
+/shower-midas/
+/shower-outlet-with-holder/
+/shower-pure-plus/
+/shower-ring-pro/
+/shower-spa-pro-titanium/
+/shower-spout/
+/shower-vera/
+/shurity-3in1-kitchen-mixer/
+/slim/
+/smart-showers/
+/sphere-2-outlet-concealed-shower/
+/square-wall-hung-basin/
+/st-0047/
+/st-007-kitchen-mixer/
+/st-01-kitchen-mixer/
+/st-111000/
+/st-122dg/
+/st-307840/
+/st-47454-concealed-basin/
+/st-56560/
+/st-56570/
+/st-685-kitchen-mixer/
+/st-7900-porcelain-basin/
+/st-7901-porcelain-basin/
+/st-7902-porcelain-basin/
+/st-7903-porcelain-basin/
+/st-873-kitchen-mixer/
+/st-885-kitchen-mixer/
+/st-a811-g-porcelain-basin/
+/st-b809-b-porcelain-basin/
+/st-b809-g-porcelain-basin/
+/st-bl-concealed-basin/
+/st-d809-g-porcelain-basin/
+/st-gr-concealed-basin/
+/st-gr-concealed-set/
+/st-gr-concealed-shower/
+/st-gr-concealed-toilet/
+/st-gu-concealed-toilet/
+/st-r-concealed-basin/
+/st-w101/
+/st-w102/
+/stick-kitchen-mixer/
+/strass-kitchen-mixer/
+/tall-mixer-aureo/
+/tall-mixer-luxe/
+/tall-mixer-velo/
+/ultra-l/
+/velato-concealed-basin/
+/velato-concealed-set/
+/velato-concealed-shower/
+/velato-concealed-toilet/
+/w12-decorative-vessel-basin/
+/w13-decorative-vessel-basin/
+/w16-decorative-vessel-basin/
+/w17-decorative-vessel-basin/
+/wall-mixer-piano/
+/washbasins/
+/wudu-basin/
+/x5-decorative-vessel-basin/
+/x6-decorative-vessel-basin/
+/xb-decorative-vessel-basin/
+/xw-decorative-vessel-basin/
+/y005-decorative-vessel-basin/""".splitlines()
+
+from html import unescape
+
+MIRROR = "https://saad-customer-app.onrender.com"
+PRIMARY = "https://saad1910.com"
+CANONICAL = re.compile(r'<link\b(?=[^>]*\brel="canonical")(?=[^>]*\bhref="([^"]+)")[^>]*>', re.I | re.S)
+PUBLIC_PATH = re.compile(r"/(?:[A-Za-z0-9._-]+/)*")
+
+
+def normalize_mirror_seo(root, approved_routes):
+    """Align mirror canonical tags without changing serving, assets or URLs."""
+    count = 0
+    for route in sorted(set(approved_routes)):
+        if not PUBLIC_PATH.fullmatch(route) or any(t in ('.', '..') for t in route.split('/')):
+            raise ValueError(f"Invalid confirmed canonical route: {route!r}")
+        p = root / route.strip("/") / "index.html"
+        if not p.is_file():
+            continue
+        html = p.read_text(encoding="utf-8")
+        matches = list(CANONICAL.finditer(html))
+        if len(matches) != 1 or unescape(matches[0][1]) != MIRROR + route:
+            continue
+        m = matches[0]
+        html = html[:m.start(1)] + PRIMARY + route + html[m.end(1):]
+        p.write_text(html, encoding="utf-8")
+        count += 1
+    # Retain all endpoints. Stop advertising competing sitemap URLs on this mirror.
+    robots = root / "robots.txt"
+    if count and robots.is_file():
+        old = robots.read_text(encoding="utf-8")
+        new = re.sub(r"(?mi)^Sitemap:[ \t]+https://saad-customer-app\.onrender\.com/(?:product-images|sitemap)\.xml[ \t]*\r?\n?", "", old)
+        if old != new:
+            robots.write_text(new, encoding="utf-8")
+    return count
+
+
 if __name__ == "__main__":
     publisher = Path(__file__).with_name("ray-ban") / "publish.py"
     subprocess.run([sys.executable, str(publisher), "--illuminated-granite"], check=True)
@@ -660,3 +953,4 @@ if __name__ == "__main__":
             page.write_text(updated, encoding="utf-8")
     publish_measurements(root)
     catalog_routes.publish(root)
+    print(f"Render mirror: aligned {normalize_mirror_seo(root, OFFICIAL_CANONICAL_PATHS)} public canonical URLs.")
