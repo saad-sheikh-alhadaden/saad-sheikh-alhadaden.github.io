@@ -51,6 +51,29 @@ SELECT = """
 """
 
 
+
+SEO_DESCRIPTION = (
+    "خلاط تواليت جداري مع شطّاف من SAAD، صنع في إيطاليا. طقم كامل بستة ألوان، "
+    "مع خرطوم وحامل مدمج يجنّبك ثقوب حامل منفصل. لخطي ماء بارد وساخن."
+)
+
+
+def describe_for_search(document):
+    document, n = re.subn(
+        r'(<meta name="description" content=")[^"]*(")',
+        lambda m: m[1]+escape(SEO_DESCRIPTION, quote=True)+m[2], document, count=1)
+    if n != 1:
+        raise ValueError("Missing Shattaf product search summary")
+    def update(m):
+        node = json.loads(m[2])
+        if node.get("@type") != "Product" or node.get("sku") != SLUG:
+            return m[0]
+        node["alternateName"] = ["Shattaf Mixer", "خلاط تواليت جداري مع شطّاف"]
+        return m[1]+dump(node)+"</script>"
+    return re.sub(r'(<script[^>]*type="application/ld\+json"[^>]*>)(.*?)</script>',
+                  update, document, flags=re.S)
+
+
 def install_shattaf_listing(out):
     product = out / SLUG / "index.html"
     raw = product.read_text(encoding="utf-8")
@@ -61,7 +84,7 @@ def install_shattaf_listing(out):
         raise ValueError("Incomplete Shattaf finish images")
     css = asset(out, "shattaf-listing.css", CSS.encode())
     script = asset(out, "shattaf-finish-link.js", SELECT.encode())
-    product.write_text(replace_once(raw, "</title>", f'</title>\n<script defer src="{script}"></script>'),
+    product.write_text(replace_once(describe_for_search(raw), "</title>", f'</title>\n<script defer src="{script}"></script>'),
                        encoding="utf-8")
     path = out / "bathroom-fittings/index.html"
     source = path.read_text(encoding="utf-8")
