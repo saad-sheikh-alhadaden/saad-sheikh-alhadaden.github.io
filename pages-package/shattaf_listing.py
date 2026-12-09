@@ -14,12 +14,12 @@ TITLE = "خلاط شطّاف"
 CSS = """
 #bathroom-fittings .shattaf-spotlight{
  display:grid;grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);
- align-items:stretch;min-height:170px;margin:0 auto 12px;width:calc(100% - 28px);max-width:1020px;
+ align-items:stretch;min-height:170px;margin:0 auto 12px;width:100%;max-width:1020px;
  overflow:hidden;border:1px solid #6d5941;border-radius:16px;text-decoration:none;
  color:#f8eddb;background:linear-gradient(145deg,#2c261f,#191613 70%);text-align:start;
 }
 #bathroom-fittings .shattaf-spotlight-media{position:relative;min-width:0;background:#e6e1de;overflow:hidden}
-#bathroom-fittings .shattaf-spotlight-media img{width:100%;height:100%;display:block;position:absolute;inset:0;object-fit:cover;object-position:center 35%}
+#bathroom-fittings .shattaf-spotlight-media img{width:100%;height:100%;display:block;position:absolute;inset:0;object-fit:cover;object-position:center top}
 #bathroom-fittings .shattaf-spotlight .mixer-product-copy{
  min-width:0;display:grid;align-content:center;justify-items:start;gap:.22rem;
  margin:0;padding:clamp(.65rem,3vw,1.45rem);text-align:start;background:none;
