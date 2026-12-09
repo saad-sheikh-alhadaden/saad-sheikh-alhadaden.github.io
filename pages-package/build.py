@@ -43,6 +43,7 @@ from basin_batch import install_basin_batch
 from basin_polish import polish_basin
 from kitchen_new_products import install_kitchen_new_products
 from tall_cobra import install_tall_cobra
+from curva_product import install_curva
 from piano_sink import install_kitchen_sinks
 from search_metadata import install_search_metadata
 from optimize import optimize_pages
@@ -178,6 +179,7 @@ install_kitchen_sinks(output)
 finish_basin_sections()
 install_basin_batch(output)
 install_tall_cobra(output)
+install_curva(output)
 install_search_metadata(output)
 polish_basin(output)
 install_kitchen_new_products(output)

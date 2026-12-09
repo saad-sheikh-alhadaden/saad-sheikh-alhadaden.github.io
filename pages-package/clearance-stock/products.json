@@ -819,6 +819,25 @@
     "photo": "clearance-ss-10.webp"
   },
   {
+    "slug": "clearance-wall-mixer-elite",
+    "model": "WALL-MIXER-ELITE",
+    "ar": "خلاط إيليت الجداري",
+    "en": "Wall Mixer Elite",
+    "color": "SATIN",
+    "price": 45,
+    "exactPrice": true,
+    "origin": "",
+    "description": "خلاط بتركيب جداري ظاهر ورقبة عالية منحنية، مناسب فوق مجلى المطبخ أو المغسلة عند وجود تمديدات مياه في الحائط، من دون الحاجة إلى فتحة في سطح المجلى أو المغسلة.",
+    "photo": "clearance-wall-mixer-elite-satin.webp",
+    "variantPhotos": {
+      "BLACK": "clearance-wall-mixer-elite-black.webp"
+    },
+    "listingKinds": [
+      "basin",
+      "kitchen"
+    ]
+  },
+  {
     "slug": "clearance-vessel-basin-301",
     "model": "301",
     "ar": "جرن مغسلة حطّ 301",

@@ -136,6 +136,12 @@ section[data-clearance-product] .clearance-finish-dot {
  border:1px solid #756858;border-radius:50%;background:var(--store-finish);
  box-shadow:0 0 0 2px #f4eddd,0 0 0 3px #8f7759;
 }
+section[data-clearance-product] [data-clearance-finishes] .clearance-finish {
+ min-height:44px;padding:0 .8rem;border:1px solid #ac977a;border-radius:8px;
+}
+section[data-clearance-product] [data-clearance-finishes] .clearance-finish[aria-pressed="true"] {
+ border-color:#6e5334;background:#e8d9c0;box-shadow:inset 0 0 0 1px #6e5334;
+}
 section[data-clearance-product] .basin-warranty {
  padding:.8rem 0 0;margin:.9rem 0 0;border:0;border-top:1px solid #c0aa8c;background:none;border-radius:0;
 }
@@ -149,8 +155,8 @@ def trail(*items):
     ]})
 
 
-def clearance_price(raw):
-    # Whole-dollar inputs are source amounts, not already-discounted outputs.
+def clearance_price(raw, *, exact=False):
+    # Whole-dollar inputs are source amounts unless the owner explicitly sets a final amount.
     # An explicitly fractional price is preserved and cannot be adjusted twice.
     if type(raw) not in (int, Decimal):
         raise ValueError("Clearance requires a positive price in USD")
@@ -158,7 +164,7 @@ def clearance_price(raw):
     cent = Decimal("0.01")
     if not amount.is_finite() or amount <= 0 or amount != amount.quantize(cent):
         raise ValueError("Clearance requires a positive price with at most two decimal places")
-    return amount - cent if amount == amount.to_integral_value() else amount
+    return amount - cent if not exact and amount == amount.to_integral_value() else amount
 
 
 def install_clearance(out):
@@ -182,7 +188,7 @@ def install_clearance(out):
         size = row.get("sizeCm")
         size_label = f'<bdi lang="en" dir="ltr">{size} CM</bdi>' if size else ""
         card_spec = (f'<small>{escape(pattern + " · ") if pattern else ""}{size_label}</small>' if size else "")
-        amount = clearance_price(base_price)
+        amount = clearance_price(base_price, exact=row.get("exactPrice") is True)
         price = float(amount)  # JSON numeric value for the cart, structured data and quote.
         price_label = f"{amount:.2f}"
         dollars, cents = price_label.split(".")
@@ -192,13 +198,19 @@ def install_clearance(out):
         routes.append(route)
         source=row["photo"]
         cover=asset(out,source,(MEDIA/source).read_bytes())
-        paint=None if pattern else (PAINT.get(color) or {"WHITE":"#fff","BLACK BRONZE":"linear-gradient(130deg,#232326 70%,#b77d60 74%,#30282a 84%)", "BLUE":"linear-gradient(135deg,#10264f,#3985ce,#183968)", "ROSE GOLD":"linear-gradient(135deg,#a65e49,#f9c0a3,#ba7660)", "GOLD":"linear-gradient(135deg,#9a651e,#ffe2a0,#b78736)", "CHROME AND GOLD":"linear-gradient(112deg,#9aa0a4 10%,#f4f4f3 44%,#a17028 48%,#ffdb85 73%,#9e6d24)", "ANTIQUE BLACK":"linear-gradient(130deg,#232222 73%,#95694e 75%,#232222 84%)", "SATIN":"linear-gradient(125deg,#716960,#d7ccbc,#a49786)", "BRUSHED ROSE GOLD":"linear-gradient(125deg,#884e42,#e7a58d,#b56c5b)"}[color])
+        images={color:cover}
+        for finish, photo in row.get("variantPhotos", {}).items():
+            if finish in images or pattern:
+                raise ValueError(f"Invalid clearance variant {finish}: {slug}")
+            images[finish]=asset(out,photo,(MEDIA/photo).read_bytes())
+        def finish_paint(finish):
+            return PAINT.get(finish) or {"WHITE":"#fff","BLACK BRONZE":"linear-gradient(130deg,#232326 70%,#b77d60 74%,#30282a 84%)", "BLUE":"linear-gradient(135deg,#10264f,#3985ce,#183968)", "ROSE GOLD":"linear-gradient(135deg,#a65e49,#f9c0a3,#ba7660)", "GOLD":"linear-gradient(135deg,#9a651e,#ffe2a0,#b78736)", "CHROME AND GOLD":"linear-gradient(112deg,#9aa0a4 10%,#f4f4f3 44%,#a17028 48%,#ffdb85 73%,#9e6d24)", "ANTIQUE BLACK":"linear-gradient(130deg,#232222 73%,#95694e 75%,#232222 84%)", "SATIN":"linear-gradient(125deg,#716960,#d7ccbc,#a49786)", "BRUSHED ROSE GOLD":"linear-gradient(125deg,#884e42,#e7a58d,#b56c5b)"}[finish]
         share[slug]={"path":route,"title":f"{ar} | {TEAM}","label":"مشاركة المنتج"}
         records[slug]={
             "name":f"{ar} · {en}","listLabel":f"{ar} · {en}","listPath":route,
             "listOrder":70+order/10,"search":f"{TITLE_AR} {ar} {en} {color}",
             "category":"clearance","price":price,"finalClearancePrice":True,
-            "defaultColor":color,"images":{color:cover},"favoriteKey":f"saad-{slug}-favorite",
+            "defaultColor":color,"images":images,"favoriteKey":f"saad-{slug}-favorite",
         }
         kinds = listing_kinds(row)
         kind_tags = " ".join(kinds)
@@ -221,10 +233,11 @@ def install_clearance(out):
                           updated,count=1)
         if n!=1:
             raise ValueError(f"Missing clearance cover placeholder: {slug}")
-        updated=re.sub(r'(<div class="product-gallery"[^>]*>).*?(</div>)',lambda m:m[1]+
-            f'<button type="button" data-gallery-color="{color}" data-gallery-src="{cover}" data-width="790" data-height="988" '
-            f'aria-label="{escape(ar)} · {color}" aria-pressed="true"><img width="790" height="988" src="{cover}" '
-            'alt="" loading="lazy" decoding="async"></button>'+m[2],updated,count=1,flags=re.S)
+        gallery=(f'<button type="button" data-gallery-color="{color}" data-gallery-src="{cover}" data-width="790" data-height="988" '
+                 f'aria-label="{escape(ar)} · {color}" aria-pressed="true"><img width="790" height="988" src="{cover}" '
+                 'alt="" loading="lazy" decoding="async"></button>') if len(images)==1 else ""
+        updated=re.sub(r'(<div class="product-gallery"[^>]*>).*?(</div>)',lambda m:m[1]+gallery+m[2],
+                       updated,count=1,flags=re.S)
         updated=re.sub(r'<p class="category">.*?</p>',f'<p class="category"><a href="{ROUTE}">{TITLE_AR}</a></p>',updated,count=1,flags=re.S)
         updated=re.sub(r'(<h1 data-screen-heading>).*?</h1>',lambda m:m[1]+escape(ar)+'</h1>',updated,count=1,flags=re.S)
         updated=re.sub(r'(<p class="product-model-name"[^>]*><bdi[^>]*>).*?</bdi>',lambda m:m[1]+escape(en)+'</bdi>',updated,count=1,flags=re.S)
@@ -238,13 +251,19 @@ def install_clearance(out):
                        f'{m[1]}أضف إلى السلة — ${price_label}</button>',updated,count=1,flags=re.S)
         updated=re.sub(r'<p class="product-description">.*?</p>',lambda _:
                        f'<p class="product-description">{escape(description)}</p>',updated,count=1,flags=re.S)
-        swatch=(f'<div class="clearance-color"><span>اللون:</span>'
-                f'<button type="button" class="clearance-finish" data-color="{escape(color)}" style="--store-finish:{paint}" '
-                f'aria-pressed="true"><span class="clearance-finish-dot" aria-hidden="true"></span>'
-                f'<bdi lang="en" dir="ltr">{escape(color)}</bdi></button></div>')
         if pattern:
             swatch=(f'<div class="clearance-color"><span>النقشة:</span>'
                     f'<span>{escape(pattern)}</span></div>')
+        else:
+            multiple=' data-clearance-finishes' if len(images)>1 else ''
+            buttons="".join(
+                f'<button type="button" class="clearance-finish" data-color="{escape(finish)}" '
+                f'style="--store-finish:{finish_paint(finish)}" aria-pressed="{str(finish==color).lower()}">'
+                f'<span class="clearance-finish-dot" aria-hidden="true"></span>'
+                f'<bdi lang="en" dir="ltr">{escape(finish)}</bdi></button>'
+                for finish in images
+            )
+            swatch=f'<div class="clearance-color"{multiple}><span>اللون:</span>{buttons}</div>'
         if size:
             swatch+=f'<p class="clearance-size">القطر: {size_label}</p>'
         updated,n=re.subn(r'<div class="basin-batch-colors[^"]*">.*?</div></div>',lambda _:swatch,updated,count=1,flags=re.S)
@@ -253,6 +272,18 @@ def install_clearance(out):
         product_schema={"@type":"Product","url":BASE+route,"name":ar,"alternateName":en,
                         "description":description,"sku":row["model"],"image":[BASE+cover],"color":color,
                         "offers":{"@type":"Offer","url":BASE+route,"price":price,"priceCurrency":"USD"}}
+        if len(images)>1:
+            product_schema={
+                "@type":"ProductGroup","url":BASE+route,"name":ar,"alternateName":en,
+                "description":description,"productGroupID":row["model"],"image":[BASE+cover],
+                "variesBy":["https://schema.org/color"],
+                "hasVariant":[
+                    {"@type":"Product","name":f"{ar} · {finish}","color":finish,
+                     "sku":f"{row['model']}-{finish}","image":[BASE+image],
+                     "offers":{"@type":"Offer","url":f"{BASE}{route}?color={finish}","price":price,"priceCurrency":"USD"}}
+                    for finish,image in images.items()
+                ],
+            }
         if pattern:
             product_schema.pop("color")
             product_schema["pattern"]=pattern
@@ -305,18 +336,19 @@ def install_clearance(out):
                       "".join(f'\n  "{slug}": {dump(record)},' for slug,record in records.items()))
     main=replace_once(main,'function paintHolidayUnitPrice(output, text, original, product) {',
                       r"""function paintClearanceAmount(output, text) {
-  const match = /^(\$)([0-9,]+)(\.[0-9]{2})$/.exec(text);
+  const match = /^(\$)([0-9,]+)(\.[0-9]{2})?$/.exec(text);
   output.classList.toggle("clearance-formatted-price", Boolean(match));
   if (!match) {
     output.textContent = text;
     return;
   }
-  if (output.textContent === text && output.children.length === 3 &&
+  const parts = [match[1], match[2], match[3] || ".00"];
+  if (output.textContent === parts.join("") && output.children.length === 3 &&
       output.firstElementChild.matches(".clearance-price-currency")) return;
   output.replaceChildren(...["currency", "dollars", "cents"].map((kind, index) => {
     const part = document.createElement("span");
     part.className = "clearance-price-" + kind;
-    part.textContent = match[index + 1];
+    part.textContent = parts[index];
     return part;
   }));
 }
@@ -328,6 +360,11 @@ function paintHolidayUnitPrice(output, text, original, product) {""")
                       '''    const buttonAmount = money(quantity * unitPrice(product, orderColor()));
     if (screen.hasAttribute("data-clearance-product")) paintClearanceAmount(cartTotal, buttonAmount);
     else cartTotal.textContent = buttonAmount;''')
+    main=replace_once(main,'  if (id === "joyou-kitchen-mixer") {',
+                      '''  if (screen.querySelector("[data-clearance-finishes]")) {
+    choices.find(choice => choice.dataset.color === requestedFinish)?.click();
+  }
+  if (id === "joyou-kitchen-mixer") {''')
     main=replace_once(main,'const categoryScreens = new Set([','const categoryScreens = new Set(["clearance", ')
     main=replace_once(main,'back.href = parent === "collections" ? "/collections/" :',
                       'back.href = parent === "clearance" ? "/clearance/" : parent === "collections" ? "/collections/" :')
