@@ -173,6 +173,38 @@ const persistCart = () => {''')
     return script
 
 
+PRODUCT_SCHEMA = re.compile(
+    r'(<script\b[^>]*\bid="store-product-schema"[^>]*>)(.*?)(</script>)', re.S)
+
+
+def mark_schema_out_of_stock(page):
+    """Update only existing merchant offers on a fully sold-out product page."""
+    def patch(match):
+        data = json.loads(match[2])
+        changed = False
+
+        def mark(node):
+            nonlocal changed
+            if isinstance(node, dict):
+                if node.get("@type") in ("Offer", "AggregateOffer"):
+                    if node.get("availability") != "https://schema.org/OutOfStock":
+                        node["availability"] = "https://schema.org/OutOfStock"
+                        changed = True
+                for field in ("offers", "hasVariant", "@graph"):
+                    mark(node.get(field))
+            elif isinstance(node, list):
+                for child in node:
+                    mark(child)
+
+        mark(data)
+        if not changed:
+            return match[0]
+        encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+        return match[1] + encoded + match[3]
+
+    return PRODUCT_SCHEMA.sub(patch, page, count=1)
+
+
 def publish_stock_availability(output: Path):
     css = asset(output, "stock-availability", "css", CSS)
     catalog_names = {}
@@ -200,10 +232,7 @@ def publish_stock_availability(output: Path):
                 page, count = section.subn(disable, page, count=1)
                 if count != 1:
                     raise ValueError(f"No product section for {model}")
-                # Preserve the existing offer and price, changing only stock.
-                page = re.sub(r'(<script\b[^>]*\bid="store-product-schema"[^>]*>)(.*?)(</script>)',
-                              lambda m: m[1] + re.sub(r'https?://schema\.org/InStock', 'https://schema.org/OutOfStock', m[2]) + m[3],
-                              page, count=1)
+                page = mark_schema_out_of_stock(page)
         if page != original or model in OUT_OF_STOCK:
             page = page.replace("</title>", f'</title><link rel="stylesheet" href="{css}">', 1)
         def new_catalog(match):
