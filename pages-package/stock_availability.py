@@ -17,12 +17,18 @@ OUT_OF_STOCK = {
     "cabinet-v13": None,
     "clearance-fn-91822h": None,
     "lunaire-digital-blus-concealed-basin": ["ROSE GOLD"],
+    "tissue-holder": ["ROSE GOLD"],
+    "deck-mount-soap-dispenser": ["BRUSHED GOLD", "GOLD", "ROSE GOLD", "GRAY"],
+    "wall-towel-rack": ["GRAY"],
 }
 VARIANT_LABELS = {
     "seven": "ذهبي مفرّش",
     "dragon": "ذهبي",
     "digital-waterfall": "روز غولد",
     "lunaire-digital-blus-concealed-basin": "روز غولد",
+    "tissue-holder": "روز غولد",
+    "deck-mount-soap-dispenser": "4 ألوان",
+    "wall-towel-rack": "رمادي",
 }
 LABEL = "نفدت الكمية"
 RESTOCK = "سيتوفر مجدداً"
