@@ -205,6 +205,73 @@ def mark_schema_out_of_stock(page):
     return PRODUCT_SCHEMA.sub(patch, page, count=1)
 
 
+GUIDE = "bathroom-fixtures-damascus"
+GUIDE_OLD = "cabinet-v13"
+GUIDE_NEW = "cabinet-l601-w"
+GUIDE_OLD_IMG = "https://saad1910.com/assets/cabinet-v13-white.webp"
+GUIDE_CARD = re.compile(r'<a class="(?:stock-card-mark )?card" href="/cabinet-v13/">.*?</a>', re.S)
+GUIDE_SCHEMA = re.compile(r'(<script\b[^>]*\btype="application/ld\+json"[^>]*>)(.*?)(</script>)', re.S)
+
+
+def refresh_damascus_guide(page, records, output):
+    """Keep the one approved guide recommendation, preview and item data aligned."""
+    restriction = OUT_OF_STOCK.get(GUIDE_NEW, ())
+    if GUIDE_OLD not in OUT_OF_STOCK or OUT_OF_STOCK[GUIDE_OLD] is not None:
+        return page
+    if restriction is None or any(stock_key(v) == "WHITE" for v in restriction):
+        print(f"Guide replacement is not available: {GUIDE_NEW}/WHITE")
+        return page
+    entry = records[GUIDE_NEW]
+    price = entry["prices"]["WHITE"]
+    photo = entry["images"]["WHITE"]
+    if (not isinstance(price, (int, float)) or not 0 < price < 10000
+            or not re.fullmatch(r"/assets/[a-zA-Z0-9._-]+", photo)
+            or not (output / photo.lstrip("/")).is_file()):
+        raise ValueError(f"Unverified guide replacement data: {GUIDE_NEW}")
+    if not (output / GUIDE_NEW / "index.html").is_file():
+        raise ValueError(f"Missing replacement product page: {GUIDE_NEW}")
+    old = GUIDE_CARD.findall(page)
+    if not old and page.count(f'href="/{GUIDE_NEW}/"') == 1 and GUIDE_OLD_IMG not in page:
+        return page
+    if len(old) != 1:
+        raise ValueError("Expected one V13 guide card")
+    full_image = "https://saad1910.com" + photo
+    label = "مغسلة مع خزانة L601 W"
+    amount = f"{price:g}"
+    card = old[0].replace('class="stock-card-mark card"', 'class="card"')
+    card = re.sub(r'<span class="stock-card-badge">[^<]*</span>', "", card, count=1)
+    card = replace_once(card, f'href="/{GUIDE_OLD}/"', f'href="/{GUIDE_NEW}/"')
+    card, src_count = re.subn(r'(\bsrc=")[^"]+"', lambda m: m[1]+full_image+'"', card, count=1)
+    card, alt_count = re.subn(r'(\balt=")[^"]*"', lambda m: m[1]+escape(f"{label} {amount} دولار", quote=True)+'"', card, count=1)
+    card = replace_once(card, "<bdi>V13</bdi>", "<bdi>L601 W</bdi>")
+    card, price_count = re.subn(r'(<span class="price"><bdi dir="ltr">)[^<]+(</bdi>)',
+                              lambda m: m[1] + amount + m[2], card, count=1)
+    if (src_count, alt_count, price_count) != (1, 1, 1):
+        raise ValueError("Guide card markup unexpectedly changed")
+    page = replace_once(page, old[0], card)
+    page = replace_once(page, f'<meta property="og:image" content="{GUIDE_OLD_IMG}">',
+                        f'<meta property="og:image" content="{full_image}">')
+    changes = 0
+
+    def rewrite(match):
+        nonlocal changes
+        data = json.loads(match[2])
+        if data.get("@type") != "CollectionPage" or data.get("url") != "https://saad1910.com/" + GUIDE + "/":
+            return match[0]
+        for item in data.get("mainEntity", {}).get("itemListElement", []):
+            if item.get("url") == "https://saad1910.com/" + GUIDE_OLD + "/":
+                item["url"] = "https://saad1910.com/" + GUIDE_NEW + "/"
+                item["name"] = label
+                changes += 1
+        encoded = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+        return match[1] + encoded + match[3]
+
+    page = GUIDE_SCHEMA.sub(rewrite, page)
+    if changes != 1:
+        raise ValueError("Expected one matching product in the Damascus guide's item list")
+    return page
+
+
 def publish_stock_availability(output: Path):
     css = asset(output, "stock-availability", "css", CSS)
     catalog_names = {}
@@ -216,8 +283,9 @@ def publish_stock_availability(output: Path):
     seen = set()
     for path in output.rglob("index.html"):
         original = path.read_text()
-        page = CARD.sub(lambda match: update_card(match, covers), original)
         model = path.parent.name
+        page = refresh_damascus_guide(original, records, output) if path == output / GUIDE / "index.html" else original
+        page = CARD.sub(lambda match: update_card(match, covers), page)
         if model in OUT_OF_STOCK and path.parent.parent == output:
             seen.add(model)
             if OUT_OF_STOCK[model] is None:
