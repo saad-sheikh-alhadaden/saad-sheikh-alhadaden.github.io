@@ -17,6 +17,8 @@ PAINT = {
     "WHITE":"#f7f6f2",
     "CHROME":"linear-gradient(135deg,#70787d,#f2f4f4,#9ba2a8)",
     "GRAY":"#686b6d",
+    "GOLD":"linear-gradient(135deg,#987137,#ffe19a,#b5894a)",
+    "ROSE GOLD":"linear-gradient(135deg,#9c5e55,#fac8b3,#b07067)",
     "BRUSHED ANTIQUE BRONZE":"linear-gradient(135deg,#402c20,#a37144,#694628)",
     "BRONZE":"linear-gradient(135deg,#57391d,#bf904e,#805523)",
     "BLACK":"#222",
@@ -72,9 +74,10 @@ def install_basin_batch(out):
             pattern = rf'^  "{anchor}": \{{.*?^  \}},'
             prior, = re.findall(pattern, catalog, re.M | re.S)
             list_order = float(re.search(r'"listOrder":\s*(\d+(?:\.\d+)?)', prior)[1]) + .25
+        search_terms = row.get("search_terms", "")
         records[slug] = {
             "listOrder": list_order, "listPath": route, "listLabel": f"{ar} · {en}",
-            "name": f"{ar} · {en}", "search": f"{AR} {ar} {en} {' '.join(prices)}",
+            "name": f"{ar} · {en}", "search": f"{AR} {ar} {en} {' '.join(prices)} {search_terms}".strip(),
             "category": "antique-collection" if antique else "mixers" if luxury else COLLECTION, "price": price, "prices":prices, "defaultColor": default,
             "images":{color:images[0] for color,images in photos.items()},
             "favoriteKey":f"saad-{slug}-favorite",
@@ -83,7 +86,7 @@ def install_basin_batch(out):
         if antique:
             antique_products.append(slug)
         elif luxury:
-            luxury_cards.append((f'/{row["after"]}/', route, ar, en, cover, price))
+            luxury_cards.append((f'/{row["after"]}/', route, ar, en, cover, min(prices.values()) if row.get("card_from") else price, row.get("card_from", False), row.get("card_finish_label", "كروم")))
         else:
             by_group[group].append((route,ar,en,cover,price, origin if row.get("card_origin") else None))
 
@@ -183,12 +186,13 @@ def install_basin_batch(out):
         dest.write_text(s)
 
     def add_luxury_cards(document, required=False):
-        for anchor, route, ar, en, cover, price in luxury_cards:
+        for anchor, route, ar, en, cover, price, price_from, cover_finish in luxury_cards:
+            price_markup = f'<span dir="rtl">من <bdi dir="ltr">${price}</bdi></span>' if price_from else f'<span dir="ltr">${price}</span>'
             card = (f'<a class="hero mixer-product" href="{route}"><img width="790" height="988" '
-                    f'src="{cover}" alt="{escape(ar)} · كروم" decoding="async" loading="lazy">'
+                    f'src="{cover}" alt="{escape(ar)} · {escape(cover_finish)}" decoding="async" loading="lazy">'
                     f'<div class="mixer-product-copy"><strong>{escape(ar)}</strong>'
                     f'<small><bdi lang="en" dir="ltr">{escape(en)}</bdi></small> '
-                    f'<span dir="ltr">${price}</span></div></a>')
+                    f'{price_markup}</div></a>')
             pattern = r'<a class="[^"]*\bmixer-product\b[^"]*" href="' + re.escape(anchor) + r'">.*?</a>'
             document, count = re.subn(pattern, lambda m: m[0] + "\n      " + card, document, flags=re.S)
             if count > 1 or (required and count != 1):

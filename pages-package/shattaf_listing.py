@@ -1,0 +1,119 @@
+"""Cross-list a single shattaf SKU and show color-matched alternatives to Milano."""
+from html import escape
+import json
+import re
+from urllib.parse import urlsplit
+
+from goccia_products import BASE, dump, get_panel, replace_once
+from home_showcase import asset
+from stock_availability import OUT_OF_STOCK
+
+SLUG = "shattaf-mixer"
+ROUTE = f"/{SLUG}/"
+TITLE = "خلاط شطّاف"
+CSS = """
+#bathroom-fittings .shattaf-spotlight{
+ display:grid;grid-template-columns: minmax(0,1.08fr) minmax(0,1fr);
+ align-items:stretch;min-height:170px;margin:0 auto 12px;width:calc(100% - 28px);max-width:1020px;
+ overflow:hidden;border:1px solid #6d5941;border-radius:16px;text-decoration:none;
+ color:#f8eddb;background:linear-gradient(145deg,#2c261f,#191613 70%);text-align:start;
+}
+#bathroom-fittings .shattaf-spotlight-media{position:relative;min-width:0;background:#e6e1de;overflow:hidden}
+#bathroom-fittings .shattaf-spotlight-media img{width:100%;height:100%;display:block;position:absolute;inset:0;object-fit:cover;object-position:center 35%}
+#bathroom-fittings .shattaf-spotlight .mixer-product-copy{
+ min-width:0;display:grid;align-content:center;justify-items:start;gap:.22rem;
+ margin:0;padding:clamp(.65rem,3vw,1.45rem);text-align:start;background:none;
+}
+#bathroom-fittings .shattaf-spotlight strong{font-size:clamp(1.05rem,4.7vw,2.1rem);line-height:1.26}
+#bathroom-fittings .shattaf-spotlight small:not(.shattaf-kicker){font-size:clamp(.69rem,2.6vw,.93rem);color:#e0ccb4}
+#bathroom-fittings .shattaf-spotlight .shattaf-kicker{font-size:clamp(.65rem,2.5vw,.8rem);color:#ddbb91}
+#bathroom-fittings .shattaf-spotlight .shattaf-from{margin-block-start:.34rem;color:#f2d3ab;font-weight:700}
+.shattaf-spotlight:focus-visible,.shattaf-alt-card:focus-visible{outline:2px solid #b0864f;outline-offset:3px}
+.shattaf-alternatives{margin:1rem 0;padding:.85rem;border:1px solid #c8b698;border-radius:13px;
+ background:#f7f0e2;color:#33271c;text-align:start}
+.shattaf-alternatives h2{margin:0 0 .23rem;font-size:1.1rem;color:#38291c}
+.shattaf-alternatives p{margin:0 0 .64rem;font-size:.81rem;line-height:1.5;color:#614f3f}
+.shattaf-alt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.shattaf-alt-card{min-width:0;display:flex;align-items:center;gap:.48rem;padding:.38rem;
+ border:1px solid #cfbea4;border-radius:9px;color:#33271c;background:#fffaf0;text-decoration:none}
+.shattaf-alt-card img{width:clamp(31px,11vw,56px);height:auto;aspect-ratio:790/988;object-fit:cover;border-radius:5px}
+.shattaf-alt-card bdi{font-size:clamp(.64rem,2.65vw,.86rem);overflow-wrap:anywhere}
+"""
+SELECT = """
+(() => {
+  const panel = document.getElementById("shattaf-mixer");
+  if (!panel) return;
+  const finish = {black: "BLACK", "rose-gold": "ROSE GOLD"}[new URLSearchParams(location.search).get("finish")];
+  const options = [...panel.querySelectorAll("button[data-color]")];
+  if (typeof finish === "string")
+    options.find(option => option.dataset.color === finish)?.click();
+})();
+"""
+
+
+def install_shattaf_listing(out):
+    product = out / SLUG / "index.html"
+    raw = product.read_text(encoding="utf-8")
+    panel = get_panel(raw, SLUG)
+    photos = {color: url for color, url in re.findall(
+        r'data-gallery-color="([^"]+)" data-gallery-src="([^"]+)"', panel)}
+    if set(photos) != {"GRAY", "CHROME", "BLACK", "GOLD", "ROSE GOLD", "BRUSHED GOLD"}:
+        raise ValueError("Incomplete Shattaf finish images")
+    css = asset(out, "shattaf-listing.css", CSS.encode())
+    script = asset(out, "shattaf-finish-link.js", SELECT.encode())
+    product.write_text(replace_once(raw, "</title>", f'</title>\n<script defer src="{script}"></script>'),
+                       encoding="utf-8")
+    path = out / "bathroom-fittings/index.html"
+    source = path.read_text(encoding="utf-8")
+    old_panel = get_panel(source, "bathroom-fittings")
+    start = re.compile(r'(<a\b[^>]*href="/shower-bar-double-round/"[^>]*>.*?</a>\s*</div>)(\s*<div class="cabinet-gallery drain-row">)', re.S)
+    feature = (
+        f'<a class="shattaf-spotlight" href="{ROUTE}?from=bathroom-fittings">'
+        f'<div class="shattaf-spotlight-media"><img src="{photos["GRAY"]}" width="790" height="988" '
+        'alt="خلاط شطّاف جداري رمادي مع الحامل المدمج" decoding="async" loading="lazy"></div>'
+        '<div class="mixer-product-copy"><small class="shattaf-kicker">طقم إيطالي كامل</small>'
+        f'<strong>{TITLE}</strong><small><bdi lang="en" dir="ltr">Shattaf Mixer</bdi></small>'
+        '<small>شطّافة بحامل مدمج</small><span class="shattaf-from">من <bdi dir="ltr">$100</bdi></span>'
+        '</div></a>'
+    )
+    changed, n = start.subn(lambda m:m[1]+feature+m[2], old_panel, count=1)
+    if n != 1:
+        raise ValueError("Expected round double shower bar immediately before the drain grid")
+    source = replace_once(source, old_panel, changed)
+    def listing(m):
+        node = json.loads(m[2])
+        if node.get("@type") != "CollectionPage" or urlsplit(node.get("url","")).path != "/bathroom-fittings/":
+            return m[0]
+        group = node["mainEntity"]
+        entries = group["itemListElement"]
+        i, = [i for i,x in enumerate(entries) if urlsplit(x["url"]).path == "/shower-bar-double-round/"]
+        entries.insert(i+1, {"@type":"ListItem","url":BASE+ROUTE,"name":TITLE})
+        for i, x in enumerate(entries, 1):
+            x["position"] = i
+        group["numberOfItems"] = len(entries)
+        return m[1]+dump(node)+"</script>"
+    source = re.sub(r'(<script[^>]*type="application/ld\+json"[^>]*>)(.*?)</script>',listing,source,flags=re.S)
+    path.write_text(replace_once(source,"</title>",f'</title>\n<link rel="stylesheet" href="{css}">'),encoding="utf-8")
+
+    key = "milano-bidet-mixer"
+    if key in OUT_OF_STOCK and OUT_OF_STOCK[key] is None:
+        path = out / key / "index.html"
+        source = path.read_text(encoding="utf-8")
+        old_panel = get_panel(source, key)
+        alternatives = []
+        for finish, code, label in (("ROSE GOLD","rose-gold","روز جولد"),("BLACK","black","أسود")):
+            alternatives.append(
+                f'<a class="shattaf-alt-card" href="{ROUTE}?finish={code}">'
+                f'<img src="{photos[finish]}" width="790" height="988" alt="" loading="lazy" decoding="async">'
+                f'<bdi>{escape(label)}</bdi></a>')
+        markup = (
+            '<div class="shattaf-alternatives" role="group" aria-labelledby="shattaf-alt-title">'
+            '<h2 id="shattaf-alt-title">بدائل لتكمّل طقمك</h2>'
+            '<p>خلاط شطّاف مع حامل مدمج، بلون منفصل تختاره ليناسب طقم ميلانو.</p>'
+            '<div class="shattaf-alt-grid">'+"".join(alternatives)+'</div></div>'
+        )
+        changed,n = re.subn(r'(<p class="product-description">.*?</p>)',lambda m:m[1]+markup,old_panel,count=1,flags=re.S)
+        if n!=1:
+            raise ValueError("Missing sold-out Milano product description")
+        source = replace_once(source,old_panel,changed)
+        path.write_text(replace_once(source,"</title>",f'</title>\n<link rel="stylesheet" href="{css}">'),encoding="utf-8")

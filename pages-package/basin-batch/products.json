@@ -581,5 +581,46 @@
         "tecnica-lusso-chrome-4.webp"
       ]
     }
-  }
+  },
+{
+  "slug": "shattaf-mixer",
+  "ar": "خلاط شطّاف",
+  "en": "Shattaf Mixer",
+  "group": "luxury",
+  "after": "wall-mixer-piano",
+  "origin": "Italy",
+  "brand": null,
+  "description": "خلاط شطّاف جداري بخطوط مستقيمة، يُركّب على خطَّي مياه باردة وساخنة. يأتي طقماً كاملاً مع الشطّافة والخرطوم وحامل مدمج في الخلاط، لتستقرّ الشطّافة مكانها من دون ثقوب إضافية لحامل منفصل على الحائط.",
+  "prices": {
+    "GRAY": 150,
+    "CHROME": 100,
+    "BLACK": 100,
+    "GOLD": 100,
+    "ROSE GOLD": 100,
+    "BRUSHED GOLD": 150
+  },
+  "photos": {
+    "GRAY": [
+      "shattaf-mixer-gray.webp"
+    ],
+    "CHROME": [
+      "shattaf-mixer-chrome.webp"
+    ],
+    "BLACK": [
+      "shattaf-mixer-black.webp"
+    ],
+    "GOLD": [
+      "shattaf-mixer-gold.webp"
+    ],
+    "ROSE GOLD": [
+      "shattaf-mixer-rose-gold.webp"
+    ],
+    "BRUSHED GOLD": [
+      "shattaf-mixer-brushed-gold.webp"
+    ]
+  },
+  "card_from": true,
+  "card_finish_label": "رمادي",
+  "search_terms": "خلاط شطاف خلاط تواليت خلاط شطافة طقم شطافة حامل مدمج bidet sprayer Made in Italy"
+}
 ]
