@@ -25,6 +25,18 @@ COLLECTION_URLS = frozenset(HOST + route for route in PUBLIC_COLLECTIONS)
 
 # Match how buyers describe these exact products in Syria without changing titles.
 BUYER_DESCRIPTIONS = {
+    "/piano-five-function-304/": (
+        "مجلى مطبخ بيانو 80 × 50 سم من ستانلس ستيل 304، بخمسة مفاتيح وشلّالين. "
+        "قارن سعر الألوان وصورها بمتجر سعد بدمشق."
+    ),
+    "/smart-seven-key-sink-304/": (
+        "مجلى مطبخ سمارت 80 × 50 سم من ستانلس ستيل 304. سبعة مفاتيح، "
+        "شلّالين متحرّكين وشاشة حرارة. شوف الأسعار والألوان بمتجر سعد بدمشق."
+    ),
+    "/grohe-cistern/": (
+        "خزان دفن غروهي GROHE ألماني للتواليت المعلّق من متجر سعد بدمشق. "
+        "قارن سعر القواعد والشاسيه، مع كبسة الدفن أو بدونها."
+    ),
     "/shower-ferrari/": (
         "شاور فيراري الذكي Shower Ferrari من متجر سعد بدمشق. "
         "شاشة حرارة، رش مطري ونفاثات للجسم. شوف السعر وصور الرمادي والذهبي المفرّش."

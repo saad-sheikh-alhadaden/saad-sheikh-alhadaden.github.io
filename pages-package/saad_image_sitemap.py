@@ -1,7 +1,7 @@
-"""List published product images for canonical pages missing from the image sitemap."""
+"""Merge verified product and variant images into the existing image sitemap."""
 import json
 import re
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 from xml.etree import ElementTree as ET
 
 BASE = "https://saad1910.com"
@@ -18,6 +18,24 @@ def nodes(value):
         for item in value:
             yield from nodes(item)
 
+def product_records(record, canonical, *, variant=False):
+    types = record.get("@type", [])
+    types = (types,) if isinstance(types, str) else types if isinstance(types, list) else ()
+    url = record.get("url")
+    if url:
+        if not isinstance(url, str):
+            return
+        parsed = urlsplit(urljoin(BASE, url))
+        expected = urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", ""))
+        if expected != canonical or (not variant and (parsed.query or parsed.fragment)):
+            return
+    if "Product" in types or "ProductGroup" in types:
+        yield record
+    if "ProductGroup" in types:
+        for child in nodes(record.get("hasVariant")):
+            yield from product_records(child, canonical, variant=True)
+
+
 def product_images(head, canonical, output):
     seen = set()
     for match in LD.finditer(head):
@@ -25,29 +43,23 @@ def product_images(head, canonical, output):
             records = json.loads(match[1])
         except json.JSONDecodeError:
             continue
-        for record in nodes(records):
-            kind = record.get("@type")
-            if kind != "Product" and not isinstance(kind, list):
-                continue
-            if isinstance(kind, list) and "Product" not in kind:
-                continue
-            if record.get("url") and urljoin(BASE, record["url"]) != canonical:
-                continue
-            images = record.get("image", [])
-            for image in images if isinstance(images, list) else [images]:
-                if isinstance(image, dict):
-                    image = image.get("contentUrl") or image.get("url")
-                if not isinstance(image, str) or not image:
-                    continue
-                asset = urljoin(BASE, image)
-                parsed = urlsplit(asset)
-                path = unquote(parsed.path)
-                if (f"{parsed.scheme}://{parsed.netloc}" != BASE or not path.startswith("/assets/")
-                        or ".." in path.split("/") or parsed.query or parsed.fragment
-                        or not (output / path.lstrip("/")).is_file() or asset in seen):
-                    continue
-                seen.add(asset)
-                yield asset
+        for top in nodes(records):
+            for record in product_records(top, canonical):
+                images = record.get("image", [])
+                for image in images if isinstance(images, list) else [images]:
+                    if isinstance(image, dict):
+                        image = image.get("contentUrl") or image.get("url")
+                    if not isinstance(image, str) or not image:
+                        continue
+                    asset = urljoin(BASE, image)
+                    parsed = urlsplit(asset)
+                    path = unquote(parsed.path)
+                    if (f"{parsed.scheme}://{parsed.netloc}" != BASE or not path.startswith("/assets/")
+                            or ".." in path.split("/") or parsed.query or parsed.fragment
+                            or not (output / path.lstrip("/")).is_file() or asset in seen):
+                        continue
+                    seen.add(asset)
+                    yield asset
 
 def complete_image_sitemap(output, write_to=None):
     target = output / "product-images.xml"
@@ -56,13 +68,24 @@ def complete_image_sitemap(output, write_to=None):
     root = images.getroot()
     tag = lambda space, local: f"{{{space}}}{local}"
     loc = tag(SITEMAP, "loc")
-    known = {element.findtext(loc) for element in root}
+    page_nodes = {}
+    known = {}
+    image_loc = tag(IMAGE, "loc")
+    for element in root:
+        canonical = element.findtext(loc)
+        if canonical:
+            page_nodes.setdefault(canonical, element)
+            known.setdefault(canonical, set()).update(
+                image.findtext(image_loc) for image in element.findall(tag(IMAGE, "image"))
+            )
+    visited = set()
     added_pages = added_images = 0
 
     for entry in urls:
         canonical = entry.findtext(loc)
-        if not canonical or canonical in known:
+        if not canonical or canonical in visited:
             continue
+        visited.add(canonical)
         parsed = urlsplit(canonical)
         path = unquote(parsed.path)
         if (f"{parsed.scheme}://{parsed.netloc}" != BASE or ".." in path.split("/")
@@ -74,18 +97,20 @@ def complete_image_sitemap(output, write_to=None):
         head = html.read_text(encoding="utf-8").split("</head>", 1)[0]
         if CANONICAL.findall(head) != [canonical]:
             continue
-        sources = list(product_images(head, canonical, output))
+        sources = [asset for asset in product_images(head, canonical, output)
+                   if asset not in known.get(canonical, ())]
         if not sources:
             continue
-        node = ET.SubElement(root, tag(SITEMAP, "url"))
-        ET.SubElement(node, loc).text = canonical
+        node = page_nodes.get(canonical)
+        if node is None:
+            node = ET.SubElement(root, tag(SITEMAP, "url"))
+            ET.SubElement(node, loc).text = canonical
+            added_pages += 1
         for image in sources:
             photo = ET.SubElement(node, tag(IMAGE, "image"))
             ET.SubElement(photo, tag(IMAGE, "loc")).text = image
-        known.add(canonical)
-        added_pages += 1
         added_images += len(sources)
-    if added_pages:
+    if added_images:
         ET.register_namespace("", SITEMAP)
         ET.register_namespace("image", IMAGE)
         images.write(write_to or target, encoding="utf-8", xml_declaration=True)
