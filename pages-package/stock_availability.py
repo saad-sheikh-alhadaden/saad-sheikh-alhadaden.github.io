@@ -1,6 +1,8 @@
 """Publish temporary stock restrictions without removing product images or listings."""
 import json
 import re
+import subprocess
+from html import escape, unescape
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -10,7 +12,7 @@ OUT_OF_STOCK = {
     "love": None,
     "seven": ["BRUSHED GOLD"],
     "dragon": ["GOLD"],
-    "digital-waterfall": ["ROSE GOLD"],
+    "digital-waterfall": ["ROSE GOLD", "BRUSHED GOLD"],
     "milano-bidet-mixer": None,
     "wall-toilet-milano-1b": None,
     "wall-toilet-milano-1w": None,
@@ -26,16 +28,9 @@ OUT_OF_STOCK = {
     "cabinet-vivion": None,
     "cabinet-l101-w": None,
 }
-VARIANT_LABELS = {
-    "seven": "ذهبي مفرّش",
-    "dragon": "ذهبي",
-    "digital-waterfall": "روز غولد",
-    "lunaire-digital-blus-concealed-basin": "روز غولد",
-    "tissue-holder": "روز غولد",
-    "deck-mount-soap-dispenser": "4 ألوان",
-    "wall-towel-rack": "رمادي",
-    "granite-pearl-white-rounded-illuminated": "80×50 سم",
-}
+# Editorial covers not identical to the variant's product photo.
+COVER_ALIASES = {"seven": {"/assets/seven-cover.webp": "BRUSHED GOLD"}}
+COVER_PREFERENCE = {"digital-waterfall": "BLACK", "granite-pearl-white-rounded-illuminated": "60x50"}
 LABEL = "نفدت الكمية"
 RESTOCK = "سيتوفر مجدداً"
 
@@ -61,10 +56,36 @@ def asset(output, name, suffix, text):
     return "/" + relative
 
 
-def add_card_badge(match):
+def stock_key(variant):
+    return re.sub(r"-(BIDET|BOX)$", "", variant.strip().upper().split("|", 1)[0])
+
+
+def available_covers(output, records):
+    result = {}
+    for key, blocked in OUT_OF_STOCK.items():
+        if blocked is None:
+            continue
+        row = records[key]
+        restricted = {stock_key(v) for v in blocked}
+        images = row["images"]
+        available = [v for v in row["prices"] if stock_key(v) not in restricted]
+        sources = {path for variant, path in images.items() if stock_key(variant) in restricted}
+        sources.difference_update(images[v] for v in available if v in images)
+        sources.update(path for path, variant in COVER_ALIASES.get(key, {}).items()
+                       if stock_key(variant) in restricted)
+        candidates = [v for v in available if v in images and (output / images[v][1:]).is_file()]
+        preferred = COVER_PREFERENCE.get(key)
+        replacement = preferred if preferred in candidates else next(iter(candidates), None)
+        if available and sources and not replacement:
+            raise ValueError(f"No available cover photo for {key}")
+        result[key] = (available, sources, images.get(replacement), row["name"], replacement)
+    return result
+
+
+def update_card(match, covers):
     full, href = match[0], match[1]
-    url = urlsplit(href)
-    if url.netloc:
+    url = urlsplit(unescape(href))
+    if url.netloc and url.hostname != "saad1910.com":
         return full
     key = url.path.strip("/") or url.fragment
     if key not in OUT_OF_STOCK:
@@ -72,9 +93,20 @@ def add_card_badge(match):
     start, body = full.split(">", 1)
     if 'class="' not in start:
         return full
+    if key in covers:
+        available, sources, cover, title, variant = covers[key]
+        if available:
+            if not cover or not any(f'"{p}"' in body or f'"{p} ' in body for p in sources):
+                return full
+            # A responsive source must never override the replacement <img>.
+            body = re.sub(r"<source\b[^>]*>", "", body)
+            alt = escape(f"{title} · {variant.replace('x', '×') if 'x' in variant and variant[0].isdigit() else variant}", quote=True)
+            body = re.sub(r'<img\b[^>]*>', lambda m: re.sub(r'\balt="[^"]*"', f'alt="{alt}"',
+                re.sub(r'(?<=\s)(src|data-deferred-card-src)="[^"]*"', lambda src: f'{src[1]}="{cover}"',
+                    re.sub(r'\s+(?:srcset|sizes)="[^"]*"', '', m[0]))), body, count=1)
+            return start + ">" + body
     start = start.replace('class="', 'class="stock-card-mark ', 1)
-    suffix = " · " + VARIANT_LABELS[key] if key in VARIANT_LABELS else ""
-    return start + f'><span class="stock-card-badge">{LABEL}{suffix}</span>' + body
+    return start + f'><span class="stock-card-badge">{LABEL}</span>' + body
 
 
 def patch_script(script):
@@ -131,16 +163,28 @@ const persistCart = () => {''')
     if (pendingPrice) {''')
     script = replace_once(script, 'function addCatalogItem(id, color, quantity) {',
                           'function addCatalogItem(id, color, quantity) {\n  if (stockUnavailable(id, color)) return;')
+    hook = '  if (screen.querySelector("[data-clearance-finishes]")) {'
+    script = replace_once(script, hook, '''  if (Array.isArray(storefrontStock[id]) && stockUnavailable(id, orderColor())) {
+    const next = choices.find(choice => !stockUnavailable(id, choice.dataset.color)
+      && product.images?.[choice.dataset.color] && product.prices?.[choice.dataset.color] !== null);
+    next?.click();
+  }
+''' + hook)
     return script
 
 
 def publish_stock_availability(output: Path):
     css = asset(output, "stock-availability", "css", CSS)
     catalog_names = {}
+    main_url, = set(CATALOG.findall((output / "index.html").read_text()))
+    extractor = Path(__file__).with_name("private-invitation") / "catalog.cjs"
+    records = json.loads(subprocess.check_output(
+        ["node", str(extractor), str(output / main_url[1:])], encoding="utf-8"))
+    covers = available_covers(output, records)
     seen = set()
     for path in output.rglob("index.html"):
         original = path.read_text()
-        page = CARD.sub(add_card_badge, original)
+        page = CARD.sub(lambda match: update_card(match, covers), original)
         model = path.parent.name
         if model in OUT_OF_STOCK and path.parent.parent == output:
             seen.add(model)
