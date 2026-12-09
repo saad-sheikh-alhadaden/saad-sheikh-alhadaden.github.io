@@ -35,13 +35,14 @@ async function viewSharedInvoice() {
   }
   const [, id, key] = match;
   try {
-    const result = await invoiceLinkCall({op:"read",id});
+    const result = await invoiceLinkCall({op:"read",id,receiptAccess:await invoiceReceiptAccess(key)});
     if (invoiceViewClosed) return;
     if (!result) {
       invoiceViewStatus.textContent = "رابط الفاتورة غير متاح أو انتهت صلاحيته. تفاصيل الطلب الأساسية موجودة برسالة واتساب.";
       return;
     }
-    const invoice = await decryptInvoiceFromLink(id,key,result.payload);
+    const privateInvoice = await decryptInvoiceFromLink(id,key,result.payload);
+    const invoice = result.verified === true ? applyInvoiceReceipt(privateInvoice,result.receipt) : privateInvoice;
     const {pages,pixelWidth,pixelHeight} = await makeInvoicePages(invoice);
     if (invoiceViewClosed) return;
     document.getElementById("invoice-view-number").textContent = invoice.number;
@@ -58,7 +59,9 @@ async function viewSharedInvoice() {
     download.href = invoiceViewUrl(invoicePdf(pages,pixelWidth,pixelHeight));
     download.download = invoice.number + ".pdf";
     download.hidden = false;
-    invoiceViewStatus.textContent = "";
+    invoiceViewStatus.textContent = result.verified === true
+      ? "السعر مثبّت من متجر SAAD · لا يعني تأكيد الدفع."
+      : "فاتورة من النظام السابق · السعر غير موثّق. راجع المتجر قبل الدفع.";
   } catch {
     if (invoiceViewClosed) return;
     invoiceViewStatus.textContent = "ما قدرنا نفتح الفاتورة. تأكد إن الرابط كامل وأعد تحميل الصفحة.";

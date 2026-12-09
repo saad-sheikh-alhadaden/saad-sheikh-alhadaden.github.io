@@ -55,7 +55,7 @@ function invoiceWhatsAppUrl(invoice, link) {
     "محافظة التوصيل: " + invoice.governorate,
     ...(invoicePaymentMethod(invoice) === "money-transfer" ? ["يرجى تزويدي بتفاصيل الحوالة المالية قبل الدفع."] : []),
     "",
-    "صورة الفاتورة وتفاصيل الطلب (الرابط صالح 7 أيام):",
+    "الفاتورة بالسعر المثبّت من المتجر (الرابط صالح 7 أيام):",
     link,
   ].join("\n");
   const url = new URL("https://wa.me/963944881127");
@@ -72,16 +72,17 @@ async function prepareInvoiceLink() {
   try {
     state.packet ||= await encryptInvoiceForLink(preparedInvoice);
     if (state !== invoiceLinkState) return;
-    const {id,payload,url} = state.packet;
-    const result = await invoiceLinkCall({op:"create",id,payload,serial:state.serial,requestId:state.requestId});
+    const {id,payload,url,receiptAccess} = state.packet;
+    const result = await invoiceLinkCall({op:"create-v2",id,payload,receiptAccess,serial:state.serial,requestId:state.requestId,
+      ...state.order,expected:state.expected});
     if (state !== invoiceLinkState) return;
-    if (!result?.created) throw new Error("Invoice link unavailable");
+    if (!result?.created || !result.verified) throw new Error("Invoice link unavailable");
     state.whatsAppUrl = invoiceWhatsAppUrl(preparedInvoice,url);
     invoiceWhatsApp.disabled = false;
     invoiceShareStatus.textContent = "";
   } catch {
     if (state === invoiceLinkState) {
-      invoiceShareStatus.textContent = "ما قدرنا نجهّز الرابط. جرّب مرة تانية، أو احفظ نسختك من الفاتورة.";
+      invoiceShareStatus.textContent = "ما قدرنا نثبّت رابط الفاتورة. جرّب مرة تانية، أو ارجع للسلة وراجع السعر.";
       invoiceRetry.hidden = false;
     }
   } finally { state.pending = false; }
@@ -123,16 +124,21 @@ async function prepareInvoiceDelivery() {
   invoiceStatus.textContent = "جارٍ تجهيز الفاتورة…";
   sendOrder.disabled = true;
   try {
-    if (window.saadInvitation?.rate()) {
-      const requested = cart.map(item => ({sku: itemProduct(item), variant: item.color, qty: item.qty}));
-      const amounts = snapshot.items.map(item => Math.round(item.amount * 100));
-      const quote = await window.saadInvitation.verifyOrder(requested);
-      if (!quote || JSON.stringify(quote.lines) !== JSON.stringify(amounts) ||
-          quote.total !== amounts.reduce((sum, amount) => sum + amount, 0) ||
-          JSON.stringify(cartInvoiceData()) !== version) {
-        invoiceStatus.textContent = "تعذّر تثبيت السعر الحالي. راجع السلة وجرّب من جديد.";
-        return;
-      }
+    const order = {
+      items: cart.map(item => ({sku:itemProduct(item),variant:item.color,qty:item.qty})),
+      token:window.saadInvitation?.tokenForInvoice?.() ?? null,
+      governorate:snapshot.governorate,
+      paymentMethod:snapshot.paymentMethod,
+    };
+    const quote = (await invoiceLinkCall({op:"quote-v2",...order}))?.receipt;
+    const expected = snapshot.items.map(item => Math.round(item.amount * 100 / item.quantity));
+    if (!quote || !Array.isArray(quote.items) || quote.items.length !== order.items.length ||
+        quote.total !== snapshot.items.reduce((sum,item) => sum + Math.round(item.amount * 100),0) ||
+        quote.items.some((line,i)=>line.unit!==expected[i]||line.sku!==order.items[i].sku||
+          line.variant!==order.items[i].variant||line.qty!==order.items[i].qty) ||
+        JSON.stringify(cartInvoiceData()) !== version) {
+      invoiceStatus.textContent = "تعذّر تثبيت السعر الحالي. راجع السلة وجرّب من جديد.";
+      return;
     }
     const response = await fetch(invoiceSerialEndpoint, {
       method:"POST",
@@ -147,7 +153,7 @@ async function prepareInvoiceDelivery() {
     }
     const number = "SAAD-" + String(serial).padStart(6, "0");
     const date = new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Damascus"}).format(new Date(issuedAt));
-    const invoice = {...snapshot, number, date, draft:false};
+    const invoice = applyInvoiceReceipt({...snapshot, number, date, draft:false}, {...quote,serial});
     const {pages, pixelWidth, pixelHeight} = await makeInvoicePages(invoice);
     if (JSON.stringify(cartInvoiceData()) !== version) {
       invoiceStatus.textContent = "تغيّر الطلب. اضغط لتجهيز الفاتورة المحدّثة.";
@@ -160,7 +166,7 @@ async function prepareInvoiceDelivery() {
     invoiceDownload.download = number + ".pdf";
     addInvoiceImageLinks(invoiceImageOptions, pages, number, invoiceUrls, "action");
     preparedInvoice = invoice;
-    invoiceLinkState = {serial, requestId:invoiceRequest.id};
+    invoiceLinkState = {serial, requestId:invoiceRequest.id, order, expected};
     invoiceReadyNumber.textContent = number;
     invoiceInstructions.textContent = "افتح محادثة الشركة مباشرةً. الرسالة فيها رقم الطلب ورابط الفاتورة، والحفظ اختياري.";
     if (invoicePaymentMethod(invoice) === "sham-cash") {

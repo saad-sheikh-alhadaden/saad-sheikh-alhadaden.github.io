@@ -29,6 +29,11 @@ async function invoiceLinkCall(data) {
   } finally { clearTimeout(timeout); }
 }
 
+async function invoiceReceiptAccess(encodedKey) {
+  const digest = await crypto.subtle.digest("SHA-256",new TextEncoder().encode("saad-invoice-receipt-access:v2:" + encodedKey));
+  return encodeInvoiceLinkBytes(new Uint8Array(digest));
+}
+
 async function encryptInvoiceForLink(invoice) {
   const id = crypto.randomUUID();
   const rawKey = crypto.getRandomValues(new Uint8Array(32));
@@ -45,7 +50,9 @@ async function encryptInvoiceForLink(invoice) {
   const packed = new Uint8Array(iv.length + cipher.length);
   packed.set(iv);
   packed.set(cipher,iv.length);
-  return {id, payload:encodeInvoiceLinkBytes(packed), url:invoiceLanding + "#" + id + "." + encodeInvoiceLinkBytes(rawKey)};
+  const encodedKey = encodeInvoiceLinkBytes(rawKey);
+  return {id,payload:encodeInvoiceLinkBytes(packed),receiptAccess:await invoiceReceiptAccess(encodedKey),
+    url:invoiceLanding + "#" + id + "." + encodedKey};
 }
 
 async function decryptInvoiceFromLink(id, encodedKey, payload) {

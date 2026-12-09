@@ -1,3 +1,23 @@
+function applyInvoiceReceipt(invoice, receipt) {
+  if (!receipt || receipt.currency !== "USD" || !Number.isSafeInteger(receipt.serial) || receipt.serial < 1 ||
+      !Array.isArray(receipt.items) || !receipt.items.length || !Number.isSafeInteger(receipt.total)) {
+    throw new Error("Verified invoice receipt unavailable");
+  }
+  const format = cents => "$" + (cents / 100).toFixed(2).replace(/\.00$/, "");
+  return {
+    ...invoice,
+    number:"SAAD-" + String(receipt.serial).padStart(6,"0"),
+    governorate:receipt.governorate,
+    paymentMethod:receipt.paymentMethod,
+    shamCash:receipt.paymentMethod === "sham-cash",
+    total:format(receipt.total),
+    saving:receipt.saving > 0 ? format(receipt.saving) : null,
+    savingLabel:"الحسم",
+    items:receipt.items.map(line=>({name:line.name,option:line.variant,quantity:line.qty,
+      price:format(line.unit),subtotal:format(line.subtotal),image:line.image})),
+  };
+}
+
 // Old links carry only shamCash. Keep their payment wording intact.
 function invoicePaymentMethod(invoice) {
   if (Object.prototype.hasOwnProperty.call(invoice, "paymentMethod")) return invoice.paymentMethod;

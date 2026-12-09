@@ -43,6 +43,7 @@
   const api = Object.freeze({
     signal,
     rate: () => !publicOffer() && valid(active) ? active.rate : 0,
+    tokenForInvoice: () => !publicOffer() && valid(active) ? active.token : null,
     clear: () => update(),
     async activate(code) {
       if (publicOffer()) {
