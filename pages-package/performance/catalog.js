@@ -70,14 +70,31 @@ function refreshCatalogFavorites() {
   }
 }
 
+// Normalize search text only; labels, product links and model codes stay unchanged.
+function normalizeCatalogSearch(value) {
+  return value.toLowerCase()
+    .replace(/[٠-٩۰-۹]/g, digit => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(digit) % 10))
+    .replace(/[\u0610-\u061A\u0640\u064B-\u065F\u0670]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/\s+/g, ' ')
+    .replace(/(^|[^\p{L}\p{N}])(ال)?دهبي(?=$|[^\p{L}\p{N}])/gu, '$1$2ذهبي')
+    .replace(/(^|[^\p{L}\p{N}])روز[ -]جولد(?=$|[^\p{L}\p{N}])/gu, '$1روز غولد')
+    .replace(/(^|[^\p{L}\p{N}])كرسي (?:تواليت|حمام) معلق(?=$|[^\p{L}\p{N}])/gu, '$1تواليت معلق')
+    .replace(/(^|[^\p{L}\p{N}])(?:بكادوش|بكدوش|غرفة دوش)(?=$|[^\p{L}\p{N}])/gu, '$1غرفة شاور')
+    .trim();
+}
+
+let catalogSearchRows;
+
 function renderCatalogSearch() {
-  const normalize = value => value.toLowerCase().replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit)).trim();
-  const value = normalize(query.value);
+  const value = normalizeCatalogSearch(query.value);
   const items = document.createDocumentFragment();
   if (value) {
     const terms = value.split(/\s+/);
-    for (const [id, product] of catalogRows()) {
-      const searchable = normalize([product.search, product.name, product.listLabel].filter(Boolean).join(' '));
+    catalogSearchRows ??= catalogRows().map(([id, product]) => [
+      id, product, normalizeCatalogSearch([product.search, product.name, product.listLabel].filter(Boolean).join(' ')),
+    ]);
+    for (const [id, product, searchable] of catalogSearchRows) {
       if (terms.every(term => searchable.includes(term))) items.append(catalogLink(id, product, 'searchProduct'));
     }
   }
