@@ -154,11 +154,14 @@ def install_luxury_model_rows(out):
         if len(found) != 3 or {m[1] for m in found} != wanted:
             raise ValueError(f"Expected three source cards in {path}")
         cards = {m[1]: m[0] for m in found}
-        # Force two columns for this subgrid, even when the parent grid wraps differently.
+        # Keep the Piano/Shattaf pair in two columns, then six models in a 3×2 grid.
         replacement = ('<div class="cabinet-gallery luxury-model-rows" '
                        'style="grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;width:100%;margin:0">'
                        + cards["/wall-mixer-piano/"] + cards[ROUTE]
-                       + "".join(new_cards) + "</div>")
+                       + '<div class="cabinet-gallery luxury-six-model-grid" '
+                       'style="grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));'
+                       'min-width:0;width:100%;margin:0;gap:8px">'
+                       + "".join(new_cards) + "</div></div>")
         change = old
         for match in reversed(found):
             change = change[:match.start()] + (replacement if match[1] == LUXURY_ROUTE else "") + change[match.end():]
