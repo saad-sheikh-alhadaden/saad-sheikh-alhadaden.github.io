@@ -84,19 +84,87 @@ function normalizeCatalogSearch(value) {
     .trim();
 }
 
+// Size searches are limited to actual basins/vanities. Prices, model codes and
+// the second dimension must never satisfy an implicit width search.
+const catalogBasinCategories = new Set([
+  'cabinet-luxury', 'decorative-vessel-basins', 'freestanding-pedestal-basins', 'granite', 'porcelain',
+]);
+const catalogBasinWords = /(?:^|[^\p{L}\p{N}])(?:ال)?(?:مغسلة|مغاسل|كابينت|خزانة|جرن|اجران|basins?|vanit(?:y|ies)|cabinets?)(?=$|[^\p{L}\p{N}])/u;
+const catalogSizeUnit = '(?:cm|سم|سنتيمتر|سنتي)';
+const catalogSizeNumber = '\\d{1,3}(?:[.,٫]\\d{1,2})?';
+const catalogDimensionPair = '(' + catalogSizeNumber + ')\\s*[x×*]\\s*(' + catalogSizeNumber + ')';
+const catalogSizeValue = value => Number(value.replace(/[,٫]/g, '.'));
+
+function parseCatalogBasinSize(value) {
+  if (!catalogBasinWords.test(value)
+      || /(?:^|\s)(?:ال)?(?:خلاط|خلاطات|مجلى|حنفية|mixer|faucet|kitchen)(?=\s|$)/u.test(value)) return null;
+  const left = '(?<![\\p{L}\\p{N}.,٫])';
+  const right = '(?![\\p{L}\\p{N}.,٫])';
+  const pair = new RegExp(left + catalogDimensionPair + '(?:\\s*' + catalogSizeUnit + ')?' + right, 'u').exec(value);
+  const axis = new RegExp(left + '(عرض|عمق)\\s*(' + catalogSizeNumber + ')(?:\\s*' + catalogSizeUnit + ')?' + right, 'u').exec(value);
+  const single = new RegExp(left + '(' + catalogSizeNumber + ')\\s*' + catalogSizeUnit + right, 'u').exec(value);
+  const match = pair || axis || single;
+  if (!match) return null;
+  const dimension = pair
+    ? { width: catalogSizeValue(pair[1]), depth: catalogSizeValue(pair[2]) }
+    : { [axis?.[1] === 'عمق' ? 'depth' : 'width']: catalogSizeValue(match[axis ? 2 : 1]) };
+  const rest = (value.slice(0, match.index) + ' ' + value.slice(match.index + match[0].length))
+    .replace(/(?:^|\s)(?:قياس|مقاس)(?=\s|$)/g, ' ')
+    .trim().split(/\s+/).filter(term => /[\p{L}\p{N}]/u.test(term));
+  return { ...dimension, terms: rest };
+}
+
+let catalogSizeTitles;
+function catalogBasinDimensions(id, product) {
+  if (!catalogBasinCategories.has(product.category)) return [];
+  // The storefront already publishes measured cabinet titles in its share
+  // metadata. Read only the title for this product, never its keyword string.
+  if (!catalogSizeTitles) {
+    try { catalogSizeTitles = JSON.parse(document.querySelector('[data-share-pages]').dataset.sharePages); }
+    catch { catalogSizeTitles = {}; }
+  }
+  // Prefer typed size options where offered, otherwise use measured titles.
+  const formattedPairs = '(?:' + catalogDimensionPair + '\\s*/\\s*)*'
+    + catalogDimensionPair + '\\s*' + catalogSizeUnit + '(?![\\p{L}\\p{N}])';
+  function extract(value) {
+    const groups = normalizeCatalogSearch(value).matchAll(new RegExp(
+      '(?<![\\p{L}\\p{N}.,٫])' + formattedPairs, 'gu'));
+    return [...groups].flatMap(group => [...group[0].matchAll(new RegExp(catalogDimensionPair, 'g'))]
+      .map(([, width, depth]) => ({ width: catalogSizeValue(width), depth: catalogSizeValue(depth) })));
+  }
+  const options = Object.values(product.colorLabels || {}).flatMap(extract);
+  return options.length ? options : [product.name, product.listLabel, catalogSizeTitles[id]?.title]
+    .filter(Boolean).flatMap(extract);
+}
+
+function catalogFerrariPriority(id, value) {
+  if (!/(?:^|\s)(?:فيراري|ferrari)(?:\s|$)/u.test(value)) return 0;
+  const part = /(?:^|\s)(?:راس|رؤوس|قطعة|head|heads)(?:\s|$)/u.test(value);
+  return id === (part ? 'head-shower-ferrari' : 'shower-ferrari') ? 1 : 0;
+}
+
 let catalogSearchRows;
 
 function renderCatalogSearch() {
   const value = normalizeCatalogSearch(query.value);
   const items = document.createDocumentFragment();
   if (value) {
-    const terms = value.split(/\s+/);
+    const sizing = parseCatalogBasinSize(value);
+    const terms = sizing?.terms ?? value.split(/\s+/);
     catalogSearchRows ??= catalogRows().map(([id, product]) => [
       id, product, normalizeCatalogSearch([product.search, product.name, product.listLabel].filter(Boolean).join(' ')),
     ]);
+    let firstMatch;
     for (const [id, product, searchable] of catalogSearchRows) {
-      if (terms.every(term => searchable.includes(term))) items.append(catalogLink(id, product, 'searchProduct'));
+      if (!terms.every(term => searchable.includes(term))) continue;
+      if (sizing && !catalogBasinDimensions(id, product).some(size =>
+        (sizing.width === undefined || size.width === sizing.width)
+        && (sizing.depth === undefined || size.depth === sizing.depth))) continue;
+      const link = catalogLink(id, product, 'searchProduct');
+      if (catalogFerrariPriority(id, value)) firstMatch = link;
+      else items.append(link);
     }
+    if (firstMatch) items.prepend(firstMatch);
   }
   if (value && !items.childElementCount) {
     const noMatch = document.createElement('p');
