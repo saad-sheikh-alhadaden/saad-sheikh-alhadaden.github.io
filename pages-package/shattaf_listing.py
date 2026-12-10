@@ -106,6 +106,26 @@ document.addEventListener("DOMContentLoaded", () => {
 """
 
 
+ITALIAN_BASIN_PAIR = ("/g-basin-mixer/", "/piano-basin-mixer/")
+
+
+def place_italian_pair_below_curva(panel):
+    wanted = {"/curva/", *ITALIAN_BASIN_PAIR}
+    matches = [m for m in LUXURY_CARD_RE.finditer(panel) if m[1] in wanted]
+    if len(matches) != len(wanted) or {m[1] for m in matches} != wanted:
+        raise ValueError("Expected one Curva card and one of each Italian basin mixer")
+    cards = {m[1]: m[0] for m in matches}
+    for match in reversed(matches):
+        replacement = ""
+        if match[1] == "/curva/":
+            replacement = (match[0] + '\n<div class="cabinet-gallery italian-basin-pair" '
+                           'style="grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));'
+                           'grid-auto-rows:auto;min-width:0;width:100%;margin:0">'
+                           + "".join(cards[route] for route in ITALIAN_BASIN_PAIR) + "</div>")
+        panel = panel[:match.start()] + replacement + panel[match.end():]
+    return panel
+
+
 def install_luxury_model_rows(out):
     from urllib.parse import quote
 
@@ -185,6 +205,7 @@ def install_luxury_model_rows(out):
             change, count=1)
         if count != 1:
             raise ValueError(f"Missing luxury collection intro in {path}")
+        change = place_italian_pair_below_curva(change)
         source = replace_once(source, old, change)
         # Keep the one canonical family URL in the catalogue schema; query links
         # are shopping selections, not separate indexable product URLs.
@@ -198,6 +219,11 @@ def install_luxury_model_rows(out):
                      for route in ("/wall-mixer-piano/", ROUTE, LUXURY_ROUTE)]
             remaining = [row for row in rows if row not in group]
             rows[:] = remaining[:a] + group + remaining[a:]
+            pair = [next(row for row in rows if row.get("url") == BASE + route)
+                    for route in ITALIAN_BASIN_PAIR]
+            rows[:] = [row for row in rows if row not in pair]
+            curva, = [i for i, row in enumerate(rows) if row.get("url") == BASE + "/curva/"]
+            rows[curva + 1:curva + 1] = pair
             for position, row in enumerate(rows, 1):
                 row["position"] = position
             return m[1] + dump(node) + "</script>"
