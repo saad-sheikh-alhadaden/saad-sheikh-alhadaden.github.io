@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from home_showcase import asset
+from avatar_media import avatar_catalog_images
 from cobra_plus_media import cobra_catalog_images
 from java_search_pages import product_path
 from image_policy import PageImages
@@ -362,6 +363,7 @@ def finalize_storefront(output):
     main = once(main, 'defaultColor: "Chrome",\n    images: {"Gold": "/assets/cobra-finish-1.webp"',
                 'defaultColor: "Rose gold",\n    images: {"Gold": "/assets/cobra-finish-1.webp"')
     main = cobra_catalog_images(main, output)
+    main = avatar_catalog_images(main, output)
     joyou_selection = """
   if (id === "joyou-kitchen-mixer") {
     const handles = JOYOU_HANDLES;
