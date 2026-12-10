@@ -13,7 +13,7 @@ OUT_OF_STOCK = {
     "love": None,
     "seven": ["BRUSHED GOLD"],
     "dragon": ["GOLD"],
-    "digital-waterfall": ["ROSE GOLD", "BRUSHED GOLD"],
+    "digital-waterfall": ["ROSE GOLD", "BRUSHED GOLD", "BRUSHED ROSE GOLD"],
     "milano-bidet-mixer": None,
     "wall-toilet-milano-1b": None,
     "wall-toilet-milano-1w": None,
@@ -31,7 +31,7 @@ OUT_OF_STOCK = {
 }
 # Editorial covers not identical to the variant's product photo.
 COVER_ALIASES = {"seven": {"/assets/seven-cover.webp": "BRUSHED GOLD"}}
-COVER_PREFERENCE = {"digital-waterfall": "BLACK", "granite-pearl-white-rounded-illuminated": "60x50"}
+COVER_PREFERENCE = {"digital-waterfall": "GRAY", "granite-pearl-white-rounded-illuminated": "60x50"}
 LABEL = "نفدت الكمية"
 RESTOCK = "سيتوفر مجدداً"
 

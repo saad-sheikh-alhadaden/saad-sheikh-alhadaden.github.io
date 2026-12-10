@@ -22,6 +22,7 @@ from cobra_classic_media import install_cobra_classic_album
 from dinosaur_media import install_dinosaur_album
 from pelle_media import install_pelle_album
 from like_media import install_like_album
+from waterfall_media import install_waterfall_album
 from category_pages import build_category_pages
 from collections_page import publish_collections
 from discover_home import install_discover_home
@@ -241,6 +242,7 @@ install_cobra_classic_album(output)
 install_dinosaur_album(output)
 install_pelle_album(output)
 install_like_album(output)
+install_waterfall_album(output)
 install_avatar_album(output)
 image_pages, image_count = complete_image_sitemap(output)
 print(f'Added {image_count} sitemap images across {image_pages} products.')
