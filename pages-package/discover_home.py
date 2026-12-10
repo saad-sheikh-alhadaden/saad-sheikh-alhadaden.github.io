@@ -1,8 +1,8 @@
-"""Install the approved Discover SAAD cards on the homepage only."""
+"""Install the approved Discover SAAD cards in the homepage and Collections index."""
 import re
 from pathlib import Path
 
-from collections_page import HOME_GRID
+from collections_page import GRID, HOME_GRID
 from home_showcase import asset
 
 SOURCE = Path(__file__).with_name("discover")
@@ -38,13 +38,10 @@ def install_discover_home(output):
     paths = {f.stem: asset(output, f"discover-{f.name}", f.read_bytes())
              for f in (SOURCE / "jewels-cover.webp", SOURCE / "java-relief.webp",
                        SOURCE / "concealed-art.svg", SOURCE / "cards.css")}
-    homepage = output / "index.html"
-    document = homepage.read_text(encoding="utf-8")
-
     def redesign(match):
         cards = tuple(ANCHOR.finditer(match[2]))
         if tuple(card[1] for card in cards[:5]) != PRIMARY:
-            raise ValueError("Unexpected homepage collection links; no redesign applied")
+            raise ValueError("Unexpected Discover SAAD category links; no redesign applied")
         return (
             match[0][:match.start(2) - match.start(0)] + '\n'
             '<nav class="discover-grid" aria-label="تشكيلات الخلاطات">'
@@ -68,8 +65,20 @@ def install_discover_home(output):
             + match[2][cards[4].end():] + '</div>'
         )
 
-    document, count = HOME_GRID.subn(redesign, document, count=1)
-    if count != 1:
-        raise ValueError("Expected the homepage Discover SAAD grid")
-    link = f'<link rel="stylesheet" href="{paths["cards"]}">\n'
-    homepage.write_text(document.replace("</head>", link + "</head>", 1), encoding="utf-8")
+    # Keep the homepage CSS URL unchanged; generate an identically styled, section-scoped
+    # stylesheet for the standalone index. Both screens reference the same art assets.
+    css = (SOURCE / "cards.css").read_text(encoding="utf-8")
+    index_css = css.replace("#home .block > ", "#collections ").replace("#home ", "#collections ")
+    index_css = index_css.replace(" > a:not(.discover-concealed) {margin-block-start:0;}",
+                                  " > a:not(.discover-concealed,.antique-collection-strip) {margin-block-start:0;}")
+    collections_style = asset(output, "discover-collections.css", index_css.encode("utf-8"))
+    for page, pattern, style in (
+        (output / "index.html", HOME_GRID, paths["cards"]),
+        (output / "collections" / "index.html", GRID, collections_style),
+    ):
+        document = page.read_text(encoding="utf-8")
+        document, count = pattern.subn(redesign, document, count=1)
+        if count != 1:
+            raise ValueError(f"Expected exactly one Discover SAAD grid in {page.relative_to(output)}")
+        link = f'<link rel="stylesheet" href="{style}">\n'
+        page.write_text(document.replace("</head>", link + "</head>", 1), encoding="utf-8")
