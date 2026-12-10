@@ -171,6 +171,20 @@ def install_luxury_model_rows(out):
                                 '<div class="cabinet-gallery" style="grid-auto-rows:auto">', change, count=1)
         if count != 1:
             raise ValueError(f"Missing luxury collection grid in {path}")
+        change, count = re.subn(
+            r'<(h[12]) data-screen-heading lang="en" dir="ltr">Trend Of Mixer</\1>',
+            lambda m: f'<{m[1]} data-screen-heading lang="ar" dir="rtl" style="color:#efd6aa">'
+                      f'مجوهرات <bdi lang="en" dir="ltr">SAAD</bdi></{m[1]}>',
+            change, count=1)
+        if count != 1:
+            raise ValueError(f"Missing luxury collection heading in {path}")
+        change, count = re.subn(
+            r'(</h[12]></header>)(?:\s*<p class="catalog-intro">[^<]*</p>)?',
+            lambda m: m[1] + '<p class="catalog-intro">ليست مجرد خلاطات، بل بصمة فخامة في مساحتك. '
+            'استكشف أجرأ التصاميم من توقيع <bdi lang="en" dir="ltr">SAAD</bdi></p>',
+            change, count=1)
+        if count != 1:
+            raise ValueError(f"Missing luxury collection intro in {path}")
         source = replace_once(source, old, change)
         # Keep the one canonical family URL in the catalogue schema; query links
         # are shopping selections, not separate indexable product URLs.
