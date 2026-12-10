@@ -25,6 +25,15 @@ COLLECTION_URLS = frozenset(HOST + route for route in PUBLIC_COLLECTIONS)
 
 # Match how buyers describe these exact products in Syria without changing titles.
 BUYER_DESCRIPTIONS = {
+    "/industrial-stainless-steel-sink-60x45/": (
+        "مجلى مطبخ صناعي ستانلس ستيل 60 × 45 سم، بحوض واحد مستطيل. اختار بين ستانلس 201 و304 وشوف الألوان والأسعار بمتجر سعد بدمشق."
+    ),
+    "/industrial-stainless-steel-sink-70x50/": (
+        "مجلى مطبخ صناعي 70 × 50 سم بحوض واحد، من ستانلس ستيل 201 أو 304. بيجي مع صبّاب التصريف وتوصيلات الصرف. شوف الخيارات بمتجر سعد."
+    ),
+    "/industrial-stainless-steel-sink-80x50/": (
+        "مجلى مطبخ صناعي ستانلس ستيل 80 × 50 سم بحوض واحد مستطيل. قارن درجتَي 201 و304 والألوان بمتجر سعد بدمشق."
+    ),
     "/piano-five-function-304/": (
         "مجلى مطبخ بيانو 80 × 50 سم من ستانلس ستيل 304، بخمسة مفاتيح وشلّالين. "
         "قارن سعر الألوان وصورها بمتجر سعد بدمشق."
