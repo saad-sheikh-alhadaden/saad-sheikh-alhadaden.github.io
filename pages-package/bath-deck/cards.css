@@ -1,0 +1,72 @@
+/* Approved category redesign, scoped to only Home and Collections. */
+:is(#home .block,#collections) .collection-groups > :is(.bath-deck-pair,.bath-deck-antique,.bath-deck-jacuzzi) {
+  grid-column:1/-1;
+  box-sizing:border-box;
+  min-width:0;
+  margin:0;
+  container-type:inline-size;
+}
+.bath-deck-pair {
+  direction:ltr; position:relative; height:clamp(70px,21.1vw,122px);
+}
+.bath-deck-clip {position:absolute;width:0;height:0;pointer-events:none}
+.bath-deck-pair .bath-deck-pair-link {
+  display:block;position:absolute;inset-block:0;min-height:0;
+  box-sizing:border-box; margin:0; padding:0; border:0; border-radius:0;
+  background:#211e19; color:#f9f0e2; text-decoration:none; overflow:hidden;
+}
+.bath-deck-pair .bath-deck-pair-link::before,
+.bath-deck-pair .bath-deck-pair-link::after {content:none;}
+.bath-deck-pair .bath-deck-pair-link--left {
+  left:0;width:54%;clip-path:url(#bath-deck-left);background:#221f1a;
+}
+.bath-deck-pair .bath-deck-pair-link--right {
+  right:0;width:53.2%;clip-path:url(#bath-deck-right);
+}
+.bath-deck-outline {position:absolute;inset:0;fill:none;stroke:#806951;stroke-width:2;pointer-events:none}
+.bath-deck-pair-link:focus-visible {outline:none;background:#32271c}
+.bath-deck-pair-link:focus-visible .bath-deck-outline {stroke:#e4b782;stroke-width:4}
+.bath-deck-pair-copy {
+  position:absolute;top:50%;width:86%; transform:translate(-50%,-50%); text-align:center;
+  display:grid;gap:clamp(2px,1.3cqi,8px);line-height:1.24;
+}
+.bath-deck-pair-link--left .bath-deck-pair-copy {left:45.1%}
+.bath-deck-pair-link--right .bath-deck-pair-copy {left:53.9%}
+.bath-deck-pair-copy strong {font-size:clamp(12px,3.55cqi,22px);font-weight:700}
+.bath-deck-pair-copy small {font-size:clamp(9px,2.7cqi,16px);color:#c6a27d}
+
+:is(#home .block,#collections) .collection-groups > :is(a.bath-deck-antique,a.bath-deck-jacuzzi) {
+  position:relative; isolation:isolate; display:grid;
+  padding:0; border:1px solid #6b543d; border-radius:clamp(8px,2.25vw,15px);
+  text-decoration:none; overflow:hidden; color:#f6eddf;
+}
+:is(#home .block,#collections) .collection-groups > :is(.bath-deck-antique,.bath-deck-jacuzzi)::after,
+:is(#home .block,#collections) .collection-groups > :is(.bath-deck-antique,.bath-deck-jacuzzi)::before {content:none;}
+:is(#home .block,#collections) .collection-groups > :is(a.bath-deck-antique,a.bath-deck-jacuzzi):focus-visible {
+  outline:2px solid #efc792;outline-offset:3px;
+}
+:is(#home .block,#collections) .collection-groups > a.bath-deck-antique {
+  min-height:clamp(61px,16.9vw,100px);
+  align-items:center;
+  background:linear-gradient(100deg,#181410,#231a13 58%,#211912);
+}
+.bath-deck-antique > img {
+  position:absolute;width:55%;height:100%;left:0;top:0;object-fit:cover;object-position:center;
+  -webkit-mask-image:linear-gradient(to right,#000 65%,transparent);
+  mask-image:linear-gradient(to right,#000 65%,transparent);
+}
+.bath-deck-antique-copy {display:grid;justify-items:start;gap:1px;z-index:1;position:absolute;right:5.7%;top:50%;transform:translateY(-50%)}
+.bath-deck-antique-copy strong {font-family:"Noto Naskh Arabic",Georgia,serif;font-size:clamp(21px,6.6cqi,40px);font-weight:700;line-height:1.05}
+.bath-deck-antique-copy small {font-size:clamp(8px,2.15cqi,15px);letter-spacing:.24em;color:#d2a779}
+.bath-deck-arrow {position:absolute;left:48%;top:60%;width:clamp(12px,3.5cqi,20px);height:auto;color:#d1a67d}
+:is(#home .block,#collections) .collection-groups > a.bath-deck-jacuzzi {
+  min-height:clamp(64px,18.7vw,114px);
+  display:grid; direction:ltr; grid-template-columns:29% 42% 29%;
+  place-items:center; background:radial-gradient(ellipse at 63% 0%,#32291d 0,#211b14 45%,#1a1713 85%);
+}
+.bath-deck-jacuzzi-copy {display:grid;text-align:center;gap:clamp(7px,2.25cqi,15px);line-height:1.2;white-space:nowrap}
+.bath-deck-jacuzzi-copy strong {font-size:clamp(12px,3.95cqi,24px);font-weight:700}
+.bath-deck-jacuzzi-copy small {font-size:clamp(9px,2.45cqi,15px);color:#d4ad85}
+.bath-deck-icon {height:auto;max-height:82%;overflow:visible}
+.bath-deck-icon--tub {width:65%;margin-left:7%}
+.bath-deck-icon--shower {width:58%;margin-right:7%}

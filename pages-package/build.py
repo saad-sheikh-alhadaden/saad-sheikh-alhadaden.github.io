@@ -25,6 +25,7 @@ from like_media import install_like_album
 from category_pages import build_category_pages
 from collections_page import publish_collections
 from discover_home import install_discover_home
+from bath_deck import install_bath_deck
 from top_ten_water import install_top_ten_water
 from currency import install_currency
 from image_filenames import publish_image_filenames
@@ -252,6 +253,7 @@ publish_private_invitation(output)
 publish_store_policy(output)
 publish_antique_collection(output)
 install_discover_home(output)
+install_bath_deck(output)
 install_top_ten_water(output)
 print(f"Added verified publication dates to {install_catalog_lastmod(output)} catalog sitemap entries.")
 
