@@ -21,6 +21,7 @@ from cobra_plus_media import install_cobra_plus_album
 from category_pages import build_category_pages
 from collections_page import publish_collections
 from discover_home import install_discover_home
+from top_ten_water import install_top_ten_water
 from currency import install_currency
 from image_filenames import publish_image_filenames
 from image_search_details import improve_image_search
@@ -243,6 +244,7 @@ publish_private_invitation(output)
 publish_store_policy(output)
 publish_antique_collection(output)
 install_discover_home(output)
+install_top_ten_water(output)
 print(f"Added verified publication dates to {install_catalog_lastmod(output)} catalog sitemap entries.")
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

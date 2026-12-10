@@ -1,0 +1,27 @@
+@font-face {
+ font-family:"SAAD Top Ten Serif"; src:url("__TITLE_FONT__") format("woff");
+ font-display:swap; font-style:normal; font-weight:400;
+}
+a.top-ten-entry.top-water-entry {
+ position:relative; isolation:isolate; overflow:hidden; container-type:inline-size;
+ border:1px solid #474037; border-radius:12px; background:#171512;
+}
+a.top-water-entry > .top-water-measure {visibility:hidden;}
+a.top-water-entry > .top-water-art {
+ position:absolute; inset:0; z-index:-1; display:block; object-fit:fill;
+ width:100%; height:100%; pointer-events:none;
+}
+a.top-water-entry > .top-water-title {
+ position:absolute; top:32%; left:50%; transform:translate(-50%,-50%);
+ color:#f1e6d4; font:400 clamp(23px,7.63cqw,35px)/1 "SAAD Top Ten Serif",Georgia,serif;
+ letter-spacing:.0926em; padding-inline-start:.0926em; white-space:nowrap;
+}
+a.top-water-entry > .top-water-arrow {
+ position:absolute; left:12px; top:46%; transform:translateY(-50%);
+ width:17px; height:17px; color:#b4a592; pointer-events:none;
+}
+a.top-ten-entry.top-water-entry:focus-visible {outline:2px solid #ead2ae; outline-offset:3px;}
+@media (forced-colors:active) {
+ a.top-water-entry > .top-water-art {display:none;}
+ a.top-water-entry > .top-water-title, a.top-water-entry > .top-water-arrow {color:LinkText;}
+}
