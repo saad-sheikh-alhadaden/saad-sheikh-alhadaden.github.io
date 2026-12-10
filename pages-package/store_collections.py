@@ -88,9 +88,22 @@ COLLECTION_CSS = """
   font-size: clamp(1.02rem, 3.8vw, 1.48rem);
   line-height: 1.16;
 }
+.category-list.collection-groups > .collection-brand-card--trend {
+  background: radial-gradient(ellipse at 75% 0%, #9d71383d, transparent 75%), #242019;
+  border-color: #ba945da8;
+}
 .collection-brand-card--trend .collection-brand-title {
-  font-family: Georgia, "Times New Roman", serif;
+  color: #efd6aa;
+  font-size: clamp(1.02rem, 4vw, 1.52rem);
   font-weight: 700;
+  line-height: 1.2;
+}
+.collection-brand-card--trend .collection-brand-title bdi {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: .055em;
+}
+.collection-brand-card--trend .collection-brand-caption {
+  color: #dfcdb4;
 }
 .collection-brand-card--java .collection-brand-title {
   font-weight: 800;
@@ -165,7 +178,7 @@ def collection_card(slug, arabic, english):
     if slug == "mixers":
         return (
             f'<a href="{href}" class="collection-brand-card collection-brand-card--trend">'
-            '<strong class="collection-brand-title"><bdi lang="en" dir="ltr">TREND Of MIXER</bdi></strong>'
+            '<strong class="collection-brand-title" lang="ar" dir="rtl">مجوهرات <bdi lang="en" dir="ltr">SAAD</bdi></strong>'
             '<small class="collection-brand-caption" lang="ar">الخلاطات الفاخرة</small></a>'
         )
     if slug == "java-mix":
