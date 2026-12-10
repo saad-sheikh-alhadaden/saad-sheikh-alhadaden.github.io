@@ -622,5 +622,53 @@
   "card_from": true,
   "card_finish_label": "رمادي",
   "search_terms": "خلاط شطاف خلاط تواليت خلاط شطافة طقم شطافة حامل مدمج bidet sprayer Made in Italy"
-}
+},
+  {
+    "slug": "g-basin-mixer",
+    "ar": "خلاط مغسلة جي",
+    "en": "G",
+    "group": "luxury",
+    "after": "luxury-3-outlet",
+    "prices": {
+      "CHROME": 475
+    },
+    "origin": "Italy",
+    "brand": "Milano",
+    "description": "خلاط مغسلة بلمسة كروم لامعة، بتصميم هندسي مفتوح ومقبض محزّز مع علامتَي البارد والساخن.",
+    "photos": {
+      "CHROME": [
+        "g-basin-mixer-chrome-1.webp",
+        "g-basin-mixer-chrome-2.webp",
+        "g-basin-mixer-chrome-3.webp",
+        "g-basin-mixer-chrome-4.webp",
+        "g-basin-mixer-chrome-5.webp",
+        "g-basin-mixer-chrome-6.webp",
+        "g-basin-mixer-chrome-7.webp"
+      ]
+    },
+    "card_finish_label": "كروم"
+  },
+  {
+    "slug": "piano-basin-mixer",
+    "ar": "خلاط مغسلة بيانو",
+    "en": "Piano",
+    "group": "luxury",
+    "after": "wall-mixer-piano",
+    "prices": {
+      "CHROME": 500
+    },
+    "origin": "Italy",
+    "brand": "Milano",
+    "description": "خلاط مغسلة بلمسة كروم لامعة، بمصبّ مسطّح وعريض ومقبضين بطابع مفاتيح البيانو، مع علامتَي البارد والساخن.",
+    "photos": {
+      "CHROME": [
+        "piano-basin-mixer-chrome-1.webp",
+        "piano-basin-mixer-chrome-2.webp",
+        "piano-basin-mixer-chrome-3.webp",
+        "piano-basin-mixer-chrome-4.webp",
+        "piano-basin-mixer-chrome-5.webp"
+      ]
+    },
+    "card_finish_label": "كروم"
+  }
 ]
