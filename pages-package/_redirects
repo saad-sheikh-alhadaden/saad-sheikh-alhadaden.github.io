@@ -1,2 +1,24 @@
 /sanitary-ware-damascus/ /bathroom-fixtures-damascus/ 301
 /sanitary-ware-damascus /bathroom-fixtures-damascus/ 301
+
+# Legacy JAVA MIX product URLs; Pages passes through the original colour query.
+/java-aura-basin/ /java-mix/aura/basin/ 301
+/java-aura-basin /java-mix/aura/basin/ 301
+/java-aura-bath/ /java-mix/aura/bath/ 301
+/java-aura-bath /java-mix/aura/bath/ 301
+/java-aura-kitchen/ /java-mix/aura/kitchen/ 301
+/java-aura-kitchen /java-mix/aura/kitchen/ 301
+/java-aura-toilet/ /java-mix/aura/toilet/ 301
+/java-aura-toilet /java-mix/aura/toilet/ 301
+/java-aura-wall-kitchen/ /java-mix/aura/wall-kitchen/ 301
+/java-aura-wall-kitchen /java-mix/aura/wall-kitchen/ 301
+/java-nova-basin/ /java-mix/nova/basin/ 301
+/java-nova-basin /java-mix/nova/basin/ 301
+/java-nova-bath/ /java-mix/nova/bath/ 301
+/java-nova-bath /java-mix/nova/bath/ 301
+/java-nova-kitchen/ /java-mix/nova/kitchen/ 301
+/java-nova-kitchen /java-mix/nova/kitchen/ 301
+/java-nova-toilet/ /java-mix/nova/toilet/ 301
+/java-nova-toilet /java-mix/nova/toilet/ 301
+/java-nova-wall-kitchen/ /java-mix/nova/wall-kitchen/ 301
+/java-nova-wall-kitchen /java-mix/nova/wall-kitchen/ 301
