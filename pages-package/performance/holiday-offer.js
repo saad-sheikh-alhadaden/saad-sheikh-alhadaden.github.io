@@ -2,6 +2,7 @@
 const holidayStart = Date.parse("2026-12-03T17:00:00+03:00");
 const holidaySpecialStart = Date.parse("2026-12-08T00:00:00+03:00");
 const holidaySpecialEnd = Date.parse("2026-12-09T00:00:00+03:00");
+const holidayFinalDayStart = Date.parse("2026-12-10T00:00:00+03:00");
 const holidayEnd = Date.parse("2026-12-11T00:00:00+03:00");
 const holidayLabel = "حسم عيد تحرير سوريا";
 const holidayPriceChange = "saad-holiday-price-change";
@@ -148,13 +149,15 @@ function installHolidayOffer(onPriceChange = () => {}) {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function paintCountdown(now) {
-    const active = holidayRate === 25 && now < holidaySpecialEnd;
-    const total = active ? Math.ceil((holidaySpecialEnd - now) / 1000) : 0;
+    const lastDay = holidayRate === 20 && now >= holidayFinalDayStart && now < holidayEnd;
+    const specialDay = holidayRate === 25 && now < holidaySpecialEnd;
+    const deadline = lastDay ? holidayEnd : (specialDay ? holidaySpecialEnd : null);
+    const total = deadline === null ? 0 : Math.ceil((deadline - now) / 1000);
     const units = [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60];
     let visible = false;
     for (const banner of document.querySelectorAll("[data-holiday-banner]")) {
       let strip = banner.querySelector("[data-holiday-flip-strip]");
-      if (!active || banner.hidden || banner.hasAttribute("data-holiday-cap")) {
+      if (deadline === null || banner.hidden || (specialDay && banner.hasAttribute("data-holiday-cap"))) {
         if (strip) strip.hidden = true;
         continue;
       }
@@ -189,7 +192,7 @@ function installHolidayOffer(onPriceChange = () => {}) {
         "aria-label", units[0] + " ساعة و" + units[1] + " دقيقة و" + units[2] + " ثانية"
       );
     }
-    return visible ? holidaySpecialEnd - (total - 1) * 1000 : null;
+    return visible ? deadline - (total - 1) * 1000 : null;
   }
 
   function refresh() {
@@ -202,7 +205,7 @@ function installHolidayOffer(onPriceChange = () => {}) {
       onPriceChange();
       paint();
     }
-    const next = [holidayStart, holidaySpecialStart, holidaySpecialEnd, holidayEnd].find(time => time > now) ?? null;
+    const next = [holidayStart, holidaySpecialStart, holidaySpecialEnd, holidayFinalDayStart, holidayEnd].find(time => time > now) ?? null;
     const nextSecond = paintCountdown(now);
     const wakeAt = Math.min(next ?? Infinity, nextSecond ?? Infinity);
     if (Number.isFinite(wakeAt)) {
