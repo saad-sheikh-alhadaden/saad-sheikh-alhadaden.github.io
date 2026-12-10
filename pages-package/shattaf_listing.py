@@ -74,6 +74,115 @@ def describe_for_search(document):
                   update, document, flags=re.S)
 
 
+# Keep the original cart product and the six existing variant keys. Model links
+# select those exact variants instead of manufacturing new inventory records.
+LUXURY_MODELS = (
+    ("CHROME-1", "SD50102 C"),
+    ("CHROME-2", "M2408C-F"),
+    ("BLACK-1", "M2381B-F"),
+    ("BLACK-2", "SD50103 MB"),
+    ("GOLD-1", "A2066-G"),
+    ("GOLD-2", "A3002-G"),
+)
+LUXURY_ROUTE = "/luxury-3-outlet/"
+LUXURY_CARD_RE = re.compile(r'<a class="[^"]*\bmixer-product\b[^"]*" href="([^"]+)">.*?</a>', re.S)
+LUXURY_PICK = """
+document.addEventListener("DOMContentLoaded", () => {
+  const panel = document.getElementById("luxury-3-outlet");
+  if (!panel) return;
+  const options = [...panel.querySelectorAll("button[data-luxury-model]")];
+  const model = panel.querySelector(".product-model-name bdi");
+  const image = panel.querySelector(".product-image > img");
+  if (!model || options.length !== 6) return;
+  for (const option of options) {
+    option.addEventListener("click", () => {
+      model.textContent = option.dataset.luxuryModel;
+      if (image) image.alt = "خلاط مغسلة " + option.dataset.luxuryModel;
+    });
+  }
+  const linkModel = new URLSearchParams(location.search).get("model");
+  options.find(option => option.dataset.luxuryModel === linkModel)?.click();
+}, { once: true });
+"""
+
+
+def install_luxury_model_rows(out):
+    from urllib.parse import quote
+
+    product = out / "luxury-3-outlet/index.html"
+    raw = product.read_text(encoding="utf-8")
+    panel = get_panel(raw, "luxury-3-outlet")
+    choices = dict(re.findall(
+        r'<button\b[^>]*data-color="([^"]+)"[^>]*>\s*<img\b[^>]*src="([^"]+)"', panel))
+    if set(choices) != {key for key, _ in LUXURY_MODELS}:
+        raise ValueError("Expected the six original luxury mixer variants")
+    for path in choices.values():
+        if not path.startswith("/assets/") or not (out / path.lstrip("/")).is_file():
+            raise ValueError(f"Missing original luxury model cover: {path}")
+    price, = re.findall(r'<p class="price-tag">\$(\d+(?:\.\d+)?)</p>', panel)
+    patched_panel = panel
+    for key, model in LUXURY_MODELS:
+        pattern = rf'(<button\b[^>]*data-color="{re.escape(key)}"\s+)aria-label="[^"]*"'
+        updated, count = re.subn(pattern, lambda m:
+            m[1]+f'data-luxury-model="{escape(model, quote=True)}" aria-label="{escape(model, quote=True)}"',
+            patched_panel)
+        if count != 1:
+            raise ValueError(f"Expected one option for {model}")
+        patched_panel = updated
+    script = asset(out, "luxury-model-picker.js", LUXURY_PICK.encode())
+    document = replace_once(raw, panel, patched_panel)
+    product.write_text(replace_once(document, "</title>", f'</title>\n<script defer src="{script}"></script>'),
+                       encoding="utf-8")
+
+    new_cards = []
+    for key, model in LUXURY_MODELS:
+        label = f"خلاط مغسلة {model}"
+        href = LUXURY_ROUTE + "?model=" + quote(model, safe="")
+        new_cards.append(
+            f'<a class="hero mixer-product" href="{href}" data-luxury-model-card="{escape(model, quote=True)}">'
+            f'<img src="{choices[key]}" width="790" height="790" alt="{escape(label, quote=True)}" '
+            'loading="lazy" decoding="async"><div class="mixer-product-copy">'
+            f'<strong>خلاط مغسلة <bdi dir="ltr">{escape(model)}</bdi></strong>'
+            f'<small><bdi lang="en" dir="ltr">Basin Mixer</bdi></small>'
+            f'<span dir="ltr">${price}</span></div></a>')
+
+    wanted = {LUXURY_ROUTE, "/wall-mixer-piano/", ROUTE}
+    for path in (out / "mixers/index.html", out / "index.html"):
+        source = path.read_text(encoding="utf-8")
+        old = get_panel(source, "mixers")
+        found = [m for m in LUXURY_CARD_RE.finditer(old) if m[1] in wanted]
+        if len(found) != 3 or {m[1] for m in found} != wanted:
+            raise ValueError(f"Expected three source cards in {path}")
+        cards = {m[1]: m[0] for m in found}
+        # Force two columns for this subgrid, even when the parent grid wraps differently.
+        replacement = ('<div class="cabinet-gallery luxury-model-rows" '
+                       'style="grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;width:100%;margin:0">'
+                       + cards["/wall-mixer-piano/"] + cards[ROUTE]
+                       + "".join(new_cards) + "</div>")
+        change = old
+        for match in reversed(found):
+            change = change[:match.start()] + (replacement if match[1] == LUXURY_ROUTE else "") + change[match.end():]
+        source = replace_once(source, old, change)
+        # Keep the one canonical family URL in the catalogue schema; query links
+        # are shopping selections, not separate indexable product URLs.
+        def order_schema(m):
+            node = json.loads(m[2])
+            if node.get("@type") != "CollectionPage" or node.get("url") != BASE + "/mixers/":
+                return m[0]
+            rows = node["mainEntity"]["itemListElement"]
+            a, = [i for i, row in enumerate(rows) if row.get("url") == BASE + LUXURY_ROUTE]
+            group = [next(row for row in rows if row.get("url") == BASE + route)
+                     for route in ("/wall-mixer-piano/", ROUTE, LUXURY_ROUTE)]
+            remaining = [row for row in rows if row not in group]
+            rows[:] = remaining[:a] + group + remaining[a:]
+            for position, row in enumerate(rows, 1):
+                row["position"] = position
+            return m[1] + dump(node) + "</script>"
+        source = re.sub(r'(<script[^>]*type="application/ld\+json"[^>]*>)(.*?)</script>',
+                        order_schema, source, flags=re.S)
+        path.write_text(source, encoding="utf-8")
+
+
 def install_shattaf_listing(out):
     product = out / SLUG / "index.html"
     raw = product.read_text(encoding="utf-8")
@@ -117,6 +226,8 @@ def install_shattaf_listing(out):
         return m[1]+dump(node)+"</script>"
     source = re.sub(r'(<script[^>]*type="application/ld\+json"[^>]*>)(.*?)</script>',listing,source,flags=re.S)
     path.write_text(replace_once(source,"</title>",f'</title>\n<link rel="stylesheet" href="{css}">'),encoding="utf-8")
+
+    install_luxury_model_rows(out)
 
     key = "milano-bidet-mixer"
     if key in OUT_OF_STOCK and OUT_OF_STOCK[key] is None:
