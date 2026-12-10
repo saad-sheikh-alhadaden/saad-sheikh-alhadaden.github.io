@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="293" height="153" viewBox="0 0 293 153">
+<defs>
+ <clipPath id="frame"><path d="M17 0H712L726 14V135Q726 152 709 152H17Q0 152 0 135V17Q0 0 17 0Z"/></clipPath>
+ <linearGradient id="stone"><stop stop-color="#161615"/><stop offset=".54" stop-color="#24201b"/><stop offset="1" stop-color="#1b1815"/></linearGradient>
+ <linearGradient id="metal" x1="0" x2=".82" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#6e482f"/><stop offset=".23" stop-color="#c59268"/><stop offset=".31" stop-color="#eac19a"/><stop offset=".39" stop-color="#9b6949"/><stop offset=".71" stop-color="#513220"/><stop offset="1" stop-color="#9e7051"/></linearGradient>
+ <linearGradient id="pipe"><stop stop-color="#6c4a34" stop-opacity=".55"/><stop offset=".55" stop-color="#bb885c"/><stop offset=".79" stop-color="#70513a"/><stop offset="1" stop-color="#482e22" stop-opacity="0"/></linearGradient>
+</defs>
+<g clip-path="url(#frame)">
+ <rect width="293" height="153" fill="url(#stone)"/>
+ <path d="M0 0H279L205 153H0Z" fill="#121211"/>
+ <path d="M280 0L206 153H217L291 0Z" fill="#33271d"/>
+ <path d="M291 0L217 153H219L293 0Z" fill="#896245" opacity=".54"/>
+ <path d="M292 0L218 153" stroke="#cf9d70" opacity=".38"/>
+ <g fill="none" stroke="url(#pipe)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M0 52H66Q73 52 73 59V69H124M0 105H69Q78 105 78 96V83H124M148 74H198Q207 74 207 65V40Q207 32 215 32H266"/>
+ <path d="M148 84H184Q192 84 192 92V122Q192 129 199 129H217" opacity=".65"/>
+ </g>
+ <path d="M23 52H53" stroke="#e6af79" opacity=".75" stroke-width="1.4"/>
+ <g fill="#b1835b"><circle cx="23" cy="52" r="2"/><circle cx="37" cy="105" r="2"/><circle cx="207" cy="52" r="2"/></g>
+ <defs>
+ <linearGradient id="roseBase" x1="0%" y1="0%" x2="95%" y2="100%"><stop stop-color="#55392f"/><stop offset=".29" stop-color="#b47e67"/><stop offset=".52" stop-color="#e4b59b"/><stop offset=".74" stop-color="#6b4839"/><stop offset="1" stop-color="#b57f69"/></linearGradient>
+ <linearGradient id="roseSide" x1="10%" y1="10%" x2="89%" y2="77%"><stop stop-color="#9f715e"/><stop offset=".35" stop-color="#f0c4ae"/><stop offset=".61" stop-color="#a97561"/><stop offset="1" stop-color="#412b24"/></linearGradient>
+ <linearGradient id="roseFace" x1="1%" y1="43%" x2="97%" y2="65%"><stop stop-color="#9b6b57"/><stop offset=".26" stop-color="#dfa98e"/><stop offset=".43" stop-color="#efc1aa"/><stop offset=".57" stop-color="#b6836e"/><stop offset=".78" stop-color="#936451"/><stop offset="1" stop-color="#bf8e76"/></linearGradient>
+ <pattern id="knurl" width="3.3" height="3.3" patternUnits="userSpaceOnUse"><path d="M0 0L3.3 3.3M3.3 0L0 3.3" stroke="#43281d" stroke-width=".58"/><path d="M0 1.1L2.2 3.3M3.3 1.1L1.1 3.3" stroke="#f8c3a6" stroke-width=".34"/></pattern>
+ </defs>
+ <g transform="translate(138 76)">
+ <ellipse cx="22" cy="12" rx="33" ry="38" transform="rotate(-27 22 12)" fill="#0b0908" opacity=".8"/>
+ <ellipse cx="20" cy="9" rx="32" ry="37" transform="rotate(-27 20 9)" fill="url(#roseBase)" stroke="#d3a08b" stroke-opacity=".63"/>
+ <ellipse cx="17" cy="7" rx="24" ry="28" transform="rotate(-27 17 7)" fill="#3b2720"/>
+ <path d="M-23 15L1-27Q14-29 28-14Q43 8 24 31Q15 40 4 38Z" fill="url(#roseSide)" stroke="#d9a992" stroke-opacity=".32"/>
+ <g transform="translate(-8 -7) rotate(34)">
+  <ellipse cx="7" cy="-2" rx="29" ry="36" fill="url(#roseSide)" stroke="#dcae96" stroke-width=".7"/>
+  <ellipse cx="7" cy="-2" rx="28.4" ry="35.5" fill="url(#knurl)" opacity=".8"/>
+  <ellipse rx="29" ry="36" fill="url(#roseFace)" stroke="#edbba2" stroke-width="1.1"/>
+  <path transform="rotate(-24)" d="M-22 -15 A25 31 0 1 0 22 -15L0 .6Z" fill="#4a2d23" fill-opacity=".09" stroke="#543328" stroke-width="1.8" stroke-linejoin="round"/>
+  <path transform="rotate(-24)" d="M-22 -15.9L0 -.3 22 -15.9M-21.9 -14.1A24.5 30 0 1 0 22 -14.1" fill="none" stroke="#fbd2b9" stroke-width=".72" opacity=".69" stroke-linejoin="round"/>
+ </g>
+ </g>
+</g>
+</svg>
