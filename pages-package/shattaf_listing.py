@@ -156,15 +156,21 @@ def install_luxury_model_rows(out):
         cards = {m[1]: m[0] for m in found}
         # Keep the Piano/Shattaf pair in two columns, then six models in a 3×2 grid.
         replacement = ('<div class="cabinet-gallery luxury-model-rows" '
-                       'style="grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;width:100%;margin:0">'
+                       'style="grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;min-width:0;width:100%;margin:0">'
                        + cards["/wall-mixer-piano/"] + cards[ROUTE]
                        + '<div class="cabinet-gallery luxury-six-model-grid" '
-                       'style="grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));'
+                       'style="grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;'
                        'min-width:0;width:100%;margin:0;gap:8px">'
                        + "".join(new_cards) + "</div></div>")
         change = old
         for match in reversed(found):
             change = change[:match.start()] + (replacement if match[1] == LUXURY_ROUTE else "") + change[match.end():]
+        # Equal-height implicit tracks grow to the height of the full-width subgrid.
+        # Size each row from its own cards without changing other collection grids.
+        change, count = re.subn(r'<div class="cabinet-gallery">',
+                                '<div class="cabinet-gallery" style="grid-auto-rows:auto">', change, count=1)
+        if count != 1:
+            raise ValueError(f"Missing luxury collection grid in {path}")
         source = replace_once(source, old, change)
         # Keep the one canonical family URL in the catalogue schema; query links
         # are shopping selections, not separate indexable product URLs.
