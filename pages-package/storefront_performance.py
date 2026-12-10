@@ -10,6 +10,7 @@ from cobra_plus_media import cobra_catalog_images
 from cobra_classic_media import cobra_classic_catalog_images
 from dinosaur_media import dinosaur_catalog_images
 from pelle_media import pelle_catalog_images
+from like_media import like_catalog_images
 from java_search_pages import product_path
 from image_policy import PageImages
 from card_text_direction import isolate_card_text
@@ -369,6 +370,7 @@ def finalize_storefront(output):
     main = cobra_classic_catalog_images(main, output)
     main = dinosaur_catalog_images(main, output)
     main = pelle_catalog_images(main, output)
+    main = like_catalog_images(main, output)
     main = avatar_catalog_images(main, output)
     joyou_selection = """
   if (id === "joyou-kitchen-mixer") {
