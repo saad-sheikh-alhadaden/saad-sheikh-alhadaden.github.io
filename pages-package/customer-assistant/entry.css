@@ -6,3 +6,8 @@
 #saad-customer-assistant::backdrop{background:#0b0a09b0}
 #saad-customer-assistant>button{position:absolute;left:8px;top:8px;z-index:1;width:42px;height:42px;border-radius:50%;border:1px solid #72513c;color:#f3dec8;background:#211814;font-size:24px;cursor:pointer}
 #saad-customer-assistant>iframe{display:block;width:100%;height:min(650px,calc(100vh - 45px));height:min(650px,calc(100dvh - 45px));border:0;background:#161312}
+
+#saad-customer-assistant [hidden]{display:none!important}
+#saad-customer-assistant .saad-chat-loading{min-height:180px;padding:58px 25px 22px;text-align:center;background:#161312;color:#f5e9dd}
+#saad-customer-assistant .saad-chat-loading p{margin:0 0 12px;font-size:14px;line-height:1.55}
+#saad-customer-assistant .saad-chat-loading a{display:inline-block;padding:8px 11px;color:#edc29e;text-decoration:underline}

@@ -4,15 +4,46 @@
   if (!trigger || !dialog || typeof dialog.showModal !== 'function') return;
   const frame = dialog.querySelector('iframe');
   const close = dialog.querySelector('button');
+  const loading = dialog.querySelector('[data-saad-chat-loading]');
+  const status = dialog.querySelector('[data-saad-chat-status]');
+  if (!frame || !close || !loading || !status) return;
+  let timer;
+  let ready = false;
+  function showUnavailable() {
+    if (ready) return;
+    status.textContent = 'إذا ما فتحت المحادثة هون، افتحها من الرابط تحت.';
+  }
+  frame.addEventListener('load', () => {
+    try { ready = Boolean(frame.contentDocument?.querySelector('#chat #q')); }
+    catch { ready = false; }
+    if (ready) {
+      const insideClose = frame.contentDocument?.querySelector('#close');
+      if (insideClose) insideClose.hidden = true;
+      window.clearTimeout(timer);
+      loading.hidden = true;
+      frame.hidden = false;
+    } else if (dialog.open) {
+      showUnavailable();
+    }
+  });
   trigger.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
-    if (!frame.hasAttribute('src')) frame.setAttribute('src', '/assistant/');
     if (!dialog.open) dialog.showModal();
+    if (!ready) {
+      window.clearTimeout(timer);
+      frame.hidden = true;
+      loading.hidden = false;
+      status.textContent = 'عم تفتح المحادثة…';
+      frame.setAttribute('src', '/assistant/');
+      timer = window.setTimeout(showUnavailable, 5500);
+    }
     event.preventDefault();
   });
   close.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => trigger.focus({preventScroll:true}));
-  // A narrowly scoped message from the same-origin chat lets its X close the sheet.
+  dialog.addEventListener('close', () => {
+    window.clearTimeout(timer);
+    trigger.focus({preventScroll:true});
+  });
   window.addEventListener('message', event => {
     if (event.origin===location.origin && event.source===frame.contentWindow && event.data==='saad-assistant-close' && dialog.open) dialog.close();
   });
