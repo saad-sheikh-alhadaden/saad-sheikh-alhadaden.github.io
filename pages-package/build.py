@@ -311,6 +311,28 @@ def install_discovery_navigation(output):
 
 install_discovery_navigation(output)
 
+# The public assistant is verified independently on /assistant/. Load it only on demand.
+def install_customer_assistant_entry(output):
+    from home_showcase import asset
+    path = output / "index.html"
+    page = path.read_text(encoding="utf-8")
+    shelf = '<div class="saad-home-discover">'
+    if page.count(shelf) != 1 or page.count('</body>') != 1 or page.count('</head>') != 1:
+        raise ValueError("Missing or repeated storefront discovery shelf")
+    markup = (Path(__file__).with_name("customer-assistant") / "entry.html").read_text(encoding="utf-8")
+    entry, sep, body = markup.partition('<dialog id="saad-customer-assistant"')
+    if not sep or '/assistant/' not in entry:
+        raise ValueError("Malformed customer assistant entry")
+    media = Path(__file__).with_name("customer-assistant")
+    stylesheet = asset(output, "customer-assistant-entry.css", (media / "entry.css").read_bytes())
+    script = asset(output, "customer-assistant-entry.js", (media / "entry.js").read_bytes())
+    page = page.replace(shelf, shelf + entry, 1)
+    page = page.replace('</head>', f'<link rel="stylesheet" href="{stylesheet}">\n</head>', 1)
+    page = page.replace('</body>', sep + body + f'\n<script defer src="{script}"></script>\n</body>', 1)
+    path.write_text(page, encoding="utf-8")
+
+install_customer_assistant_entry(output)
+
 # Refuse to ship any old sale copy, even on hidden or legacy markup.
 retired_offer = re.compile(r'<aside\b[^>]*\bdata-holiday-banner\b|حسم عيد تحرير سوريا|عرض عيد تحرير سوريا|بفرحة التحرير')
 leftovers = [str(file.relative_to(output)) for file in output.rglob("*.html")

@@ -40,7 +40,7 @@ def publish_private_invitation(output):
     script = asset(output, "saad-invitation.js", (MEDIA / "session.js").read_bytes())
     for page in output.rglob("index.html"):
         doc = page.read_text(encoding="utf-8")
-        if "data-holiday-banner" not in doc:
+        if not re.search(r'<link rel="stylesheet" href="/assets/holiday-offer-[a-f0-9]+\.css">', doc):
             continue
         addon = f'<script defer src="{script}"></script>'
         if page == home:
