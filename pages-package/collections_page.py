@@ -21,7 +21,7 @@ KITCHEN_ACCESSORIES_CARD = (
     f'<a class="collection-wide collection-kitchen-extra" href="{KITCHEN_ACCESSORIES}">'
     '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
     'stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">'
-    '<path d="M7 8v-2a3 3 0 0 1 6 0v3m-9 0h16c0 5-3 8-8 8s-8-3-8-8Zm4 11h8"/><path d="M17 5v3m-1.5-1.5h3"/>'
+    '<path d="M3 11h18l-2 9H5l-2-9Zm1 3h16m-12 0 1 6m3-6v6m4-6-1 6M6 11V8a2 2 0 0 1 4 0v3m5 0V7h4v4m-2-4V4h3"/>'
     f'</svg><strong>{KITCHEN_ACCESSORIES_AR}</strong>'
     f'<small class="collection-english"><bdi lang="en" dir="ltr">{KITCHEN_ACCESSORIES_EN}</bdi></small></a>'
 )
@@ -31,8 +31,8 @@ KITCHEN_ACCESSORIES_CARD = (
 GRID = re.compile(r'(<div class="collections category-list collection-groups">)(.*?)</div>', re.S)
 CARD = re.compile(r'<a href="/([a-z-]+)/"[^>]*>.*?</a>', re.S)
 KITCHEN_MARKS = {
-    "kitchen-mixers": '<path d="M7 20h10m-5 0v-8a5 5 0 0 1 10 0v2h-4m-6 2H8m0-2v4"/>',
-    "kitchen-sinks": '<rect x="3" y="7" width="18" height="13" rx="3"/><rect x="6" y="10" width="12" height="7" rx="2"/><path d="M11 4h2"/><circle cx="12" cy="13.5" r=".7"/>',
+    "kitchen-mixers": '<path d="M3 21h18m-12 0V8a5 5 0 0 1 10 0v3h-3V8a2 2 0 0 0-4 0v13m3 0v-5h4m-1-2v2"/>',
+    "kitchen-sinks": '<rect x="2" y="8" width="20" height="12" rx="2"/><rect x="4.5" y="10.5" width="9" height="7" rx="1.5"/><path d="M12 8V5a2 2 0 0 1 4 0v1h-2m2 5h3m-3 2h3m-3 2h3m-3 2h3"/><circle cx="9" cy="14" r=".7"/>',
 }
 LAYOUT_CSS = """
 #collections .collection-groups > .collection-divider { border:0; grid-column:1/-1; height:1px; margin:9px 2px 6px; background:linear-gradient(to left,#a47e4912,#a47e4975,#a47e4912); }

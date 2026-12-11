@@ -32,6 +32,59 @@ TUB = (
 ARROW = ('<svg class="bath-deck-arrow" aria-hidden="true" focusable="false" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.35">'
          '<path d="M16 10H4m5-5-5 5 5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
+COLLECTIONS_ICONS = {
+    "/washbasins/": '<path d="M3 25h34v10H3zM6 35v3m28-3v3M20 25v10m-4-5h1m6 0h1M5 18h30c-2 5-6 7-15 7s-13-2-15-7zm15 0V9a3 3 0 0 1 6 0v3h-3M11 18v-3m18 3v-3"/>',
+    "/toilets/": '<path d="M26 18V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v17c0 5-4 9-7 11v4H14v-5c-5-3-9-6-10-10h22m1-15h8M3 18h23v4H3z"/>',
+    "/smart-showers/": '<path d="M21 12V8a6 6 0 0 1 6-6h10m-16 9V8a3 3 0 0 1 3-3h13M5 21h29c-2-7-8-10-14-10S8 14 5 21zm0 0v3h29v-3M10 28l-1 3m0 3-1 3m9-9-.5 3m0 3-.5 3m9-9 .5 3m0 3 .5 3m8-9 1 3m0 3 1 3"/>',
+    "/jacuzzis-bathtubs/": '<path d="M2 23c6-6 12-6 18-3 7 3 14 0 18 3-3 7-7 10-13 10H14C8 33 4 29 2 23zm0 0c7 4 25 4 36 0m-24 13h12"/><circle cx="13" cy="12" r="1"/><circle cx="20" cy="9" r="2"/><circle cx="28" cy="14" r="1.25"/>',
+    "/accessories/": '<path d="M3 6h21M3 23h21m-19 0v4h14l4-4V8H5zM10 8v15m15 13h13v-3H25zm7-3v-8a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3v8m-4-11v-4h4m-23 18h7"/>',
+}
+COLLECTIONS_BATH_CSS = """
+#collections .collection-groups > a.bath-deck-category {
+ position:relative;display:grid;grid-template-columns:clamp(23px,9vw,40px) minmax(0,1fr) 12px;
+ align-items:center;justify-items:stretch;gap:clamp(3px,1.4vw,9px);padding:10px clamp(6px,2.1vw,14px);
+ min-height:75px;border:1px solid #62513e;border-radius:12px;
+ background:radial-gradient(ellipse at 86% 0%,#57432c45,transparent 74%),#211c17;
+ text-align:right;
+}
+#collections .collection-groups > a.bath-deck-category--wide {
+ grid-column:1/-1;min-height:75px;padding-inline:14px;gap:12px;
+}
+#collections .collection-groups > a.bath-deck-category::after {content:none}
+#collections .bath-deck-category-icon {width:100%;height:auto;color:#d4a778}
+#collections .bath-deck-category-copy {min-width:0}
+#collections .bath-deck-category-copy strong {
+ display:block;color:#f8eedf;line-height:1.28;font-size:clamp(10px,3.55vw,16px);
+}
+#collections .bath-deck-category-copy small {
+ display:block;color:#c9a887;line-height:1.25;margin-top:3px;font-size:clamp(9px,2.9vw,13px);
+}
+#collections .bath-deck-category > .bath-deck-arrow {
+ position:static;transform:none;width:12px;height:12px;color:#cfa979;
+}
+#collections .collection-groups > a.bath-deck-category--tub {
+ grid-template-columns:clamp(23px,7.7vw,36px) minmax(0,1fr);
+}
+#collections .bath-deck-category--tub strong {font-size:clamp(10px,2.9vw,15px)}
+#collections .bath-deck-category--tub small {font-size:clamp(9px,2.55vw,12px)}
+#collections .bath-deck-category:focus-visible {outline:2px solid #efcfa5;outline-offset:3px}
+#collections .collection-groups > a.collection-kitchen-card {position:relative}
+#collections .collection-groups > a.collection-kitchen-card::after {
+ content:"←";position:absolute;left:8px;bottom:8px;color:#cfa979;font-size:13px;pointer-events:none;
+}
+"""
+
+
+def category_card(href, ar, en, kind=""):
+    icon = (f'<svg class="bath-deck-category-icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false" '
+            f'fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">'
+            f'{COLLECTIONS_ICONS[href]}</svg>')
+    css_class = "bath-deck-category" + (" bath-deck-category--" + kind if kind else "")
+    return (f'<a class="{css_class}" href="{href}" dir="rtl">{icon}'
+            f'<span class="bath-deck-category-copy"><strong>{ar}</strong>'
+            f'<small><bdi lang="en" dir="ltr">{en}</bdi></small></span>'
+            f'{"" if kind == "tub" else ARROW}</a>')
+
 
 def pair_card(side, href, ar, en, outline):
     svg = ('<svg class="bath-deck-outline" aria-hidden="true" focusable="false" width="100%" height="100%" '
@@ -69,10 +122,14 @@ def install_bath_deck(output):
         paths = {i.get("url") for i in items}
         if not {BASE+"/antique-collection/", BASE+"/smart-showers/"}.issubset(paths):
             return match[0]
-        entry = next(i for i in items if i["url"] == BASE+"/antique-collection/")
-        items.remove(entry)
-        index = next(j for j, i in enumerate(items) if i["url"] == BASE+"/smart-showers/")
-        items.insert(index+1, entry)
+        deck = ("/washbasins/", "/toilets/", "/smart-showers/", "/jacuzzis-bathtubs/",
+                "/antique-collection/", "/accessories/")
+        by_url = {i["url"]: i for i in items}
+        indices = [j for j, i in enumerate(items) if i["url"] in {BASE+p for p in deck}]
+        if len(indices) != len(deck):
+            raise ValueError("Unexpected Collections schema deck")
+        for j, path in zip(indices, deck):
+            items[j] = by_url[BASE + path]
         for j, i in enumerate(items, 1):
             i["position"] = j
         return match[1] + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + match[3]
@@ -97,13 +154,26 @@ def install_bath_deck(output):
                 raise ValueError("Bath card pair is not adjacent")
             start = m.start(2) - m.start(0)
             end = m.end(2) - m.start(0)
-            body = (body[:links["/encastre/"].end()] + "\n" + pair + "\n" + antique +
-                    body[links["/smart-showers/"].end():links["/jacuzzis-bathtubs/"].start()] +
-                    bath + body[links["/jacuzzis-bathtubs/"].end():])
+            if is_home:
+                body = (body[:links["/encastre/"].end()] + "\n" + pair + "\n" + antique +
+                        body[links["/smart-showers/"].end():links["/jacuzzis-bathtubs/"].start()] +
+                        bath + body[links["/jacuzzis-bathtubs/"].end():])
+            else:
+                deck = (
+                    category_card("/washbasins/", "المغاسل والكبائن", "Basins &amp; Vanities"),
+                    category_card("/toilets/", "كراسي تواليت", "Toilets"),
+                    category_card("/smart-showers/", "الشاورات الذكية", "Smart Shower"),
+                    category_card("/jacuzzis-bathtubs/", "جاكوزي وأحواض حمام", "Jacuzzis &amp; Bathtubs", "tub"),
+                    antique,
+                    category_card("/accessories/", "إكسسوارات الحمام", "Bathroom Accessories", "wide"),
+                )
+                body = (body[:links["/encastre/"].end()] + "\n" + "\n".join(deck) +
+                        body[links["/jacuzzis-bathtubs/"].end():])
             return m[0][:start] + body + m[0][end:]
         doc, count = pattern.subn(replace, path.read_text(encoding="utf-8"), count=1)
         if count != 1:
             raise ValueError(f"Cannot locate exactly one collection group on {path}")
         if not is_home:
             doc = LD.sub(index_schema, doc)
-        path.write_text(doc.replace("</head>", f'<link rel="stylesheet" href="{css}">\n</head>', 1), encoding="utf-8")
+        extra_style = "" if is_home else f"<style>{COLLECTIONS_BATH_CSS}</style>\n"
+        path.write_text(doc.replace("</head>", f'<link rel="stylesheet" href="{css}">\n{extra_style}</head>', 1), encoding="utf-8")
