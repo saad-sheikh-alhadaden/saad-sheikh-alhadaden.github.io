@@ -259,4 +259,56 @@ install_bath_deck(output)
 install_top_ten_water(output)
 print(f"Added verified publication dates to {install_catalog_lastmod(output)} catalog sitemap entries.")
 
+
+# Approved storefront navigation: keep the complete library on /collections/.
+# The staff-only assistant is deliberately not linked from the public menu.
+def install_discovery_navigation(output):
+    home = output / "index.html"
+    collections = output / "collections" / "index.html"
+    home_html = home.read_text(encoding="utf-8")
+    collections_html = collections.read_text(encoding="utf-8")
+    home_section = '<section id="home">'
+    grid_heading = '<div class="block"><h2>اكتشف عالم <bdi lang="en" dir="ltr">SAAD</bdi></h2>'
+    clearance = re.compile(r'<(?:a|details) class="saad-clearance-teaser" id="clearance-preview"')
+    if home_html.count(home_section) != 1 or home_html.count(grid_heading) != 1:
+        raise ValueError("Unexpected homepage collection section")
+    start = home_html.index(grid_heading, home_html.index(home_section))
+    end = clearance.search(home_html, start)
+    if not end:
+        raise ValueError("Missing clearance card after homepage categories")
+    block = home_html[start:end.start()].rstrip()
+    if not block.endswith("</div></div>") or 'class="collections category-list collection-groups"' not in block:
+        raise ValueError("Homepage category layout changed; refusing to remove unrelated content")
+    library_link = '''<div class="saad-home-discover"><a class="saad-home-library" href="/collections/" dir="rtl">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>
+      <span><strong>تصفّح كل المجموعات</strong><small>مكتبة متجر سعد</small></span><i aria-hidden="true">←</i>
+    </a></div>
+    '''
+    home_style = '''<style>
+#home .saad-home-discover{margin:18px 18px 20px}
+.saad-home-library{display:grid;grid-template-columns:29px 1fr 22px;gap:12px;align-items:center;text-align:right;padding:13px 15px;border:1px solid #735438;border-radius:13px;background:linear-gradient(100deg,#181410,#252019);color:#f3dec8;text-decoration:none}
+.saad-home-library:focus-visible{outline:2px solid #dba780;outline-offset:3px}
+.saad-home-library strong,.saad-home-library small{display:block}
+.saad-home-library strong{font-size:15px;line-height:1.55}.saad-home-library small{font-size:11.5px;color:#c5a180;margin-top:3px}
+.saad-home-library svg{width:24px;color:#d2a27d}.saad-home-library i{font-style:normal;text-align:center;color:#cda279}
+</style>'''
+    old_title = '<h1 data-screen-heading>المجموعات</h1>'
+    if collections_html.count(old_title) != 1 or '/antique-collection/' not in collections_html:
+        raise ValueError("Unexpected Collections title or missing Antique card")
+    title = '<div class="saad-collection-masthead"><span>المجموعات</span><h1 data-screen-heading>اكتشف عالم <bdi lang="en" dir="ltr">SAAD</bdi></h1></div>'
+    title_style = '''<style>
+#collections .saad-collection-masthead{text-align:right;margin:4px 0 17px;padding:13px 1px 3px;color:#f5e5d4}
+#collections .saad-collection-masthead>span{display:block;color:#ce9a75;font-size:12px;line-height:1.55;font-weight:650;margin-bottom:4px}
+#collections .saad-collection-masthead h1{margin:0;color:#f4e3d1;font-size:clamp(26px,7vw,34px);line-height:1.28;font-weight:650;text-align:right}
+#collections .saad-collection-masthead bdi{font-family:Georgia,serif;font-weight:400;letter-spacing:.085em;font-size:1.06em;display:inline-block;margin-inline-start:.12em}
+</style>'''
+    if home_html.count("</head>") != 1 or collections_html.count("</head>") != 1:
+        raise ValueError("Unexpected HTML header")
+    home_html = (home_html[:start] + library_link + home_html[end.start():]).replace("</head>", home_style + "\n</head>", 1)
+    collections_html = collections_html.replace(old_title, title, 1).replace("</head>", title_style + "\n</head>", 1)
+    home.write_text(home_html, encoding="utf-8")
+    collections.write_text(collections_html, encoding="utf-8")
+
+install_discovery_navigation(output)
+
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
