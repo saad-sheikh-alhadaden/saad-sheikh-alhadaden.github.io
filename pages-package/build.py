@@ -311,4 +311,11 @@ def install_discovery_navigation(output):
 
 install_discovery_navigation(output)
 
+# Refuse to ship any old sale copy, even on hidden or legacy markup.
+retired_offer = re.compile(r'<aside\b[^>]*\bdata-holiday-banner\b|حسم عيد تحرير سوريا|عرض عيد تحرير سوريا|بفرحة التحرير')
+leftovers = [str(file.relative_to(output)) for file in output.rglob("*.html")
+             if retired_offer.search(file.read_text(encoding="utf-8"))]
+if leftovers:
+    raise ValueError(f"Retired Liberation sale copy still present: {', '.join(leftovers[:20])}")
+
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

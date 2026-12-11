@@ -16,7 +16,7 @@ from java_search_pages import product_path
 from image_policy import PageImages
 from card_text_direction import isolate_card_text
 from kitchen_rows import HANDLES, RETURN_SCRIPT, apply_rows, kitchen_rows
-from stand_toilets import JACUZZI_GROUP, JACUZZI_SOURCE
+from stand_toilets import JACUZZI_SOURCE
 
 SOURCE = Path(__file__).with_name('performance')
 JACUZZI_DISCOUNT_CAP = 10
@@ -265,14 +265,8 @@ def separate_storefront_text(page):
     )
 
 
-SYRIA_FLAG = '<span class="holiday-flag" aria-hidden="true"><i></i><i></i><i></i></span>'
-HOLIDAY_BANNER = f'''<aside class="holiday-banner" data-holiday-banner dir="rtl" aria-label="عرض عيد تحرير سوريا" hidden>
-<span class="holiday-banner-title">{SYRIA_FLAG}<strong>بفرحة التحرير</strong>{SYRIA_FLAG}</span>
-<span class="holiday-banner-message"><bdi class="holiday-banner-percent" dir="ltr">20%</bdi><span class="holiday-banner-scope">حسم على منتجات <bdi lang="en" dir="ltr">SAAD</bdi><small data-holiday-today hidden>اليوم فقط · 8/12</small></span></span>
-<small class="holiday-banner-date"><span data-holiday-continues hidden>ويستمر حسم <bdi dir="ltr">20%</bdi></span> حتى نهاية الخميس <time datetime="2026-12-10" dir="ltr">10/12/2026</time></small>
-</aside>'''
 HOLIDAY_CART_LINE = ('<div class="holiday-cart-line" id="holiday-cart-line" hidden>'
-                     '<span>حسم عيد تحرير سوريا (20%)</span><bdi dir="ltr"></bdi></div>')
+                     '<span></span><bdi dir="ltr"></bdi></div>')
 
 
 def install_holiday_pricing(main, no_discount_slugs):
@@ -320,21 +314,11 @@ def publish_holiday_offer(output):
     standalone = ('(() => {\nconst money = value => "$" + value.toLocaleString("en-US");\n'
                   + holiday_offer_script(no_discount_slugs) + '\ninstallHolidayOffer();\n})();')
     script = asset(output, "holiday-offer.js", standalone.encode())
-    header = re.compile(r'(<header class="top"[^>]*>.*?)(</header>)', re.S)
     for path in output.rglob("index.html"):
         page = path.read_text()
-        if not header.search(page):
+        if not re.search(r'<header class="top"[^>]*>', page):
             continue
-        banner = HOLIDAY_BANNER
-        section = path.relative_to(output).parts[0]
-        if section == "grohe" or section in no_discount_slugs:
-            banner = banner.replace("data-holiday-banner", "data-holiday-banner data-holiday-excluded")
-        elif section == JACUZZI_GROUP or section in JACUZZI_CAP_SLUGS:
-            banner = (banner.replace("data-holiday-banner", f'data-holiday-banner data-holiday-cap="{JACUZZI_DISCOUNT_CAP}"')
-                      .replace('dir="ltr">20%</bdi><span class="holiday-banner-scope">',
-                               f'dir="ltr">{JACUZZI_DISCOUNT_CAP}%</bdi><span class="holiday-banner-scope">', 1)
-                      .replace('حسم على منتجات <bdi lang="en" dir="ltr">SAAD</bdi>', 'حسم على كامل القسم'))
-        page = header.sub(lambda match: match[1] + banner + match[2], page, count=1)
+        # These assets keep private-code prices and cart savings working.
         assets = f'<link rel="stylesheet" href="{css}">'
         if '/assets/storefront-catalog-' not in page:
             assets += f'<script defer src="{script}"></script>'

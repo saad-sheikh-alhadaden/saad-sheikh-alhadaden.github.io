@@ -1,17 +1,5 @@
-// The online offer opens early and ends after 10 December in Damascus (UTC+03:00).
-const holidayStart = Date.parse("2026-12-03T17:00:00+03:00");
-const holidaySpecialStart = Date.parse("2026-12-08T00:00:00+03:00");
-const holidaySpecialEnd = Date.parse("2026-12-09T00:00:00+03:00");
-const holidayFinalDayStart = Date.parse("2026-12-10T00:00:00+03:00");
-const holidayEnd = Date.parse("2026-12-11T00:00:00+03:00");
-const holidayLabel = "حسم عيد تحرير سوريا";
+// The December 2026 public campaign is retired. Private invitation pricing remains.
 const holidayPriceChange = "saad-holiday-price-change";
-function publicHolidayRate(now = Date.now()) {
-  if (now < holidayStart || now >= holidayEnd) return 0;
-  return now >= holidaySpecialStart && now < holidaySpecialEnd ? 25 : 20;
-}
-let holidayRate = publicHolidayRate();
-let holidayPricingActive = holidayRate > 0;
 function holidayPriceAtRate(price, rate) {
   return rate && Number.isFinite(price) ? Math.round(price * (100 - rate)) / 100 : price;
 }
@@ -20,7 +8,7 @@ function privateInvitationRate() {
   return window.saadInvitation?.rate() || 0;
 }
 function storefrontDiscount() {
-  return holidayRate || privateInvitationRate();
+  return privateInvitationRate();
 }
 function holidayRateForProduct(product, rate = storefrontDiscount()) {
   if (product?.finalClearancePrice) return 0;
@@ -28,7 +16,7 @@ function holidayRateForProduct(product, rate = storefrontDiscount()) {
 }
 function storefrontDiscountLabel(items) {
   const rates = new Set(items.map(product => holidayRateForProduct(product)).filter(Boolean));
-  const label = holidayPricingActive ? holidayLabel : "حسم الدعوة الخاصة";
+  const label = "حسم الدعوة الخاصة";
   return rates.size === 1 ? `${label} (${[...rates][0]}%)` : label;
 }
 function holidayUnitPrice(price, product) {
@@ -65,7 +53,7 @@ function paintHolidayUnitPrice(output, text, original, product) {
       note.dir = "rtl";
       output.after(note);
     }
-    const noteText = holidayPricingActive ? `حسم ${rate}% بمناسبة عيد التحرير` : `حسم ${rate}% بدعوة خاصة`;
+    const noteText = `حسم ${rate}% بدعوة خاصة`;
     if (note.textContent !== noteText) {
       const [beforePercent, rateText, afterPercent] = noteText.split(/(\d+%)/);
       const percent = document.createElement("bdi");
@@ -131,94 +119,10 @@ function paintHolidayCards() {
 }
 
 function installHolidayOffer(onPriceChange = () => {}) {
-  let timer;
-  function paint() {
-    for (const banner of document.querySelectorAll("[data-holiday-banner]")) {
-      const showBanner = holidayPricingActive && !banner.hasAttribute("data-holiday-excluded");
-      banner.hidden = !showBanner;
-      const percent = banner.querySelector(".holiday-banner-percent");
-      const scoped = banner.hasAttribute("data-holiday-cap");
-      if (percent && holidayRate) percent.textContent = Math.min(holidayRate, Number(banner.dataset.holidayCap || 100)) + "%";
-      const continuation = banner.querySelector("[data-holiday-continues]");
-      if (continuation) continuation.hidden = scoped || holidayRate !== 25;
-      banner.parentElement.toggleAttribute("data-holiday-active", showBanner);
-    }
-    paintHolidayCards();
-  }
-
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  function paintCountdown(now) {
-    const lastDay = holidayRate === 20 && now >= holidayFinalDayStart && now < holidayEnd;
-    const specialDay = holidayRate === 25 && now < holidaySpecialEnd;
-    const deadline = lastDay ? holidayEnd : (specialDay ? holidaySpecialEnd : null);
-    const total = deadline === null ? 0 : Math.ceil((deadline - now) / 1000);
-    const units = [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60];
-    let visible = false;
-    for (const banner of document.querySelectorAll("[data-holiday-banner]")) {
-      let strip = banner.querySelector("[data-holiday-flip-strip]");
-      if (deadline === null || banner.hidden || (specialDay && banner.hasAttribute("data-holiday-cap"))) {
-        if (strip) strip.hidden = true;
-        continue;
-      }
-      if (!strip) {
-        const dateLine = banner.querySelector(".holiday-banner-date");
-        if (!dateLine) continue;
-        strip = document.createElement("div");
-        strip.className = "holiday-countdown-strip";
-        strip.setAttribute("data-holiday-flip-strip", "");
-        strip.innerHTML = '<span class="holiday-countdown-label">ينتهي حسم اليوم خلال</span>' +
-          '<div class="holiday-countdown-clock" role="timer" dir="ltr">' +
-          ["ساعة", "دقيقة", "ثانية"].map(label =>
-            '<span class="holiday-countdown-tile" aria-hidden="true"><span class="holiday-countdown-number"></span>' +
-            '<small lang="ar" dir="rtl">' + label + '</small></span>').join("") + '</div>';
-        dateLine.before(strip);
-      }
-      strip.hidden = false;
-      visible = true;
-      strip.querySelectorAll(".holiday-countdown-number").forEach((number, i) => {
-        const digits = String(units[i]).padStart(2, "0");
-        if (number.textContent === digits) return;
-        const flip = number.textContent && !reduceMotion.matches;
-        number.textContent = digits;
-        if (flip && typeof number.animate === "function") {
-          number.animate([
-            { transform: "perspective(6rem) rotateX(-76deg)", opacity: .52 },
-            { transform: "perspective(6rem) rotateX(0deg)", opacity: 1 }
-          ], { duration: 250, easing: "cubic-bezier(.18,.7,.24,1)" });
-        }
-      });
-      strip.querySelector("[role=timer]").setAttribute(
-        "aria-label", units[0] + " ساعة و" + units[1] + " دقيقة و" + units[2] + " ثانية"
-      );
-    }
-    return visible ? deadline - (total - 1) * 1000 : null;
-  }
-
-  function refresh() {
-    window.clearTimeout(timer);
-    const now = Date.now();
-    const rate = publicHolidayRate(now);
-    if (rate !== holidayRate) {
-      holidayRate = rate;
-      holidayPricingActive = rate > 0;
-      onPriceChange();
-      paint();
-    }
-    const next = [holidayStart, holidaySpecialStart, holidaySpecialEnd, holidayFinalDayStart, holidayEnd].find(time => time > now) ?? null;
-    const nextSecond = paintCountdown(now);
-    const wakeAt = Math.min(next ?? Infinity, nextSecond ?? Infinity);
-    if (Number.isFinite(wakeAt)) {
-      timer = window.setTimeout(refresh, Math.min(wakeAt - now, 2147483647));
-    }
-  }
-
-  window.addEventListener("saad-private-invitation-change", () => {
+  const refresh = () => {
     onPriceChange();
-    paint();
-  });
-  paint();
-  refresh();
-  window.addEventListener("pageshow", refresh);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+    paintHolidayCards();
+  };
+  window.addEventListener("saad-private-invitation-change", refresh);
+  paintHolidayCards();
 }
