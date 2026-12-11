@@ -336,6 +336,9 @@ install_customer_assistant_entry(output)
 from home_clearance_rail import install_clearance_rail
 print(f"Published {install_clearance_rail(output)} homepage clearance cards.")
 
+from washbasin_cards import install_washbasin_cards
+install_washbasin_cards(output)
+
 # Refuse to ship any old sale copy, even on hidden or legacy markup.
 retired_offer = re.compile(r'<aside\b[^>]*\bdata-holiday-banner\b|حسم عيد تحرير سوريا|عرض عيد تحرير سوريا|بفرحة التحرير')
 leftovers = [str(file.relative_to(output)) for file in output.rglob("*.html")
