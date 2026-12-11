@@ -40,7 +40,7 @@ from home_clearance import install_home_clearance
 from clearance_store import install_clearance
 from mixer_sets import install_mixer_sets
 from shattaf_listing import install_shattaf_listing
-from store_back import install_store_back
+from store_back import install_store_back, expose_store_back
 from store_policy import publish_store_policy
 from saad_reviews import install_reviews
 from saad_image_sitemap import complete_image_sitemap
@@ -338,6 +338,7 @@ print(f"Published {install_clearance_rail(output)} homepage clearance cards.")
 
 from washbasin_cards import install_washbasin_cards
 install_washbasin_cards(output)
+expose_store_back(output)
 
 # Refuse to ship any old sale copy, even on hidden or legacy markup.
 retired_offer = re.compile(r'<aside\b[^>]*\bdata-holiday-banner\b|حسم عيد تحرير سوريا|عرض عيد تحرير سوريا|بفرحة التحرير')

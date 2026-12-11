@@ -140,7 +140,7 @@ def catalog_script(source, lists, no_discount_slugs):
     source = (SOURCE / 'catalog.js').read_text() + '\n' + source[source.index('function openLinkedProduct('):]
     source = once(source, 'const noMatch = document.querySelector("#no-match");\n', '')
     source = once(source, 'const cartKey =', (SOURCE / 'product-schema.js').read_text() + '\nconst cartKey =')
-    source = once(source, '    const priceText = pendingPrice', '''    selectedPrices.set(id, {price: pendingPrice ? null : holidayPriceAtRate(originalUnitPrice(product, orderColor()), holidayRateForProduct(product, holidayRate))});
+    source = once(source, '    const priceText = pendingPrice', '''    selectedPrices.set(id, {price: pendingPrice ? null : holidayPriceAtRate(originalUnitPrice(product, orderColor()), holidayRateForProduct(product))});
     if (!screen.hidden) renderProductSchema(screen);
     const priceText = pendingPrice''')
     source = once(source, '  selectJavaModel?.(active);', '''  if (active === 'favorites') renderCatalogFavorites();

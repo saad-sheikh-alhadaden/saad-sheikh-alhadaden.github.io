@@ -37,7 +37,7 @@ function renderProductSchema(screen) {
     url.hash = '';
   }
   const state = selectedPrices.get(screen.id);
-  const rate = holidayRateForProduct(product, holidayRate);
+  const rate = holidayRateForProduct(product);
   const data = matchesInitial
     ? (rate ? holidaySchemaPrices(initialProductData, rate) : {...initialProductData}) : {
     '@context': 'https://schema.org', '@type': 'Product', sku: screen.id, url: url.href,
