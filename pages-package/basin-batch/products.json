@@ -689,5 +689,56 @@
         "tall-tasto-chrome-1.webp"
       ]
     }
+  },
+  {
+    "slug": "basin-go-232b",
+    "sku": "GO 232B",
+    "ar": "خلاط مغسلة GO 232B",
+    "en": "GO 232B Basin Mixer",
+    "group": "short",
+    "prices": {
+      "BLACK AND ROSE GOLD": 140
+    },
+    "description": "جسم أسود بانحناءة نحتية، تقابله مسكة جانبية محزّزة بلمسة روز غولد. وتكمّل الفوّهة العريضة الخطوط الانسيابية للتصميم.",
+    "search_terms": "GO232B أسود روز غولد Black & Rose Gold",
+    "photos": {
+      "BLACK AND ROSE GOLD": [
+        "basin-go-232b-black-rose-gold-1.webp"
+      ]
+    }
+  },
+  {
+    "slug": "basin-go-232y",
+    "sku": "GO 232Y",
+    "ar": "خلاط مغسلة GO 232Y",
+    "en": "GO 232Y Basin Mixer",
+    "group": "short",
+    "prices": {
+      "GRAY": 140
+    },
+    "description": "تشطيب رمادي بتفريش ناعم يبرز انحناءة الجسم، مع مسكة جانبية أسطوانية وفوّهة عريضة ينساب منها الماء على هيئة شلال.",
+    "search_terms": "GO232Y رمادي شلال",
+    "photos": {
+      "GRAY": [
+        "basin-go-232y-gray-1.webp"
+      ]
+    }
+  },
+  {
+    "slug": "basin-mil-333",
+    "sku": "MIL 333",
+    "ar": "خلاط مغسلة MIL 333",
+    "en": "MIL 333 Basin Mixer",
+    "group": "short",
+    "prices": {
+      "BLACK": 160
+    },
+    "description": "خلاط أسود بخطوط هندسية وفوّهة مسطّحة. وتمنح الفتحة المستطيلة في المقبض العلوي التصميم طابعه المميّز.",
+    "search_terms": "MIL333 أسود",
+    "photos": {
+      "BLACK": [
+        "basin-mil-333-black-1.webp"
+      ]
+    }
   }
 ]
