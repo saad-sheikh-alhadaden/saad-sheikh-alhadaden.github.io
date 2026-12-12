@@ -33,19 +33,30 @@ DRAWINGS = {
 <path d="m109 150 80-47m-74 49 79-47m-78 39 5 2m4-8 5 2m4-8 5 2m4-8 5 2m4-8 5 2m4-8 5 2m4-8 5 2m4-8 5 2"/>
 """,
     "decor": """
-<g class="guide"><path d="M19 11h101m-97 1v140m-5 0h102M68 4v158M14 82h110m12-36h69m-69 1v16m71-17v38M197 85h13m-13-15h13M149 117h50m2 0v40m-6 0h9M19 17l7-9m-7 141 7 7"/></g>
+<g class="guide"><path d="M34 34h161m-165 3v32m168-33v28M21 51h185M45 122h151m-145-27v56m144-51v49M82 84v71m74-77v79m-124-5h167"/></g>
+<circle class="body" cx="44" cy="52" r="7"/><circle class="body" cx="185" cy="52" r="7"/>
+<path class="body" d="M44 50h141v4H44q-3-2 0-4z"/>
+<path class="body" d="M50 55h68l-3 42-8-4-7 4-7-4-8 4-8-4-7 4-8-4-8 4z"/>
+<path class="mirror-detail" d="M63 61v25m12-25v25m14-25v25m16-25v25"/>
+<path class="body" d="M56 116q0-5 5-5h20q5 0 5 5v27q0 5-5 5H61q-5 0-5-5Z"/>
+<path d="M65 111v-7h11v7m-6-7v-8h14m-14 34 8-7"/>
+<path class="body" d="M109 118h31l-4 28q-12 6-23 0z"/>
+<path d="M109 118q14 6 31 0m-16-2-2-20m9 20 4-22m-14 3-2-7m16 3 2-6"/>
+<path class="body" d="M155 140q-2-13 12-15 7-4 20 2l9 8q2 5-5 5z"/>
+<path d="M155 140h41l-4 6h-33z"/>
+""",
+    "mirrors": """
+<g class="guide"><path d="M17 15h83m-79 2v129m-6 0h86M58 6v151M9 85h216m-106-44h93m-91-5v99m89-97v98m-93-3h104m-92 10h69"/></g>
 <rect class="mirror-halo" x="30" y="12" width="79" height="141" rx="39.5"/>
 <rect class="mirror-shine" x="32" y="14" width="75" height="137" rx="37.5"/>
 <rect class="mirror-face" x="36" y="18" width="67" height="129" rx="33.5"/>
 <path class="mirror-detail" d="M49 58l30-26m-21 27 12-10m4 73 18-21m-15 19 14-7M39 90l49-54"/>
 <circle cx="66" cy="129" r="1.8"/><circle cx="73" cy="129" r="1.8"/>
-<circle class="body" cx="140" cy="69" r="5"/><circle class="body" cx="210" cy="72" r="5"/>
-<path class="body" d="m140 67 70 3v4l-70-3q-3-1 0-4Z"/>
-<path d="M141 62V51m66 13V50m-69 0 73 2m-74-5 5 6m65-3 5 6"/>
-<path class="body" d="M142 133q1-3 6-3h10q4 0 4 4v21q0 4-4 4h-13q-3 0-3-3Z"/>
-<path d="M148 130v-5h7v5m-4-5v-6h10m-13 0v-3h9m8 30h-6m-18-2q-9-3-9 4t10 3"/>
-<path class="body" d="M173 134h18l-2 20q-7 4-13 0Zm1 16h16v6q-8 5-15 0Zm-1-16q9-4 18 0"/>
-<path d="M174 143q-7-3-7 3t7 3"/>
+<rect class="mirror-halo" x="119" y="53" width="98" height="73" rx="9"/>
+<rect class="mirror-shine" x="121" y="55" width="94" height="69" rx="8"/>
+<rect class="mirror-face" x="125" y="59" width="86" height="61" rx="6"/>
+<path class="mirror-detail" d="m134 86 23-19m-14 21 12-10m18 28 29-25m-19 25 12-10"/>
+<circle cx="200" cy="111" r="1.8"/>
 """,
 }
 
@@ -56,7 +67,8 @@ CARDS = {
     ),
     "accessories": (
         ("bathroom-fittings", "إكسسوارات تأسيس الحمام", "Water & Shower Fittings", "شطافات، مصارف مياه، وإكسسوارات الدوش", "fittings"),
-        ("bathroom-accessories", "مرايا وإكسسوارات الديكور", "Mirrors & Bath Accessories", "مرايا مضيئة، حوامل مناشف وأطقم إكسسوار", "decor"),
+        ("bathroom-accessories", "إكسسوارات الديكور", "Bath Accessories", "حوامل مناشف، موزّعات صابون وأطقم إكسسوار", "decor"),
+        ("bathroom-mirrors", "مرايا الحمام", "Bathroom Mirrors", "مرايا مضيئة بأشكال ومقاسات مختلفة", "mirrors"),
     ),
 }
 CSS = """
@@ -111,7 +123,7 @@ def install_bathroom_choice_cards(output):
         panel = re.compile(r'<section\b[^>]*\bid="' + route + r'"[^>]*>.*?</section>', re.S)
         def replace(m):
             doc = m[0]
-            prev = re.search(r'<div class="toilet-choices">(?:\s*<a\b[^>]*>.*?</a>\s*){2}</div>', doc, re.S)
+            prev = re.search(r'<div class="toilet-choices">(?:\s*<a\b[^>]*>.*?</a>\s*){' + str(len(cards)) + r'}</div>', doc, re.S)
             if not prev or re.findall(r'\bhref="/([a-z-]+)/"', prev[0]) != [c[0] for c in cards]:
                 raise ValueError(f"Unexpected {route} choice links")
             viewbox = "0 0 180 170" if route == "toilets" else "0 0 230 170"

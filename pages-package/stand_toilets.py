@@ -552,9 +552,12 @@ def add_stand_toilets(output):
     copyfile(fitting_source / fitting_cover, assets / fitting_cover)
     copyfile(fitting_source / fitting_tile_cover, assets / fitting_tile_cover)
     copyfile(accessory_source / accessory_cover, assets / accessory_cover)
+    oval_mirror_cover = "led-mirror-oval-front-cover.webp"
+    copyfile(mirror_source / oval_mirror_cover, assets / oval_mirror_cover)
     accessory_landing = heading("إكسسوار حمام", "Bathroom accessory") + category_tiles([
         ("bathroom-fittings", "ملحقات الحمام", "Bathroom Fittings", (fitting_tile_cover,), (1536, 961)),
         (BATHROOM_ACCESSORIES, "إكسسوار الحمام", "Bathroom Accessories", (fitting_cover,), (1506, 1044)),
+        (BATHROOM_MIRRORS, "مرايا الحمام", "Bathroom Mirrors", (oval_mirror_cover, "led-mirror-rectangular-80x60.webp"), (790, 988)),
     ])
     accessory_landing_pattern = re.compile(r'(<section\b[^>]*\bid="accessories"[^>]*>).*?</section>', re.S)
     fitting_cards = []
@@ -599,12 +602,6 @@ def add_stand_toilets(output):
         remaining_fitting_cards.append(card)
         if slug == "bidet-sprayer-set-with-shut-off-valve":
             remaining_fitting_cards.extend(shower_cards)
-    oval_mirror_cover = "led-mirror-oval-front-cover.webp"
-    copyfile(mirror_source / oval_mirror_cover, assets / oval_mirror_cover)
-    mirror_entry = category_tiles([
-        (BATHROOM_MIRRORS, "مرايا", "Mirror", (oval_mirror_cover,
-                                             "led-mirror-rectangular-80x60.webp"), (790, 988)),
-    ])
     fittings_list = (
         '<div class="bathroom-fittings-layout"><div class="cabinet-gallery">' + "".join(fitting_cards)
         + '</div><div class="cabinet-gallery drain-row">' + "".join(drain_cards)
@@ -629,9 +626,6 @@ def add_stand_toilets(output):
     )
     updated = updated.replace('new Set(["bathroom-accessories", "bathroom-fittings"])',
                               'new Set(["bathroom-accessories", "bathroom-fittings", "bathroom-mirrors"])', 1)
-    updated = updated.replace(' : accessoryScreens.has(active) ? "accessories"',
-                              ' : active === "bathroom-mirrors" ? "bathroom-accessories"'
-                              ' : accessoryScreens.has(active) ? "accessories"', 1)
     parent_link = 'back.href = parent === "java-mix" ? "/java-mix/" : "#" + parent;'
     assert updated.count(parent_link) == 1
     updated = updated.replace(parent_link, 'back.href = (["java-mix", "accessories", "toilets", "jacuzzis-bathtubs"].includes(parent) || '
@@ -874,7 +868,7 @@ def add_stand_toilets(output):
         html = html.replace(
             '<h2 data-screen-heading>إكسسوار الحمام</h2>',
             '<h2 data-screen-heading>إكسسوار الحمام</h2>'
-            + mirror_entry + '<div class="cabinet-gallery">' + "".join(accessory_cards) + '</div>',
+            + '<div class="cabinet-gallery">' + "".join(accessory_cards) + '</div>',
         )
         for attr, entries in (("data-saved", favorites), ("data-search-product", searches)):
             marker = f'<a href="/{SOFA}/" {attr}='
