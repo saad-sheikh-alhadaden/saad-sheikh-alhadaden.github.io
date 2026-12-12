@@ -819,5 +819,25 @@
         "basin-5109-black-2.webp"
       ]
     }
+  },
+  {
+    "slug": "basin-ss-320",
+    "sku": "ss 320",
+    "ar": "خلاط مغسلة ديكور ss 320",
+    "en": "ss 320 Tall Basin Mixer",
+    "group": "tall",
+    "prices": {
+      "BLACK": 180
+    },
+    "origin": "Italy",
+    "brand": "Milano",
+    "card_origin": true,
+    "description": "خلاط مغسلة مرتفع من MILANO، صنع في إيطاليا بتشطيب أسود مطفي. يتميّز بمقبض علوي مفرّغ ومصبّ مسطّح يمتدّ فوق جرن المغسلة السطحي.",
+    "search_terms": "SS320 خلاط مغسلة توب جرن أسود مطفي ميلانو إيطالي",
+    "photos": {
+      "BLACK": [
+        "basin-ss-320-black-1.webp"
+      ]
+    }
   }
 ]
