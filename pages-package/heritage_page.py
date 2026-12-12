@@ -1,3 +1,4 @@
+from pathlib import Path
 """Publish the existing heritage story at a shareable standalone URL."""
 from html import escape, unescape
 import json
@@ -55,6 +56,17 @@ def extract_story(body):
 def install_heritage_page(output):
     homepage = output / "index.html"
     source = homepage.read_text()
+    milano = Path(__file__).with_name("heritage-assets")
+    cert_name = "milano-agency-display.webp"
+    cert = asset(output, cert_name, (milano / cert_name).read_bytes())
+    milano_css = (milano / "milano-partnership.css").read_text().replace("@CERT@", cert)
+    milano_css_path = asset(output, "heritage-milano.css", milano_css.encode())
+    milano_markup = (milano / "milano-partnership.html").read_text()
+    anchor = '<figure class="heritage-executive-portrait">'
+    if source.count(anchor) != 1:
+        raise ValueError("Missing or repeated heritage partnership anchor")
+    source = source.replace(anchor, milano_markup + "\n" + anchor, 1)
+    source = source.replace("</head>", f'<link rel="stylesheet" href="{milano_css_path}">\n</head>', 1)
     head, body = source.split("</head>", 1)
     header = HEADER.search(body)[0]
     options = json.loads(unescape(SHARE.search(header)[1]))

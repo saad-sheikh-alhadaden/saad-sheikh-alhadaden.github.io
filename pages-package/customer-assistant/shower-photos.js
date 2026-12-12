@@ -25,6 +25,23 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const users=turns.filter(l=>l.startsWith('الزبون ')).map(l=>l.slice(7));
     const last=users.at(-1)||'';
     const lastBot=turns.filter(l=>l.startsWith('المساعد ')).at(-1)||'';
+    const milano = /\bmilano\b|(?:^|\s)(?:ال|ل|لل|ب|بـ|بال|و|وال|ـ)?ميلانو(?=$|\s)/iu.test(q);
+    const agency = /وكال[هة]|وكيل|موزع|حصري|exclusive|distribut(?:or|ion)|agent/iu.test(q);
+    const why = /(?:^|\s)(?:و?ليش|لماذا|ليه|شو سبب|ما سبب|why)(?=$|\s)/iu.test(q);
+    const choice = /اخت(?:رت|رنا|يار)|اعتمد|اخدت|تعامل|cho(?:ose|se)|select/iu.test(q);
+    const afterAgency = /الوكيل والموزع الحصري المعتمد.*milano italy/iu.test(lastBot);
+    const related = /الوكال[هة]|اختيارها|اختارتها|اختروها|اختياركم|اخترتوها|اخترتوهن|اخترتو|اخترتا/iu.test(q);
+    const shortWhy = /^(?:ليش(?: هي| هيك)?|وليش|ليه|لماذا|why)$/iu.test(q);
+    const commercial = /سعر|اسعار|تكلف|كلف[هة]|كفال|ضمان|warranty|price|تركيب|مخرج|مخارج|موديل|خلاط|كاتالوج|كتالوج|catalog|صور[هة]|وثيق[هة]|شهاد[هة]|certificate/iu.test(q);
+    if (!commercial) {
+      const agencyReply = 'شركة سعد شيخ الحدادين هي الوكيل والموزّع الحصري المعتمد لـ Milano Italy للأدوات الصحية في سوريا.';
+      const storyReply = 'اخترنا Milano Italy لتصاميمها العصرية، وجرأة خطوطها، وأناقة تفاصيلها.';
+      if (why && (milano || afterAgency && (related || shortWhy)) &&
+        (choice || agency || related || shortWhy || /^(?:ليش|لماذا|ليه|why)\s+(?:ال)?(?:ميلانو|milano)(?:\s+(?:ايطاليا|italy))?$/iu.test(q))) {
+        return {answer:milano && agency ? agencyReply + ' ' + storyReply : storyReply};
+      }
+      if (milano && agency) return {answer:agencyReply};
+    }
     const recent=users.slice(-3).join(' ');
     const isBath=users.slice(-3).some(l=>l.match(phrase)?.[2]==='بانيو');
     const entryMode=mode(q), previousMode=mode(recent);
