@@ -25,6 +25,14 @@ html[data-store-film-playing][data-store-loading]::before{background-color:trans
   font: 600 .95rem/1.35 Tahoma, system-ui, sans-serif;
   cursor: pointer;
 }
+@media (pointer: coarse), (max-width: 700px) {
+  .saad-opening-skip {
+    min-width: 112px;
+    min-height: 56px;
+    padding: 10px 24px;
+    font-size: 1.05rem;
+  }
+}
 html[data-store-intro] .saad-opening-skip {
   display: block;
 }
