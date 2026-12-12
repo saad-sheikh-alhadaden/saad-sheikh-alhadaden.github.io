@@ -435,6 +435,37 @@ def finalize_storefront(output):
     shareImage.alt = productImage.alt || shareName.textContent;
     shareImage.src = productImage.currentSrc || productImage.src;
   }''')
+    source = once(source, 'function currentSharePage() {', r'''function selectedProductOptions(screen, page) {
+  // The JAVA MIX gallery already has its own canonical colour parameter.
+  if (!screen || page?.label !== "مشاركة المنتج" || /^\/java-mix(?:[-/]|$)/.test(page.path)) return [];
+  return [...screen.querySelectorAll("button[data-color][aria-pressed]")].filter(button => !button.hidden);
+}
+
+function restoreSharedProductColor() {
+  const color = new URLSearchParams(location.search).get("color");
+  if (!color) return;
+  const screen = document.querySelector("main > section[id]:not([hidden])");
+  const page = Object.hasOwn(shareOptions, screen?.id) ? shareOptions[screen.id] : null;
+  const options = selectedProductOptions(screen, page);
+  if (options.length < 2) return;
+  const choice = options.find(button => button.dataset.color === color && !button.disabled);
+  if (choice?.getAttribute("aria-pressed") !== "true") choice?.click();
+}
+
+function currentSharePage() {''')
+    source = once(source, '  return { title: page.title, url: url.href, label: page.label };', '''  const options = selectedProductOptions(screen, page);
+  const selected = options.find(button => button.getAttribute("aria-pressed") === "true");
+  if (options.length > 1 && selected?.dataset.color) {
+    url.searchParams.set("color", selected.dataset.color);
+  }
+  return { title: page.title, url: url.href, label: page.label };''')
+    source += '''
+if (document.readyState === "loading" || document.readyState === "interactive") {
+  document.addEventListener("DOMContentLoaded", restoreSharedProductColor, { once: true });
+} else {
+  restoreSharedProductColor();
+}
+'''
     replacements[share] = asset(output, 'storefront-share.js', source.encode())
     navigation, = re.findall(r'<script[^>]*src="(/assets/java-storefront-navigation-[^"]+\.js)"', home)
     source = (output / navigation[1:]).read_text()

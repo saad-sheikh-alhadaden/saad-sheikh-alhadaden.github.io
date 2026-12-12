@@ -321,7 +321,7 @@ def install_customer_assistant_entry(output):
         raise ValueError("Missing or repeated storefront discovery shelf")
     markup = (Path(__file__).with_name("customer-assistant") / "entry.html").read_text(encoding="utf-8")
     entry, sep, body = markup.partition('<dialog id="saad-customer-assistant"')
-    if not sep or '/assistant/' not in entry:
+    if not sep or '/?assistant=1' not in entry:
         raise ValueError("Malformed customer assistant entry")
     media = Path(__file__).with_name("customer-assistant")
     stylesheet = asset(output, "customer-assistant-entry.css", (media / "entry.css").read_bytes())

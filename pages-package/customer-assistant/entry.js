@@ -6,12 +6,13 @@
   const close = dialog.querySelector('button');
   const loading = dialog.querySelector('[data-saad-chat-loading]');
   const status = dialog.querySelector('[data-saad-chat-status]');
-  if (!frame || !close || !loading || !status) return;
+  const retry = dialog.querySelector('[data-saad-chat-retry]');
+  if (!frame || !close || !loading || !status || !retry) return;
   let timer;
   let ready = false;
   function showUnavailable() {
     if (ready) return;
-    status.textContent = 'إذا ما فتحت المحادثة هون، افتحها من الرابط تحت.';
+    status.textContent = 'ما فتحت المحادثة. جرّب مرة تانية.';
   }
   frame.addEventListener('load', () => {
     try { ready = Boolean(frame.contentDocument?.querySelector('#chat #q')); }
@@ -19,7 +20,7 @@
     if (ready) {
       const insideClose = frame.contentDocument?.querySelector('#close');
       if (insideClose) insideClose.hidden = true;
-      frame.contentDocument?.querySelector('#mic')?.setAttribute('hidden', '');
+      frame.contentDocument?.querySelector('#mic')?.remove();
       // Brand the embedded header only; the conversation UI and direct link stay intact.
       const chat = frame.contentDocument?.querySelector('#chat');
       const heading = chat?.querySelector('header h1');
@@ -43,8 +44,7 @@
       showUnavailable();
     }
   });
-  trigger.addEventListener('click', event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+  function openTextChat() {
     if (!dialog.open) dialog.showModal();
     if (!ready) {
       window.clearTimeout(timer);
@@ -54,8 +54,17 @@
       frame.setAttribute('src', '/assistant/');
       timer = window.setTimeout(showUnavailable, 5500);
     }
+  }
+  trigger.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
     event.preventDefault();
+    openTextChat();
   });
+  retry.addEventListener('click', event => {
+    event.preventDefault();
+    openTextChat();
+  });
+  if (new URLSearchParams(location.search).get('assistant') === '1') openTextChat();
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
     window.clearTimeout(timer);
