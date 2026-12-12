@@ -26,6 +26,9 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const last=users.at(-1)||'';
     const lastBot=turns.filter(l=>l.startsWith('المساعد ')).at(-1)||'';
     const milano = /\bmilano\b|(?:^|\s)(?:ال|ل|لل|ب|بـ|بال|و|وال|ـ)?ميلانو(?=$|\s)/iu.test(q);
+    const brandName = '(?:(?:(?:شركة|علامة|ماركة|براند|البراند) )?(?:(?:ال)?ميلانو(?: (?:ايطالي[اةه]?|italy))?|milano(?: italy)?))';
+    const brandIntro = '(?:(?:و?مين|من|شو|ما)(?: (?:هي|هو|هني|هنن|بتكون|بيكون|يعني|معناها|قصة))?|عرفني على|عرفونا على|احكيلي عن|احكي لي عن|خبرني عن|who is|what is|tell me about)';
+    const brandIdentity = new RegExp('^(?:' + brandIntro + ' ' + brandName + '|' + brandName + ' (?:مين|شو (?:هي|يعني)))$', 'iu');
     const agency = /وكال[هة]|وكيل|موزع|حصري|exclusive|distribut(?:or|ion)|agent/iu.test(q);
     const why = /(?:^|\s)(?:و?ليش|لماذا|ليه|شو سبب|ما سبب|why)(?=$|\s)/iu.test(q);
     const choice = /اخت(?:رت|رنا|يار)|اعتمد|اخدت|تعامل|cho(?:ose|se)|select/iu.test(q);
@@ -33,6 +36,9 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const related = /الوكال[هة]|اختيارها|اختارتها|اختروها|اختياركم|اخترتوها|اخترتوهن|اخترتو|اخترتا/iu.test(q);
     const shortWhy = /^(?:ليش(?: هي| هيك)?|وليش|ليه|لماذا|why)$/iu.test(q);
     const commercial = /سعر|اسعار|تكلف|كلف[هة]|كفال|ضمان|warranty|price|تركيب|مخرج|مخارج|موديل|خلاط|كاتالوج|كتالوج|catalog|صور[هة]|وثيق[هة]|شهاد[هة]|certificate/iu.test(q);
+    if (milano && brandIdentity.test(q)) {
+      return {answer:'Milano Italy علامة إيطالية للأدوات الصحية، اخترناها لتصاميمها العصرية وأناقة تفاصيلها. وشركة سعد شيخ الحدادين هي وكيلها وموزّعها الحصري المعتمد بسوريا.'};
+    }
     if (!commercial) {
       const agencyReply = 'شركة سعد شيخ الحدادين هي الوكيل والموزّع الحصري المعتمد لـ Milano Italy للأدوات الصحية في سوريا.';
       const storyReply = 'اخترنا Milano Italy لتصاميمها العصرية، وجرأة خطوطها، وأناقة تفاصيلها.';
