@@ -208,6 +208,25 @@ def polish_basin(out):
                            lambda m:m[1]+"اللون:</p>",body,count=1,flags=re.S)
             if n!=1:
                 raise ValueError(f"Missing color label for {slug}")
+        if slug == "basin-5109":
+            # Use the same storefront finish picker as Cobra, without
+            # changing the existing color values or gallery bindings.
+            def use_standard_finish_picker(match):
+                buttons = re.sub(
+                    r'<button type="button" class="goccia-swatch" data-color="([^"]+)"[^>]* aria-pressed="(true|false)">.*?</button>',
+                    lambda m: (f'<button type="button" class="option" data-color="{m[1]}" '
+                               f'aria-pressed="{m[2]}">{m[1]}</button>'),
+                    match[1], flags=re.S,
+                )
+                if buttons.count('class="option"') != 3 or 'goccia-swatch' in buttons:
+                    raise ValueError(f"Expected three finish options for {slug}")
+                return '<p>اختر اللون</p><div class="options" aria-label="الألوان">' + buttons + '</div>'
+
+            body,n=re.subn(r'<div class="basin-batch-colors"><p class="goccia-finish-heading"[^>]*>.*?</p>'
+                           r'<div class="goccia-swatches"[^>]*>(.*?)</div></div>',
+                           use_standard_finish_picker,body,count=1,flags=re.S)
+            if n!=1:
+                raise ValueError(f"Missing original finish controls for {slug}")
         warranty,=re.findall(r'<div class="warranty">.*?</div>',body,re.S)
         body=replace_once(body,warranty,"")
         body,n=re.subn(r'<p class="product-description">.*?</p>',
