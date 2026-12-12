@@ -1,5 +1,22 @@
 [
   {
+    "slug": "clearance-tall-basin-le-satin",
+    "model": "LE",
+    "ar": "خلاط مغسلة توب LE",
+    "en": "LE Tall Basin Mixer",
+    "color": "SATIN",
+    "price": 70,
+    "origin": "",
+    "description": "خلاط مغسلة مرتفع بتشطيب ساتان ناعم، بجسم أسطواني ومقبض علوي رفيع. يُركّب إلى جانب جرن المغسلة السطحي.",
+    "photo": "clearance-le-satin-1.webp",
+    "galleryPhotos": [
+      "clearance-le-satin-2.webp"
+    ],
+    "listingKinds": [
+      "basin"
+    ]
+  },
+  {
     "slug": "clearance-basin-2023ch",
     "model": "2023Ch",
     "ar": "خلاط مغسلة 2023Ch",

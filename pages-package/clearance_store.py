@@ -250,6 +250,11 @@ def install_clearance(out):
             if finish in images or pattern:
                 raise ValueError(f"Invalid clearance variant {finish}: {slug}")
             images[finish]=asset(out,photo,(MEDIA/photo).read_bytes())
+        gallery_photos = [cover]
+        for photo in row.get("galleryPhotos", []):
+            if len(images) != 1 or photo == source:
+                raise ValueError(f"Invalid extra clearance photo: {slug}")
+            gallery_photos.append(asset(out,photo,(MEDIA/photo).read_bytes()))
         def finish_paint(finish):
             return PAINT.get(finish) or {"WHITE":"#fff","BLACK BRONZE":"linear-gradient(130deg,#232326 70%,#b77d60 74%,#30282a 84%)", "BLUE":"linear-gradient(135deg,#10264f,#3985ce,#183968)", "ROSE GOLD":"linear-gradient(135deg,#a65e49,#f9c0a3,#ba7660)", "GOLD":"linear-gradient(135deg,#9a651e,#ffe2a0,#b78736)", "CHROME AND GOLD":"linear-gradient(112deg,#9aa0a4 10%,#f4f4f3 44%,#a17028 48%,#ffdb85 73%,#9e6d24)", "ANTIQUE BLACK":"linear-gradient(130deg,#232222 73%,#95694e 75%,#232222 84%)", "SATIN":"linear-gradient(125deg,#716960,#d7ccbc,#a49786)", "BRUSHED ROSE GOLD":"linear-gradient(125deg,#884e42,#e7a58d,#b56c5b)"}[finish]
         share[slug]={"path":route,"title":f"{ar} | {TEAM}","label":"مشاركة المنتج"}
@@ -286,9 +291,12 @@ def install_clearance(out):
                           updated,count=1)
         if n!=1:
             raise ValueError(f"Missing clearance cover placeholder: {slug}")
-        gallery=(f'<button type="button" data-gallery-color="{color}" data-gallery-src="{cover}" data-width="790" data-height="988" '
-                 f'aria-label="{escape(ar)} · {color}" aria-pressed="true"><img width="790" height="988" src="{cover}" '
-                 'alt="" loading="lazy" decoding="async"></button>') if len(images)==1 else ""
+        gallery="".join(
+            f'<button type="button" data-gallery-color="{color}" data-gallery-src="{path}" data-width="790" data-height="988" '
+            f'aria-label="{escape(ar)} · {color}" aria-pressed="{str(i == 0).lower()}"><img width="790" height="988" src="{path}" '
+            'alt="" loading="lazy" decoding="async"></button>'
+            for i,path in enumerate(gallery_photos)
+        ) if len(images)==1 else ""
         updated=re.sub(r'(<div class="product-gallery"[^>]*>).*?(</div>)',lambda m:m[1]+gallery+m[2],
                        updated,count=1,flags=re.S)
         updated=re.sub(r'<p class="category">.*?</p>',f'<p class="category"><a href="{ROUTE}">{TITLE_AR}</a></p>',updated,count=1,flags=re.S)
@@ -323,7 +331,7 @@ def install_clearance(out):
         if n!=1:
             raise ValueError(f"Missing clearance color placeholder: {slug}")
         product_schema={"@type":"Product","url":BASE+route,"name":ar,"alternateName":en,
-                        "description":description,"sku":row["model"],"image":[BASE+cover],"color":color,
+                        "description":description,"sku":row["model"],"image":[BASE+path for path in gallery_photos],"color":color,
                         "offers":{"@type":"Offer","url":BASE+route,"price":price,"priceCurrency":"USD"}}
         if len(images)>1:
             product_schema={
