@@ -8,7 +8,7 @@ PICS = {
     "cabinet-luxury": ("cabinet", "cabinet-v20-black-gold-90x50.webp", 1229, 1536),
     "porcelain": ("porcelain", "round-wall-hung-basin-white.webp", 790, 988),
     "granite-basins": ("granite", "granite-black-gray-60x50-black-with-gray-veining-01.webp", 790, 988),
-    "decorative-vessel-basins": ("vessel", "b6-decorative-vessel-basin-black-and-gold-signed-01.webp", 790, 988),
+    "decorative-vessel-basins": ("vessel", "y005-decorative-vessel-basin-gray-signed-01.webp", 1122, 1402),
 }
 DESCRIPTIONS = {"all": "عرض الجميع", "small": "حمامات الضيوف", "medium": "المقاس القياسي", "large": "مساحات واسعة"}
 HERO = "piega-freestanding-basin-white-03.webp"
@@ -49,10 +49,11 @@ CSS = """
  width:146%;left:-23%;top:-73%;
  clip-path:polygon(19% 62%,23% 58%,23% 55%,29% 54%,31% 56%,40% 54%,40% 48%,44% 47%,48% 49%,48% 55%,55% 52%,69% 58%,80% 62%,80% 75%,71% 76%,44% 85%,25% 77%,20% 73%);
 }
+#washbasins .washbasin-thumb--vessel {
+ width:86%;aspect-ratio:4 / 3;justify-self:center;border-radius:4px;
+}
 #washbasins .washbasin-thumb--vessel img {
- width:130%;left:-15%;top:-65%;
- transform:scale(.60);transform-origin:50% 66%;
- clip-path:polygon(7% 58%,10% 54%,19% 50%,31% 48%,45% 47%,58% 47%,74% 49%,84% 52%,91% 56%,91% 62%,87% 70%,83% 78%,76% 82%,49% 85%,29% 83%,16% 80%,12% 71%);
+ inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
 }
 #washbasins .washbasin-bands > .options {
  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(3px,1.2vw,9px);overflow:visible;
