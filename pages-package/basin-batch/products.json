@@ -670,5 +670,24 @@
       ]
     },
     "card_finish_label": "كروم"
+  },
+  {
+    "slug": "tall-tasto",
+    "ar": "خلاط مغسلة توب تاستو",
+    "en": "Tall Mixer Tasto",
+    "group": "tall",
+    "prices": {
+      "CHROME": 180
+    },
+    "origin": "Italy",
+    "brand": "Milano",
+    "card_origin": true,
+    "description": "تاستو من MILANO، خلاط مرتفع بتشطيب كروم لامع وخطوط انسيابية. بضغطة على الزر العلوي يبدأ تدفّق الماء، وبتدوير المقبض يمينًا أو يسارًا تضبط حرارته بين البارد والساخن.",
+    "search_terms": "تاستو توب كروم ميلانو Milano Italy إيطالي كبسة زر علوي Tall Basin Mixer",
+    "photos": {
+      "CHROME": [
+        "tall-tasto-chrome-1.webp"
+      ]
+    }
   }
 ]
