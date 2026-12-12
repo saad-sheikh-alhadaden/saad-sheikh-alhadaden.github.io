@@ -16,9 +16,7 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     : /(?:^|\s)(?:ال)?(?:ظاهر|طاهر|خارجي)(?:$|\s)/u.test(s) ? 'ظاهر' : '';
   const already=/تاسيس جديد|جديد من الصفر|لسا ما ركبنا|السواد مركب|القلب مركب|بد[كي] وجه|بد[كي] بياض/u;
   const constraints=/\d|(?:^|\s)(?:مخرجين|مخرج|مخارج|خطين|كروم|ذهبي|اسود|ابيض|black|rose gold|روز جولد|روز غولد|ميزانية|سعر)(?:$|\s)/iu;
-  const prompt1='فهمت عليك، خلاط دوش أو بانيو. بدك ياه دفن (مخفي) ولا ظاهر؟';
   const prompt2='تمام، خلاط دوش دفن. السواد (قلب الدفن) مركّب بالحيط، ولا التأسيس جديد؟';
-  const prompt3='تمام، خلاط دوش ظاهر. بدّك إياه للدوش بس، ولا مع مصب لتعبئة البانيو؟';
   function route(body) {
     const q=normalized(body.question);
     const turns=String(body.context||'').split('\n').map(normalized);
@@ -57,12 +55,9 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const exactMode=/^(?:(?:ال)?(?:دفن|مخفي|ظاهر|طاهر|خارجي))$/u.test(q);
     const hadClarifier=lastBot.includes('خلاط دوش او بانيو')||lastBot.includes('خلاط دوش دفن')||lastBot.includes('خلاط دوش ظاهر');
     if (exactMode&&hadClarifier&&entryMode==='دفن') return {answer:prompt2,choices:['السواد مركّب','التأسيس جديد']};
-    if (exactMode&&hadClarifier&&entryMode==='ظاهر') return {answer:prompt3,choices:['للدوش بس','مع مصب بانيو']};
     if (explicit||bare&&(showerTopic||previousMode==='دفن')) {
       const mount=entryMode||previousMode;
-      if (!mount&&!constraints.test(q)) return {answer:prompt1,choices:['دفن','ظاهر']};
       if (mount==='دفن'&&!already.test(q)&&!already.test(recent)&&!constraints.test(q)) return {answer:prompt2,choices:['السواد مركّب','التأسيس جديد']};
-      if (mount==='ظاهر'&&bare&&!constraints.test(q)) return {answer:prompt3,choices:['للدوش بس','مع مصب بانيو']};
       const finalName=explicit?.[2]==='بانيو'||bare?.[1]==='بانيو'?'خلاط بانيو بمصب':'خلاط دوش';
       const text=explicit?q.replace(phrase, (_,gap)=>gap+finalName):finalName;
       return {question:text+(entryMode||!mount?'':' '+mount)};
@@ -168,27 +163,33 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     }).sort((a,b)=>a.cents-b.cents);
   }
   const wantsLowest = /(?:^|\s)(?:ال)?ارخص|اقل سعر|اقل الاسعار|اوطى سعر|اقتصادي|cheapest/iu;
-  const needsBathSpout = /(?:^|\s)(?:مع مصب(?: بانيو)?|خلاط (?:ال)?بانيو|بمصب|حنفية بانيو)(?=$|\s)/u;
+  const legacyBathOption = /(?:^|\s)(?:مع مصب(?: بانيو)?|بمصب|حنفية بانيو)(?=$|\s)/u;
   const displayRequest = /^(?:(?:و)?(?:ورجيني|فرجيني|اعرضلي|اعرض لي|هات|بدي شوف)(?: .*)?|شو ناطر)$/u;
   function showBathConversation(body) {
     const q=normalized(body.question);
     const turns=String(body.context||'').split('\n').map(normalized).filter(x=>x.startsWith('الزبون ')).map(x=>x.slice(7));
     const prior=turns.slice(-5).join(' ');
-    const followup=displayRequest.test(q)||Boolean(catalogColor(q))||/^مع مصب(?: بانيو)?$/u.test(q);
-    const applicable=needsBathSpout.test(q)||followup&&needsBathSpout.test(prior);
-    if (!applicable) return null;
-    const mount=mode(q)||mode(turns.slice(-3).reverse().find(x=>mode(x))||'');
-    if(mount!=='ظاهر')return null;
-    const relevant=q+' '+prior;
-    if(/(?:تركيب|مقاس|ضمان|كفالة|خربان|تصليح|صيانة|جروهي|غروهي|ميلانو|\b(?:milano|grohe)\b)/iu.test(q)&&!followup)return null;
+    const direct=phrase.test(q)||legacyBathOption.test(q)&&!/^مع مصب(?: بانيو)?$/u.test(q);
+    const followup=displayRequest.test(q)||Boolean(catalogColor(q))||legacyBathOption.test(q)||/^(?:ال)?ظاهر$/u.test(q);
+    if(!direct&&!(followup&&phrase.test(prior)))return null;
+    const mount=mode(q)||(!direct?mode(turns.slice(-3).reverse().find(x=>mode(x))||''):'');
+    if(mount==='دفن')return null;
+    if(/تركيب|مقاس|ضمان|كفالة|خربان|تصليح|صيانة|شو الفرق|من وين|خلاط مغسلة|خلاط تواليت|حمام كامل|طقم|مجلى|مطبخ|مجاري|اكسسوار|جرن|كابينت|خزانة|موديل\s+\S+|بلا مصب|بدون مصب|\d/u.test(q)&&!/^مع مصب(?: بانيو)?$/u.test(q))return null;
+    const relevant=q+(!direct?' '+prior:'');
     if(/جروهي|غروهي|ميلانو|\b(?:milano|grohe)\b/iu.test(relevant))return null;
-    const finish=catalogColor(q)||inSentenceColor(q)||turns.slice(-3).reverse().map(t=>catalogColor(t)||inSentenceColor(t)).find(Boolean);
+    const finish=catalogColor(q)||inSentenceColor(q)||(!direct?turns.slice(-3).reverse().map(t=>catalogColor(t)||inSentenceColor(t)).find(Boolean):'');
     const requestedColors=[...stockColor(q).matchAll(colorToken)];
     if(requestedColors.length>1&&!finish)return null;
-    const cheapest=wantsLowest.test(q)||followup&&wantsLowest.test(prior);
-    const cards=catalogRows('surfaceBath',finish).filter((c,i,all)=>all.findIndex(x=>x.sku===c.sku)===i).slice(0,3);
-    if(!cards.length)return null;
-    return {answer:(cheapest?'هاد أرخص خلاط بانيو ظاهر مع مصب لقيته بالكتالوج، وبعده خيارات قريبة.':'هاي خلاطات بانيو ظاهرة مع مصب، مرتّبة من الأرخص.')+(finish?' اللون: '+finish+'.':''),
+    const cheapest=wantsLowest.test(q)||!direct&&wantsLowest.test(prior);
+    const rows=catalogRows('surfaceBath',finish).filter((c,i,all)=>all.findIndex(x=>x.sku===c.sku)===i);
+    if(!rows.length)return null;
+    const variety = cheapest||finish ? [] : [
+      rows.find(c=>c.sku.startsWith('clearance-')),
+      rows.find(c=>c.sku.startsWith('java-')),
+      rows.find(c=>!c.sku.startsWith('java-')&&!c.sku.startsWith('clearance-'))
+    ].filter(Boolean);
+    const cards=[...variety,...rows].filter((c,i,all)=>all.findIndex(x=>x.sku===c.sku)===i).slice(0,3);
+    return {answer:(cheapest?'هاد أرخص خلاط حمّام عادي لقيته بالكتالوج، وبعده خيارات قريبة.':'هاي خيارات لخلاطات الحمّام العادية.')+(finish?' اللون: '+finish+'.':''),
       cards};
   }
   async function repairColorReply(request, result, signal) {
