@@ -29,7 +29,7 @@ from discover_home import install_discover_home
 from bath_deck import install_bath_deck
 from top_ten_water import install_top_ten_water
 from currency import install_currency
-from image_filenames import publish_image_filenames
+from image_filenames import publish_image_filenames, publish_versioned_photos
 from image_search_details import improve_image_search
 from stock_availability import publish_stock_availability
 from home_showcase import asset, install_showcase
@@ -364,5 +364,16 @@ if leftovers:
 from search_integrity import apply_search_integrity
 updated_snippets, duplicate_images = apply_search_integrity(output)
 print(f"Refined {updated_snippets} distinct meta descriptions and removed {duplicate_images} duplicate image sitemap entries.")
+
+# Fresh image URLs prevent cached, pre-update photos from reappearing.
+publish_versioned_photos(output, (
+    "cabinet-z605-black.webp",
+    "cabinet-z605-white.webp",
+    "cabinet-a630-greige.webp",
+    "cabinet-a630-white.webp",
+    "cabinet-a630-black.webp",
+    "cabinet-vivion-charcoal-grey.webp",
+    "cabinet-vivion-dube-white.webp",
+))
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

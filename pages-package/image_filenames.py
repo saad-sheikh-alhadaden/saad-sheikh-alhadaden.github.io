@@ -24,6 +24,19 @@ def publish_image_filenames(output):
         if not clean.exists():
             copyfile(original, clean)
         aliases[original.name] = name
+    _publish_photo_aliases(output, aliases)
+
+
+def publish_versioned_photos(output, names):
+    """Refresh selected photos without invalidating unrelated browser caches."""
+    aliases = {}
+    for name in names:
+        original = output / "assets" / name
+        aliases[name] = asset(output, name, original.read_bytes()).rsplit("/", 1)[-1]
+    _publish_photo_aliases(output, aliases)
+
+
+def _publish_photo_aliases(output, aliases):
     if not aliases:
         return
 
