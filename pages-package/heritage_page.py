@@ -56,6 +56,11 @@ def extract_story(body):
 def install_heritage_page(output):
     homepage = output / "index.html"
     source = homepage.read_text()
+    preview_link = '<a href="#heritage">قصّة SAAD</a>'
+    if source.count(preview_link) != 1:
+        raise ValueError("Missing or repeated story preview link")
+    source = source.replace(preview_link, '<a href="/story/">قصّة SAAD</a>', 1)
+    source = source.replace('a[href="#heritage"]', 'a[href="/story/"]')
     milano = Path(__file__).with_name("heritage-assets")
     cert_name = "milano-agency-display.webp"
     cert = asset(output, cert_name, (milano / cert_name).read_bytes())
@@ -86,6 +91,7 @@ def install_heritage_page(output):
     style, = (tag for tag in re.findall(r'<style(?:\s[^>]*)?>.*?</style>', body, re.S)
               if "#heritage .heritage-generations-grid" in tag)
     feature, = re.findall(r'<script[^>]+src="(/assets/saad-showcase-[a-f0-9]+\.js)"[^>]*>', body)
+    back_script = asset(output, "store-back.js", Path(__file__).with_name("store_back.js").read_bytes())
     share_path, = re.findall(r'<script[^>]+src="(/assets/storefront-share-[a-f0-9]+\.js)"[^>]*>', body)
     share = (output / share_path.lstrip("/")).read_text()
     guard = "if (currentEdition?.ids.includes(current)"
@@ -114,7 +120,7 @@ def install_heritage_page(output):
                 + style + styling + '</head>\n<body>\n<div class="app">' + story_header
                 + '<main>' + story + '</main>' + nav + '</div>' + viewer + dialog
                 + f'<script defer src="{feature}"></script><script defer src="{share_script}"></script>'
-                + f'<script defer src="/assets/{holiday.name}"></script>\n</body>\n</html>\n')
+                + f'<script defer src="/assets/{holiday.name}"></script><script defer src="{back_script}"></script>\n</body>\n</html>\n')
     destination = output / PATH.strip("/") / "index.html"
     destination.parent.mkdir(exist_ok=True)
     destination.write_text(document)

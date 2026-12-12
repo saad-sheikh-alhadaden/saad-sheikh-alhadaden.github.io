@@ -361,4 +361,8 @@ leftovers = [str(file.relative_to(output)) for file in output.rglob("*.html")
 if leftovers:
     raise ValueError(f"Retired Liberation sale copy still present: {', '.join(leftovers[:20])}")
 
+from search_integrity import apply_search_integrity
+updated_snippets, duplicate_images = apply_search_integrity(output)
+print(f"Refined {updated_snippets} distinct meta descriptions and removed {duplicate_images} duplicate image sitemap entries.")
+
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

@@ -22,3 +22,7 @@
 /java-nova-toilet /java-mix/nova/toilet/ 301
 /java-nova-wall-kitchen/ /java-mix/nova/wall-kitchen/ 301
 /java-nova-wall-kitchen /java-mix/nova/wall-kitchen/ 301
+
+# Permanent legacy alias of the same decorative basin.
+/24-decorative-vessel-basin/ /20-decorative-vessel-basin/ 301
+/24-decorative-vessel-basin /20-decorative-vessel-basin/ 301
