@@ -740,5 +740,28 @@
         "basin-mil-333-black-1.webp"
       ]
     }
+  },
+  {
+    "slug": "basin-mk",
+    "sku": "MK",
+    "ar": "خلاط مغسلة ديكور MK",
+    "en": "MK Tall Basin Mixer",
+    "group": "tall",
+    "prices": {
+      "GRAY": 75,
+      "BLACK": 75
+    },
+    "description": "خلاط مغسلة مرتفع بتصميم أسطواني ومصبّ مسطّح بحواف مستديرة. يتوفّر بالرمادي المفرّش والأسود المطفي، للتركيب بجانب جرن مغسلة سطحي.",
+    "search_terms": "خلاط مغسلة توب جرن أسود رمادي مطفي مفرش",
+    "photos": {
+      "GRAY": [
+        "basin-mk-gray-1.webp",
+        "basin-mk-gray-2.webp"
+      ],
+      "BLACK": [
+        "basin-mk-black-1.webp",
+        "basin-mk-black-2.webp"
+      ]
+    }
   }
 ]
