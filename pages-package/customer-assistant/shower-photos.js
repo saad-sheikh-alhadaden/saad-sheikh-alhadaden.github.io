@@ -15,7 +15,7 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
   const mode=s=>/(?:^|\s)(?:ال)?(?:دفن|مخفي|مخبية)(?:$|\s)/u.test(s) ? 'دفن'
     : /(?:^|\s)(?:ال)?(?:ظاهر|طاهر|خارجي)(?:$|\s)/u.test(s) ? 'ظاهر' : '';
   const already=/تاسيس جديد|جديد من الصفر|لسا ما ركبنا|السواد مركب|القلب مركب|بد[كي] وجه|بد[كي] بياض/u;
-  const constraints=/\d|(?:^|\s)(?:مخرجين|مخرج|مخارج|خطين|كروم|ذهبي|اسود|ابيض|ميزانية|سعر)(?:$|\s)/u;
+  const constraints=/\d|(?:^|\s)(?:مخرجين|مخرج|مخارج|خطين|كروم|ذهبي|اسود|ابيض|black|rose gold|روز جولد|روز غولد|ميزانية|سعر)(?:$|\s)/iu;
   const prompt1='فهمت عليك، خلاط دوش أو بانيو. بدك ياه دفن (مخفي) ولا ظاهر؟';
   const prompt2='تمام، خلاط دوش دفن. السواد (قلب الدفن) مركّب بالحيط، ولا التأسيس جديد؟';
   const prompt3='تمام، خلاط دوش ظاهر. بدّك إياه للدوش بس، ولا مع مصب لتعبئة البانيو؟';
@@ -182,7 +182,7 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const turns=String(request.context||'').split('\n').map(normalized).filter(x=>x.startsWith('الزبون ')).map(x=>x.slice(7));
     const narrowMiss=/ما قدرت اثبت.*(?:بنفس التشطيب|من الكتالوج)|ما لقيت موديل مطابق بهالشروط بقسم الدفن|ما تاكدنا من.*خلاط/u.test(answer);
     if(!narrowMiss||result.bundle||result.missing)return null;
-    const finish=knownColor(question)||explicitColor(question)||knownColor(result.flow15?.finish||request.flow15?.finish)||turns.slice(-3).reverse().map(knownColor).find(Boolean);
+    const finish=knownColor(question)||explicitColor(question)||knownColor(result.flow15?.finish||request.flow15?.finish)||turns.slice(-3).reverse().map(t=>knownColor(t)||explicitColor(t)).find(Boolean);
     if(!finish)return null;
     const recent=turns.slice(-5).join(' ');
     // Never override a brand request, mixed finish, an existing core or face-only request.
@@ -220,6 +220,13 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     if(url.origin!==w.location.origin||url.pathname!=='/assistant/api/answer'||init?.method!=='POST'||typeof init.body!=='string')return native(input,init);
     let data, cue;
     try{data=JSON.parse(init.body);cue=route(data);}catch{return native(input,init);}
+    if (!cue?.answer && !init.signal?.aborted) {
+      // Interrupting an active guided flow is limited to complete, known questions;
+      // short picks such as a color, budget, or size still go to the worker.
+      const faq=findSaadKnowledge(data.question,Boolean(data.flow15?.active&&!data.flow15?.done));
+      if(faq)return new w.Response(JSON.stringify({answer:faq.answer}),{headers:{'Content-Type':'application/json'}});
+    }
+
     if (cue?.answer && !init.signal?.aborted) {
       return new w.Response(JSON.stringify(cue),{headers:{'Content-Type':'application/json'}});
     }

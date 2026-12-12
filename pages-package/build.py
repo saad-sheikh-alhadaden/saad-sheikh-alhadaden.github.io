@@ -336,6 +336,12 @@ def install_customer_assistant_entry(output):
     enhancement = ("const SAAD_ACCESSORY_PHOTOS = " + json.dumps(accessory_photos, separators=(",", ":")) + ";\n").encode()
     from stock_availability import OUT_OF_STOCK
     enhancement += ("const SAAD_COLOR_FALLBACK_STOCK = " + json.dumps(OUT_OF_STOCK, separators=(",", ":")) + ";\n").encode()
+    faq = json.loads((media / "approved-faq.json").read_text(encoding="utf-8"))
+    if (len(faq) != 50 or len({row.get("id") for row in faq}) != 50
+            or any(not row.get("question") or not row.get("answer") for row in faq)):
+        raise ValueError("Expected 50 distinct approved SAAD AI FAQs")
+    enhancement += ("const SAAD_APPROVED_KNOWLEDGE = " + json.dumps(faq, ensure_ascii=False, separators=(",", ":")) + ";\n").encode()
+    enhancement += (media / "approved-faq.js").read_bytes() + b"\n"
     enhancement += (media / "shower-photos.js").read_bytes() + b"\n"
     script = asset(output, "customer-assistant-entry.js", enhancement + (media / "entry.js").read_bytes())
     page = page.replace(shelf, shelf + entry, 1)
