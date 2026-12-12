@@ -339,6 +339,8 @@ print(f"Published {install_clearance_rail(output)} homepage clearance cards.")
 from washbasin_cards import install_washbasin_cards
 install_washbasin_cards(output)
 expose_store_back(output)
+from bathroom_choice_cards import install_bathroom_choice_cards
+install_bathroom_choice_cards(output)
 
 # Refuse to ship any old sale copy, even on hidden or legacy markup.
 retired_offer = re.compile(r'<aside\b[^>]*\bdata-holiday-banner\b|حسم عيد تحرير سوريا|عرض عيد تحرير سوريا|بفرحة التحرير')
