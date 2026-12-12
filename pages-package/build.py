@@ -374,6 +374,7 @@ publish_versioned_photos(output, (
     "cabinet-a630-black.webp",
     "cabinet-vivion-charcoal-grey.webp",
     "cabinet-vivion-dube-white.webp",
+    "cabinet-v13-white.webp",
     "cabinet-a609-black.webp",
     "cabinet-a609-ivore.webp",
     "cabinet-a609-white.webp",
