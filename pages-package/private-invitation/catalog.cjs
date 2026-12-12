@@ -21,7 +21,7 @@ for (const [sku, p] of Object.entries(records)) {
       const image = p.images?.[variant];
       return typeof image === "string" && image.startsWith("/assets/") ? [[variant,image]] : [];
     }));
-    clean[sku] = {prices, name, images, final: !!p.finalClearancePrice, one: p.maxOrderQuantity === 1,
+    clean[sku] = {prices, name, images, ...(process.argv.includes('--include-path') ? {path:p.listPath} : {}), final: !!p.finalClearancePrice, one: p.maxOrderQuantity === 1,
       ...(Number.isInteger(p.maxDiscountRate) ? {maxDiscountRate: p.maxDiscountRate} : {})};
   }
 }

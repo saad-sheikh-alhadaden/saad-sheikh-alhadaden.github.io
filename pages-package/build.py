@@ -348,7 +348,7 @@ def install_customer_assistant_entry(output):
     catalog_url, = set(CATALOG.findall(page))
     records = json.loads(subprocess.check_output(
         ["node", str(Path(__file__).with_name("private-invitation") / "catalog.cjs"),
-         str(output / catalog_url[1:])], encoding="utf-8"))
+         str(output / catalog_url[1:]), "--include-path"], encoding="utf-8"))
     matching = {}
     for sku, record in records.items():
         name = record["name"]
@@ -362,7 +362,9 @@ def install_customer_assistant_entry(output):
             role = "surfaceBath"
         else:
             continue
-        if not re.fullmatch(r"[a-z0-9-]+", sku) or not (output / sku / "index.html").is_file():
+        destination = record.get("path") or "/" + sku + "/"
+        if (not re.fullmatch(r"/(?:[a-z0-9-]+/)+", destination)
+                or not (output / destination.strip("/") / "index.html").is_file()):
             continue
         blocked = OUT_OF_STOCK.get(sku, [])
         if blocked is None:
@@ -373,7 +375,7 @@ def install_customer_assistant_entry(output):
                 continue
             matching.setdefault(role, []).append({
                 "sku": sku, "name": name, "variant": finish, "cents": round(price * 100),
-                "image": image, "url": "/" + sku + "/",
+                "image": image, "url": destination,
             })
     if any(not matching.get(role) for role in ("surfaceBath", "surfaceBasin", "concealedShower", "concealedBasin")):
         raise ValueError("Incomplete SAAD AI catalog matching rows")
