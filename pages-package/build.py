@@ -535,4 +535,7 @@ if '<section class="panel" id="cabinet-luxury">' not in cabinet_html or cabinet_
 cabinet_card_css = asset(output, "cabinet-card-layout.css", (package / "cabinet_card_layout.css").read_bytes())
 cabinet_page.write_text(cabinet_html.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n<link rel="stylesheet" href="{cabinet_card_css}">', 1), encoding="utf-8")
 
+from product_variant_metadata import publish_product_variant_metadata
+print(f"Published {publish_product_variant_metadata(output)} structured offers on six pilot product pages.")
+
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

@@ -14,6 +14,7 @@ RELEASES = {
         "basin-mixers", "basin-mixers/short", "basin-mixers/tall",
         "tall-tasto", "basin-go-232b", "basin-go-232y", "basin-mil-333",
         "basin-mk", "basin-he", "basin-5109", "basin-ss-320",
+        "morix", "elevate", "cabinet-a621",
         "clearance", "clearance-cube-bidet-mixer-chrome", "clearance-basin-2023ch",
         "clearance-tall-basin-le-satin", "kitchen-accessories", "gro-cube-kitchen-faucet",
     ),
