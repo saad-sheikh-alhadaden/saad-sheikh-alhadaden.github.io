@@ -243,14 +243,15 @@ def install_catalog_search(output):
                 data['hasPart'] = [{'@type': records[child][1]['@type'], '@id': records[child][1]['url']}
                                    for child in children]
             if key in COLLECTIONS:
+                intro = "سواء كنت تبحث عن تصميم معلّق يوفر المساحة، أو جرن ديكور يبرز فخامة الحمام، أو كابينت للتخزين؛ ستجد هنا المقاس والخامة التي تناسبك." if key == "washbasins" else desc
                 if INTRO.search(panel):
-                    panel = INTRO.sub(lambda m: m[0] if '<a ' in m[2] else m[1] + escape(desc) + m[3], panel, count=1)
+                    panel = INTRO.sub(lambda m: m[0] if '<a ' in m[2] else m[1] + escape(intro) + m[3], panel, count=1)
                 else:
                     # Put the buying context below the cards without moving the first row of products.
                     end = panel.find('<nav class="catalog-trail"')
                     if end == -1:
                         end = panel.index('</section>')
-                    panel = panel[:end] + '<p class="catalog-intro">' + escape(desc) + '</p>' + panel[end:]
+                    panel = panel[:end] + '<p class="catalog-intro">' + escape(intro) + '</p>' + panel[end:]
         elif not data.get('category'):
             parent = next((section for section in members if key in members[section]), None)
             if parent:
