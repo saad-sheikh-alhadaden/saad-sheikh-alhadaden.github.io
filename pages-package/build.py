@@ -325,7 +325,17 @@ def install_customer_assistant_entry(output):
         raise ValueError("Malformed customer assistant entry")
     media = Path(__file__).with_name("customer-assistant")
     stylesheet = asset(output, "customer-assistant-entry.css", (media / "entry.css").read_bytes())
-    script = asset(output, "customer-assistant-entry.js", (media / "entry.js").read_bytes())
+    accessory_photos = {}
+    accessory_source = Path(__file__).with_name("bathroom-accessories") / "products.json"
+    for product in json.loads(accessory_source.read_text(encoding="utf-8")):
+        slug = product["slug"]
+        if not (output / slug / "index.html").is_file():
+            raise ValueError(f"Missing SAAD AI accessory destination {slug}")
+        accessory_photos[slug] = {key: "/assets/" + file for key, file in product["finishes"].items()
+                                  if (output / "assets" / file).is_file()}
+    enhancement = ("const SAAD_ACCESSORY_PHOTOS = " + json.dumps(accessory_photos, separators=(",", ":")) + ";\n").encode()
+    enhancement += (media / "shower-photos.js").read_bytes() + b"\n"
+    script = asset(output, "customer-assistant-entry.js", enhancement + (media / "entry.js").read_bytes())
     page = page.replace(shelf, shelf + entry, 1)
     page = page.replace('</head>', f'<link rel="stylesheet" href="{stylesheet}">\n</head>', 1)
     page = page.replace('</body>', sep + body + f'\n<script defer src="{script}"></script>\n</body>', 1)

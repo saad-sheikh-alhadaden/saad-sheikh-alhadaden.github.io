@@ -21,7 +21,7 @@ NOTE = "أسعار التصفية نهائية ولا تُجمع مع عروض �
 STOCK_NOTE = "كمية محدودة."
 LISTING_KINDS = {
     "basin": "خلاطات مغاسل",
-    "bath": "خلاطات حمّام",
+    "bath": "خلاطات بانيو",
     "toilet": "خلاطات تواليت",
     "kitchen": "خلاطات مطبخ",
     "shower": "شاورات",
@@ -99,7 +99,8 @@ CSS = """
  #clearance .clearance-copy small {font-size:clamp(.65rem,2.7vw,.76rem);line-height:1.35;}
  #clearance .clearance-price {font-size:clamp(.95rem,4vw,1.15rem);}
 }
-#clearance .cabinet-gallery > a.hero {display:flex;flex-direction:column;min-width:0;}
+#clearance .cabinet-gallery > a.hero,
+#clearance .clearance-brass-row > a.hero {display:flex;flex-direction:column;min-width:0;}
 #clearance .clearance-copy {display:flex;flex:1;flex-direction:column;gap:4px;padding:.65rem .65rem .75rem;}
 #clearance .clearance-copy strong, #clearance .clearance-copy small {overflow-wrap:anywhere;}
 #clearance .clearance-price {align-self:flex-end;margin-top:auto;padding-top:.28rem;}
@@ -167,6 +168,31 @@ def clearance_price(raw, *, exact=False):
     return amount - cent if not exact and amount == amount.to_integral_value() else amount
 
 
+BRASS_CLEARANCE_ROWS = {
+    "chrome": ("clearance-brass-bath-chrome", "clearance-brass-wall-chrome", "clearance-brass-deck-chrome"),
+    "chrome-gold": ("clearance-brass-bath-chrome-gold", "clearance-brass-wall-chrome-gold", "clearance-brass-deck-chrome-gold"),
+}
+
+
+def clearance_listing_cards(cards):
+    """Keep the two three-finishes rows separate from other models and from each other."""
+    family = tuple(slug for slugs in BRASS_CLEARANCE_ROWS.values() for slug in slugs)
+    by_slug = {slug: card for slug, _, card in cards}
+    if not all(slug in by_slug for slug in family):
+        raise ValueError("Incomplete fixed brass clearance rows")
+    rendered, placed = [], []
+    for slug, _, card in cards:
+        if slug not in family:
+            rendered.append(card)
+            placed.append(slug)
+        elif slug == family[0]:
+            for finish, slugs in BRASS_CLEARANCE_ROWS.items():
+                rendered.append(f'<div class="clearance-brass-row" data-clearance-brass-row="{finish}">'
+                                + "".join(by_slug[item] for item in slugs) + '</div>')
+                placed.extend(slugs)
+    return "".join(rendered), [f"/{slug}/" for slug in placed]
+
+
 def install_clearance(out):
     rows=json.loads((MEDIA/"products.json").read_text(), parse_float=Decimal)
     if not rows:
@@ -214,7 +240,7 @@ def install_clearance(out):
         }
         kinds = listing_kinds(row)
         kind_tags = " ".join(kinds)
-        cards.append((kinds, f'<a class="hero mixer-product" href="{route}" data-clearance-kind="{kind_tags}"><img width="790" height="988" '
+        cards.append((slug, kinds, f'<a class="hero mixer-product" href="{route}" data-clearance-kind="{kind_tags}"><img width="790" height="988" '
                      f'src="{cover}" alt="{escape(ar)}" loading="lazy" decoding="async">'
                      f'<div class="clearance-copy"><strong>{escape(ar)}</strong>'
                      '<div class="clearance-price-block"><span class="clearance-price-caption">سعر التصفية</span>'
@@ -298,7 +324,8 @@ def install_clearance(out):
         dest.parent.mkdir()
         dest.write_text(enhance(doc))
 
-    present = {kind for kinds, _ in cards for kind in kinds}
+    present = {kind for _, kinds, _ in cards for kind in kinds}
+    listing_cards, listing_routes = clearance_listing_cards(cards)
     # The source list is the owner's chosen display order, newest batches first.
     options = '<option value="all">كل القطع</option>' + "".join(
         f'<option value="{kind}">{name}</option>'
@@ -315,12 +342,12 @@ def install_clearance(out):
              'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 5 5 5-5"/></svg>'
              '</label></div><p class="clearance-announce" role="status" data-clearance-status></p>'
              f'<div class="cabinet-gallery" id="clearance-gallery" data-clearance-gallery>'
-             f'{"".join(card for _, card in cards)}</div></section>')
+             f'{listing_cards}</div></section>')
     collection=schema_tag({"@type":"CollectionPage","url":BASE+ROUTE,"name":TITLE_AR,
                            "alternateName":TITLE_EN,"description":NOTE,
-                           "mainEntity":{"@type":"ItemList","numberOfItems":len(routes),
+                           "mainEntity":{"@type":"ItemList","numberOfItems":len(listing_routes),
                            "itemListElement":[{"@type":"ListItem","position":position,"url":BASE+route}
-                                              for position,route in enumerate(routes,1)]}})
+                                              for position,route in enumerate(listing_routes,1)]}})
     doc=personalize_head(replace_once(template,get_panel(template,"basin-mixers"),listing),ROUTE,
                          f"{TITLE_AR} | {TEAM}",NOTE,collection+trail())
     destination=out/"clearance/index.html"

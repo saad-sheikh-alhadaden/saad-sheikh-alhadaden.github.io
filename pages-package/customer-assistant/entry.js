@@ -30,6 +30,11 @@
         heading.replaceChildren(brand);
         chat.setAttribute('aria-label', 'دردشة SAAD AI');
       }
+      try {
+        const chatAssets = document.querySelector('link[href*="/customer-assistant-entry-"][rel="stylesheet"]');
+        if (typeof installSaadShowerPhotos === 'function')
+          installSaadShowerPhotos(frame, SAAD_ACCESSORY_PHOTOS, chatAssets?.href);
+      } catch { /* Leave the ordinary chat available if enhancement is unavailable. */ }
       window.clearTimeout(timer);
       loading.hidden = true;
       frame.hidden = false;

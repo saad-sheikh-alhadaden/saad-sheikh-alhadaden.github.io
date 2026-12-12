@@ -8,7 +8,7 @@ import re
 from home_showcase import asset
 
 FEATURED = (
-    ("clearance-antique-bath-bronze", "BRONZE", "خلاط حمّام أنتيك", "برونزي"),
+    ("clearance-antique-bath-bronze", "BRONZE", "خلاط بانيو أنتيك", "برونزي"),
     ("clearance-aqua-basin-rose-gold", "ROSE GOLD", "خلاط مغسلة أكوا", "روز غولد"),
     ("clearance-kitchen-spring-black", "BLACK", "خلاط مجلى راصور", "أسود"),
     ("clearance-senator-basin-bronze", "BRONZE", "خلاط مغسلة سيناتور", "برونز"),

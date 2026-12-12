@@ -4,6 +4,7 @@
   const gallery = panel?.querySelector("[data-clearance-gallery]");
   if (!picker || !gallery) return;
   const cards = Array.from(gallery.querySelectorAll("[data-clearance-kind]"));
+  const fixedRows = Array.from(gallery.querySelectorAll("[data-clearance-brass-row]"));
   const status = panel.querySelector("[data-clearance-status]");
   const apply = (announce = false) => {
     const kind = picker.value;
@@ -12,6 +13,7 @@
       card.hidden = kind !== "all" && !card.dataset.clearanceKind.split(" ").includes(kind);
       if (!card.hidden) visible++;
     }
+    for (const row of fixedRows) row.hidden = !row.querySelector("[data-clearance-kind]:not([hidden])");
     if (announce && status) {
       status.textContent = `${picker.selectedOptions[0].textContent}: ${visible} قطعة`;
     }
