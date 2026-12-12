@@ -28,6 +28,7 @@ OUT_OF_STOCK = {
     "granite-pearl-white-rounded-illuminated": ["80x50"],
     "cabinet-vivion": None,
     "cabinet-l101-w": None,
+    "cabinet-a621": ["CREAMY", "GRAY", "BLACK", "WHITE"],
 }
 # Editorial covers not identical to the variant's product photo.
 COVER_ALIASES = {"seven": {"/assets/seven-cover.webp": "BRUSHED GOLD"}}
