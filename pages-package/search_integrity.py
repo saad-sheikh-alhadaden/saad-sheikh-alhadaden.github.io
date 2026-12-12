@@ -23,6 +23,13 @@ DISTINCTIONS = {
 }
 
 
+SHOPPING_SNIPPETS = {
+    "piano-sink-2027": "مجلى مطبخ بيانو 2027 مقاس 75×45 سم، ستانلس ستيل 304، مع شاشة حرارة تعمل بتدفّق الماء وقاعدة موبايل. شوف الصور والألوان والأسعار بمتجر سعد.",
+    "granite-travertino-illuminated": "مغسلة غرانيت ترافنتينو بيج مضاءة، مقاس 60×50 أو 80×50 سم، مع رف ديكور ومراية بإضاءة لمس بثلاث درجات. شوف الصور والأسعار بمتجر سعد.",
+    "kitchen-accessories": "ملحقات المجلى في متجر سعد: حنفية تعبئة الطناجر فوق الغاز بذراع قابل للطي، وحنفية مجلى شك كيوب GRO بلون كروم. شوف الصور والأسعار.",
+}
+
+
 def apply_search_integrity(output):
     descriptions = 0
     for slug, distinction in DISTINCTIONS.items():
@@ -38,6 +45,19 @@ def apply_search_integrity(output):
         if not unescape(match[2]).startswith(distinction):
             updated = html[:match.start(2)] + escape(distinction + " ", quote=True) + html[match.start(2):]
             page.write_text(updated, encoding="utf-8")
+            descriptions += 1
+    for slug, snippet in SHOPPING_SNIPPETS.items():
+        page = output / slug / "index.html"
+        html = page.read_text(encoding="utf-8")
+        boundary = html.find("</head>")
+        if boundary < 0:
+            boundary = html.find('<div class="app"')
+        matches = list(DESCRIPTION.finditer(html, 0, max(boundary, 0)))
+        if len(matches) != 1:
+            raise ValueError(f"Expected one description for {slug}")
+        match, = matches
+        if unescape(match[2]) != snippet:
+            page.write_text(html[:match.start(2)] + escape(snippet, quote=True) + html[match.end(2):], encoding="utf-8")
             descriptions += 1
     image_path = output / "product-images.xml"
     doc = ET.parse(image_path)
