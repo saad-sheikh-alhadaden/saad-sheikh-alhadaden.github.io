@@ -334,6 +334,8 @@ def install_customer_assistant_entry(output):
         accessory_photos[slug] = {key: "/assets/" + file for key, file in product["finishes"].items()
                                   if (output / "assets" / file).is_file()}
     enhancement = ("const SAAD_ACCESSORY_PHOTOS = " + json.dumps(accessory_photos, separators=(",", ":")) + ";\n").encode()
+    from stock_availability import OUT_OF_STOCK
+    enhancement += ("const SAAD_COLOR_FALLBACK_STOCK = " + json.dumps(OUT_OF_STOCK, separators=(",", ":")) + ";\n").encode()
     enhancement += (media / "shower-photos.js").read_bytes() + b"\n"
     script = asset(output, "customer-assistant-entry.js", enhancement + (media / "entry.js").read_bytes())
     page = page.replace(shelf, shelf + entry, 1)

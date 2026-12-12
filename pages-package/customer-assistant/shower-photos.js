@@ -134,6 +134,86 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
   // Keep the worker's own rendered conversation, choices, prices, and cart.
   // Normalise only the public conversation request; decorate only its accessory response.
   const native=w.fetch.bind(w);
+  // If the assistant's narrow matching misses a catalog color, show verified
+  // individual listings. Never treat these cards as a bundle or fit guarantee.
+  const colorPages={
+    concealed:{
+      'Rose Gold':['lunaire-digital-blus-concealed-shower','st-r-concealed-basin'],
+      Black:['eclipse-flow-concealed-shower','eclipse-flow-concealed-basin']
+    },
+    surface:['java-mix-shower-mixer','java-mix-mini-basin-mixer']
+  };
+  const cleanColor=s=>normalized(s).toLowerCase().replace(/[-_]/g,' ');
+  const knownColor=s=>{
+    const v=cleanColor(s).replace(/^(?:اللون|لون)\s+/u,'');
+    if (/^(?:اسود|الاسود|black)$/u.test(v)) return 'Black';
+    if (/^(?:روز (?:جولد|غولد|گولد|كولد)|rose(?: gold)?)$/u.test(v)) return 'Rose Gold';
+    return '';
+  };
+  const explicitColor=s=>{
+    const hits=cleanColor(s).match(/(?:^|\s)(?:الاسود|اسود|black|روز (?:جولد|غولد|گولد|كولد)|rose gold)(?=$|\s)/gu)||[];
+    return hits.length===1 ? knownColor(hits[0]) : '';
+  };
+  async function catalogCard(slug, finish, signal) {
+    const stock=SAAD_COLOR_FALLBACK_STOCK[slug];
+    if(stock===null||stock?.includes(finish.toUpperCase()))return null;
+    const path='/'+slug+'/';
+    const response=await native(path,{signal});
+    if(!response.ok||new URL(response.url||path,w.location.href).pathname!==path)return null;
+    const doc=new w.DOMParser().parseFromString(await response.text(),'text/html');
+    const data=[...doc.querySelectorAll('script[type="application/ld+json"]')].map(e=>{
+      try{return JSON.parse(e.textContent);}catch{return null;}
+    });
+    const target=cleanColor(finish), same=x=>cleanColor(x)===target||knownColor(x)===finish;
+    const p=data.find(e=>e?.['@type']==='Product'||e?.['@type']==='ProductGroup');
+    const item=p?.hasVariant?.find(e=>same(e.color))||(!p?.hasVariant?p:null);
+    if(!item||item.offers?.priceCurrency!=='USD'||/OutOfStock|SoldOut|Discontinued/i.test(item.offers?.availability||''))return null;
+    const option=[...doc.querySelectorAll('button[data-color]')].find(e=>same(e.dataset.color));
+    if(!p.hasVariant&&(!option||option.disabled||option.getAttribute('aria-disabled')==='true'||/نفدت/.test(option.textContent)))return null;
+    const image=p.hasVariant?item.image:[...doc.querySelectorAll('button[data-gallery-color][data-gallery-src]')]
+      .find(e=>same(e.dataset.galleryColor))?.dataset.gallerySrc;
+    const cents=Math.round(Number(item.offers.price)*100);
+    const picture=owned(image,'image'), url=owned(item.url||item.offers.url||path,'product');
+    if(!picture||!url||!item.name||!Number.isSafeInteger(cents)||cents<=0)return null;
+    return {sku:slug,name:item.name,variant:finish,image:picture,url,cents};
+  }
+  async function repairColorReply(request, result, signal) {
+    const question=normalized(request.question), answer=normalized(result?.answer);
+    const turns=String(request.context||'').split('\n').map(normalized).filter(x=>x.startsWith('الزبون ')).map(x=>x.slice(7));
+    const narrowMiss=/ما قدرت اثبت.*(?:بنفس التشطيب|من الكتالوج)|ما لقيت موديل مطابق بهالشروط بقسم الدفن|ما تاكدنا من.*خلاط/u.test(answer);
+    if(!narrowMiss||result.bundle||result.missing)return null;
+    const finish=knownColor(question)||explicitColor(question)||knownColor(result.flow15?.finish||request.flow15?.finish)||turns.slice(-3).reverse().map(knownColor).find(Boolean);
+    if(!finish)return null;
+    const recent=turns.slice(-5).join(' ');
+    // Never override a brand request, mixed finish, an existing core or face-only request.
+    const all=question+' '+recent;
+    if(/ميلانو|جروهي|غروهي|\b(?:milano|grohe|schmidt)\b|(?:السواد|القلب) مركب|وجه بس|بياض بس|خلاط قديم|اسود (?:و|مع)روز|بروش روز|براش روز|brushed rose/i.test(all))return null;
+    const flow=result.flow15||request.flow15||{};
+    const state=result.state||request.state||{};
+    const mount=mode(question)||({concealed:'دفن',surface:'ظاهر',exposed:'ظاهر',visible:'ظاهر'}[flow.mode])||mode(recent)||
+      (/بقسم الدفن/.test(answer)?'دفن':'');
+    const pair=/الدوش وخلاط المغسلة|الشاور وخلاط المغسلة|خلاط دوش.*خلاط مغسلة/u.test(answer)||
+      /(?:شاور|دوش|دش|بانيو).*خلاط (?:ال)?مغسلة/u.test(question);
+    const role=pair?'pair':(state.type==='shower'||state.type==='basin'?state.type:'');
+    if(!role)return null;
+    if(!mount){
+      if(role!=='pair'||!knownColor(question))return null;
+      return {...result,answer:'في خيارات بالـ '+finish+'. حتى فرجيك القطع الصح، بدّك خلاطات دفن ولا ظاهرة؟',
+        cards:[],choices:['بدي خلاطات دفن للحمّام','بدي خلاطات ظاهرة للحمّام']};
+    }
+    const slugs=mount==='دفن'?colorPages.concealed[finish]:colorPages.surface;
+    const requested=role==='pair'?slugs:[slugs[role==='shower'?0:1]];
+    const cards=(await Promise.all(requested.map(slug=>catalogCard(slug,finish,signal).catch(()=>null)))).filter(Boolean);
+    if(!cards.length||signal?.aborted)return null;
+    let message='هاي خيارات '+(mount==='دفن'?'دفن':'ظاهرة من JAVA MIX Cube')+' بالـ '+finish+' من كتالوج سعد.';
+    if(role==='pair')message+=' هاد عرض للقطع، مو تسعير حمّام كامل.';
+    if(cards.length<requested.length)message+=' عرضت بس القطعة اللي تأكدت من لونها وصورتها.';
+    const cap=Number(flow.budget||state.cap||0);
+    if(cap>0&&cards.some(c=>c.cents/100>cap))message+=' في خيار فوق الميزانية المذكورة.';
+    if(mount==='دفن')message+=' عدد المخارج والتوافق مع السواد المركّب بحاجة تأكيد.';
+    return {...result,answer:message,cards,choices:(result.choices||[]).filter(label=>knownColor(label)!==finish)};
+  }
+
   w.fetch=async (input,init)=>{
     let url;
     try{url=new URL(typeof input==='string'?input:input.url,w.location.href);}catch{return native(input,init);}
@@ -145,6 +225,12 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     }
     const waiting=[...thread.querySelectorAll('.msg.bot')].at(-1);
     const response=await native(input,cue?.question?{...init,body:JSON.stringify({...data,question:cue.question})}:init);
+    if (response.ok && !init.signal?.aborted) {
+      try {
+        const repaired=await repairColorReply(data,await response.clone().json(),init.signal);
+        if(repaired)return new w.Response(JSON.stringify(repaired),{headers:{'Content-Type':'application/json'}});
+      } catch { /* Leave the original reply alone if catalog verification fails. */ }
+    }
     if (waiting&&response.ok) {
       response.clone().json().then(result=>{
         const pieces=result?.bundle?.accessories?.luxury;
