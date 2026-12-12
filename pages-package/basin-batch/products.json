@@ -763,5 +763,30 @@
         "basin-mk-black-2.webp"
       ]
     }
+  },
+  {
+    "slug": "basin-he",
+    "sku": "HE",
+    "ar": "خلاط مغسلة ديكور HE",
+    "en": "HE Tall Basin Mixer",
+    "group": "tall",
+    "prices": {
+      "BLACK": 90,
+      "GRAY": 90
+    },
+    "description": "خلاط مغسلة مرتفع بخطوط هندسية ومقبض علوي رفيع، للتركيب بجانب جرن مغسلة سطحي. يتوفّر بتشطيبين: أسود مطفي ورمادي مفرّش.",
+    "search_terms": "خلاط مغسلة توب جرن أسود رمادي مطفي مفرش",
+    "photos": {
+      "BLACK": [
+        "basin-he-black-1.webp",
+        "basin-he-black-2.webp",
+        "basin-he-black-3.webp"
+      ],
+      "GRAY": [
+        "basin-he-gray-1.webp",
+        "basin-he-gray-2.webp",
+        "basin-he-gray-3.webp"
+      ]
+    }
   }
 ]
