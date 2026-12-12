@@ -19,6 +19,17 @@
     if (ready) {
       const insideClose = frame.contentDocument?.querySelector('#close');
       if (insideClose) insideClose.hidden = true;
+      // Brand the embedded header only; the conversation UI and direct link stay intact.
+      const chat = frame.contentDocument?.querySelector('#chat');
+      const heading = chat?.querySelector('header h1');
+      if (heading) {
+        const brand = heading.ownerDocument.createElement('bdi');
+        brand.lang = 'en';
+        brand.dir = 'ltr';
+        brand.textContent = 'SAAD AI';
+        heading.replaceChildren(brand);
+        chat.setAttribute('aria-label', 'دردشة SAAD AI');
+      }
       window.clearTimeout(timer);
       loading.hidden = true;
       frame.hidden = false;
