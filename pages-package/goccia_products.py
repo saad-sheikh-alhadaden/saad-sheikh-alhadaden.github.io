@@ -67,21 +67,30 @@ BASIN_CATEGORY_CSS = """
   max-width:620px; margin:0 auto 20px;
 }
 #basin-mixers .basin-category-card {
-  display:block; min-width:0; overflow:hidden; border:1px solid #6d553c;
-  border-radius:15px; background:#211c17; color:#f3e5d4; text-decoration:none;
+  position:relative; isolation:isolate; display:grid;
+  min-width:0; min-height:128px; aspect-ratio:2.08;
+  align-items:center; justify-items:start; overflow:hidden;
+  border:1px solid #6d553c; border-radius:14px; background:#171410;
+  color:#f3e5d4; text-decoration:none;
 }
 #basin-mixers .basin-category-card:focus-visible {outline:2px solid #e6c499; outline-offset:3px;}
 #basin-mixers .basin-category-card img {
-  display:block; width:100%; height:auto; aspect-ratio:6/5; object-fit:cover;
-  object-position:center 35%; background:#211c17;
+  position:absolute; inset:0 auto 0 0; width:57.5%; height:100%;
+  aspect-ratio:auto; object-fit:cover; object-position:left center;
+  -webkit-mask-image:linear-gradient(to right,#000 84%,transparent 100%);
+  mask-image:linear-gradient(to right,#000 84%,transparent 100%);
 }
-#basin-mixers .basin-category-card:last-child img {object-position:center 25%;}
 #basin-mixers .basin-category-copy {
-  display:grid; grid-template-columns:minmax(0,1fr) max-content; gap:4px 12px;
-  align-items:center; padding:11px 14px; border-top:1px solid #6d553c;
+  position:relative; z-index:1; display:grid; gap:.3em; justify-items:start;
+  width:45%; padding:0 clamp(10px,2.7vw,20px) 0 0; box-sizing:border-box;
+  background:none; border:0; text-align:start;
 }
-#basin-mixers .basin-category-copy strong {font-size:clamp(.89rem,3.8vw,1.08rem); line-height:1.35;}
-#basin-mixers .basin-category-copy bdi {color:#dfbf90; font-size:clamp(.69rem,3.15vw,.91rem);}
+#basin-mixers .basin-category-copy strong {
+  font-size:clamp(.83rem,3.8vw,1.14rem); line-height:1.35; color:#f3e5d4;
+}
+#basin-mixers .basin-category-copy bdi {
+  color:#dfbf90; font-size:clamp(.68rem,3.05vw,.97rem); line-height:1.28;
+}
 #basin-mixers .basin-category-copy bdi::after {content:" ←"; margin-inline-start:.35em; color:#d5a974;}
 @media (max-width: 600px) {
   #basin-mixers:has(.basin-category-choices) {padding-block:10px 0;}
@@ -96,23 +105,7 @@ BASIN_CATEGORY_CSS = """
   }
   #basin-mixers:has(.basin-category-choices) > .cabinet-heading::after {margin-block-start:7px;}
   #basin-mixers .basin-category-choices {gap:9px; margin-block-end:0;}
-  #basin-mixers .basin-category-card {
-    display:grid; grid-template-columns:minmax(0,1fr) clamp(92px,37%,153px);
-    --basin-card-height:clamp(84px, calc(26svh - 62px), 168px);
-    min-height:var(--basin-card-height); border-radius:13px;
-  }
-  #basin-mixers .basin-category-card img {
-    grid-area:1/2; width:100%; height:var(--basin-card-height); min-height:0;
-    aspect-ratio:auto; object-fit:cover; object-position:center 45%;
-  }
-  #basin-mixers .basin-category-card:last-child img {object-position:center 37%;}
-  #basin-mixers .basin-category-copy {
-    grid-area:1/1; grid-template-columns:minmax(0,1fr); align-content:center;
-    justify-items:start; gap:4px; padding:9px 11px;
-    border-top:0; border-inline-end:1px solid #6d553c;
-  }
-  #basin-mixers .basin-category-copy strong {font-size:clamp(.85rem, 3.5vw, 1rem);}
-  #basin-mixers .basin-category-copy bdi {font-size:clamp(.7rem, 2.85vw, .81rem);}
+
 }
 """
 
@@ -321,10 +314,13 @@ def install_goccia(out):
         route = group_routes[key]
         cover_slug = slugs[0]
         cover = media[cover_slug][COVERS[cover_slug][0]][0]
-        loading = 'fetchpriority="high"' if key == "tall" else 'loading="lazy"'
+        cover_name = {"short": "basin-mini-wall-cover.webp", "tall": "basin-tall-vessel-cover.webp"}[key]
+        artwork = (Path(__file__).with_name("basin-category-covers") / cover_name).read_bytes()
+        landing_cover = asset(out, cover_name, artwork)
+        loading = 'fetchpriority="high"' if key == "short" else 'loading="lazy"'
         choices.append(
-            f'<a class="basin-category-card" href="{route}"><img width="790" height="988" '
-            f'src="{cover}" alt="" decoding="async" {loading}>'
+            f'<a class="basin-category-card" href="{route}"><img width="446" height="374" '
+            f'src="{landing_cover}" alt="" decoding="async" {loading}>'
             f'<span class="basin-category-copy"><strong>{ar}</strong>'
             f'<bdi lang="en" dir="ltr">{en}</bdi></span></a>'
         )
