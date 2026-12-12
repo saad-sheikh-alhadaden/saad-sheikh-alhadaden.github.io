@@ -788,5 +788,36 @@
         "basin-he-gray-3.webp"
       ]
     }
+  },
+  {
+    "slug": "basin-5109",
+    "sku": "5109",
+    "ar": "خلاط مغسلة توب 5109",
+    "en": "Tall Mixer 5109",
+    "group": "tall",
+    "prices": {
+      "BRUSHED GOLD": 225,
+      "GRAY": 225,
+      "BLACK": 225
+    },
+    "origin": "Italy",
+    "brand": "Milano",
+    "card_origin": true,
+    "description": "خلاط مغسلة مرتفع من MILANO، صنع في إيطاليا، بجسم أسطواني ومقبض رفيع ومصبّ مائل نحو الجرن. يتوفّر بالذهبي المفرّش والرمادي والأسود، للتركيب بجانب جرن مغسلة سطحي.",
+    "search_terms": "5109 ميلانو إيطالي مرتفع مغسلة توب ذهبي مفرش براش جولد رمادي أسود",
+    "photos": {
+      "BRUSHED GOLD": [
+        "basin-5109-brushed-gold-1.webp",
+        "basin-5109-brushed-gold-2.webp"
+      ],
+      "GRAY": [
+        "basin-5109-gray-1.webp",
+        "basin-5109-gray-2.webp"
+      ],
+      "BLACK": [
+        "basin-5109-black-1.webp",
+        "basin-5109-black-2.webp"
+      ]
+    }
   }
 ]
