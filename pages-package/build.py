@@ -349,6 +349,68 @@ def install_customer_assistant_entry(output):
     records = json.loads(subprocess.check_output(
         ["node", str(Path(__file__).with_name("private-invitation") / "catalog.cjs"),
          str(output / catalog_url[1:]), "--include-path"], encoding="utf-8"))
+    import unicodedata
+    def model_key(value):
+        value = unicodedata.normalize("NFKC", value).lower()
+        value = re.sub(r"[\u064b-\u065f\u0670ـ]", "", value)
+        value = value.translate(str.maketrans("أإآ٠١٢٣٤٥٦٧٨٩", "ااا0123456789"))
+        return " ".join(re.sub(r"[^\w]+|_", " ", value).split())
+    named = {
+        "basin-ss-320": ("ss 320", "ss320"),
+        "basin-5109": ("5109",), "basin-mk": ("mk",), "basin-he": ("he",),
+        "basin-go-232b": ("go 232b", "go232b"), "basin-go-232y": ("go 232y", "go232y"),
+        "basin-mil-333": ("mil 333", "mil333"), "tall-tasto": ("تاستو", "tasto"),
+        "clearance-basin-2023ch": ("2023ch", "2023 ch"),
+        "clearance-tall-basin-le-satin": ("توب le", "le tall basin mixer", "le"),
+        "gro-cube-kitchen-faucet": ("كيوب gro", "gro cube", "حنفية مجلى شك كيوب gro"),
+        "java-mix-cube-kitchen-mixer": ("خلاط مجلى كيوب شك جافا", "جافا كيوب شك", "java mix cube"),
+        "tall-goccia": ("توب غوتشيا", "غوتشيا توب", "tall mixer goccia"),
+    }
+    generic = set("خلاط خلاطات حنفية مغسلة مجلى توب ديكور mixer faucet basin kitchen tall chrome black gray white gold shower bath سعد جديد شاور دوش جرن حمام تواليت كروم اسود رمادي ابيض ذهبي ستانلس بلور مطفي ظاهرة ظاهري دفن".split())
+    model_index = []
+    for sku, record in records.items():
+        dest = record.get("path") or "/" + sku + "/"
+        if not re.fullmatch(r"/(?:[a-z0-9-]+/)+", dest) or not (output / dest.strip("/") / "index.html").is_file():
+            continue
+        page_text = (output / dest.strip("/") / "index.html").read_text(encoding="utf-8")
+        blocked = OUT_OF_STOCK.get(sku, [])
+        if blocked is None:
+            continue
+        blocked_keys = {stock_key(f) for f in blocked}
+        finishes = []
+        for finish, price in record["prices"].items():
+            img = record["images"].get(finish)
+            if img and img.startswith("/assets/") and (output / img[1:]).is_file() and stock_key(finish) not in blocked_keys:
+                finishes.append([finish, round(price*100), img])
+        if not finishes:
+            continue
+        keys = set(map(model_key, named.get(sku, ())))
+        for label in re.split(r"\s[·—]\s", record["name"]):
+            line = model_key(label)
+            if line and any(word not in generic for word in line.split()) and len(line)>5:
+                keys.add(line)
+            for code in re.findall(r"(?<![a-z0-9])(?:[a-z]{1,5} ?)?\d{3,}[a-z0-9]*(?![a-z0-9])", line):
+                if not code.isdigit() or len(code)>=4 and not code.startswith(("19", "20")):
+                    keys.add(code)
+                    if " " in code:
+                        keys.add(code.replace(" ", ""))
+        for raw in re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', page_text, re.S):
+            try:
+                obj = json.loads(raw)
+            except ValueError:
+                continue
+            if not isinstance(obj, dict):
+                continue
+            code = model_key(obj.get("sku") or obj.get("productGroupID") or "")
+            if re.fullmatch(r"[a-z0-9 ]{3,26}", code) and any(x.isdigit() for x in code):
+                keys.update((code, code.replace(" ", "")))
+        if keys:
+            model_index.append({"sku":sku,"keys":sorted(keys),"name":record["name"],"url":dest,"finishes":finishes})
+    if len(model_index) < 280:
+        raise ValueError("Incomplete SAAD AI exact-model index")
+    index_url = asset(output, "customer-assistant-model-index.json", json.dumps(model_index, ensure_ascii=False, separators=(",", ":")).encode())
+    enhancement += ("const SAAD_MODEL_INDEX_URL = " + json.dumps(index_url) + ";\n").encode()
+    enhancement += (media / "catalog-models.js").read_bytes() + b"\n"
     matching = {}
     for sku, record in records.items():
         name = record["name"]

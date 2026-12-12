@@ -233,12 +233,39 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     return {...result,answer:message,cards,choices:(result.choices||[]).filter(label=>catalogColor(label)!==finish)};
   }
 
+  let modelIndexRequest;
+  function getModelIndex() {
+    if (!modelIndexRequest) modelIndexRequest=native(SAAD_MODEL_INDEX_URL)
+      .then(r=>r.ok?r.json():Promise.reject(Error("Catalog index unavailable")))
+      .catch(()=>{modelIndexRequest=undefined;return null;});
+    return modelIndexRequest;
+  }
+
   w.fetch=async (input,init)=>{
     let url;
     try{url=new URL(typeof input==='string'?input:input.url,w.location.href);}catch{return native(input,init);}
     if(url.origin!==w.location.origin||url.pathname!=='/assistant/api/answer'||init?.method!=='POST'||typeof init.body!=='string')return native(input,init);
     let data, cue;
     try{data=JSON.parse(init.body);cue=route(data);}catch{return native(input,init);}
+    if (!init.signal?.aborted && !cue?.answer && String(data.question||'').trim() &&
+        !(data.flow15?.active && !data.flow15?.done)) {
+      try {
+        const index=await getModelIndex();
+        let match=index&&resolveSaadCatalogModel(data.question,index,inSentenceColor,catalogColor);
+        const onlyColor=catalogColor(data.question);
+        if (!match && index && onlyColor && !data.state?.type) {
+          const last=String(data.context||'').split('\n').reverse()
+            .find(l=>/^الزبون\s*:/u.test(l))?.replace(/^الزبون\s*:\s*/u,'') || '';
+          const previous=last&&resolveSaadCatalogModel(last,index,inSentenceColor,catalogColor);
+          const product=previous?.cards?.[0]?.sku;
+          if(product&&previous.cards.every(c=>c.sku===product)) {
+            const followup=index.filter(p=>p.sku===product);
+            match=resolveSaadCatalogModel(last,followup,()=>onlyColor,catalogColor);
+          }
+        }
+        if(match&&!init.signal?.aborted) return new w.Response(JSON.stringify(match),{headers:{'Content-Type':'application/json'}});
+      } catch { /* Leave conversation available if exact matching cannot run. */ }
+    }
     if (!init.signal?.aborted) {
       const bath=showBathConversation(data);
       if(bath)return new w.Response(JSON.stringify(bath),{headers:{'Content-Type':'application/json'}});
