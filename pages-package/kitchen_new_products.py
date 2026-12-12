@@ -22,6 +22,9 @@ MODELS = (
     ("pot-filler", "حنفية غاز", "Pot Filler", "ملحقات المجلى", "kitchen-accessories",
      {"BRUSHED GOLD": 150, "BLACK": 150, "SATIN": 150},
      "حنفية مياه جدارية بتصميم جديد للمطبخ. ذراعها المفصلي بيمتد فوق الغاز لتعبّي الطنجرة بالمي وهي بمكانها، من دون ما تشيلها لعند المجلى. وبعد الاستخدام، بينطوي الذراع باتجاه الحيط ليترك مساحة الطبخ فاضية."),
+    ("gro-cube-kitchen-faucet", "حنفية مجلى شك كيوب GRO", "GRO Cube Kitchen Faucet", "ملحقات المجلى", "kitchen-accessories",
+     {"CHROME": 60},
+     "حنفية مجلى كروم لامعة بتصميم كيوب، تجمع بين قاعدة مربّعة ورقبة مقوّسة ومقبض جانبي."),
     ("kitchen-arc", "خلاط مجلى أرك", "Kitchen Mixer Arc", "خلاطات المجلى", "kitchen",
      {"CHROME": 45, "BLACK": 55, "GOLD": 65, "BRUSHED GOLD": 75},
      "خلاط مجلى برقبة مرنة على شكل قوس، ورأس رشّ يساعدك توجّه المي وين ما بتحتاج داخل الحوض. ارتفاع الرقبة بيعطيك مساحة مريحة لغسل الأواني الكبيرة."),
@@ -30,7 +33,7 @@ MODELS = (
      "خلاط مجلى 3in1 بخطوط هندسية وقاعدة مربّعة. يجمع مصبّه المرتفع مخرجين للمياه في رأس واحد، ويترك مساحة مريحة تحت الخلاط لتعبئة الأواني وغسلها."),
 )
 DEFAULT_COLORS = {"kitchen-arc": "GOLD", "kitchen-3in1": "BLACK"}
-PHOTO_COUNTS = {"kitchen-arc": 1}
+PHOTO_COUNTS = {"kitchen-arc": 1, "gro-cube-kitchen-faucet": 1}
 COLLECTION_ROUTES = {"kitchen":"/kitchen-mixers/", "kitchen-accessories":"/kitchen-accessories/"}
 
 
@@ -127,6 +130,21 @@ def install_kitchen_new_products(out):
                 data["numberOfItems"]=len(items)
                 return m[1]+dump(node)+m[3]
             html = SCHEMA.sub(list_schema,html)
+        elif '<div class="cabinet-gallery kitchen-accessory-products">' in html:
+            pattern = r'(<div class="cabinet-gallery kitchen-accessory-products">.*?)(</div></section>)'
+            # Match the gallery close specifically; cards contain inner copy divs.
+            html, count = re.subn(pattern, lambda m: m[1]+card+m[2], html, count=1, flags=re.S)
+            assert count == 1
+            def append_accessory(m):
+                node = json.loads(m[2])
+                if node.get("@type") != "CollectionPage" or node.get("url") != BASE+parent:
+                    return m[0]
+                data = node["mainEntity"]
+                items = data["itemListElement"]
+                items.append({"@type":"ListItem","position":len(items)+1,"url":BASE+route})
+                data["numberOfItems"] = len(items)
+                return m[1]+dump(node)+m[3]
+            html = SCHEMA.sub(append_accessory, html)
         else:
             intro = ('<p class="catalog-intro">اكتشف ملحقات تسهّل الاستخدام اليومي بالمطبخ، '
                      'من حنفية تعبئة الطناجر فوق الغاز إلى إضافات المجلى.</p>')
@@ -146,7 +164,7 @@ def install_kitchen_new_products(out):
     # Keep normal section returns on direct visits, even with no same-tab history.
     catalog = replace_once(catalog,'  back.hidden = active === "home";',
         '  back.hidden = active === "home";\n'
-        '  if (active === "pot-filler") back.href = "/kitchen-accessories/";\n'
+        '  if (active === "pot-filler" || active === "gro-cube-kitchen-faucet") back.href = "/kitchen-accessories/";\n'
         '  if (active === "kitchen-3in1" || active === "kitchen-arc") back.href = "/kitchen-mixers/";\n'
         '  if (location.pathname === "/kitchen-accessories/" && active === "collections") back.href = "/collections/";')
     updated = asset(out,"storefront-catalog.js",catalog.encode())
