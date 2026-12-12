@@ -341,6 +341,8 @@ install_washbasin_cards(output)
 expose_store_back(output)
 from bathroom_choice_cards import install_bathroom_choice_cards
 install_bathroom_choice_cards(output)
+from encastre_blueprint import install_encastre_blueprint
+install_encastre_blueprint(output)
 
 # Refuse to ship any old sale copy, even on hidden or legacy markup.
 retired_offer = re.compile(r'<aside\b[^>]*\bdata-holiday-banner\b|حسم عيد تحرير سوريا|عرض عيد تحرير سوريا|بفرحة التحرير')
