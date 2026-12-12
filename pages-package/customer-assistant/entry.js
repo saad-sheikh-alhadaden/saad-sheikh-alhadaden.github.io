@@ -19,6 +19,7 @@
     if (ready) {
       const insideClose = frame.contentDocument?.querySelector('#close');
       if (insideClose) insideClose.hidden = true;
+      frame.contentDocument?.querySelector('#mic')?.setAttribute('hidden', '');
       // Brand the embedded header only; the conversation UI and direct link stay intact.
       const chat = frame.contentDocument?.querySelector('#chat');
       const heading = chat?.querySelector('header h1');

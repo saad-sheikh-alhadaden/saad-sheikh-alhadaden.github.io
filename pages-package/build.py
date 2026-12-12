@@ -342,6 +342,42 @@ def install_customer_assistant_entry(output):
         raise ValueError("Expected 50 distinct approved SAAD AI FAQs")
     enhancement += ("const SAAD_APPROVED_KNOWLEDGE = " + json.dumps(faq, ensure_ascii=False, separators=(",", ":")) + ";\n").encode()
     enhancement += (media / "approved-faq.js").read_bytes() + b"\n"
+    # Build matching rows from the same catalog used by product pages and checkout.
+    import subprocess
+    from stock_availability import CATALOG, stock_key
+    catalog_url, = set(CATALOG.findall(page))
+    records = json.loads(subprocess.check_output(
+        ["node", str(Path(__file__).with_name("private-invitation") / "catalog.cjs"),
+         str(output / catalog_url[1:])], encoding="utf-8"))
+    matching = {}
+    for sku, record in records.items():
+        name = record["name"]
+        if sku.endswith("-concealed-shower") and not sku.startswith("grohe-"):
+            role = "concealedShower"
+        elif sku.endswith("-concealed-basin") or sku == "st-122dg":
+            role = "concealedBasin"
+        elif sku in {"java-mix-mini-basin-mixer", "java-aura-mini", "java-nova-mini"}:
+            role = "surfaceBasin"
+        elif re.search(r"خلاط (?:برم )?بانيو|\bBath Mixer\b", name, re.I) and not re.search("دفن|أرضي|أرضية", name):
+            role = "surfaceBath"
+        else:
+            continue
+        if not re.fullmatch(r"[a-z0-9-]+", sku) or not (output / sku / "index.html").is_file():
+            continue
+        blocked = OUT_OF_STOCK.get(sku, [])
+        if blocked is None:
+            continue
+        for finish, price in record["prices"].items():
+            image = record["images"].get(finish)
+            if not image or not (output / image[1:]).is_file() or stock_key(finish) in {stock_key(f) for f in blocked}:
+                continue
+            matching.setdefault(role, []).append({
+                "sku": sku, "name": name, "variant": finish, "cents": round(price * 100),
+                "image": image, "url": "/" + sku + "/",
+            })
+    if any(not matching.get(role) for role in ("surfaceBath", "surfaceBasin", "concealedShower", "concealedBasin")):
+        raise ValueError("Incomplete SAAD AI catalog matching rows")
+    enhancement += ("const SAAD_MATCHING_CATALOG = " + json.dumps(matching, ensure_ascii=False, separators=(",", ":")) + ";\n").encode()
     enhancement += (media / "shower-photos.js").read_bytes() + b"\n"
     script = asset(output, "customer-assistant-entry.js", enhancement + (media / "entry.js").read_bytes())
     page = page.replace(shelf, shelf + entry, 1)

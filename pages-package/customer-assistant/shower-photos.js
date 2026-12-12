@@ -143,46 +143,60 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     },
     surface:['java-mix-shower-mixer','java-mix-mini-basin-mixer']
   };
-  const cleanColor=s=>normalized(s).toLowerCase().replace(/[-_]/g,' ');
-  const knownColor=s=>{
-    const v=cleanColor(s).replace(/^(?:اللون|لون)\s+/u,'');
-    if (/^(?:اسود|الاسود|black)$/u.test(v)) return 'Black';
-    if (/^(?:روز (?:جولد|غولد|گولد|كولد)|rose(?: gold)?)$/u.test(v)) return 'Rose Gold';
-    return '';
-  };
-  const explicitColor=s=>{
-    const hits=cleanColor(s).match(/(?:^|\s)(?:الاسود|اسود|black|روز (?:جولد|غولد|گولد|كولد)|rose gold)(?=$|\s)/gu)||[];
-    return hits.length===1 ? knownColor(hits[0]) : '';
-  };
-  async function catalogCard(slug, finish, signal) {
-    const stock=SAAD_COLOR_FALLBACK_STOCK[slug];
-    if(stock===null||stock?.includes(finish.toUpperCase()))return null;
-    const path='/'+slug+'/';
-    const response=await native(path,{signal});
-    if(!response.ok||new URL(response.url||path,w.location.href).pathname!==path)return null;
-    const doc=new w.DOMParser().parseFromString(await response.text(),'text/html');
-    const data=[...doc.querySelectorAll('script[type="application/ld+json"]')].map(e=>{
-      try{return JSON.parse(e.textContent);}catch{return null;}
-    });
-    const target=cleanColor(finish), same=x=>cleanColor(x)===target||knownColor(x)===finish;
-    const p=data.find(e=>e?.['@type']==='Product'||e?.['@type']==='ProductGroup');
-    const item=p?.hasVariant?.find(e=>same(e.color))||(!p?.hasVariant?p:null);
-    if(!item||item.offers?.priceCurrency!=='USD'||/OutOfStock|SoldOut|Discontinued/i.test(item.offers?.availability||''))return null;
-    const option=[...doc.querySelectorAll('button[data-color]')].find(e=>same(e.dataset.color));
-    if(!p.hasVariant&&(!option||option.disabled||option.getAttribute('aria-disabled')==='true'||/نفدت/.test(option.textContent)))return null;
-    const image=p.hasVariant?item.image:[...doc.querySelectorAll('button[data-gallery-color][data-gallery-src]')]
-      .find(e=>same(e.dataset.galleryColor))?.dataset.gallerySrc;
-    const cents=Math.round(Number(item.offers.price)*100);
-    const picture=owned(image,'image'), url=owned(item.url||item.offers.url||path,'product');
-    if(!picture||!url||!item.name||!Number.isSafeInteger(cents)||cents<=0)return null;
-    return {sku:slug,name:item.name,variant:finish,image:picture,url,cents};
+  const colorLabels = new Map([
+    ['اسود','Black'],['الاسود','Black'],['black','Black'],
+    ['روز جولد','Rose Gold'],['روز غولد','Rose Gold'],['روز گولد','Rose Gold'],['rose gold','Rose Gold'],['rose','Rose Gold'],
+    ['ذهبي','Gold'],['دهبي','Gold'],['gold','Gold'],['الذهبي','Gold'],
+    ['براش جولد','Brushed Gold'],['براش غولد','Brushed Gold'],['بروش جولد','Brushed Gold'],['ذهبي مفرش','Brushed Gold'],['brushed gold','Brushed Gold'],
+    ['براش روز جولد','Brushed Rose Gold'],['براش روز غولد','Brushed Rose Gold'],['brushed rose gold','Brushed Rose Gold'],
+    ['كروم','Chrome'],['chrome','Chrome'],['رمادي','Gray'],['gray','Gray'],['grey','Gray'],
+    ['ابيض','White'],['الابيض','White'],['white','White'],['اسود وروز غولد','Black and Rose Gold'],['اسود وروز جولد','Black and Rose Gold'],
+    ['black and rose gold','Black and Rose Gold'],['black & rose gold','Black and Rose Gold'],
+  ]);
+  const stockColor = s=>normalized(s).toLowerCase().replace(/[-_]/g,' ').replace(/^(?:اللون|لون)\s+/u,'').trim();
+  const catalogColor = s=>colorLabels.get(stockColor(s))||'';
+  const colorToken = new RegExp('(?:^|\\s)('+[...colorLabels.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?=$|\\s)', 'giu');
+  function inSentenceColor(value) {
+    const found=[...stockColor(value).matchAll(colorToken)].map(m=>colorLabels.get(m[1].toLowerCase()));
+    return found.length===1 ? found[0] : '';
+  }
+  function catalogRows(role, finish) {
+    return (SAAD_MATCHING_CATALOG[role]||[]).flatMap(card=>{
+      if(finish&&catalogColor(card.variant)!==finish)return [];
+      const image=owned(card.image,'image'), url=owned(card.url,'product');
+      return image&&url ? [{...card,image,url,variant:catalogColor(card.variant)||card.variant}] : [];
+    }).sort((a,b)=>a.cents-b.cents);
+  }
+  const wantsLowest = /(?:^|\s)(?:ال)?ارخص|اقل سعر|اقل الاسعار|اوطى سعر|اقتصادي|cheapest/iu;
+  const needsBathSpout = /(?:^|\s)(?:مع مصب(?: بانيو)?|خلاط (?:ال)?بانيو|بمصب|حنفية بانيو)(?=$|\s)/u;
+  const displayRequest = /^(?:(?:و)?(?:ورجيني|فرجيني|اعرضلي|اعرض لي|هات|بدي شوف)(?: .*)?|شو ناطر)$/u;
+  function showBathConversation(body) {
+    const q=normalized(body.question);
+    const turns=String(body.context||'').split('\n').map(normalized).filter(x=>x.startsWith('الزبون ')).map(x=>x.slice(7));
+    const prior=turns.slice(-5).join(' ');
+    const followup=displayRequest.test(q)||Boolean(catalogColor(q))||/^مع مصب(?: بانيو)?$/u.test(q);
+    const applicable=needsBathSpout.test(q)||followup&&needsBathSpout.test(prior);
+    if (!applicable) return null;
+    const mount=mode(q)||mode(turns.slice(-3).reverse().find(x=>mode(x))||'');
+    if(mount!=='ظاهر')return null;
+    const relevant=q+' '+prior;
+    if(/(?:تركيب|مقاس|ضمان|كفالة|خربان|تصليح|صيانة|جروهي|غروهي|ميلانو|\b(?:milano|grohe)\b)/iu.test(q)&&!followup)return null;
+    if(/جروهي|غروهي|ميلانو|\b(?:milano|grohe)\b/iu.test(relevant))return null;
+    const finish=catalogColor(q)||inSentenceColor(q)||turns.slice(-3).reverse().map(t=>catalogColor(t)||inSentenceColor(t)).find(Boolean);
+    const requestedColors=[...stockColor(q).matchAll(colorToken)];
+    if(requestedColors.length>1&&!finish)return null;
+    const cheapest=wantsLowest.test(q)||followup&&wantsLowest.test(prior);
+    const cards=catalogRows('surfaceBath',finish).filter((c,i,all)=>all.findIndex(x=>x.sku===c.sku)===i).slice(0,3);
+    if(!cards.length)return null;
+    return {answer:(cheapest?'هاد أرخص خلاط بانيو ظاهر مع مصب لقيته بالكتالوج، وبعده خيارات قريبة.':'هاي خلاطات بانيو ظاهرة مع مصب، مرتّبة من الأرخص.')+(finish?' اللون: '+finish+'.':''),
+      cards};
   }
   async function repairColorReply(request, result, signal) {
     const question=normalized(request.question), answer=normalized(result?.answer);
     const turns=String(request.context||'').split('\n').map(normalized).filter(x=>x.startsWith('الزبون ')).map(x=>x.slice(7));
-    const narrowMiss=/ما قدرت اثبت.*(?:بنفس التشطيب|من الكتالوج)|ما لقيت موديل مطابق بهالشروط بقسم الدفن|ما تاكدنا من.*خلاط/u.test(answer);
+    const narrowMiss=/ما قدرت اثبت.*(?:بنفس التشطيب|من الكتالوج)|ما لقيت موديل مطابق بهالشروط بقسم الدفن|ما تاكدنا من.*خلاط|ورجيك الصور?|ما لقيت صورة مطابقة/u.test(answer);
     if(!narrowMiss||result.bundle||result.missing)return null;
-    const finish=knownColor(question)||explicitColor(question)||knownColor(result.flow15?.finish||request.flow15?.finish)||turns.slice(-3).reverse().map(t=>knownColor(t)||explicitColor(t)).find(Boolean);
+    const finish=catalogColor(question)||inSentenceColor(question)||catalogColor(result.flow15?.finish||request.flow15?.finish)||turns.slice(-3).reverse().map(t=>catalogColor(t)||inSentenceColor(t)).find(Boolean);
     if(!finish)return null;
     const recent=turns.slice(-5).join(' ');
     // Never override a brand request, mixed finish, an existing core or face-only request.
@@ -194,24 +208,28 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
       (/بقسم الدفن/.test(answer)?'دفن':'');
     const pair=/الدوش وخلاط المغسلة|الشاور وخلاط المغسلة|خلاط دوش.*خلاط مغسلة/u.test(answer)||
       /(?:شاور|دوش|دش|بانيو).*خلاط (?:ال)?مغسلة/u.test(question);
-    const role=pair?'pair':(state.type==='shower'||state.type==='basin'?state.type:'');
+    const role=pair?'pair':(state.type==='shower'||state.type==='basin'?state.type:mode(question)&&/خلاط (?:ال)?مغسلة/u.test(question)?'basin':mode(question)&&/(?:دوش|شاور|بانيو)/u.test(question)?'shower':'');
     if(!role)return null;
     if(!mount){
-      if(role!=='pair'||!knownColor(question))return null;
+      if(role!=='pair'||!catalogColor(question))return null;
       return {...result,answer:'في خيارات بالـ '+finish+'. حتى فرجيك القطع الصح، بدّك خلاطات دفن ولا ظاهرة؟',
         cards:[],choices:['بدي خلاطات دفن للحمّام','بدي خلاطات ظاهرة للحمّام']};
     }
-    const slugs=mount==='دفن'?colorPages.concealed[finish]:colorPages.surface;
-    const requested=role==='pair'?slugs:[slugs[role==='shower'?0:1]];
-    const cards=(await Promise.all(requested.map(slug=>catalogCard(slug,finish,signal).catch(()=>null)))).filter(Boolean);
+    const groups=mount==='دفن'?['concealedShower','concealedBasin']:['surfaceBath','surfaceBasin'];
+    const wanted=role==='pair'?groups:[groups[role==='shower'?0:1]];
+    const preferred=mount==='دفن'?colorPages.concealed[finish]:colorPages.surface;
+    const cards=wanted.map(group=>{
+      const choices=catalogRows(group,finish);
+      return (preferred&&choices.find(c=>c.sku===preferred[groups.indexOf(group)]))||choices[0];
+    }).filter(Boolean);
     if(!cards.length||signal?.aborted)return null;
-    let message='هاي خيارات '+(mount==='دفن'?'دفن':'ظاهرة من JAVA MIX Cube')+' بالـ '+finish+' من كتالوج سعد.';
+    let message='هاي خيارات '+(mount==='دفن'?'دفن':'ظاهرة')+' بالـ '+finish+' من كتالوج سعد.';
     if(role==='pair')message+=' هاد عرض للقطع، مو تسعير حمّام كامل.';
-    if(cards.length<requested.length)message+=' عرضت بس القطعة اللي تأكدت من لونها وصورتها.';
+    if(cards.length<wanted.length)message+=' عرضت بس القطعة اللي تأكدت من لونها وصورتها.';
     const cap=Number(flow.budget||state.cap||0);
     if(cap>0&&cards.some(c=>c.cents/100>cap))message+=' في خيار فوق الميزانية المذكورة.';
     if(mount==='دفن')message+=' عدد المخارج والتوافق مع السواد المركّب بحاجة تأكيد.';
-    return {...result,answer:message,cards,choices:(result.choices||[]).filter(label=>knownColor(label)!==finish)};
+    return {...result,answer:message,cards,choices:(result.choices||[]).filter(label=>catalogColor(label)!==finish)};
   }
 
   w.fetch=async (input,init)=>{
@@ -220,6 +238,10 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     if(url.origin!==w.location.origin||url.pathname!=='/assistant/api/answer'||init?.method!=='POST'||typeof init.body!=='string')return native(input,init);
     let data, cue;
     try{data=JSON.parse(init.body);cue=route(data);}catch{return native(input,init);}
+    if (!init.signal?.aborted) {
+      const bath=showBathConversation(data);
+      if(bath)return new w.Response(JSON.stringify(bath),{headers:{'Content-Type':'application/json'}});
+    }
     if (!cue?.answer && !init.signal?.aborted) {
       // Interrupting an active guided flow is limited to complete, known questions;
       // short picks such as a color, budget, or size still go to the worker.
