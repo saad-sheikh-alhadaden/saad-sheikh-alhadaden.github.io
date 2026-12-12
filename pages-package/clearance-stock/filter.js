@@ -4,7 +4,7 @@
   const gallery = panel?.querySelector("[data-clearance-gallery]");
   if (!picker || !gallery) return;
   const cards = Array.from(gallery.querySelectorAll("[data-clearance-kind]"));
-  const fixedRows = Array.from(gallery.querySelectorAll("[data-clearance-brass-row]"));
+  const fixedRows = Array.from(gallery.querySelectorAll("[data-clearance-brass-row], [data-clearance-vessel-row]"));
   const status = panel.querySelector("[data-clearance-status]");
   const apply = (announce = false) => {
     const kind = picker.value;

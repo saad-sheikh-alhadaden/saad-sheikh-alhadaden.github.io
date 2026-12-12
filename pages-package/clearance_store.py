@@ -174,20 +174,32 @@ BRASS_CLEARANCE_ROWS = {
 }
 
 
+VESSEL_CLEARANCE_ROWS = {
+    "white": tuple(f"clearance-vessel-basin-{n}" for n in (301, 302, 303)),
+    "glass": tuple(f"clearance-vessel-basin-{n}" for n in (304, 305, 306)),
+}
+
+
 def clearance_listing_cards(cards):
-    """Keep the two three-finishes rows separate from other models and from each other."""
-    family = tuple(slug for slugs in BRASS_CLEARANCE_ROWS.values() for slug in slugs)
+    """Keep approved three-product groups together even when new items are added."""
     by_slug = {slug: card for slug, _, card in cards}
-    if not all(slug in by_slug for slug in family):
-        raise ValueError("Incomplete fixed brass clearance rows")
+    row_groups = (("brass", BRASS_CLEARANCE_ROWS), ("vessel", VESSEL_CLEARANCE_ROWS))
+    starts, grouped = {}, set()
+    for name, rows in row_groups:
+        members = tuple(slug for slugs in rows.values() for slug in slugs)
+        if not all(slug in by_slug for slug in members):
+            raise ValueError(f"Incomplete fixed {name} clearance rows")
+        starts[members[0]] = (name, rows)
+        grouped.update(members)
     rendered, placed = [], []
     for slug, _, card in cards:
-        if slug not in family:
+        if slug not in grouped:
             rendered.append(card)
             placed.append(slug)
-        elif slug == family[0]:
-            for finish, slugs in BRASS_CLEARANCE_ROWS.items():
-                rendered.append(f'<div class="clearance-brass-row" data-clearance-brass-row="{finish}">'
+        elif slug in starts:
+            name, rows = starts[slug]
+            for label, slugs in rows.items():
+                rendered.append(f'<div class="clearance-{name}-row" data-clearance-{name}-row="{label}">'
                                 + "".join(by_slug[item] for item in slugs) + '</div>')
                 placed.extend(slugs)
     return "".join(rendered), [f"/{slug}/" for slug in placed]
