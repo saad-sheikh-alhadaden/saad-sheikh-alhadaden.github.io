@@ -1,5 +1,20 @@
 [
   {
+    "slug": "clearance-basin-2023ch",
+    "model": "2023Ch",
+    "ar": "خلاط مغسلة 2023Ch",
+    "en": "2023Ch Basin Mixer",
+    "color": "CHROME",
+    "price": 90,
+    "origin": "Italy",
+    "description": "خلاط مغسلة 2023Ch من MILANO، صنع في إيطاليا بتشطيب كروم لامع. ينساب الماء من المصبّ العريض على شكل شلّال، وتجلس مسكة التحكّم عند قاعدة الخلاط.",
+    "photo": "clearance-2023ch.webp",
+    "listingKinds": [
+      "basin"
+    ],
+    "cardBrand": true
+  },
+  {
     "slug": "clearance-cube-bidet-mixer-chrome",
     "model": "CUBE-BIDET-CH",
     "ar": "خلاط بيديه قزف كيوب",

@@ -12,6 +12,7 @@ from goccia_products import (
 )
 from home_clearance import CARD, CSS as TEASER_CSS
 from home_showcase import asset
+from milano import LOGO
 
 MEDIA = Path(__file__).with_name("clearance-stock")
 ROUTE = "/clearance/"
@@ -105,6 +106,14 @@ CSS = """
 #clearance .clearance-copy strong, #clearance .clearance-copy small {overflow-wrap:anywhere;}
 #clearance .clearance-price {align-self:flex-end;margin-top:auto;padding-top:.28rem;}
 #clearance .clearance-copy small {color:#bfb09e;}
+#clearance .clearance-card-brand {
+ display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;
+ color:#e3c9a6;font-size:clamp(.61rem,2.4vw,.77rem);
+}
+#clearance .clearance-card-brand img {
+ width:48px;max-width:100%;height:auto;object-fit:contain;
+}
+
 #clearance .clearance-price {color:#ffe0aa;font-size:clamp(1.05rem,5vw,1.35rem);font-weight:750;}
 #clearance .clearance-policy {
  margin:.4rem auto .7rem;padding-inline:16px;max-width:48ch;
@@ -252,6 +261,15 @@ def install_clearance(out):
         }
         kinds = listing_kinds(row)
         kind_tags = " ".join(kinds)
+        shell_slug="basin-ff-2020-5" if origin=="Italy" else "basin-ch-030"
+        shell=(out/shell_slug/"index.html").read_text()
+        panel=get_panel(shell,shell_slug)
+        card_brand = ""
+        if row.get("cardBrand") and origin=="Italy":
+            logo, = LOGO.findall(panel)
+            logo_src, = re.findall(r' src="([^"]+)"', logo)
+            card_brand = (f'<span class="clearance-card-brand" lang="en" dir="ltr">'
+                          f'<img src="{logo_src}" alt="Milano Italy" loading="lazy" decoding="async">Made in Italy</span>')
         cards.append((slug, kinds, f'<a class="hero mixer-product" href="{route}" data-clearance-kind="{kind_tags}"><img width="790" height="988" '
                      f'src="{cover}" alt="{escape(ar)}" loading="lazy" decoding="async">'
                      f'<div class="clearance-copy"><strong>{escape(ar)}</strong>'
@@ -259,11 +277,8 @@ def install_clearance(out):
                      f'<bdi class="clearance-price" dir="ltr"><span class="clearance-price-currency">$</span>'
                      f'<span class="clearance-price-dollars">{dollars}</span>'
                      f'<span class="clearance-price-cents">.{cents}</span></bdi></div>'
-                     f'<small><bdi lang="en" dir="ltr">{escape(en)}</bdi></small>{card_spec}</div></a>'))
+                     f'<small><bdi lang="en" dir="ltr">{escape(en)}</bdi></small>{card_spec}{card_brand}</div></a>'))
 
-        shell_slug="basin-ff-2020-5" if origin=="Italy" else "basin-ch-030"
-        shell=(out/shell_slug/"index.html").read_text()
-        panel=get_panel(shell,shell_slug)
         updated=replace_once(panel,f'id="{shell_slug}" data-basin-height-parent="/basin-mixers/short/"',
                              f'id="{slug}" data-clearance-product')
         updated,n=re.subn(r'<img\b[^>]*fetchpriority="high">',lambda _:
