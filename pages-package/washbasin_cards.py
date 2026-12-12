@@ -51,7 +51,7 @@ CSS = """
 }
 #washbasins .washbasin-thumb--vessel img {
  width:130%;left:-15%;top:-65%;
- transform:scale(.78);transform-origin:50% 66%;
+ transform:scale(.60);transform-origin:50% 66%;
  clip-path:polygon(7% 58%,10% 54%,19% 50%,31% 48%,45% 47%,58% 47%,74% 49%,84% 52%,91% 56%,91% 62%,87% 70%,83% 78%,76% 82%,49% 85%,29% 83%,16% 80%,12% 71%);
 }
 #washbasins .washbasin-bands > .options {
