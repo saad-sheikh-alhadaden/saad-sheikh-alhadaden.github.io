@@ -202,27 +202,24 @@ def polish_basin(out):
                 r'<div class="basin-batch-colors">\1</div>',body,count=1,flags=re.S)
             if n!=1:
                 raise ValueError(f"Missing color box for {slug}")
-        if len(re.findall(r'<button[^>]*class="goccia-swatch"[^>]*\bdata-color=',body))==1:
+        finish_count = len(re.findall(r'<button[^>]*class="goccia-swatch"[^>]*\bdata-color=', body))
+        if finish_count == 1:
             body=replace_once(body,'class="basin-batch-colors"','class="basin-batch-colors is-single"')
             body,n=re.subn(r'(<p class="goccia-finish-heading"[^>]*>).*?</p>',
                            lambda m:m[1]+"اللون:</p>",body,count=1,flags=re.S)
             if n!=1:
                 raise ValueError(f"Missing color label for {slug}")
-        if slug == "basin-5109":
-            # Use the same storefront finish picker as Cobra, without
-            # changing the existing color values or gallery bindings.
+        if group == "tall" and finish_count > 1:
+            # Match Cobra's picker while retaining color IDs, swatches,
+            # customer-facing labels and the existing photo/cart handlers.
             def use_standard_finish_picker(match):
-                buttons = re.sub(
-                    r'<button type="button" class="goccia-swatch" data-color="([^"]+)"[^>]* aria-pressed="(true|false)">.*?</button>',
-                    lambda m: (f'<button type="button" class="option" data-color="{m[1]}" '
-                               f'aria-pressed="{m[2]}">{m[1]}</button>'),
-                    match[1], flags=re.S,
-                )
-                if buttons.count('class="option"') != 3 or 'goccia-swatch' in buttons:
-                    raise ValueError(f"Expected three finish options for {slug}")
+                buttons = match[1].replace('class="goccia-swatch"', 'class="option"')
+                buttons = re.sub(r'<span class="goccia-dot"[^>]*></span>', '', buttons)
+                if buttons.count('class="option"') != finish_count:
+                    raise ValueError(f"Unexpected finish option count for {slug}")
                 return '<p>اختر اللون</p><div class="options" aria-label="الألوان">' + buttons + '</div>'
 
-            body,n=re.subn(r'<div class="basin-batch-colors"><p class="goccia-finish-heading"[^>]*>.*?</p>'
+            body,n=re.subn(r'<div class="basin-batch-colors">\s*<p class="goccia-finish-heading"[^>]*>.*?</p>\s*'
                            r'<div class="goccia-swatches"[^>]*>(.*?)</div></div>',
                            use_standard_finish_picker,body,count=1,flags=re.S)
             if n!=1:
