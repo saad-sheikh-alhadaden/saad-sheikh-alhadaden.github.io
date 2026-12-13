@@ -15,12 +15,17 @@ PILOT = {
     "basin-mk": "MK",
     "basin-he": "HE",
     "cabinet-a621": "A621",
+    "sr-deck-kitchen-faucet": "sr-deck-kitchen-faucet",
+    "sr-wall-kitchen-faucet": "sr-wall-kitchen-faucet",
 }
 SNIPPETS = {
     "morix": "خلاط مغسلة توب موريكس MORIX، صنع في إيطاليا، بالأسود أو الرمادي. سعر القطعة 400 دولار، مع كفالة سعد 5 سنوات.",
     "elevate": "خلاط مغسلة إيليفيت Elevate، صنع في إيطاليا. ثلاثة تشطيبات: أسود، رمادي وذهبي مفرّش. سعر القطعة 350 دولار، مع كفالة سعد 5 سنوات.",
 }
 FINISH_LABEL = {
+    "CHROME": "كروم",
+    "GOLD": "ذهبي",
+    "ROSE GOLD": "روز غولد",
     "BLACK": "أسود",
     "GRAY": "رمادي",
     "BRUSHED GOLD": "ذهبي مفرّش",

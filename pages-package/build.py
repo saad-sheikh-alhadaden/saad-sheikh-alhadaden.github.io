@@ -362,6 +362,8 @@ def install_customer_assistant_entry(output):
         "basin-mil-333": ("mil 333", "mil333"), "tall-tasto": ("تاستو", "tasto"),
         "clearance-basin-2023ch": ("2023ch", "2023 ch"),
         "clearance-tall-basin-le-satin": ("توب le", "le tall basin mixer", "le"),
+        "sr-deck-kitchen-faucet": ("شك sr", "sr deck", "حنفية مجلى شك sr"),
+        "sr-wall-kitchen-faucet": ("جدارية sr", "sr wall", "حنفية مجلى جدارية sr"),
         "gro-cube-kitchen-faucet": ("كيوب gro", "gro cube", "حنفية مجلى شك كيوب gro"),
         "java-mix-cube-kitchen-mixer": ("خلاط مجلى كيوب شك جافا", "جافا كيوب شك", "java mix cube"),
         "tall-goccia": ("توب غوتشيا", "غوتشيا توب", "tall mixer goccia"),
@@ -536,6 +538,6 @@ cabinet_card_css = asset(output, "cabinet-card-layout.css", (package / "cabinet_
 cabinet_page.write_text(cabinet_html.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n<link rel="stylesheet" href="{cabinet_card_css}">', 1), encoding="utf-8")
 
 from product_variant_metadata import publish_product_variant_metadata
-print(f"Published {publish_product_variant_metadata(output)} structured offers on six pilot product pages.")
+print(f"Published {publish_product_variant_metadata(output)} structured offers on selected product pages.")
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

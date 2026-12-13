@@ -13,6 +13,7 @@ MEDIA = Path(__file__).with_name("kitchen-new-media")
 FINISHES = {
     "BRUSHED GOLD": ("ذهبي مفرّش", "linear-gradient(135deg,#9b7f4b,#ead9a2,#b59a60)"),
     "BLACK": ("أسود", "#222"),
+    "GRAY": ("رمادي", "#777"),
     "SATIN": ("ساتان", "linear-gradient(135deg,#7f7f7f,#c7c7c7,#969696)"),
     "CHROME": ("كروم", "linear-gradient(135deg,#70787d,#f2f4f4,#9ba2a8)"),
     "GOLD": ("ذهبي", "linear-gradient(135deg,#956017,#ffd277,#ad6c14)"),
@@ -25,6 +26,12 @@ MODELS = (
     ("gro-cube-kitchen-faucet", "حنفية مجلى شك كيوب GRO", "GRO Cube Kitchen Faucet", "ملحقات المجلى", "kitchen-accessories",
      {"CHROME": 60},
      "حنفية مجلى كروم لامعة بتصميم كيوب، تجمع بين قاعدة مربّعة ورقبة مقوّسة ومقبض جانبي."),
+    ("sr-deck-kitchen-faucet", "حنفية مجلى شك SR", "SR Deck-Mounted Drinking Water Faucet", "ملحقات المجلى", "kitchen-accessories",
+     {"BRUSHED GOLD": 30, "CHROME": 20, "BLACK": 25, "GRAY": 30, "GOLD": 25, "ROSE GOLD": 25},
+     "حنفية مجلى بتتركّب على سطح المجلى، بخط مياه واحد مخصّص للشرب. بتتوصل بفلتر المياه الموجود بالبيت أو بفلتر من الشركة."),
+    ("sr-wall-kitchen-faucet", "حنفية مجلى جدارية SR", "SR Wall-Mounted Drinking Water Faucet", "ملحقات المجلى", "kitchen-accessories",
+     {"BRUSHED GOLD": 30, "CHROME": 20, "BLACK": 25, "GRAY": 30, "GOLD": 25, "ROSE GOLD": 25},
+     "حنفية مجلى بتتركّب عالحيط، بخط مياه واحد مخصّص للشرب. بتتوصل بفلتر المياه الموجود بالبيت أو بفلتر من الشركة."),
     ("kitchen-arc", "خلاط مجلى أرك", "Kitchen Mixer Arc", "خلاطات المجلى", "kitchen",
      {"CHROME": 45, "BLACK": 55, "GOLD": 65, "BRUSHED GOLD": 75},
      "خلاط مجلى برقبة مرنة على شكل قوس، ورأس رشّ يساعدك توجّه المي وين ما بتحتاج داخل الحوض. ارتفاع الرقبة بيعطيك مساحة مريحة لغسل الأواني الكبيرة."),
@@ -33,7 +40,8 @@ MODELS = (
      "خلاط مجلى 3in1 بخطوط هندسية وقاعدة مربّعة. يجمع مصبّه المرتفع مخرجين للمياه في رأس واحد، ويترك مساحة مريحة تحت الخلاط لتعبئة الأواني وغسلها."),
 )
 DEFAULT_COLORS = {"kitchen-arc": "GOLD", "kitchen-3in1": "BLACK"}
-PHOTO_COUNTS = {"kitchen-arc": 1, "gro-cube-kitchen-faucet": 1}
+SR_CARD_LABELS = {"sr-deck-kitchen-faucet": "SR Deck Faucet", "sr-wall-kitchen-faucet": "SR Wall Faucet"}
+PHOTO_COUNTS = {"kitchen-arc": 1, "gro-cube-kitchen-faucet": 1, **dict.fromkeys(SR_CARD_LABELS, 1)}
 COLLECTION_ROUTES = {"kitchen":"/kitchen-mixers/", "kitchen-accessories":"/kitchen-accessories/"}
 
 
@@ -55,8 +63,9 @@ def install_kitchen_new_products(out):
         dest = out / slug / "index.html"
         assert not dest.exists(), f"Duplicate product: {slug}"
         pictures = {}
+        extension = "jpg" if slug in SR_CARD_LABELS else "webp"
         for color in prices:
-            names = [f'{slug}-{color.lower().replace(" ", "-")}-{i}.webp' for i in range(1, PHOTO_COUNTS.get(slug, 2) + 1)]
+            names = [f'{slug}-{color.lower().replace(" ", "-")}-{i}.{extension}' for i in range(1, PHOTO_COUNTS.get(slug, 2) + 1)]
             pictures[color] = [asset(out, name, (MEDIA / name).read_bytes()) for name in names]
         default = DEFAULT_COLORS.get(slug, next(iter(prices)))
         cover, price = pictures[default][0], prices[default]
@@ -91,6 +100,15 @@ def install_kitchen_new_products(out):
                           lambda m:m[1]+swatches+m[2],panel,count=1,flags=re.S)
         assert n == 1
         panel = panel.replace("الألوان المتاحة</p>",f"الألوان المتاحة ({len(prices)})</p>",1).replace("$60",f"${price}")
+        if slug in SR_CARD_LABELS:
+            def use_standard_finish_picker(match):
+                buttons = match[1].replace('class="goccia-swatch"', 'class="option"')
+                buttons = re.sub(r'<span class="goccia-dot"[^>]*></span>', '', buttons)
+                return '<p>اختر اللون</p><div class="options" aria-label="الألوان">' + buttons + '</div>'
+            panel, count = re.subn(
+                r'<p class="goccia-finish-heading"[^>]*>.*?</p>\s*<div class="goccia-swatches"[^>]*>(.*?)</div>',
+                use_standard_finish_picker, panel, count=1, flags=re.S)
+            assert count == 1
         panel = re.sub(r'<p class="category">.*?</p>',f'<p class="category"><a href="{parent}">{section}</a></p>',panel,count=1,flags=re.S)
         panel = re.sub(r'<p class="product-description">.*?</p>',lambda _:f'<p class="product-description">{escape(description)}</p>',panel,count=1,flags=re.S)
         panel = re.sub(r'<div class="warranty basin-warranty">.*?</div>',"",panel,count=1,flags=re.S)
@@ -108,7 +126,7 @@ def install_kitchen_new_products(out):
         dest.parent.mkdir()
         dest.write_text(document)
         indexed.append(route)
-        card = listing_card(route,title,model,cover,price,default)
+        card = listing_card(route,title,SR_CARD_LABELS.get(slug, model),cover,price,default)
         listing = out / parent.strip("/") / "index.html"
         html = listing.read_text()
         if category=="kitchen":
@@ -164,7 +182,7 @@ def install_kitchen_new_products(out):
     # Keep normal section returns on direct visits, even with no same-tab history.
     catalog = replace_once(catalog,'  back.hidden = active === "home";',
         '  back.hidden = active === "home";\n'
-        '  if (active === "pot-filler" || active === "gro-cube-kitchen-faucet") back.href = "/kitchen-accessories/";\n'
+        '  if (active === "pot-filler" || active === "gro-cube-kitchen-faucet" || active === "sr-deck-kitchen-faucet" || active === "sr-wall-kitchen-faucet") back.href = "/kitchen-accessories/";\n'
         '  if (active === "kitchen-3in1" || active === "kitchen-arc") back.href = "/kitchen-mixers/";\n'
         '  if (location.pathname === "/kitchen-accessories/" && active === "collections") back.href = "/collections/";')
     updated = asset(out,"storefront-catalog.js",catalog.encode())
