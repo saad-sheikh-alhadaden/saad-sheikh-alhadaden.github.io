@@ -42,6 +42,9 @@ MODELS = (
     ("kitchen-cutting-board", "لوح تقطيع", "Cutting Board", "ملحقات المجلى", "kitchen-accessories",
      {"STANDARD": 15},
      "لوح تقطيع بمقبض مدمج يسهّل نقله من سطح التحضير إلى المجلى. تصميم عملي للاستعمال اليومي، سهل الحمل والشطف بعد التقطيع."),
+    ("cup-washer", "غسالة أكواب", "Cup Washer", "ملحقات المجلى", "kitchen-accessories",
+     {"BLACK": 30},
+     "بضغطة واحدة، تصل المياه إلى قاع الكوب وجوانبه. ضع الكوب مقلوباً على الشبك الدائري واضغط برفق، فتندفع المياه من خمس فتحات بزوايا مختلفة لشطفه في ثوانٍ. وتوجّه القاعدة المائلة مياه الشطف مباشرةً إلى حوض المجلى، من دون أن تتجمّع حولها."),
     ("kitchen-arc", "خلاط مجلى أرك", "Kitchen Mixer Arc", "خلاطات المجلى", "kitchen",
      {"CHROME": 45, "BLACK": 55, "GOLD": 65, "BRUSHED GOLD": 75},
      "خلاط مجلى برقبة مرنة على شكل قوس، ورأس رشّ يساعدك توجّه المي وين ما بتحتاج داخل الحوض. ارتفاع الرقبة بيعطيك مساحة مريحة لغسل الأواني الكبيرة."),
@@ -56,7 +59,7 @@ UNVARIED_ACCESSORIES = {
     "sink-fruit-vegetable-basket": "Fruit Basket",
     "kitchen-cutting-board": "Cutting Board",
 }
-PHOTO_COUNTS = {"kitchen-arc": 1, "gro-cube-kitchen-faucet": 1,
+PHOTO_COUNTS = {"cup-washer": 1, "kitchen-arc": 1, "gro-cube-kitchen-faucet": 1,
                 **dict.fromkeys((*SR_CARD_LABELS, *UNVARIED_ACCESSORIES), 1)}
 COLLECTION_ROUTES = {"kitchen":"/kitchen-mixers/", "kitchen-accessories":"/kitchen-accessories/"}
 
@@ -132,6 +135,8 @@ def install_kitchen_new_products(out):
             "images": {color: images[0] for color, images in pictures.items()},
             "favoriteKey": f"saad-{slug}-favorite",
         }
+        if slug == "cup-washer":
+            records[slug]["search"] += " غسالة كاسات غسالة كؤوس شطاف أكواب رشاش كاسات غاسل أكواب cup rinser glass rinser"
         if slug in UNVARIED_ACCESSORIES:
             records[slug]["colorLabels"] = {"STANDARD": "كما في الصورة"}
         shares[slug] = {"path":route,"title":f"{title} | {TEAM}","label":"مشاركة المنتج"}
@@ -173,6 +178,17 @@ def install_kitchen_new_products(out):
             assert count == 1
         panel = re.sub(r'<p class="category">.*?</p>',f'<p class="category"><a href="{parent}">{section}</a></p>',panel,count=1,flags=re.S)
         panel = re.sub(r'<p class="product-description">.*?</p>',lambda _:f'<p class="product-description">{escape(description)}</p>',panel,count=1,flags=re.S)
+        if slug == "cup-washer":
+            product_specs = (
+                '<div class="toilet-specifications"><h2>الاستخدام والتركيب</h2><dl>'
+                '<dt>الاستخدام</dt><dd>عملية للأكواب الزجاجية وفناجين القهوة، ولشطف الرضّاعات وقوارير المشروبات ضيّقة الفوهة. الشطف لا يغني عن التعقيم.</dd>'
+                '<dt>مكان التثبيت</dt><dd>تُثبَّت في الفتحة الإضافية على حافة المجلى، مثل فتحة موزّع الصابون أو حنفية الفلتر.</dd>'
+                '<dt>توصيل المياه</dt><dd>تُوصَل من الأسفل بخرطوم مرن ووصلة ثلاثية (T) بخط الماء البارد أو الساخن.</dd>'
+                '</dl></div>'
+            )
+            copy_end = f'<p class="product-description">{escape(description)}</p>'
+            panel = replace_once(panel, copy_end, copy_end + product_specs)
+            panel = re.sub(r'<div class="product-gallery"[^>]*>.*?</div>', '', panel, count=1, flags=re.S)
         panel = re.sub(r'<div class="warranty basin-warranty">.*?</div>',"",panel,count=1,flags=re.S)
         offers = ({"@type":"Offer","url":BASE+route,"price":price,"priceCurrency":"USD"}
                   if len(set(prices.values()))==1 else
