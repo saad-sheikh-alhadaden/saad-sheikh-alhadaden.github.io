@@ -39,7 +39,7 @@ MODELS = (
      {"CHROME": 50, "BLACK": 60, "GOLD": 70, "ROSE GOLD": 70},
      "خلاط مجلى 3in1 بخطوط هندسية وقاعدة مربّعة. يجمع مصبّه المرتفع مخرجين للمياه في رأس واحد، ويترك مساحة مريحة تحت الخلاط لتعبئة الأواني وغسلها."),
 )
-DEFAULT_COLORS = {"kitchen-arc": "GOLD", "kitchen-3in1": "BLACK"}
+DEFAULT_COLORS = {"kitchen-arc": "GOLD", "kitchen-3in1": "BLACK", "sr-wall-kitchen-faucet": "BLACK"}
 SR_CARD_LABELS = {"sr-deck-kitchen-faucet": "SR Deck Faucet", "sr-wall-kitchen-faucet": "SR Wall Faucet"}
 PHOTO_COUNTS = {"kitchen-arc": 1, "gro-cube-kitchen-faucet": 1, **dict.fromkeys(SR_CARD_LABELS, 1)}
 COLLECTION_ROUTES = {"kitchen":"/kitchen-mixers/", "kitchen-accessories":"/kitchen-accessories/"}
