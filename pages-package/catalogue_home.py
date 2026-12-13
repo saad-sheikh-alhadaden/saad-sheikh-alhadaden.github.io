@@ -130,3 +130,10 @@ def install_catalogue(output, package):
     if sha256(kitchen_pdf).hexdigest() != "ebbc8546b4f5c3c8f04a8631496f6d63942b53b8d9c5ec21a0e99983de78eaa5":
         raise ValueError("The approved Kitchen Collection PDF did not pass its integrity check")
     (downloads / "SAAD-Kitchen-Collection.pdf").write_bytes(kitchen_pdf)
+
+    # Assemble the approved Encastre PDF byte-for-byte before publishing.
+    encastre_parts = package / "encastre-collection-pdf"
+    encastre_pdf = b"".join((encastre_parts / f"approved.part{i:02}").read_bytes() for i in range(16))
+    if sha256(encastre_pdf).hexdigest() != "9758793c47286949135585eb52712f514d659f4a1cf0c2881c2e1b3c7de9e2c0":
+        raise ValueError("The approved Encastre Collection PDF did not pass its integrity check")
+    (downloads / "SAAD-Encastre-Collection.pdf").write_bytes(encastre_pdf)
