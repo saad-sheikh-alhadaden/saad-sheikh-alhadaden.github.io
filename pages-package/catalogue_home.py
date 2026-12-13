@@ -126,8 +126,8 @@ def install_catalogue(output, package):
 
     # Keep the approved PDF byte-for-byte; source parts avoid upload transport limits.
     kitchen_parts = package / "kitchen-collection-pdf"
-    kitchen_pdf = b"".join((kitchen_parts / f"approved.part{i}").read_bytes() for i in range(2))
-    if sha256(kitchen_pdf).hexdigest() != "ebbc8546b4f5c3c8f04a8631496f6d63942b53b8d9c5ec21a0e99983de78eaa5":
+    kitchen_pdf = b"".join((kitchen_parts / f"approved.part{i}").read_bytes() for i in range(6))
+    if sha256(kitchen_pdf).hexdigest() != "9ad10f8c5f01a2a4ba9979be70dec821997b52c4eba8f4a77581778e0ea73f7b":
         raise ValueError("The approved Kitchen Collection PDF did not pass its integrity check")
     (downloads / "SAAD-Kitchen-Collection.pdf").write_bytes(kitchen_pdf)
 

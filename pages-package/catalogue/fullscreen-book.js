@@ -69,7 +69,7 @@ function openBook(key,opener){
  edition=editions[key];
  origin={opener,x:window.scrollX,y:window.scrollY};
  const download=byId('reader-download');
- download.href='downloads/'+edition.pdf+(key==='java'?'?v=5':'');
+ download.href='downloads/'+edition.pdf+(key==='java'?'?v=5':key==='kitchen'?'?v=finishes':'');
  download.download=edition.pdf;
  current=-1;
  sheet.replaceChildren();
