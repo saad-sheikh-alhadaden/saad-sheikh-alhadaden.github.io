@@ -137,3 +137,10 @@ def install_catalogue(output, package):
     if sha256(encastre_pdf).hexdigest() != "9758793c47286949135585eb52712f514d659f4a1cf0c2881c2e1b3c7de9e2c0":
         raise ValueError("The approved Encastre Collection PDF did not pass its integrity check")
     (downloads / "SAAD-Encastre-Collection.pdf").write_bytes(encastre_pdf)
+
+    # Assemble the exact approved Jacuzzi edition from transport-sized source parts.
+    jacuzzi_parts = package / "jacuzzi-collection-pdf"
+    jacuzzi_pdf = b"".join((jacuzzi_parts / f"approved.part{i:02}").read_bytes() for i in range(8))
+    if sha256(jacuzzi_pdf).hexdigest() != "978de72588408995b4247c8f107e2357234c5aac87245f0a1a1e53aac2c41bd6":
+        raise ValueError("The approved Jacuzzi Collection PDF did not pass its integrity check")
+    (downloads / "SAAD-Jacuzzi-Collection.pdf").write_bytes(jacuzzi_pdf)
