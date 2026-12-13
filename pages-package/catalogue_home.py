@@ -123,3 +123,10 @@ def install_catalogue(output, package):
     downloads.mkdir(exist_ok=True)
     copyfile(closing_pdf.with_name("JAVA-MIX-Catalogue-Charcoal.pdf"), downloads / "SAAD-JAVA-MIX.pdf")
     copyfile(output / "catalogs" / "smart-shower.pdf", downloads / "SAAD-Smart-Shower.pdf")
+
+    # Keep the approved PDF byte-for-byte; source parts avoid upload transport limits.
+    kitchen_parts = package / "kitchen-collection-pdf"
+    kitchen_pdf = b"".join((kitchen_parts / f"approved.part{i}").read_bytes() for i in range(2))
+    if sha256(kitchen_pdf).hexdigest() != "ebbc8546b4f5c3c8f04a8631496f6d63942b53b8d9c5ec21a0e99983de78eaa5":
+        raise ValueError("The approved Kitchen Collection PDF did not pass its integrity check")
+    (downloads / "SAAD-Kitchen-Collection.pdf").write_bytes(kitchen_pdf)
