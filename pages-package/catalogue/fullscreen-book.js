@@ -69,7 +69,7 @@ function openBook(key,opener){
  edition=editions[key];
  origin={opener,x:window.scrollX,y:window.scrollY};
  const download=byId('reader-download');
- download.href='downloads/'+edition.pdf+(key==='java'?'?v=5':key==='kitchen'?'?v=finishes':key==='accessories'?'?v=mirrors':'');
+ download.href='downloads/'+edition.pdf+(key==='java'?'?v=5':key==='kitchen'?'?v=finishes':key==='accessories'?'?v=combined':'');
  download.download=edition.pdf;
  current=-1;
  sheet.replaceChildren();
@@ -112,6 +112,7 @@ if(reader){
 const redesignedPages=new Set([21,22]);
 const src=i=>{
  const page=i+1;
+ if(edition===editions.accessories&&(page===2||page>=21))return edition.folder+'/'+page+'-combined.webp';
  if(edition===editions.java&&page===27)return edition.folder+'/27-material-warranty-bronze.webp';
  const suffix=edition!==editions.java?'':page===28?'-closing-charcoal':redesignedPages.has(page)?'-edition':'';
  return edition.folder+'/'+page+suffix+'.webp';
