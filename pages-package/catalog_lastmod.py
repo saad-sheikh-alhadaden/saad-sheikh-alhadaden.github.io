@@ -10,7 +10,8 @@ BASE = "https://saad1910.com"
 # when the primary content, merchant details, or meaningful links changed.
 # Leave undated entries with no reliable release date alone.
 RELEASES = {
-    "2026-12-13": ("sr-deck-kitchen-faucet", "sr-wall-kitchen-faucet", "kitchen-accessories"),
+    "2026-12-13": ("sr-deck-kitchen-faucet", "sr-wall-kitchen-faucet", "kitchen-accessories",
+                   "foldable-sink-drying-rack", "sink-fruit-vegetable-basket", "kitchen-cutting-board"),
     "2026-12-12": (
         "basin-mixers", "basin-mixers/short", "basin-mixers/tall",
         "tall-tasto", "basin-go-232b", "basin-go-232y", "basin-mil-333",

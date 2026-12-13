@@ -13,6 +13,7 @@ MEDIA = Path(__file__).with_name("kitchen-new-media")
 FINISHES = {
     "BRUSHED GOLD": ("ذهبي مفرّش", "linear-gradient(135deg,#9b7f4b,#ead9a2,#b59a60)"),
     "BLACK": ("أسود", "#222"),
+    "STANDARD": ("كما في الصورة", "#777"),
     "GRAY": ("رمادي", "#777"),
     "SATIN": ("ساتان", "linear-gradient(135deg,#7f7f7f,#c7c7c7,#969696)"),
     "CHROME": ("كروم", "linear-gradient(135deg,#70787d,#f2f4f4,#9ba2a8)"),
@@ -32,6 +33,15 @@ MODELS = (
     ("sr-wall-kitchen-faucet", "حنفية مجلى جدارية SR", "SR Wall-Mounted Drinking Water Faucet", "ملحقات المجلى", "kitchen-accessories",
      {"BRUSHED GOLD": 30, "CHROME": 20, "BLACK": 25, "GRAY": 30, "GOLD": 25, "ROSE GOLD": 25},
      "حنفية مجلى بتتركّب عالحيط، بخط مياه واحد مخصّص للشرب. بتتوصل بفلتر المياه الموجود بالبيت أو بفلتر من الشركة."),
+    ("foldable-sink-drying-rack", "رف تجفيف قابل للطي", "Foldable Drying Rack", "ملحقات المجلى", "kitchen-accessories",
+     {"STANDARD": 15},
+     "رفّ تجفيف يُفرد فوق حوض المجلى لتصفية الأكواب والأواني مباشرةً في الحوض. بعد الاستخدام، يُلفّ بسهولة ليبقى سطح العمل خاليًا."),
+    ("sink-fruit-vegetable-basket", "سلة فواكه وخضراوات", "Fruit & Vegetable Basket", "ملحقات المجلى", "kitchen-accessories",
+     {"STANDARD": 15},
+     "سلة تستقرّ على حافتي المجلى لغسل الفواكه والخضراوات وتصفيتها في مكان واحد. تتسرّب المياه مباشرةً إلى الحوض، ويبقى سطح التحضير مرتّبًا."),
+    ("kitchen-cutting-board", "لوح تقطيع", "Cutting Board", "ملحقات المجلى", "kitchen-accessories",
+     {"STANDARD": 15},
+     "لوح تقطيع بمقبض مدمج يسهّل نقله من سطح التحضير إلى المجلى. تصميم عملي للاستعمال اليومي، سهل الحمل والشطف بعد التقطيع."),
     ("kitchen-arc", "خلاط مجلى أرك", "Kitchen Mixer Arc", "خلاطات المجلى", "kitchen",
      {"CHROME": 45, "BLACK": 55, "GOLD": 65, "BRUSHED GOLD": 75},
      "خلاط مجلى برقبة مرنة على شكل قوس، ورأس رشّ يساعدك توجّه المي وين ما بتحتاج داخل الحوض. ارتفاع الرقبة بيعطيك مساحة مريحة لغسل الأواني الكبيرة."),
@@ -41,7 +51,13 @@ MODELS = (
 )
 DEFAULT_COLORS = {"kitchen-arc": "GOLD", "kitchen-3in1": "BLACK", "sr-wall-kitchen-faucet": "BLACK"}
 SR_CARD_LABELS = {"sr-deck-kitchen-faucet": "SR Deck Faucet", "sr-wall-kitchen-faucet": "SR Wall Faucet"}
-PHOTO_COUNTS = {"kitchen-arc": 1, "gro-cube-kitchen-faucet": 1, **dict.fromkeys(SR_CARD_LABELS, 1)}
+UNVARIED_ACCESSORIES = {
+    "foldable-sink-drying-rack": "Drying Rack",
+    "sink-fruit-vegetable-basket": "Fruit Basket",
+    "kitchen-cutting-board": "Cutting Board",
+}
+PHOTO_COUNTS = {"kitchen-arc": 1, "gro-cube-kitchen-faucet": 1,
+                **dict.fromkeys((*SR_CARD_LABELS, *UNVARIED_ACCESSORIES), 1)}
 COLLECTION_ROUTES = {"kitchen":"/kitchen-mixers/", "kitchen-accessories":"/kitchen-accessories/"}
 
 
@@ -49,8 +65,47 @@ def listing_card(route, title, model, image, price, color):
     return (f'<a class="hero mixer-product" href="{route}"><img width="790" height="988" '
             f'src="{image}" alt="{title} · {FINISHES[color][0]}" decoding="async" fetchpriority="high">'
             f'<div class="mixer-product-copy"><strong>{title}</strong> '
-            f'<small><bdi lang="en" dir="ltr">{model}</bdi></small> <span dir="ltr">${price}</span></div></a>')
+            f'<small><bdi lang="en" dir="ltr">{escape(model)}</bdi></small> <span dir="ltr">${price}</span></div></a>')
 
+
+def cross_list_soap_dispenser(out):
+    """Show the existing product in a second collection without duplicating its SKU."""
+    slug = "deck-mount-soap-dispenser"
+    route = f"/{slug}/"
+    collection = "/kitchen-accessories/"
+    products = json.loads((MEDIA.parent / "bathroom-accessories" / "products.json").read_text())
+    product, = (item for item in products if item["slug"] == slug)
+    price = min(option["price"] for option in product["reservoirs"])
+    source = "/assets/" + product["finishes"]["CHROME"]
+    if not (out / source[1:]).is_file() or not (out / slug / "index.html").is_file():
+        raise ValueError(f"Existing soap dispenser or its cover is missing: {slug}")
+    title = escape(product["ar"])
+    card = (f'<a class="hero mixer-product" href="{route}"><img width="790" height="988" '
+            f'src="{source}" alt="{title} · كروم" decoding="async" loading="lazy">'
+            f'<div class="mixer-product-copy"><strong>{title}</strong> '
+            f'<small><bdi lang="en" dir="ltr">Soap Dispenser</bdi></small> '
+            f'<span dir="rtl">من <bdi dir="ltr">${price}</bdi></span></div></a>')
+    path = out / collection.strip("/") / "index.html"
+    html = path.read_text()
+    if f'href="{route}"' in re.search(r'<div class="cabinet-gallery kitchen-accessory-products">.*?</section>',html,re.S)[0]:
+        raise ValueError(f"Duplicate soap dispenser card in {collection}")
+    html, count = re.subn(r'(<div class="cabinet-gallery kitchen-accessory-products">.*?)(</div></section>)',
+                          lambda match: match[1]+card+match[2], html, count=1, flags=re.S)
+    assert count == 1
+
+    def append_to_collection(match):
+        node = json.loads(match[2])
+        if node.get("@type") != "CollectionPage" or node.get("url") != BASE + collection:
+            return match[0]
+        data = node["mainEntity"]
+        items = data["itemListElement"]
+        if any(item.get("url") == BASE + route for item in items):
+            raise ValueError(f"Duplicate soap dispenser structured entry in {collection}")
+        items.append({"@type": "ListItem", "position": len(items) + 1, "url": BASE + route})
+        data["numberOfItems"] = len(items)
+        return match[1] + dump(node) + match[3]
+
+    path.write_text(SCHEMA.sub(append_to_collection, html))
 
 def install_kitchen_new_products(out):
     template = (out / "goccia/index.html").read_text()
@@ -63,7 +118,7 @@ def install_kitchen_new_products(out):
         dest = out / slug / "index.html"
         assert not dest.exists(), f"Duplicate product: {slug}"
         pictures = {}
-        extension = "jpg" if slug in SR_CARD_LABELS else "webp"
+        extension = "jpg" if slug in SR_CARD_LABELS or slug in UNVARIED_ACCESSORIES else "webp"
         for color in prices:
             names = [f'{slug}-{color.lower().replace(" ", "-")}-{i}.{extension}' for i in range(1, PHOTO_COUNTS.get(slug, 2) + 1)]
             pictures[color] = [asset(out, name, (MEDIA / name).read_bytes()) for name in names]
@@ -77,10 +132,12 @@ def install_kitchen_new_products(out):
             "images": {color: images[0] for color, images in pictures.items()},
             "favoriteKey": f"saad-{slug}-favorite",
         }
+        if slug in UNVARIED_ACCESSORIES:
+            records[slug]["colorLabels"] = {"STANDARD": "كما في الصورة"}
         shares[slug] = {"path":route,"title":f"{title} | {TEAM}","label":"مشاركة المنتج"}
         panel = re.sub(r'<section\b[^>]*>', f'<section id="{slug}">', original, count=1)
         panel = replace_once(panel, "خلاط مغسلة غوتشيا</h1>", f"{title}</h1>")
-        panel = panel.replace("Goccia Basin Mixer", model)
+        panel = panel.replace("Goccia Basin Mixer", escape(model))
         panel = re.sub(r'<img\b[^>]*fetchpriority="high">', f'<img width="790" height="988" src="{cover}" '
                        f'alt="{title} · {FINISHES[default][0]}" decoding="async" fetchpriority="high">', panel, count=1)
         thumbnails = "".join(
@@ -109,6 +166,11 @@ def install_kitchen_new_products(out):
                 r'<p class="goccia-finish-heading"[^>]*>.*?</p>\s*<div class="goccia-swatches"[^>]*>(.*?)</div>',
                 use_standard_finish_picker, panel, count=1, flags=re.S)
             assert count == 1
+        if slug in UNVARIED_ACCESSORIES:
+            panel, count = re.subn(
+                r'<p class="goccia-finish-heading"[^>]*>.*?</p>\s*<div class="goccia-swatches"[^>]*>(.*?)</div>',
+                lambda match: '<div hidden>' + match[1] + '</div>', panel, count=1, flags=re.S)
+            assert count == 1
         panel = re.sub(r'<p class="category">.*?</p>',f'<p class="category"><a href="{parent}">{section}</a></p>',panel,count=1,flags=re.S)
         panel = re.sub(r'<p class="product-description">.*?</p>',lambda _:f'<p class="product-description">{escape(description)}</p>',panel,count=1,flags=re.S)
         panel = re.sub(r'<div class="warranty basin-warranty">.*?</div>',"",panel,count=1,flags=re.S)
@@ -117,7 +179,7 @@ def install_kitchen_new_products(out):
                   {"@type":"AggregateOffer","lowPrice":min(prices.values()),"highPrice":max(prices.values()),
                    "offerCount":len(prices),"priceCurrency":"USD"})
         schema = schema_tag({"@type":"Product","url":BASE+route,"name":title,"alternateName":model,
-            "description":description,"sku":slug,"color":list(prices),"offers":offers,
+            "description":description,"sku":slug, **({"color":list(prices)} if slug not in UNVARIED_ACCESSORIES else {}), "offers":offers,
             "image":[BASE+photo for pics in pictures.values() for photo in pics]})
         document = personalize_head(replace_once(template, original, panel), route, f"{title} | {TEAM}",
             description, schema.replace("<script type=", '<script id="store-product-schema" type=',1)
@@ -126,7 +188,7 @@ def install_kitchen_new_products(out):
         dest.parent.mkdir()
         dest.write_text(document)
         indexed.append(route)
-        card = listing_card(route,title,SR_CARD_LABELS.get(slug, model),cover,price,default)
+        card = listing_card(route,title,SR_CARD_LABELS.get(slug, UNVARIED_ACCESSORIES.get(slug, model)),cover,price,default)
         listing = out / parent.strip("/") / "index.html"
         html = listing.read_text()
         if category=="kitchen":
@@ -177,12 +239,15 @@ def install_kitchen_new_products(out):
             indexed.append(parent)
         listing.write_text(html)
 
+    cross_list_soap_dispenser(out)
+
     catalog = replace_once(catalog,"const products = {","const products = {"+
         "".join(f'\n  "{slug}": {dump(record)},' for slug,record in records.items()))
     # Keep normal section returns on direct visits, even with no same-tab history.
+    accessory_slugs = [slug for slug, _, _, _, category, _, _ in MODELS if category == "kitchen-accessories"]
     catalog = replace_once(catalog,'  back.hidden = active === "home";',
         '  back.hidden = active === "home";\n'
-        '  if (active === "pot-filler" || active === "gro-cube-kitchen-faucet" || active === "sr-deck-kitchen-faucet" || active === "sr-wall-kitchen-faucet") back.href = "/kitchen-accessories/";\n'
+        f'  if ({dump(accessory_slugs)}.includes(active)) back.href = "/kitchen-accessories/";\n'
         '  if (active === "kitchen-3in1" || active === "kitchen-arc") back.href = "/kitchen-mixers/";\n'
         '  if (location.pathname === "/kitchen-accessories/" && active === "collections") back.href = "/collections/";')
     updated = asset(out,"storefront-catalog.js",catalog.encode())
