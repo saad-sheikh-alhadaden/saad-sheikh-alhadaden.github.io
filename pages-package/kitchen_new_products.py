@@ -13,6 +13,7 @@ MEDIA = Path(__file__).with_name("kitchen-new-media")
 FINISHES = {
     "BRUSHED GOLD": ("ذهبي مفرّش", "linear-gradient(135deg,#9b7f4b,#ead9a2,#b59a60)"),
     "BLACK": ("أسود", "#222"),
+    "POLISHED BLACK NICKEL": ("نيكل أسود مصقول", "linear-gradient(135deg,#17191c,#62666c,#24262b)"),
     "STANDARD": ("كما في الصورة", "#777"),
     "GRAY": ("رمادي", "#777"),
     "SATIN": ("ساتان", "linear-gradient(135deg,#7f7f7f,#c7c7c7,#969696)"),
@@ -49,10 +50,10 @@ MODELS = (
      {"CHROME": 45, "BLACK": 55, "GOLD": 65, "BRUSHED GOLD": 75},
      "خلاط مجلى برقبة مرنة على شكل قوس، ورأس رشّ يساعدك توجّه المي وين ما بتحتاج داخل الحوض. ارتفاع الرقبة بيعطيك مساحة مريحة لغسل الأواني الكبيرة."),
     ("kitchen-3in1", "خلاط مجلى ثلاثي", "Kitchen Mixer 3 in 1", "خلاطات المجلى", "kitchen",
-     {"CHROME": 50, "BLACK": 60, "GOLD": 70, "ROSE GOLD": 70},
+     {"CHROME": 50, "BLACK": 60, "GOLD": 70, "ROSE GOLD": 70, "GRAY": 75, "POLISHED BLACK NICKEL": 90},
      "خلاط مجلى 3in1 بخطوط هندسية وقاعدة مربّعة. يجمع مصبّه المرتفع مخرجين للمياه في رأس واحد، ويترك مساحة مريحة تحت الخلاط لتعبئة الأواني وغسلها."),
 )
-DEFAULT_COLORS = {"kitchen-arc": "GOLD", "kitchen-3in1": "BLACK", "sr-wall-kitchen-faucet": "BLACK"}
+DEFAULT_COLORS = {"kitchen-arc": "GOLD", "kitchen-3in1": "POLISHED BLACK NICKEL", "sr-wall-kitchen-faucet": "BLACK"}
 SR_CARD_LABELS = {"sr-deck-kitchen-faucet": "SR Deck Faucet", "sr-wall-kitchen-faucet": "SR Wall Faucet"}
 UNVARIED_ACCESSORIES = {
     "foldable-sink-drying-rack": "Drying Rack",
