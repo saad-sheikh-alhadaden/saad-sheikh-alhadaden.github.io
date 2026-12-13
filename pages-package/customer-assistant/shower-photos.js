@@ -253,14 +253,24 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
         const index=await getModelIndex();
         let match=index&&resolveSaadCatalogModel(data.question,index,inSentenceColor,catalogColor);
         const onlyColor=catalogColor(data.question);
-        if (!match && index && onlyColor && !data.state?.type) {
+        const shortMount=normalized(data.question).replace(/ة/g,'ه').replace(/ى/g,'ي');
+        const mountPick = /^(?:ال)?(?:جداريه?|حائطيه?|عالحيط|ع الحيط|على الحيط|علي الحيط|عالجدار)(?: بس)?$/u.test(shortMount) ? 'جدارية SR' :
+          /^(?:ال)?(?:شك|عالمجلي|عالرخامه|فوق المجلي|علي السطح)(?: بس)?$/u.test(shortMount) ? 'شك SR' : '';
+        const asksPhoto = /^(?:ورجيني|فرجيني|اعرضلي|هات)(?: (?:صورتها|صورته|الصوره|الصور))?$/u.test(shortMount);
+        if (!match && index && (onlyColor || mountPick || asksPhoto) && !data.state?.type) {
           const last=String(data.context||'').split('\n').reverse()
             .find(l=>/^الزبون\s*:/u.test(l))?.replace(/^الزبون\s*:\s*/u,'') || '';
           const previous=last&&resolveSaadCatalogModel(last,index,inSentenceColor,catalogColor);
           const product=previous?.cards?.[0]?.sku;
-          if(product&&previous.cards.every(c=>c.sku===product)) {
+          const srChoice=previous?.choices?.length===2 &&
+            previous.choices.some(c=>c.includes('مجلى شك SR')) &&
+            previous.choices.some(c=>c.includes('مجلى جدارية SR'));
+          if (srChoice && (mountPick || onlyColor)) {
+            const followup=mountPick||last;
+            match=resolveSaadCatalogModel(followup,index,()=>onlyColor||inSentenceColor(last),catalogColor);
+          } else if(product&&previous.cards.every(c=>c.sku===product)) {
             const followup=index.filter(p=>p.sku===product);
-            match=resolveSaadCatalogModel(last,followup,()=>onlyColor,catalogColor);
+            match=resolveSaadCatalogModel(last,followup,()=>onlyColor||inSentenceColor(last),catalogColor);
           }
         }
         if(match&&!init.signal?.aborted) return new w.Response(JSON.stringify(match),{headers:{'Content-Type':'application/json'}});
