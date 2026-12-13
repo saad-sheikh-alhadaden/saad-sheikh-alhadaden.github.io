@@ -30,3 +30,7 @@
 # Kitchen Collection supersedes both older kitchen mixer downloads.
 /catalogue/downloads/SAAD-Kitchen-Mixers-Edition.pdf /catalogue/downloads/SAAD-Kitchen-Collection.pdf 301
 /catalogue/downloads/SAAD-Kitchen-Mixers.pdf /catalogue/downloads/SAAD-Kitchen-Collection.pdf 301
+
+# Keep old Smart Shower catalogue bookmarks on the approved version.
+/catalogue/downloads/SAAD-Smart-Shower.pdf /catalogue/downloads/SAAD-Smart-Shower-Collection.pdf 301
+/catalogue/smart-shower/1.webp /catalogue/smart-shower-collection/1.webp 301

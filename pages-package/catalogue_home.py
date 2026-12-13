@@ -19,7 +19,7 @@ def install_catalogue(output, package):
           <span>تصفّح الإصدارات</span>
         </div>
         <div class="catalogue-home-covers" aria-hidden="true">
-          <img src="/catalogue/smart-shower/1.webp" width="744" height="930" loading="lazy" decoding="async" alt="">
+          <img src="/catalogue/smart-shower-collection/1.webp" width="744" height="930" loading="lazy" decoding="async" alt="">
           <img src="/catalogue/pages/1.webp" width="744" height="930" loading="lazy" decoding="async" alt="">
         </div>
       </a>
@@ -122,7 +122,7 @@ def install_catalogue(output, package):
     downloads = output / "catalogue" / "downloads"
     downloads.mkdir(exist_ok=True)
     copyfile(closing_pdf.with_name("JAVA-MIX-Catalogue-Charcoal.pdf"), downloads / "SAAD-JAVA-MIX.pdf")
-    copyfile(output / "catalogs" / "smart-shower.pdf", downloads / "SAAD-Smart-Shower.pdf")
+    copyfile(output / "catalogs" / "smart-shower.pdf", downloads / "SAAD-Smart-Shower-Collection.pdf")
 
     # Keep the approved PDF byte-for-byte; source parts avoid upload transport limits.
     kitchen_parts = package / "kitchen-collection-pdf"

@@ -5,7 +5,7 @@ const javaLinks=links;
 const editions={
  java:{name:'جافا ميكس',folder:'pages',pdf:'SAAD-JAVA-MIX.pdf',pages:javaLinks},
  kitchen:{name:'تشكيلة المطبخ',folder:'kitchen-collection',pdf:'SAAD-Kitchen-Collection.pdf',pages:kitchenLinks},
- shower:{name:'الشاورات الذكية',folder:'smart-shower',pdf:'SAAD-Smart-Shower.pdf',pages:Array.from({length:14},()=>[])}
+ shower:{name:'الشاورات الذكية',folder:'smart-shower-collection',pdf:'SAAD-Smart-Shower-Collection.pdf',pages:showerLinks}
 };
 const paper=new Audio('paper-turn.mp3');
 paper.preload='auto';
