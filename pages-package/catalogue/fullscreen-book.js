@@ -9,7 +9,8 @@ const editions={
  toilet:{name:'التواليتات',folder:'toilet-collection',pdf:'SAAD-Toilet-Collection.pdf',pages:toiletLinks},
  encastre:{name:'مجموعة الدفن ENCASTRÉ',folder:'encastre-collection',pdf:'SAAD-Encastre-Collection.pdf',pages:encastreLinks},
  jacuzzi:{name:'الجاكوزي وأحواض الاستحمام',folder:'jacuzzi-collection',pdf:'SAAD-Jacuzzi-Collection.pdf',pages:jacuzziLinks},
- basin:{name:'المغاسل والكبائن',folder:'basin-collection',pdf:'SAAD-Basin-Collection.pdf',pages:basinLinks}
+ basin:{name:'المغاسل والكبائن',folder:'basin-collection',pdf:'SAAD-Basin-Collection.pdf',pages:basinLinks},
+ jewels:{name:'مجوهرات SAAD',folder:'jewels-collection',pdf:'SAAD-Jewels-Collection.pdf',pages:jewelsLinks}
 };
 const paper=new Audio('paper-turn.mp3');
 paper.preload='auto';
