@@ -133,10 +133,11 @@ def add_stand_toilets(output):
         title = f"{en} — {ar}"
         path = f"/{slug}/"
         finish_images = {finish: f"/assets/{filename}" for finish, filename in p.get("finishes", {}).items()}
-        image = finish_images.get(color, image_url(slug))
+        cover_file = p.get("cover")
+        image = finish_images.get(color, f"/assets/{cover_file}" if cover_file else image_url(slug))
         cover = finish_images[p["cover_finish"]] if "cover_finish" in p else image
         if not finish_images:
-            copyfile(image_dir / (slug + ".webp"), output / image.lstrip("/"))
+            copyfile(image_dir / (cover_file or slug + ".webp"), output / image.lstrip("/"))
         for filename in p.get("finishes", {}).values():
             copyfile(image_dir / filename, output / "assets" / filename)
         reservoirs = p.get("reservoirs", [])

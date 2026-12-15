@@ -130,12 +130,8 @@
     "origin": "Italy",
     "size": "55×37",
     "description": "تواليت معلّق بتشطيب أسود لامع وواجهة منحنية، يلتفّ حولها خطّ دهبي أسفل الغطاء.",
-    "gallery": [
-      "wall-toilet-nero-9-02.webp",
-      "wall-toilet-nero-9-03.webp",
-      "wall-toilet-nero-9-04.webp",
-      "wall-toilet-nero-9-05.webp"
-    ]
+    "cover": "wall-toilet-nero-9-oro-cover.webp",
+    "gallery": ["wall-toilet-nero-9-oro-open.webp", "wall-toilet-nero-9-oro-side.webp", "wall-toilet-nero-9-oro-detail.webp"]
   },
   {
     "slug": "wall-toilet-milano-1w",
