@@ -470,8 +470,27 @@ from search_integrity import apply_search_integrity
 updated_snippets, duplicate_images = apply_search_integrity(output)
 print(f"Refined {updated_snippets} distinct meta descriptions and removed {duplicate_images} duplicate image sitemap entries.")
 
+# Refresh the black 10088 gallery dimensions; the other finishes stay square.
+_black_10088_dimensions = re.compile(
+    r'(data-gallery-src="/assets/str-basin-black-[1-5]\.webp" )'
+    r'data-width="1536" data-height="1536"'
+)
+for _page in output.rglob("index.html"):
+    _source = _page.read_text(encoding="utf-8")
+    _updated = _black_10088_dimensions.sub(
+        r'\1data-width="790" data-height="988"', _source
+    )
+    if _updated != _source:
+        _page.write_text(_updated, encoding="utf-8")
+
 # Fresh image URLs prevent cached, pre-update photos from reappearing.
 publish_versioned_photos(output, (
+    "str-basin-black-1.webp",
+    "str-basin-black-2.webp",
+    "str-basin-black-3.webp",
+    "str-basin-black-4.webp",
+    "str-basin-black-5.webp",
+    "st47454-basin-gray.webp",
     "cabinet-z605-black.webp",
     "cabinet-z605-white.webp",
     "cabinet-a630-greige.webp",
