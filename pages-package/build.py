@@ -248,6 +248,8 @@ print(f'Added {image_count} sitemap images across {image_pages} products.')
 photo_pages, photo_labels, extra_photos, photo_maps = improve_image_search(output)
 print(f"Audited {photo_pages} product pages, refined {photo_labels} image descriptions, and added {extra_photos} photos to {photo_maps} image sitemap entries.")
 
+from cistern_prices import publish_cistern_prices
+publish_cistern_prices(output)
 publish_stock_availability(output)
 publish_home_previews(output)
 publish_private_invitation(output)

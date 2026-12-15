@@ -71,6 +71,27 @@ def install_discover_home(output):
     index_css = css.replace("#home .block > ", "#collections ").replace("#home ", "#collections ")
     index_css = index_css.replace(" > a:not(.discover-concealed) {margin-block-start:0;}",
                                   " > a:not(.discover-concealed,.antique-collection-strip) {margin-block-start:0;}")
+    index_css += """
+/* Approved wider Encastre card, standalone Collections only. */
+#collections .collection-groups > a.discover-concealed {
+  min-height:clamp(100px,26.5vw,120px);
+}
+@media (max-width:640px) {
+  #collections .collection-groups > a.discover-concealed {margin-inline:-5px;}
+}
+#collections .discover-concealed .discover-valve {
+  width:45%;object-fit:cover;object-position:center 29%;
+  -webkit-mask-image:linear-gradient(to right,#000 0%,#000 85%,transparent 100%);
+  mask-image:linear-gradient(to right,#000 0%,#000 85%,transparent 100%);
+}
+#collections .discover-concealed .discover-arrow {left:46.5%;}
+#collections .discover-concealed .discover-concealed-copy {
+  left:54%;right:clamp(10px,4vw,22px);top:50%;bottom:auto;transform:translateY(-50%);
+}
+"""
+    concealed_photo = "/assets/velato-shower-brushed-rose-gold-1.webp"
+    if not (output / concealed_photo.lstrip("/")).exists():
+        raise ValueError("Missing approved Encastre shower photo")
     collections_style = asset(output, "discover-collections.css", index_css.encode("utf-8"))
     for page, pattern, style in (
         (output / "index.html", HOME_GRID, paths["cards"]),
@@ -80,5 +101,11 @@ def install_discover_home(output):
         document, count = pattern.subn(redesign, document, count=1)
         if count != 1:
             raise ValueError(f"Expected exactly one Discover SAAD grid in {page.relative_to(output)}")
+        if pattern is GRID:
+            old_art = f'<img class="discover-valve" src="{paths["concealed-art"]}" alt="" width="293" height="153" loading="lazy" decoding="async">'
+            new_art = f'<img class="discover-valve" src="{concealed_photo}" alt="شاور دفن روز غولد ضمن ديكور حمّام" width="1250" height="1536" loading="lazy" decoding="async">'
+            if document.count(old_art) != 1:
+                raise ValueError("Expected one standalone Encastre card image")
+            document = document.replace(old_art, new_art, 1)
         link = f'<link rel="stylesheet" href="{style}">\n'
         page.write_text(document.replace("</head>", link + "</head>", 1), encoding="utf-8")

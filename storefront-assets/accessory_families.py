@@ -216,7 +216,7 @@ FAMILIES = {
                photos={"feet": "grohe-cistern-with-feet", "frame": "grohe-cistern"},
                grohe_photos={"feet": "grohe-cistern-feet-navy", "frame": "grohe-cistern-frame-navy"},
                old={"feet": "grohe-concealed-cistern-with-feet", "frame": "grohe-concealed-cistern"},
-               prices={"feet": {"without-plate": 100, "with-plate": 125}, "frame": {"without-plate": 115, "with-plate": 140}}, search="غروهي كروهي المانيا ألمانيا"),
+               prices={"feet": {"without-plate": 100, "with-plate": 125}, "frame": {"without-plate": 135, "with-plate": 160}}, search="غروهي كروهي المانيا ألمانيا"),
     HAND: dict(name="Hand Shower Set", label="طقم دش يدوي", cover="hand",
                description="طقم يضمّ سماعة دش يدوية، وخرطومًا مرنًا، وقاعدة جدارية لحمل السماعة.",
                forms=SHAPES, colors=("Black", "Gold", "Chrome"), photos={"round": "rainround", "cube": "raincube"},
