@@ -538,4 +538,7 @@ print(f"Published {publish_product_variant_metadata(output)} structured offers o
 from storefront_navigation_refresh import publish_navigation_refresh
 publish_navigation_refresh(output)
 
+from home_clearance_rail import install_collections_clearance_rail
+print(f"Published {install_collections_clearance_rail(output)} clearance cards at the end of Collections.")
+
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

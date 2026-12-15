@@ -1,4 +1,4 @@
-"""Show a swipeable, in-catalog clearance selection on the storefront home only."""
+"""Show a swipeable, in-catalog clearance selection at the end of Collections."""
 
 from html import escape
 import json
@@ -16,7 +16,7 @@ FEATURED = (
 CARD_ANCHOR = re.compile(r'<a\b[^>]*\bid="clearance-preview"[^>]*>.*?</a>', re.S)
 IMAGE_PATH = re.compile(r"/assets/[a-zA-Z0-9._/-]+\.(?:webp|jpg|jpeg|png)", re.I)
 STYLE = """\
-#home .clr-home{padding:0 18px;margin:22px 0 27px;min-width:0}
+#collections .clr-home{grid-column:1/-1;padding:0;margin:13px 0 5px;min-width:0;scroll-margin-top:106px}
 .clr-head{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:0 0 13px}
 .clr-heading{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
 .clr-head h2{color:#f4e5d2;font-size:clamp(15px,4.2vw,22px);line-height:1.35;margin:0;white-space:nowrap;letter-spacing:0}
@@ -33,14 +33,30 @@ STYLE = """\
 .clr-card bdi{margin-top:auto;color:#e5b887;font-size:15px;font-weight:720;line-height:1.3}
 .clr-card:focus-visible,.clr-rail:focus-visible,.clr-show-all:focus-visible{outline:2px solid #e4b889;outline-offset:-2px}
 @media(min-width:650px){.clr-rail{grid-auto-columns:23.6%;gap:12px}.clr-card figure{height:152px}.clr-card{min-height:217px}}
+/* Restore the old rail styles inside the Collections category grid. */
+#collections .clr-home a::after {content:none}
+#collections .clr-home .clr-show-all {
+  all:unset; display:inline-flex; align-items:center; gap:3px; white-space:nowrap; cursor:pointer;
+  color:#d7ad87; font-size:clamp(10px,2.95vw,13px); padding:6px 1px;
+}
+#collections .clr-home .clr-show-all:focus-visible {outline:2px solid #e4b889; outline-offset:2px}
+#collections .clr-home .clr-rail .clr-card {
+  display:flex; flex-direction:column; align-items:center; gap:0; justify-content:initial;
+  min-height:188px; text-align:center; padding:5px 5px 10px;
+  border:1px solid #534333; border-radius:12px; background:linear-gradient(145deg,#241e17,#1a1712); color:#f5e6d6;
+}
+#collections .clr-home .clr-rail .clr-card .clr-finish {align-self:center; font-size:9px}
+#collections .clr-home .clr-rail .clr-card bdi {align-self:center; margin-top:auto}
+@media(min-width:650px){#collections .clr-home .clr-rail .clr-card{min-height:217px}}
+
 """
 
 
-def install_clearance_rail(output):
-    page = output / "index.html"
+def install_collections_clearance_rail(output):
+    page = output / "collections" / "index.html"
     raw = page.read_text(encoding="utf-8")
     if len(CARD_ANCHOR.findall(raw)) != 1:
-        raise ValueError("Missing or repeated existing homepage clearance card")
+        raise ValueError("Missing or repeated existing Collections clearance card")
     catalog = json.loads((output / "invitation-price-catalog.json").read_text(encoding="utf-8"))
     cards = []
     for sku, variant, title, finish in FEATURED:
@@ -65,8 +81,9 @@ def install_clearance_rail(output):
     rail = '''<section id="clearance-preview" class="clr-home" dir="rtl" aria-labelledby="clr-title">
 <div class="clr-head"><div class="clr-heading"><h2 id="clr-title">تصفية مختارات <bdi dir="ltr">SAAD</bdi></h2><span class="clr-limited">كميات محدودة</span></div><a class="clr-show-all" href="/clearance/">عرض الكل <span aria-hidden="true">←</span></a></div>
 <div class="clr-rail" role="region" aria-label="مختارات التصفية" tabindex="0">''' + "".join(cards) + '''</div></section>'''
-    style = asset(output, "clearance-home-rail.css", STYLE.encode("utf-8"))
+    style = asset(output, "clearance-collections-rail.css", STYLE.encode("utf-8"))
     raw = CARD_ANCHOR.sub(lambda _: rail, raw, count=1)
-    raw = raw.replace("</head>", f'<link rel="stylesheet" href="{style}">\n</head>', 1)
+    script = asset(output, "collections-clearance-rail.js", Path(__file__).with_name("collections_clearance_rail.js").read_bytes())
+    raw = raw.replace("</head>", f'<link rel="stylesheet" href="{style}">\n<script defer src="{script}"></script>\n</head>', 1)
     page.write_text(raw, encoding="utf-8")
     return len(cards)
