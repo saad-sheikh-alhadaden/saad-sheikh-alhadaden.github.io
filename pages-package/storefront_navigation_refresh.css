@@ -1,0 +1,57 @@
+/* Approved navigation refresh; scoped away from the heritage and product panels. */
+#home .latest-release > h2 { color: #c7b89d; font-size: clamp(16px,4.45vw,22px); }
+#home .latest-release-copy > span:not(.latest-release-cta) bdi { color: #cbb195; font-size: .84em; }
+#home .saad-home-discover.saad-discovery-refresh { margin-block: 14px 20px; }
+#home .saad-digital-intro {
+  padding: clamp(17px,5vw,25px) 7px clamp(13px,3.8vw,20px);
+  margin: 0 0 10px; text-align:center;
+  border-block: 1px solid #45352a; color: #f3e7d8;
+}
+#home .saad-digital-intro h2 {
+  text-align:center; font-size: clamp(18px,5.25vw,26px); line-height:1.55;
+  color: #f3e7d8; margin:0 0 5px;
+}
+#home .saad-digital-intro p {
+  font-size: clamp(12px,3.4vw,16px); line-height:1.85; color:#c8b7a9;
+  margin:0 auto; max-inline-size: 41ch; text-wrap: pretty;
+}
+#home .saad-digital-intro small { display:block; font-size:clamp(11px,3.15vw,14px); margin-block-start:12px; color:#d5a689; }
+#home a.saad-collections-gateway {
+  position:relative; isolation:isolate; display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(70px,28%,112px);
+  gap: clamp(8px,2.1vw,13px); padding:9px 14px; min-height:110px;
+  border:1px solid #916b4e; border-radius:14px; text-decoration:none;
+  background:radial-gradient(ellipse at 12% 48%,#3b2b1d 0%,transparent 50%),#281e17;
+  color:#f3e7d8; box-sizing:border-box;
+}
+#home a.saad-collections-gateway::after {
+  content:""; position:absolute; inset:3px; border:1px solid #493424; border-radius:10px; pointer-events:none; z-index:-1;
+}
+#home .saad-gateway-copy { display:grid; min-width:0; justify-items:start; gap:4px; padding-block:5px; }
+#home .saad-gateway-copy strong { font-size:clamp(16px,5.25vw,24px); color:#f3e7d8; line-height:1.5; }
+#home .saad-gateway-copy small { display:flex; flex-wrap:wrap; align-items:center; gap:3px 8px; margin:0; color:#d4a584; font-size:clamp(10px,2.9vw,13px); }
+#home .saad-gateway-copy small span+span::before { content:""; display:inline-block; block-size:3px; inline-size:3px; border-radius:50%; background:#a47c57; margin-inline-end:7px; vertical-align:middle; }
+#home a.saad-collections-gateway .saad-gateway-art { width:100%; min-width:0; max-height:107px; height:auto; border-inline-start:1px solid #74543b; padding-inline-start:6px; box-sizing:border-box; }
+#home a.saad-collections-gateway .saad-route-arrow { color:#d5a98b; width:19px; height:19px; margin-block-start:1px; }
+#home .saad-discovery-refresh .saad-preview-assistant-entry { margin:13px auto 0; }
+#collections a.saad-top-bronze {
+  position:relative; display:grid; grid-template-columns:max-content minmax(0,1fr) 23px;
+  direction:rtl; min-height:59px; align-items:center; gap:clamp(9px,3vw,16px); padding:8px 13px;
+  border:1px solid #695040; border-radius:12px; box-sizing:border-box; margin:0 0 12px;
+  color:#d9c5b1; background:radial-gradient(ellipse at 86% 45%,#2b1f17,#1e1713 75%); text-decoration:none;
+}
+#collections a.saad-top-bronze::after { content:""; position:absolute; inset:3px; border:1px solid #39291e; border-radius:8px; pointer-events:none; }
+#collections .saad-top-bronze > strong { white-space:nowrap; color:#c89d73; font:400 clamp(20px,6.6vw,29px)/1.15 Georgia,serif; }
+#collections .saad-top-bronze > span { border-inline-start:1px solid #6a503c; padding-inline-start:clamp(7px,3vw,12px); font-size:clamp(11px,3.4vw,15px); line-height:1.5; }
+#collections .saad-top-bronze > .saad-route-arrow { color:#c89d73; width:18px; height:18px; justify-self:end; }
+#collections a.saad-collections-clearance {
+  grid-column:1/-1; display:grid; grid-template-columns:24px minmax(0,1fr) 20px;
+  gap:9px; align-items:center; padding:11px 14px; box-sizing:border-box; min-height:54px;
+  border:1px solid #685442; border-radius:12px; color:#f1e7d8; background:#22201a; text-decoration:none;
+  scroll-margin-top:106px;
+}
+#collections .saad-collections-clearance > strong { font-size:clamp(14px,4.15vw,18px); text-align:start; }
+#collections .saad-collections-clearance > svg { color:#c89d73; width:21px; height:21px; }
+#home a.saad-collections-gateway:focus-visible,
+#collections a.saad-top-bronze:focus-visible,
+#collections a.saad-collections-clearance:focus-visible { outline:2px solid #ddb48e; outline-offset:3px; }

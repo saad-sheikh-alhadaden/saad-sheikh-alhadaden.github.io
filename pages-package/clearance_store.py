@@ -431,7 +431,7 @@ function paintHolidayUnitPrice(output, text, original, product) {""")
     main=replace_once(main,'back.href = parent === "collections" ? "/collections/" :',
                       'back.href = parent === "clearance" ? "/clearance/" : parent === "collections" ? "/collections/" :')
     main=replace_once(main,'  back.setAttribute("aria-label", parent ===',
-                      '  if (active === "clearance") back.href = "/#clearance-preview";\n  back.setAttribute("aria-label", parent ===')
+                      '  if (active === "clearance") back.href = "/collections/#clearance-preview";\n  back.setAttribute("aria-label", parent ===')
     main=replace_once(main,'  let total = 0, original = 0, count = 0;',
                       """  if (cart.some(item => products[itemProduct(item)].category === "clearance")) {
     const note = document.createElement("p");

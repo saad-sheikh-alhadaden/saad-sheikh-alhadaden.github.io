@@ -27,7 +27,6 @@ from category_pages import build_category_pages
 from collections_page import publish_collections
 from discover_home import install_discover_home
 from bath_deck import install_bath_deck
-from top_ten_water import install_top_ten_water
 from currency import install_currency
 from image_filenames import publish_image_filenames, publish_versioned_photos
 from image_search_details import improve_image_search
@@ -256,7 +255,6 @@ publish_store_policy(output)
 publish_antique_collection(output)
 install_discover_home(output)
 install_bath_deck(output)
-install_top_ten_water(output)
 print(f"Added verified publication dates to {install_catalog_lastmod(output)} catalog sitemap entries.")
 
 
@@ -453,9 +451,6 @@ def install_customer_assistant_entry(output):
 
 install_customer_assistant_entry(output)
 
-from home_clearance_rail import install_clearance_rail
-print(f"Published {install_clearance_rail(output)} homepage clearance cards.")
-
 from washbasin_cards import install_washbasin_cards
 install_washbasin_cards(output)
 expose_store_back(output)
@@ -539,5 +534,8 @@ cabinet_page.write_text(cabinet_html.replace('<meta charset="utf-8">', f'<meta c
 
 from product_variant_metadata import publish_product_variant_metadata
 print(f"Published {publish_product_variant_metadata(output)} structured offers on selected product pages.")
+
+from storefront_navigation_refresh import publish_navigation_refresh
+publish_navigation_refresh(output)
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")

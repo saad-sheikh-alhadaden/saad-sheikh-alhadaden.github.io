@@ -14,7 +14,7 @@ PICKS = (
     ("cabinet-v1-leather", "مغسلة مع خزانة", "V1 Leather", "cabinet-v1-leather-black"),
     ("shower-ferrari", "شاور فيراري", "Shower Ferrari", "shower-ferrari-brushed-gold-1"),
     ("avatar", "خلاط مغسلة فضائي أفتار", "AVATAR", "avatar-cover"),
-    ("wall-toilet-nero-7", "تواليت معلّق نيرو 7", "Nero 7", "wall-toilet-nero-7"),
+    ("wall-toilet-nero-9", "تواليت معلّق نيرو 9", "Nero 9", "wall-toilet-nero-9-oro-cover"),
     ("lunaire-digital-blus-concealed-basin", "خلاط مغسلة دفن", "Lunaire Digital blus", "cinematic-lunaire-basin-gray-1"),
     ("gessi-venti-semi-pro", "خلاط مجلى فينتي", "Gessi Venti Semi-Pro", "gessi-venti-semi-pro-01"),
     ("cobra", "خلاط مغسلة كوبرا", "Cobra", "cobra-gray"),
