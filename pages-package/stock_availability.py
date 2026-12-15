@@ -29,6 +29,10 @@ OUT_OF_STOCK = {
     "wall-toilet-st-w10": None,
     "wall-toilet-st-b09": None,
     "granite-pearl-white-rounded-illuminated": ["80x50"],
+    "cabinet-v24": None,
+    "cabinet-golf": ["CHARCOAL GRAY"],
+    "b15-decorative-vessel-basin": None,
+    "shower-mcpoloo": ["ROSE GOLD"],
     "cabinet-vivion": None,
     "cabinet-l101-w": None,
     "cabinet-a621": ["CREAMY", "GRAY", "BLACK", "WHITE"],
@@ -73,7 +77,9 @@ def available_covers(output, records):
         row = records[key]
         restricted = {stock_key(v) for v in blocked}
         images = row["images"]
-        available = [v for v in row["prices"] if stock_key(v) not in restricted]
+        # Some products have one base price and no per-color price map.
+        variants = row.get("prices") or images
+        available = [v for v in variants if stock_key(v) not in restricted]
         sources = {path for variant, path in images.items() if stock_key(variant) in restricted}
         sources.difference_update(images[v] for v in available if v in images)
         sources.update(path for path, variant in COVER_ALIASES.get(key, {}).items()
