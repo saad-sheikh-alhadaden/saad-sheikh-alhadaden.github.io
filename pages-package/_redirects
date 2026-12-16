@@ -34,3 +34,9 @@
 # Keep old Smart Shower catalogue bookmarks on the approved version.
 /catalogue/downloads/SAAD-Smart-Shower.pdf /catalogue/downloads/SAAD-Smart-Shower-Collection.pdf 301
 /catalogue/smart-shower/1.webp /catalogue/smart-shower-collection/1.webp 301
+
+# Former collection PDF entry points now open the approved reader, with a close button.
+/catalogs/java-mix-2027.pdf /catalogue/read?edition=java 302
+/catalogs/smart-shower.pdf /catalogue/read?edition=shower 302
+/catalogs/saad-encastre.pdf /catalogue/read?edition=encastre 302
+/catalogs/bathroom-accessory.pdf /catalogue/read?edition=accessories 302
