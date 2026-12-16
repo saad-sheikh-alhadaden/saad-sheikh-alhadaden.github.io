@@ -81,8 +81,11 @@ def install_catalogue(output, package):
             old = f'href="catalogs/{filename}" target="_blank" rel="noopener">فتح الكتالوج PDF</a>'
             new = f'href="/catalogue/read?edition={edition}">اقرأ الكتالوج</a>'
             updated = updated.replace(old, new)
-        for filename in ("bathroom-accessory.pdf", "saad-encastre.pdf"):
-            updated = updated.replace(f'href="catalogs/{filename}"', f'href="/catalogs/{filename}"')
+        # Open the approved Encastre edition in the same tab so its close button returns to the section.
+        for legacy_path in ("catalogs/saad-encastre.pdf", "/catalogs/saad-encastre.pdf"):
+            old = f'href="{legacy_path}" target="_blank" rel="noopener">فتح الكتالوج PDF</a>'
+            updated = updated.replace(old, 'href="/catalogue/read?edition=encastre">فتح الكتالوج PDF</a>')
+        updated = updated.replace('href="catalogs/bathroom-accessory.pdf"', 'href="/catalogs/bathroom-accessory.pdf"')
         if updated != source:
             page.write_text(updated, encoding="utf-8")
     catalogue = output / "catalogue"
