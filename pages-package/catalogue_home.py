@@ -111,6 +111,7 @@ def install_catalogue(output, package):
     for name in ("index.html", "read.html"):
         entry = catalogue / name
         page = entry.read_text(encoding="utf-8")
+        page = page.replace("SAAD-Kitchen-Collection.pdf?v=finishes", "SAAD-Kitchen-Collection.pdf?v=arc-gray")
         for asset, versioned in asset_urls.items():
             page, count = re.subn(rf'(src|href)="{re.escape(asset)}(?:\?[^"]*)?"',
                                   lambda match: f'{match[1]}="{versioned}"', page)
@@ -134,6 +135,9 @@ def install_catalogue(output, package):
     kitchen_pdf = b"".join((kitchen_parts / f"approved.part{i}").read_bytes() for i in range(6))
     if sha256(kitchen_pdf).hexdigest() != "9ad10f8c5f01a2a4ba9979be70dec821997b52c4eba8f4a77581778e0ea73f7b":
         raise ValueError("The approved Kitchen Collection PDF did not pass its integrity check")
+    kitchen_pdf += (package / "kitchen-collection-pdf" / "arc-gray.pdf-tail").read_bytes()
+    if sha256(kitchen_pdf).hexdigest() != "8620f0200389f2ca9c6e41bf6165e3092232079f2dee4c9d25b5e76cf539b135":
+        raise ValueError("The Arc edition of Kitchen Collection did not pass its integrity check")
     (downloads / "SAAD-Kitchen-Collection.pdf").write_bytes(kitchen_pdf)
 
     # Assemble the approved Encastre PDF byte-for-byte before publishing.
