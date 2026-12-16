@@ -53,6 +53,50 @@ def extract_story(body):
     raise ValueError("Unclosed heritage story")
 
 
+# Approved JAVA MIX editorial block; only the standalone story renders it.
+JAVA_STORY_MARKUP = """<div id="saad-java-brand" class="saad-java-brand" aria-labelledby="saad-java-title" dir="rtl">
+  <p class="saad-java-kicker">علامة <bdi lang="en" dir="ltr">SAAD</bdi> التجارية</p>
+  <div class="saad-java-line">
+    <div class="saad-java-lockup"><img src="/assets/saad-copper-mark-7fe00566ff1e.webp" width="156" height="139" alt="" decoding="async"><h3 id="saad-java-title"><bdi lang="en" dir="ltr">JAVA MIX</bdi></h3></div>
+    <div class="saad-java-text">
+      <p class="saad-java-copy">ومن هذه المعايير انطلقت علامتنا التجارية لأطقم الخلاطات. لكل إصدار طابعه، وفي كل طقم خمس قطع يجمعها تصميم واحد من الحمّام إلى المطبخ.</p>
+      <a class="saad-java-cta" href="/java-mix/" lang="en" dir="ltr" aria-label="تصفّح إصدارات JAVA MIX">NOVA · CUBE · AURA</a>
+    </div>
+  </div>
+</div>
+"""
+JAVA_STORY_STYLE = """<style>
+#heritage .saad-java-brand{clear:both;margin:1.04rem 0 0;text-align:start}
+#heritage .saad-java-brand .saad-java-kicker{color:#e4c59a;margin:0;font-size:clamp(12px,3.55vw,14px);line-height:1.5}
+#heritage .saad-java-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;margin:.14rem 0 .30rem}
+#heritage .saad-java-brand h3{margin:0;color:#fff;font:700 clamp(20px,5.25vw,24px)/1.2 system-ui,sans-serif;letter-spacing:.055em}
+#heritage .saad-java-brand .saad-java-cta{display:inline-flex;align-items:center;gap:5px;min-height:44px;color:#d5b798;font:600 clamp(10px,2.95vw,13px)/1.2 system-ui,sans-serif;letter-spacing:.06em;text-decoration:underline;text-underline-offset:.32em;text-decoration-color:#9c7d5d}
+#heritage .saad-java-cta span{font-size:14px}
+#heritage .saad-java-brand .saad-java-copy{margin:0;color:#d8cbbd;font-size:clamp(.83rem,3.6vw,.99rem);line-height:1.7}
+#heritage .saad-java-brand a:focus-visible{outline:2px solid #ffe4bb;outline-offset:2px}
+#heritage .saad-java-brand .saad-java-kicker{text-align:left}
+#heritage .saad-java-line{flex-direction:row-reverse}
+#heritage .saad-java-brand .saad-java-kicker{font-size:clamp(1.1rem,4.4vw,1.4rem);line-height:1.3;font-weight:700;transform:translateY(-4px)}
+#heritage .saad-java-lockup{display:grid;justify-items:center;gap:4px;padding-top:1px}
+#heritage .saad-java-lockup img{display:block;width:40px;height:auto;max-height:37px;object-fit:contain;margin:0;padding:0;border-radius:0}
+#heritage .saad-java-line{align-items:flex-end}
+#heritage .saad-java-line{display:grid;grid-template-columns:max-content minmax(0,1fr);direction:ltr;align-items:start;gap:clamp(12px,4vw,25px)}
+#heritage .saad-java-text{direction:rtl;text-align:right}
+#heritage .heritage-standards:has(#saad-java-brand) + .saad-milano-agency{margin-block-start:calc(clamp(.95rem,4vw,1.6rem) - 6px)}
+</style>"""
+
+
+def insert_java_story(story):
+    start = story.index('<section class="heritage-standards"')
+    stop = story.index('</section>', start)
+    lead = story[start:stop]
+    anchor = '    </ul>\n  </div>\n'
+    if lead.count(anchor) != 1:
+        raise ValueError("Missing or repeated SAAD standards list ending")
+    lead = lead.replace(anchor, '    </ul>\n' + JAVA_STORY_MARKUP + '  </div>\n', 1)
+    return story[:start] + lead + story[stop:]
+
+
 def install_heritage_page(output):
     homepage = output / "index.html"
     source = homepage.read_text()
@@ -85,7 +129,7 @@ def install_heritage_page(output):
                                        'aria-label="العودة للرئيسية">رجوع</a>')
     story_header = story_header.replace("مشاركة المتجر", LABEL)
     nav = re.sub(r'href="#(home|favorites|cart)"', r'href="/#\1"', NAV.search(body)[0])
-    story = extract_story(body)
+    story = insert_java_story(extract_story(body))
     viewer, = re.findall(r'<dialog\b[^>]*id="heritage-photo-viewer"[^>]*>.*?</dialog>', body, re.S)
     dialog, = re.findall(r'<dialog\b[^>]*data-share-dialog[^>]*>.*?</dialog>', body, re.S)
     style, = (tag for tag in re.findall(r'<style(?:\s[^>]*)?>.*?</style>', body, re.S)
@@ -117,7 +161,7 @@ def install_heritage_page(output):
 </style>"""
     # Keep the existing story markup, header, navigation, and image viewer in sync with the store.
     document = (head.replace('<html lang="ar" dir="rtl">', '<html lang="ar" dir="rtl" data-screen="heritage">', 1)
-                + style + styling + '</head>\n<body>\n<div class="app">' + story_header
+                + style + styling + JAVA_STORY_STYLE + '</head>\n<body>\n<div class="app">' + story_header
                 + '<main>' + story + '</main>' + nav + '</div>' + viewer + dialog
                 + f'<script defer src="{feature}"></script><script defer src="{share_script}"></script>'
                 + f'<script defer src="/assets/{holiday.name}"></script><script defer src="{back_script}"></script>\n</body>\n</html>\n')
