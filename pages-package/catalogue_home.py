@@ -6,6 +6,8 @@ import json
 import re
 from shutil import copyfile, copytree
 
+from kitchen_finish_grids import KitchenFinishGrids
+
 
 def install_catalogue(output, package):
     homepage = output / "index.html"
@@ -92,6 +94,8 @@ def install_catalogue(output, package):
             page.write_text(updated, encoding="utf-8")
     catalogue = output / "catalogue"
     copytree(package / "catalogue", catalogue, dirs_exist_ok=True)
+    kitchen_finish_grids = KitchenFinishGrids(package)
+    kitchen_finish_grids.install_reader(catalogue)
     # Reuse the storefront's loading emblem and orbit inside the catalogue.
     showcase = package / "showcase"
     emblem = b64encode((showcase / "saad-copper.webp").read_bytes()).decode()
@@ -111,7 +115,7 @@ def install_catalogue(output, package):
     for name in ("index.html", "read.html"):
         entry = catalogue / name
         page = entry.read_text(encoding="utf-8")
-        page = page.replace("SAAD-Kitchen-Collection.pdf?v=finishes", "SAAD-Kitchen-Collection.pdf?v=arc-gray")
+        page = page.replace("SAAD-Kitchen-Collection.pdf?v=finishes", "SAAD-Kitchen-Collection.pdf?v=all-mixer-colors")
         for asset, versioned in asset_urls.items():
             page, count = re.subn(rf'(src|href)="{re.escape(asset)}(?:\?[^"]*)?"',
                                   lambda match: f'{match[1]}="{versioned}"', page)
@@ -138,7 +142,7 @@ def install_catalogue(output, package):
     kitchen_pdf += (package / "kitchen-collection-pdf" / "arc-gray.pdf-tail").read_bytes()
     if sha256(kitchen_pdf).hexdigest() != "8620f0200389f2ca9c6e41bf6165e3092232079f2dee4c9d25b5e76cf539b135":
         raise ValueError("The Arc edition of Kitchen Collection did not pass its integrity check")
-    (downloads / "SAAD-Kitchen-Collection.pdf").write_bytes(kitchen_pdf)
+    (downloads / "SAAD-Kitchen-Collection.pdf").write_bytes(kitchen_finish_grids.pdf(kitchen_pdf))
 
     # Assemble the approved Encastre PDF byte-for-byte before publishing.
     encastre_parts = package / "encastre-collection-pdf"
