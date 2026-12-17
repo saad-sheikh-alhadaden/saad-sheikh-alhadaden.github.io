@@ -1,4 +1,4 @@
-"""Install the approved 790 x 988 photos for concealed shower and basin models."""
+"""Install the approved 790 x 988 photos for concealed shower, basin, and toilet mixer models."""
 
 import json
 import re
@@ -23,6 +23,25 @@ BASIN_20019 = ["stgr-basin-gray-water.webp", "stgr-basin-brushed-gold-water.webp
 BASIN_222 = [f"cinematic-cascata-chrome-basin-{i}.webp" for i in range(1, 4)]
 BASIN_AZ003 = [f"cinematic-cascata-basin-{i}.webp" for i in range(1, 4)]
 PRODUCT = {
+    "st-gr-concealed-toilet": [
+        "stgr-toilet-gray.webp",
+        "stgr-toilet-brushed-gold.webp",
+        "stgr-toilet-black.webp",
+        "stgr-toilet-chrome.webp",
+    ],
+    "st-gu-concealed-toilet": [
+        "stgu-toilet-brushed-gold.webp",
+        "stgu-toilet-gray.webp",
+        "stgu-toilet-black.webp",
+        "stgu-toilet-chrome.webp",
+    ],
+    "cascata-oro-concealed-toilet": [
+        *[f"cinematic-cascata-toilet-{i}.webp" for i in range(1, 5)],
+        *[f"cinematic-cascata-chrome-toilet-{i}.webp" for i in range(1, 5)],
+    ],
+    "velato-concealed-toilet": [
+        *[f"velato-toilet-brushed-rose-gold-{i}.webp" for i in range(1, 3)],
+    ],
     "velato-concealed-basin": [
         *[f"velato-basin-brushed-rose-gold-{i}.webp" for i in range(1, 6)],
     ],
@@ -132,5 +151,6 @@ def publish_shower_photo_refresh(output):
         if photos != [aliases[name] for name in gallery]:
             raise ValueError(f"S.T 10088 {color}: wrong gallery order or missing photos")
     return len(aliases)
+
 
 
