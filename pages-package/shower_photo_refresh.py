@@ -9,12 +9,18 @@ from image_filenames import _publish_photo_aliases
 
 VELATO = [f"velato-shower-brushed-rose-gold-{i}.webp" for i in range(1, 7)]
 OCTAGON = [f"cinematic-octagon-shower-{i}.webp" for i in range(1, 5)]
-ECLIPSE = [f"cinematic-eclipse-shower-{color}-1.webp" for color in ("black", "chrome")]
+ECLIPSE = [f"cinematic-eclipse-shower-{color}-{i}.webp" for color in ("black", "chrome") for i in range(1, 6)]
 LUNAIRE = [f"cinematic-lunaire-shower-{color}-1.webp" for color in ("rose-gold", "chrome", "gray", "white")]
 SPHERE2 = [f"sphere-2-shower-{color}.webp" for color in ("brushed-gold", "gray", "chrome", "black")]
 CUBE2 = [f"cube-2-shower-{color}.webp" for color in ("gray", "chrome", "black", "brushed-gold")]
 CUBE3 = [f"cube-shower-{color}.webp" for color in ("brushed-gold", "chrome", "black", "gold", "gray")]
+CASCATA_CHROME = [f"cinematic-cascata-chrome-shower-{i}.webp" for i in range(1, 6)]
+CASCATA_GOLD = [f"cinematic-cascata-shower-{i}.webp" for i in range(1, 6)]
+STGR = [f"cinematic-stgr-shower-{i}.webp" for i in range(1, 6)]
 PRODUCT = {
+    "cascata-oro-chrome-concealed-shower": CASCATA_CHROME,
+    "cascata-oro-concealed-shower": CASCATA_GOLD,
+    "st-gr-concealed-shower": STGR,
     "velato-concealed-shower": VELATO,
     "octagon-concealed-shower": OCTAGON,
     "eclipse-flow-concealed-shower": ECLIPSE,
@@ -23,10 +29,7 @@ PRODUCT = {
     "cube-2-outlet-concealed-shower": CUBE2,
     "cube-3-outlet-concealed-shower": CUBE3,
 }
-RETIRED = {"velato-shower-brushed-rose-gold-7.webp"} | {
-    f"cinematic-eclipse-shower-{color}-{i}.webp"
-    for color in ("black", "chrome") for i in range(2, 6)
-}
+RETIRED = {"velato-shower-brushed-rose-gold-7.webp"}
 TAG = re.compile(r'<button\b[^>]*\bdata-gallery-src="/assets/([^"]+)"[^>]*>.*?</button>', re.S)
 PHOTO_TAG = re.compile(r'<(?:img|button|source)\b[^>]+>', re.S)
 SCHEMA = re.compile(r'(<script\b[^>]*\btype="application/ld\+json"[^>]*>)(.*?)(</script>)', re.S)
