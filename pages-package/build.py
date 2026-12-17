@@ -646,3 +646,67 @@ print(f"Pinned the storefront bottom navigation on {pin_storefront_bottom_naviga
 
 from shower_photo_refresh import publish_shower_photo_refresh
 print(f"Published {publish_shower_photo_refresh(output)} approved concealed shower photos.")
+
+# Keep the shower grid, focus order and its ItemList in the approved reverse order.
+def reverse_concealed_shower_cards(output):
+    panel = re.compile(r'<section\b[^>]*\bid="concealed-shower-mixer"[^>]*>.*?</section>', re.S)
+    card = re.compile(r'<a class="hero mixer-product" href="(/[^"]+/)"[^>]*>.*?</a>', re.S)
+    img = re.compile(r'<img\b[^>]*>')
+    load_attr = re.compile(r'\s+(?:fetchpriority|loading)="[^"]*"')
+    schema = re.compile(r'(<script\b[^>]*\btype="application/ld\+json"[^>]*>)(.*?)(</script>)', re.S)
+    route = "concealed-shower-mixer"
+    category = output / route / "index.html"
+    start = panel.search(category.read_text(encoding="utf-8"))
+    if not start:
+        raise ValueError("Missing the concealed shower grid")
+    original_order = [m[1] for m in card.finditer(start[0])]
+    if len(original_order) != 10 or len(set(original_order)) != 10 or (
+        original_order[0], original_order[-1]
+    ) != ("/sphere-2-outlet-concealed-shower/", "/velato-concealed-shower/"):
+        raise ValueError(f"Unexpected concealed shower grid: {original_order}")
+
+    def flip_panel(match):
+        source = match[0]
+        cards = list(card.finditer(source))
+        if [m[1] for m in cards] != original_order:
+            raise ValueError("Concealed shower templates disagree on the model order")
+        reversed_cards = iter(reversed(cards))
+
+        def transplant(slot):
+            other = next(reversed_cards)[0]
+            slot_img = img.search(slot[0])
+            if not slot_img:
+                raise ValueError(f"Missing card image for {slot[1]}")
+            attrs = "".join(load_attr.findall(slot_img[0]))
+            # Loading priorities belong to the position, not to the old model.
+            return img.sub(lambda m: load_attr.sub("", m[0])[:-1] + attrs + ">", other, count=1)
+
+        return card.sub(transplant, source)
+
+    def flip_schema(match):
+        data = json.loads(match[2])
+        if not isinstance(data, dict) or data.get("@type") != "CollectionPage":
+            return match[0]
+        items = data.get("mainEntity", {}).get("itemListElement", [])
+        if [i["url"] for i in items] != ["https://saad1910.com" + p for p in original_order]:
+            raise ValueError("The concealed shower ItemList does not match the grid")
+        data["mainEntity"]["itemListElement"] = [
+            {**entry, "position": i} for i, entry in enumerate(reversed(items), 1)
+        ]
+        return match[1] + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + match[3]
+
+    count = 0
+    for page in output.rglob("index.html"):
+        source = page.read_text(encoding="utf-8")
+        updated, hits = panel.subn(flip_panel, source)
+        if not hits:
+            continue
+        if hits != 1:
+            raise ValueError(f"More than one shower grid on {page.relative_to(output)}")
+        if page == category:
+            updated = schema.sub(flip_schema, updated)
+        page.write_text(updated, encoding="utf-8")
+        count += 1
+    return count
+
+print(f"Reversed only the concealed shower model grid in {reverse_concealed_shower_cards(output)} storefront templates.")
