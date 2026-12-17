@@ -1,0 +1,87 @@
+"""Install the approved 790 x 988 photos on the four concealed shower models."""
+
+import json
+import re
+from pathlib import Path
+
+from home_showcase import asset
+from image_filenames import _publish_photo_aliases
+
+VELATO = [f"velato-shower-brushed-rose-gold-{i}.webp" for i in range(1, 7)]
+OCTAGON = [f"cinematic-octagon-shower-{i}.webp" for i in range(1, 5)]
+ECLIPSE = [f"cinematic-eclipse-shower-{color}-1.webp" for color in ("black", "chrome")]
+LUNAIRE = [f"cinematic-lunaire-shower-{color}-1.webp" for color in ("rose-gold", "chrome", "gray", "white")]
+PRODUCT = {
+    "velato-concealed-shower": VELATO,
+    "octagon-concealed-shower": OCTAGON,
+    "eclipse-flow-concealed-shower": ECLIPSE,
+    "lunaire-digital-blus-concealed-shower": LUNAIRE,
+}
+RETIRED = {"velato-shower-brushed-rose-gold-7.webp"} | {
+    f"cinematic-eclipse-shower-{color}-{i}.webp"
+    for color in ("black", "chrome") for i in range(2, 6)
+}
+TAG = re.compile(r'<button\b[^>]*\bdata-gallery-src="/assets/([^"]+)"[^>]*>.*?</button>', re.S)
+PHOTO_TAG = re.compile(r'<(?:img|button|source)\b[^>]+>', re.S)
+SCHEMA = re.compile(r'(<script\b[^>]*\btype="application/ld\+json"[^>]*>)(.*?)(</script>)', re.S)
+IMAGE_ENTRY = re.compile(r'<image:image\b[^>]*>.*?</image:image>', re.S)
+
+
+def clean_schema(match):
+    if not any(name in match[2] for name in RETIRED):
+        return match[0]
+
+    def clean(value):
+        if isinstance(value, dict):
+            return {k: clean(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [clean(v) for v in value if not (isinstance(v, str) and v.rsplit("/", 1)[-1] in RETIRED)]
+        return value
+
+    return match[1] + json.dumps(clean(json.loads(match[2])), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + match[3]
+
+
+def publish_shower_photo_refresh(output):
+    media = Path(__file__).with_name("shower-refresh-media")
+    names = set(VELATO + OCTAGON + ECLIPSE + LUNAIRE)
+    aliases = {}
+    for name in sorted(names):
+        content = (media / name).read_bytes()
+        if content[8:12] != b"WEBP":
+            raise ValueError(f"Expected approved WebP photo: {name}")
+        aliases[name] = asset(output, name, content).rsplit("/", 1)[-1]
+
+    def set_dimensions(match):
+        if not any(f"/assets/{name}" in match[0] for name in names):
+            return match[0]
+        updated = match[0]
+        for side, pixels in (("width", "790"), ("height", "988")):
+            updated = re.sub(rf'(?<=\s)((?:data-)?{side})="\d+"', lambda m: f'{m[1]}="{pixels}"', updated)
+        return updated
+
+    for page in output.rglob("*.html"):
+        source = page.read_text(encoding="utf-8")
+        if not any(n in source for n in names | RETIRED):
+            continue
+        updated = TAG.sub(lambda m: "" if m[1] in RETIRED else m[0], source)
+        updated = SCHEMA.sub(clean_schema, updated)
+        updated = PHOTO_TAG.sub(set_dimensions, updated)
+        for old in RETIRED:
+            if old in updated:
+                raise ValueError(f"Retired shower photo still referenced by {page.relative_to(output)}: {old}")
+        if updated != source:
+            page.write_text(updated, encoding="utf-8")
+    sitemap = output / "sitemap.xml"
+    original = sitemap.read_text(encoding="utf-8")
+    updated = IMAGE_ENTRY.sub(lambda m: "" if any(name in m[0] for name in RETIRED) else m[0], original)
+    if updated != original:
+        sitemap.write_text(updated, encoding="utf-8")
+
+    _publish_photo_aliases(output, aliases)
+    for route, expected in PRODUCT.items():
+        page = output / route / "index.html"
+        html = page.read_text(encoding="utf-8")
+        actual = TAG.findall(html)
+        assert actual == [aliases[name] for name in expected], (route, actual)
+        assert re.search(r'<div class="product-image"><img src="/assets/' + re.escape(aliases[expected[0]]) + r'"', html), route
+    return len(aliases)

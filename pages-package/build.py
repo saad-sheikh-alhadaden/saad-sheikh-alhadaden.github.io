@@ -643,3 +643,6 @@ def pin_storefront_bottom_navigation(output):
     return count
 
 print(f"Pinned the storefront bottom navigation on {pin_storefront_bottom_navigation(output)} pages.")
+
+from shower_photo_refresh import publish_shower_photo_refresh
+print(f"Published {publish_shower_photo_refresh(output)} approved concealed shower photos.")
