@@ -23,6 +23,10 @@ BASIN_20019 = ["stgr-basin-gray-water.webp", "stgr-basin-brushed-gold-water.webp
 BASIN_222 = [f"cinematic-cascata-chrome-basin-{i}.webp" for i in range(1, 4)]
 BASIN_AZ003 = [f"cinematic-cascata-basin-{i}.webp" for i in range(1, 4)]
 PRODUCT = {
+    "st-56570": [f"st56570-brushed-gold-{i:02}.webp" for i in range(1, 8)],
+    "st-56560": [f"st56560-light-gray-{i:02}.webp" for i in range(1, 5)],
+    "st-w102": [f"stw102-black-{i:02}.webp" for i in range(1, 6)],
+    "st-w101": [f"stw101-black-portrait-{i:02}.webp" for i in range(1, 5)],
     "st-0047": [
         *[f"st0047-brushed-rose-gold-{i:02}.webp" for i in range(1, 11)],
         *[f"st0047-black-{i:02}.webp" for i in range(1, 11)],
@@ -94,6 +98,8 @@ PRODUCT = {
     "cube-2-outlet-concealed-shower": CUBE2,
     "cube-3-outlet-concealed-shower": CUBE3,
 }
+# The running-water close-up has no replacement in the new batch.
+RETAINED = {"st56570-brushed-gold-05.webp"}
 RETIRED = {"velato-shower-brushed-rose-gold-7.webp", "stgr-basin-black-water.webp", "stgr-basin-chrome-water.webp"}
 TAG = re.compile(r'<button\b[^>]*\bdata-gallery-src="/assets/([^"]+)"[^>]*>.*?</button>', re.S)
 PHOTO_TAG = re.compile(r'<(?:img|button|source)\b[^>]+>', re.S)
@@ -118,6 +124,7 @@ def clean_schema(match):
 def publish_shower_photo_refresh(output):
     media = Path(__file__).with_name("shower-refresh-media")
     names = {name for photos in PRODUCT.values() for name in photos}
+    names.difference_update(RETAINED)
     basin_finishes = {color: [f"str-basin-{key}-{i}.webp" for i in range(1, 6)]
                       for color, key in (("Gray", "gray"), ("Gold", "gold"),
                                          ("Rose Gold", "rose-gold"), ("Chrome", "chrome"))}
@@ -160,7 +167,7 @@ def publish_shower_photo_refresh(output):
         page = output / route / "index.html"
         html = page.read_text(encoding="utf-8")
         actual = TAG.findall(html)
-        assert actual == [aliases[name] for name in expected], (route, actual)
+        assert actual == [aliases.get(name, name) for name in expected], (route, actual)
         assert re.search(r'<div class="product-image"><img src="/assets/' + re.escape(aliases[expected[0]]) + r'"', html), route
     basin = (output / "st-r-concealed-basin" / "index.html").read_text(encoding="utf-8")
     for color, gallery in basin_finishes.items():
