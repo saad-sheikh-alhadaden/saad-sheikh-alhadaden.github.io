@@ -23,6 +23,13 @@ BASIN_20019 = ["stgr-basin-gray-water.webp", "stgr-basin-brushed-gold-water.webp
 BASIN_222 = [f"cinematic-cascata-chrome-basin-{i}.webp" for i in range(1, 4)]
 BASIN_AZ003 = [f"cinematic-cascata-basin-{i}.webp" for i in range(1, 4)]
 PRODUCT = {
+    "st-0047": [
+        *[f"st0047-brushed-rose-gold-{i:02}.webp" for i in range(1, 11)],
+        *[f"st0047-black-{i:02}.webp" for i in range(1, 11)],
+        *[f"st0047-white-{i:02}.webp" for i in range(1, 11)],
+        *[f"st0047-brushed-gold-{i:02}.webp" for i in range(1, 11)],
+        *[f"st0047-gray-{i:02}.webp" for i in range(1, 10)],
+    ],
     "st-307840": [
         *[f"st307840-gray-0{i}.webp" for i in range(1, 6)],
         *[f"st307840-black-0{i}.webp" for i in range(1, 6)],
@@ -161,6 +168,7 @@ def publish_shower_photo_refresh(output):
         if photos != [aliases[name] for name in gallery]:
             raise ValueError(f"S.T 10088 {color}: wrong gallery order or missing photos")
     return len(aliases)
+
 
 
 
