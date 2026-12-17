@@ -23,6 +23,26 @@ BASIN_20019 = ["stgr-basin-gray-water.webp", "stgr-basin-brushed-gold-water.webp
 BASIN_222 = [f"cinematic-cascata-chrome-basin-{i}.webp" for i in range(1, 4)]
 BASIN_AZ003 = [f"cinematic-cascata-basin-{i}.webp" for i in range(1, 4)]
 PRODUCT = {
+    "velato-concealed-basin": [
+        *[f"velato-basin-brushed-rose-gold-{i}.webp" for i in range(1, 6)],
+    ],
+    "octagon-concealed-basin": [
+        *[f"cinematic-octagon-basin-{i}.webp" for i in range(1, 5)],
+    ],
+    "st-122dg": [
+        *[f"st122dg-brushed-gold-0{i}.webp" for i in range(1, 4)],
+        *[f"st122dg-white-0{i}.webp" for i in range(1, 4)],
+    ],
+    "eclipse-flow-concealed-basin": [
+        *[f"cinematic-eclipse-basin-black-{i}.webp" for i in range(1, 3)],
+        *[f"cinematic-eclipse-basin-chrome-{i}.webp" for i in range(1, 3)],
+    ],
+    "lunaire-digital-blus-concealed-basin": [
+        *[f"cinematic-lunaire-basin-gray-{i}.webp" for i in range(1, 5)],
+        *[f"cinematic-lunaire-basin-chrome-{i}.webp" for i in range(1, 5)],
+        *[f"cinematic-lunaire-basin-rose-gold-{i}.webp" for i in range(1, 5)],
+        *[f"cinematic-lunaire-basin-white-{i}.webp" for i in range(1, 5)],
+    ],
     "st-bl-concealed-basin": BASIN_M2YH,
     "st-gr-concealed-basin": BASIN_20019,
     "cascata-oro-chrome-concealed-basin": BASIN_222,
@@ -112,4 +132,5 @@ def publish_shower_photo_refresh(output):
         if photos != [aliases[name] for name in gallery]:
             raise ValueError(f"S.T 10088 {color}: wrong gallery order or missing photos")
     return len(aliases)
+
 
