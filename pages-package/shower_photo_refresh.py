@@ -1,4 +1,4 @@
-"""Install the approved 790 x 988 photos on the approved concealed shower models."""
+"""Install the approved 790 x 988 photos for concealed shower and basin models."""
 
 import json
 import re
@@ -17,7 +17,16 @@ CUBE3 = [f"cube-shower-{color}.webp" for color in ("brushed-gold", "chrome", "bl
 CASCATA_CHROME = [f"cinematic-cascata-chrome-shower-{i}.webp" for i in range(1, 6)]
 CASCATA_GOLD = [f"cinematic-cascata-shower-{i}.webp" for i in range(1, 6)]
 STGR = [f"cinematic-stgr-shower-{i}.webp" for i in range(1, 6)]
+BASIN_M2YH = [f"stbl-basin-{color}-{i}.webp" for color in ("black", "gray", "brushed-gold") for i in range(1, 4)]
+BASIN_20019 = ["stgr-basin-gray-water.webp", "stgr-basin-brushed-gold-water.webp",
+               "stgr-basin-black-front.webp", "stgr-basin-chrome-front.webp"]
+BASIN_222 = [f"cinematic-cascata-chrome-basin-{i}.webp" for i in range(1, 4)]
+BASIN_AZ003 = [f"cinematic-cascata-basin-{i}.webp" for i in range(1, 4)]
 PRODUCT = {
+    "st-bl-concealed-basin": BASIN_M2YH,
+    "st-gr-concealed-basin": BASIN_20019,
+    "cascata-oro-chrome-concealed-basin": BASIN_222,
+    "cascata-oro-concealed-basin": BASIN_AZ003,
     "cascata-oro-chrome-concealed-shower": CASCATA_CHROME,
     "cascata-oro-concealed-shower": CASCATA_GOLD,
     "st-gr-concealed-shower": STGR,
@@ -29,7 +38,7 @@ PRODUCT = {
     "cube-2-outlet-concealed-shower": CUBE2,
     "cube-3-outlet-concealed-shower": CUBE3,
 }
-RETIRED = {"velato-shower-brushed-rose-gold-7.webp"}
+RETIRED = {"velato-shower-brushed-rose-gold-7.webp", "stgr-basin-black-water.webp", "stgr-basin-chrome-water.webp"}
 TAG = re.compile(r'<button\b[^>]*\bdata-gallery-src="/assets/([^"]+)"[^>]*>.*?</button>', re.S)
 PHOTO_TAG = re.compile(r'<(?:img|button|source)\b[^>]+>', re.S)
 SCHEMA = re.compile(r'(<script\b[^>]*\btype="application/ld\+json"[^>]*>)(.*?)(</script>)', re.S)
@@ -81,7 +90,7 @@ def publish_shower_photo_refresh(output):
         updated = PHOTO_TAG.sub(set_dimensions, updated)
         for old in RETIRED:
             if old in updated:
-                raise ValueError(f"Retired shower photo still referenced by {page.relative_to(output)}: {old}")
+                raise ValueError(f"Retired product photo still referenced by {page.relative_to(output)}: {old}")
         if updated != source:
             page.write_text(updated, encoding="utf-8")
     sitemap = output / "sitemap.xml"
@@ -103,3 +112,4 @@ def publish_shower_photo_refresh(output):
         if photos != [aliases[name] for name in gallery]:
             raise ValueError(f"S.T 10088 {color}: wrong gallery order or missing photos")
     return len(aliases)
+
