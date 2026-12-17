@@ -563,3 +563,83 @@ from home_clearance_rail import install_collections_clearance_rail
 print(f"Published {install_collections_clearance_rail(output)} clearance cards at the end of Collections.")
 
 print(f"Prepared {len(manifest)} verified storefront files and the custom 404 page.")
+
+# Keep the existing five-link storefront bar fixed to the visible screen.
+def pin_storefront_bottom_navigation(output):
+    nav = re.compile(r'<nav(?=[\s>])[^>]*\bclass="([^"]*)"[^>]*>', re.I)
+    css = """nav.nav[data-saad-bottom-nav] {
+  position: fixed;
+  inset-inline: 0;
+  bottom: var(--saad-bottom-nav-offset, 0px);
+  width: min(100%, 490px);
+  margin: 0 auto;
+  transform: translateZ(0);
+}
+@media (min-width:700px) {
+  .app:has(> nav[data-saad-bottom-nav]) { padding-bottom: 88px; }
+}
+"""
+    script = """(() => {
+  const bar = document.querySelector('nav[data-saad-bottom-nav]');
+  const viewport = window.visualViewport;
+  if (!bar || !viewport) return;
+  let applied = 0, pending = 0;
+  function align() {
+    pending = 0;
+    const rect = bar.getBoundingClientRect();
+    const active = document.activeElement;
+    const typing = active && (active.isContentEditable ||
+      active.matches('textarea, input:not([type]), input:is([type=search],[type=text],[type=tel],[type=email],[type=password],[type=url],[type=number])'));
+    const delta = Math.round(rect.bottom + applied - viewport.offsetTop - viewport.height);
+    // Do not float the bar above the on-screen keyboard or follow pinch zoom.
+    // Read the actual fixed edge so Safari versions that already place it
+    // correctly do not receive a second adjustment.
+    const next = rect.height && !typing && Math.abs(viewport.scale - 1) < 0.02 &&
+      delta >= 2 && delta <= 160 ? delta : 0;
+    if (next !== applied) {
+      applied = next;
+      bar.style.setProperty('--saad-bottom-nav-offset', next + 'px');
+    }
+  }
+  function queue() {
+    if (!pending) pending = requestAnimationFrame(align);
+  }
+  viewport.addEventListener('resize', queue, {passive: true});
+  viewport.addEventListener('scroll', queue, {passive: true});
+  window.addEventListener('resize', queue, {passive: true});
+  window.addEventListener('pageshow', queue);
+  document.addEventListener('focusin', queue);
+  document.addEventListener('focusout', queue);
+  queue();
+})();
+"""
+    style_url = asset(output, "saad-bottom-nav.css", css.encode())
+    script_url = asset(output, "saad-bottom-nav.js", script.encode())
+    tags = f'<link rel="stylesheet" href="{style_url}">\n<script defer src="{script_url}"></script>\n'
+    count = 0
+    for page in output.rglob("*.html"):
+        if page.relative_to(output).parts[0] in {"admin", "order-invoice"}:
+            continue
+        html = page.read_text(encoding="utf-8")
+        matches = [m for m in nav.finditer(html) if "nav" in m[1].split()]
+        if not matches:
+            continue
+        if len(matches) != 1:
+            raise ValueError(f"Unexpected storefront navigation markup: {page.relative_to(output)}")
+        bar = matches[0]
+        updated = html[:bar.end()-1] + " data-saad-bottom-nav>" + html[bar.end():]
+        charset = '<meta charset="utf-8">'
+        if updated.count("</head>") == 1:
+            updated = updated.replace("</head>", tags + "</head>", 1)
+        elif "</head>" not in updated and updated.count(charset) == 1:
+            # Older product templates use the HTML parser's implicit head.
+            updated = updated.replace(charset, charset + "\n" + tags, 1)
+        else:
+            raise ValueError(f"Unexpected document head: {page.relative_to(output)}")
+        page.write_text(updated, encoding="utf-8")
+        count += 1
+    if count < 350:
+        raise ValueError(f"Storefront bottom navigation coverage dropped to {count} pages")
+    return count
+
+print(f"Pinned the storefront bottom navigation on {pin_storefront_bottom_navigation(output)} pages.")
