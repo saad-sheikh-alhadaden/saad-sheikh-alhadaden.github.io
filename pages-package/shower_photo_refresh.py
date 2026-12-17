@@ -1,4 +1,4 @@
-"""Install the approved 790 x 988 photos on the four concealed shower models."""
+"""Install the approved 790 x 988 photos on the approved concealed shower models."""
 
 import json
 import re
@@ -11,11 +11,17 @@ VELATO = [f"velato-shower-brushed-rose-gold-{i}.webp" for i in range(1, 7)]
 OCTAGON = [f"cinematic-octagon-shower-{i}.webp" for i in range(1, 5)]
 ECLIPSE = [f"cinematic-eclipse-shower-{color}-1.webp" for color in ("black", "chrome")]
 LUNAIRE = [f"cinematic-lunaire-shower-{color}-1.webp" for color in ("rose-gold", "chrome", "gray", "white")]
+SPHERE2 = [f"sphere-2-shower-{color}.webp" for color in ("brushed-gold", "gray", "chrome", "black")]
+CUBE2 = [f"cube-2-shower-{color}.webp" for color in ("gray", "chrome", "black", "brushed-gold")]
+CUBE3 = [f"cube-shower-{color}.webp" for color in ("brushed-gold", "chrome", "black", "gold", "gray")]
 PRODUCT = {
     "velato-concealed-shower": VELATO,
     "octagon-concealed-shower": OCTAGON,
     "eclipse-flow-concealed-shower": ECLIPSE,
     "lunaire-digital-blus-concealed-shower": LUNAIRE,
+    "sphere-2-outlet-concealed-shower": SPHERE2,
+    "cube-2-outlet-concealed-shower": CUBE2,
+    "cube-3-outlet-concealed-shower": CUBE3,
 }
 RETIRED = {"velato-shower-brushed-rose-gold-7.webp"} | {
     f"cinematic-eclipse-shower-{color}-{i}.webp"
@@ -43,7 +49,7 @@ def clean_schema(match):
 
 def publish_shower_photo_refresh(output):
     media = Path(__file__).with_name("shower-refresh-media")
-    names = set(VELATO + OCTAGON + ECLIPSE + LUNAIRE)
+    names = {name for photos in PRODUCT.values() for name in photos}
     aliases = {}
     for name in sorted(names):
         content = (media / name).read_bytes()
