@@ -53,6 +53,10 @@ def clean_schema(match):
 def publish_shower_photo_refresh(output):
     media = Path(__file__).with_name("shower-refresh-media")
     names = {name for photos in PRODUCT.values() for name in photos}
+    basin_finishes = {color: [f"str-basin-{key}-{i}.webp" for i in range(1, 6)]
+                      for color, key in (("Gray", "gray"), ("Gold", "gold"),
+                                         ("Rose Gold", "rose-gold"), ("Chrome", "chrome"))}
+    names.update(name for photos in basin_finishes.values() for name in photos)
     aliases = {}
     for name in sorted(names):
         content = (media / name).read_bytes()
@@ -93,4 +97,9 @@ def publish_shower_photo_refresh(output):
         actual = TAG.findall(html)
         assert actual == [aliases[name] for name in expected], (route, actual)
         assert re.search(r'<div class="product-image"><img src="/assets/' + re.escape(aliases[expected[0]]) + r'"', html), route
+    basin = (output / "st-r-concealed-basin" / "index.html").read_text(encoding="utf-8")
+    for color, gallery in basin_finishes.items():
+        photos = [m[1] for m in TAG.finditer(basin) if f'data-gallery-color="{color}"' in m[0]]
+        if photos != [aliases[name] for name in gallery]:
+            raise ValueError(f"S.T 10088 {color}: wrong gallery order or missing photos")
     return len(aliases)
