@@ -99,6 +99,24 @@ CSS = """
 #floor-ceiling-wall-mixers .cabinet-gallery:has(#mount-wall:target) > [data-mount]:not([data-mount="wall"]),
 #floor-ceiling-wall-mixers .cabinet-gallery:has(#mount-ceiling:target) > [data-mount]:not([data-mount="ceiling"]),
 #floor-ceiling-wall-mixers .cabinet-gallery:has(#mount-floor:target) > [data-mount]:not([data-mount="floor"]) {display:none}
+
+/* Keep the four individual categories primary; the complete sets are a secondary path. */
+#encastre .catalog-intro {margin-bottom:14px}
+#encastre .encnav-choice-title{font:inherit;font-weight:650;font-size:clamp(15px,4vw,20px);color:#e1c59c;text-align:start;margin:0 0 10px}
+#encastre .collections.encastre-blueprint-grid{margin-top:0}
+#encastre .collections.encastre-blueprint-grid {gap:clamp(8px,2.4vw,16px)}
+#encastre .collections.encastre-blueprint-grid > a.encastre-blueprint-card {min-height:clamp(81px,23vw,126px);grid-template-columns:clamp(32px,11vw,74px) minmax(0,1fr) 9px;padding:clamp(5px,1.8vw,15px);border-color:#806b51}
+#encastre .encastre-blueprint-card .encastre-blueprint-copy strong {font-size:clamp(12px,3.8vw,21px)}
+#encastre .encastre-blueprint-card .encastre-blueprint-copy bdi {font-size:clamp(9px,2.55vw,15px)}
+#encastre a.velato-feature[href="/concealed-sets/"] {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:stretch;min-height:clamp(86px,24vw,123px);margin-top:16px}
+#encastre a.velato-feature[href="/concealed-sets/"] > span {display:block;align-self:center;text-align:start;padding:9px 13px;font-size:clamp(13px,3.75vw,20px);line-height:1.26}
+#encastre a.velato-feature[href="/concealed-sets/"] bdi {font-size:clamp(10px,2.95vw,16px)}
+#encastre a.velato-feature[href="/concealed-sets/"] small {margin-top:4px;font-size:clamp(9px,2.7vw,15px)}
+#encastre a.velato-feature[href="/concealed-sets/"] .velato-strip {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:100%;min-height:0;gap:0;overflow:hidden}
+#encastre a.velato-feature[href="/concealed-sets/"] .velato-strip img {display:block;width:100%;height:100%;max-height:clamp(86px,24vw,123px);object-fit:cover;min-height:0}
+
+#concealed-sets .encnav-back{display:flex;align-items:center;justify-content:center;gap:8px;color:#dec49c;background:#211e18;border:1px solid #6c5a40;border-radius:12px;padding:11px 14px;margin:0 0 16px;text-decoration:none;font-weight:600;min-height:44px}
+#concealed-sets .encnav-back:focus-visible,#encastre a:focus-visible{outline:2px solid #dec49c;outline-offset:3px}
 """
 
 
@@ -141,6 +159,26 @@ def install_encastre_blueprint(output):
         if 'encastre-blueprint-grid' not in page:
             raise ValueError("Missing concealed category card grid")
         page = cat.sub(card, page)
+        grid_pattern = re.compile(
+            r'(<a class="velato-feature" href="/concealed-sets/">.*?</a>)\s*'
+            r'(<div class="collections category-list encastre-blueprint-grid">.*?</div>)',
+            re.S,
+        )
+        page, count = grid_pattern.subn(
+            lambda parts: '<h2 class="encnav-choice-title">تصفّح حسب القطعة</h2>\n'
+            + parts[2] + '\n' + parts[1],
+            page,
+        )
+        if count != 1:
+            raise ValueError("Expected complete sets immediately before the concealed categories")
+        page, count = re.subn(
+            r'<p class="catalog-intro">[^<]+</p>',
+            '<p class="catalog-intro">اختَر خلاط دفن حسب القطعة، أو تصفّح الأطقم الكاملة للحمّام.</p>',
+            page,
+            count=1,
+        )
+        if count != 1:
+            raise ValueError("Missing concealed category introduction")
         mount_cards = "".join(
             f'<a href="/{MOUNT_PAGE}/#mount-{mount}">{diagram(mount)}'
             f'<span><strong>{ar}</strong><bdi lang="en" dir="ltr">{en}</bdi><small>{details}</small></span></a>'
@@ -159,6 +197,19 @@ def install_encastre_blueprint(output):
     if count != 1:
         raise ValueError("Expected one concealed page panel")
     category.write_text(add_style(html, css), encoding="utf-8")
+
+    sets_page = output / "concealed-sets/index.html"
+    sets_html = sets_page.read_text(encoding="utf-8")
+    sets_grid = re.compile(
+        r'(<section\b[^>]*\bid="concealed-sets"[^>]*><header\b.*?</header>)(\s*<div class="cabinet-gallery">)',
+        re.S,
+    )
+    other_categories = ('<a class="encnav-back" href="/encastre/">'
+                        'تصفّح باقي أقسام الدفن <span aria-hidden="true">‹</span></a>')
+    sets_html, count = sets_grid.subn(lambda m: m[1] + other_categories + m[2], sets_html)
+    if count != 1:
+        raise ValueError("Expected one concealed sets product grid")
+    sets_page.write_text(add_style(sets_html, css), encoding="utf-8")
 
     catalog = output / MOUNT_PAGE / "index.html"
     html = catalog.read_text(encoding="utf-8")
