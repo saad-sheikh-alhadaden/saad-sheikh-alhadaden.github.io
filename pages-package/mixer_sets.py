@@ -73,6 +73,23 @@ FAMILIES += tuple(
     for key, finish, finish_ar in GERMAN
 )
 
+
+FAMILIES += (
+    ("black-marble", "مرخم", "BLACK MARBLE", "Black Marble", "Black Marble", 125, None,
+     "خطوط هندسية مستقيمة، وأسطح سوداء تقطعها عروق فاتحة بنقشة رخامية. يتكرّر هذا التفصيل في أربع قطع للمطبخ والحمّام، من مصبّ خلاط المجلى إلى واجهات الخلاطات الجدارية.",
+     "أربع قطع متناسقة. سعر كل قطعة $125، وتُضاف إلى السلة بشكل منفصل.",
+     (
+         ("kitchen", "خلاط مجلى شاك", "Black Marble Kitchen Mixer",
+          "مصبّ مستقيم تعلوه نقشة رخامية بعروق فاتحة، مع قاعدة مربّعة ومقبض جانبي رفيع. تصميم شاك بخطوط هندسية واضحة، يبرز فيه التباين بين هدوء الأسود ودقّة النقشة.", 3),
+         ("basin", "خلاط مغسلة", "Black Marble Basin Mixer",
+          "مقبض مسطّح ومصبّ بخط مستقيم، يتوازنان فوق واجهة سوداء بعروق رخامية فاتحة. تفصيل يبرز من قرب، ويمنح المغسلة طابعاً معمارياً هادئاً.", 3),
+         ("bath", "خلاط بانيو", "Black Marble Bath Mixer",
+          "واجهة أفقية عريضة تمتدّ عليها العروق الرخامية الرفيعة، ويكملها مقبض جانبي منحوت. توازن بين حضور الأسود وهدوء الخطوط، بتصميم جداري عصري.", 3),
+         ("bidet", "خلاط تواليت", "Black Marble Bidet Mixer",
+          "مقبض علوي مسطّح فوق واجهة أفقية سوداء، ترسم العروق الفاتحة تبايناً دقيقاً مع خطوطها المستقيمة. قطعة جدارية تستكمل الطقم بنفس الطابع المعماري.", 3),
+     )),
+)
+
 CSS = """
 .mixer-set-heading{padding:1.55rem 1rem 1rem;text-align:center}
 .mixer-set-heading h1{margin:0 0 .4rem;color:#fcf1e0;font-size:clamp(1.5rem,5.6vw,2.1rem)}
@@ -324,6 +341,7 @@ def install_mixer_sets(out):
         family_name = f"طقم {model}"
         milano = family_key == "milano"
         german = country == "Germany"
+        marble = family_key == "black-marble"
         return_paths[family_key + "-set"] = COLLECTION
         family_products, cards = [], []
         photos = {}
@@ -331,14 +349,15 @@ def install_mixer_sets(out):
             if german and key in ADD_ON_IMAGE:
                 photos[key] = photos[ADD_ON_IMAGE[key]]
                 continue
-            filenames = [f"{family_key}-{key}-{i}.webp" for i in range(1, count + 1)] if milano or german else [f"{family_key}-{key}.webp"]
+            filenames = [f"{family_key}-{key}-{i}.webp" for i in range(1, count + 1)] if milano or german or marble else [f"{family_key}-{key}.webp"]
             photos[key] = [asset(out, file, (MEDIA / file).read_bytes()) for file in filenames]
-        cover = photos["bath"][0]
+        cover = photos["kitchen" if marble else "bath"][0]
         short_finish = finish_label if german else finish_ar
         count_label = "3 قطع" if milano or german else "4 قطع"
-        origin_label = f'<small class="mixer-set-origin" lang="en" dir="ltr">Made in {country}</small>'
+        origin_label = f'<small class="mixer-set-origin" lang="en" dir="ltr">Made in {country}</small>' if country else ""
         outer_cards.append(card(family_route, cover, family_name, (logo_img if milano else "") +
                                 ((f'<small lang="en" dir="ltr">{short_finish}</small>') if german
+                                 else f'<small><bdi lang="en" dir="ltr">{short_finish}</bdi> · {count_label}</small>' if marble
                                  else f'<small>{short_finish} · {count_label}</small>') + origin_label))
         for i, (key, label, english, description, count) in enumerate(pieces):
             add_on_item = german and key in ADD_ON_PRICES
@@ -349,7 +368,7 @@ def install_mixer_sets(out):
             return_paths[slug] = family_route
             if not add_on_item:
                 family_products.append(path)
-            title = ((label if key == "sprayer" else f"{label} ألماني") + f" · {finish_label}") if german else f"{label} {model}"
+            title = ((label if key == "sprayer" else f"{label} ألماني") + f" · {finish_label}") if german else label if marble else f"{label} {model}"
             photo, *rest = photos[key]
             full_desc = description
             records[slug] = {
@@ -407,7 +426,7 @@ def install_mixer_sets(out):
             }
             if slug in OUT_OF_STOCK and OUT_OF_STOCK[slug] is None:
                 schema["offers"]["availability"] = "https://schema.org/OutOfStock"
-            if not (german and key == "sprayer"):
+            if country and not (german and key == "sprayer"):
                 schema["countryOfOrigin"] = {"@type": "Country", "name": country}
             if milano:
                 schema["brand"] = {"@type": "Brand", "name": "Milano"}
@@ -424,7 +443,7 @@ def install_mixer_sets(out):
                              ((family_name, family_route),), COLLECTION, family_products, cover))
 
     index_page = (COLLECTION, "mixer-sets", "أطقم خلاطات", "من علامات أخرى",
-                  "أطقم خلاطات من علامات أخرى في متجر سعد. تصفّح يورو كيوب وميلانو الإيطالي والطقم الألماني بلونين.",
+                  "أطقم خلاطات من علامات أخرى في متجر سعد. تصفّح يورو كيوب وميلانو الإيطالي والطقم الألماني بلونين وطقم مرخم.",
                   "", '<div class="mixer-set-grid mixer-set-grid--index">' + "".join(outer_cards) + '</div>',
                   (), "/collections/", [page[0] for page in family_pages], family_pages[0][-1])
     for route, slug, name, subtitle, description, heading_copy, body, crumbs, back, item_paths, cover in (index_page, *family_pages):
