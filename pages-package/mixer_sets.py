@@ -90,6 +90,29 @@ FAMILIES += (
      )),
 )
 
+
+# Search snippets only; keep approved storefront names and descriptions intact.
+MARBLE_SEARCH_SNIPPETS = {
+    "/mixer-sets/black-marble/": "طقم مرخم Black Marble في متجر سعد: خلاط مجلى شاك، خلاط مغسلة، خلاط تواليت وخلاط بانيو بتصميم أسود بعروق رخامية فاتحة.",
+    "/black-marble-kitchen-mixer/": "خلاط مجلى شاك من طقم مرخم Black Marble في متجر سعد، بمصبّ مستقيم بنقشة رخامية ومقبض جانبي.",
+    "/black-marble-basin-mixer/": "خلاط مغسلة من طقم مرخم Black Marble في متجر سعد، بمقبض مسطّح وواجهة سوداء بعروق رخامية فاتحة.",
+    "/black-marble-bath-mixer/": "خلاط بانيو جداري من طقم مرخم Black Marble في متجر سعد، بواجهة أفقية مرخّمة ومقبض جانبي.",
+    "/black-marble-bidet-mixer/": "خلاط تواليت جداري من طقم مرخم Black Marble في متجر سعد، بواجهة سوداء بعروق رخامية ومقبض علوي مسطّح.",
+}
+
+
+def marble_search_description(document, route):
+    snippet = MARBLE_SEARCH_SNIPPETS.get(route)
+    if snippet is None:
+        return document
+    head, sep, body = document.partition("<div class=\"app\">")
+    head, count = re.subn(r'(<meta name="description" content=")[^"]*(")',
+                          lambda match: match[1] + escape(snippet, quote=True) + match[2], head)
+    if not sep or count != 1:
+        raise ValueError(f"Expected one description on {route}")
+    return head + sep + body
+
+
 CSS = """
 .mixer-set-heading{padding:1.55rem 1rem 1rem;text-align:center}
 .mixer-set-heading h1{margin:0 0 .4rem;color:#fcf1e0;font-size:clamp(1.5rem,5.6vw,2.1rem)}
@@ -434,7 +457,7 @@ def install_mixer_sets(out):
             schemas += breadcrumbs(((family_name,family_route),(title,path)))
             doc = personalize_head(replace_once(template, panel_template, updated), path, f"{title} | {TEAM}",
                                    full_desc, schemas, photo)
-            write(out, path, enhance(doc, family_route))
+            write(out, path, enhance(marble_search_description(doc, path), family_route))
 
         family_pages.append((family_route, f"{family_key}-set", family_name, f"{short_finish} · {count_label}", desc,
                              (logo_img if milano else "") + f'<p class="mixer-set-summary">{escape(desc)}</p>',
@@ -454,6 +477,7 @@ def install_mixer_sets(out):
             "mainEntity": {"@type":"ItemList", "itemListElement": [
                 {"@type":"ListItem","position":i,"url":BASE+path} for i,path in enumerate(item_paths,1)]}}) + breadcrumbs(crumbs)
         doc = personalize_head(replace_once(listing_shell, listing_panel, panel), route, f"{name} | {TEAM}", description, schemas, cover)
+        doc = marble_search_description(doc, route)
         # Match the section IDs used by the shared storefront router and share button.
         doc = re.sub(r'data-screen="[^"]+"', f'data-screen="{slug}"', doc, count=1)
         write(out, route, enhance(doc, back))
