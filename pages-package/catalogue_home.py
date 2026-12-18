@@ -115,6 +115,7 @@ def install_catalogue(output, package):
     for name in ("index.html", "read.html"):
         entry = catalogue / name
         page = entry.read_text(encoding="utf-8")
+        page = page.replace('SAAD-Encastre-Collection.pdf" download=', 'SAAD-Encastre-Collection.pdf?v=st47454" download=')
         page = page.replace("SAAD-Kitchen-Collection.pdf?v=finishes", "SAAD-Kitchen-Collection.pdf?v=all-mixer-colors")
         for asset, versioned in asset_urls.items():
             page, count = re.subn(rf'(src|href)="{re.escape(asset)}(?:\?[^"]*)?"',
@@ -149,6 +150,9 @@ def install_catalogue(output, package):
     encastre_pdf = b"".join((encastre_parts / f"approved.part{i:02}").read_bytes() for i in range(16))
     if sha256(encastre_pdf).hexdigest() != "9758793c47286949135585eb52712f514d659f4a1cf0c2881c2e1b3c7de9e2c0":
         raise ValueError("The approved Encastre Collection PDF did not pass its integrity check")
+    encastre_pdf += (encastre_parts / "gray-set-page7.pdf-tail").read_bytes()
+    if sha256(encastre_pdf).hexdigest() != "09b991598077b3260f582d5d2a5e8cf18b709f61bc0b0b0beccc7be4dfc2c4c9":
+        raise ValueError("The corrected ENCASTRE PDF did not pass its integrity check")
     (downloads / "SAAD-Encastre-Collection.pdf").write_bytes(encastre_pdf)
 
     # Assemble the exact approved Jacuzzi edition from transport-sized source parts.
