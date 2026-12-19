@@ -332,6 +332,12 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const custom = /تفصيل|تفصل|منفصل|بتعمل|تصنيع|بتصنع|بتسو/u;
     const mirror = /مراي[هة]|مرايا|مراه|مرايه|mirror/iu;
     const simpleMirror = /^(?:(?:بدي|بدي شوف|ورجيني|فرجيني|عرضلي|اعرضلي|هات|شو عندكن من|شو في|عندكن) )?(?:(?:ال)?مرايا|(?:ال)?مرايه|(?:ال)?مراه|mirrors?)(?: (?:للحمام|خيارات|خياراتها|صورها))?$/iu;
+    // Kitchen cabinetry is not part of the foam bathroom-cabinet service.
+    const kitchen = /(?:^| )(?:للمطبخ|بالمطبخ|عالمطبخ|المطبخ|مطبخ|مطابخ|المطابخ)(?= |$)/u;
+    const bathroom = /(?:^| )(?:للحمام|بالحمام|الحمام|حمام|حمامات)(?= |$)/u;
+    if(custom.test(q)&&cabinet.test(q)&&kitchen.test(q)&&!bathroom.test(q)) {
+      return {answer:'ما منفصّل خزائن مطبخ. التفصيل عنا مخصّص لكباين الحمّام بالفوم.'};
+    }
     if(custom.test(q)&&(cabinet.test(q)||decorContext&&/^(?:بتفصلو|بتفصلوا|بتفصلولي|في تفصيل|بتعملو تفصيل)$/u.test(q))) {
       return {answer:'منفصّل كباين فوم بس، مو خشب. تكلفة التفصيل $2 لكل سنتيمتر من عرض الكابينة. الجرن بينباع لحاله.',links:[basinLink(basinOptions[0])]};
     }
