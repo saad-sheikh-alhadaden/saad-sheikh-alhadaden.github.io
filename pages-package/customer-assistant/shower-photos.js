@@ -38,6 +38,18 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
         links:[{name:'العناوين والخريطة',url:'https://saad1910.com/branches/#contact'}]
       };
     }
+    const mainBranch=/(?:المناخلي[ةه]|فرع (?:ال)?رئيسي|معرض (?:ال)?رئيسي|فرع دمشق)/u;
+    const ainBranch=/عين ترما/u;
+    const prevVisit=normalized(String(body.context||'').split('\n').reverse().find(l=>/^الزبون\s*:/u.test(l))?.replace(/^الزبون\s*:\s*/u,'')||'');
+    const branchInfo={name:'الفروع والخريطة',url:'https://saad1910.com/branches/#contact'};
+    if(/^(?:و?بدمشق وين|و?وين بدمشق|و?(?:ب)?المناخلي[ةه] وين|و?وين (?:ب)?المناخلي[ةه])$/u.test(addressQ)&&ainBranch.test(prevVisit)&&/فرع|معرض|وين|مرق|زور|بتفتح/u.test(prevVisit)) {
+      return {answer:'المعرض الرئيسي بدمشق: شارع الملك فيصل، مقابل قوس المناخلية.',links:[branchInfo]};
+    }
+    if(mainBranch.test(customerQ)!==ainBranch.test(customerQ)&&/دوام|فاتح|بتفتح|بتسكر|الجمعة|(?:مرق|زور|اجي).*(?:بكرا|اليوم|الساع[ةه])/u.test(customerQ)&&!/اجتماع|موعد خاص|حجز|شحن|توصيل/u.test(customerQ)) {
+      const isAin=ainBranch.test(customerQ);
+      const address=isAin?'فرع عين ترما: ريف دمشق، دوّار السفينة.':'معرض المناخلية بدمشق: شارع الملك فيصل، مقابل قوس المناخلية.';
+      return {answer:address+' الدوام العادي من '+(isAin?'10':'8:30')+' الصبح لـ6 المسا بالشتا و7 بالصيف. الفرع مسكّر الجمعة وأيام العيدين.',links:[branchInfo]};
+    }
     // Answer brand-only questions directly, without substituting a product or brand.
     const groheName = '(?:(?:ماركة|شركة|براند|البراند) )?(?:(?:ال)?(?:جروهي|غروهي|كروهي|قروهي)|grohe)';
     const milanoCompareName = '(?:(?:ماركة|شركة|براند|البراند) )?(?:(?:ال)?ميلانو(?: ايطالي[اةه]?)?|milano(?: italy)?)';
@@ -437,6 +449,12 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const bathroom = /(?:^| )(?:للحمام|بالحمام|الحمام|حمام|حمامات)(?= |$)/u;
     if(custom.test(q)&&cabinet.test(q)&&kitchen.test(q)&&!bathroom.test(q)) {
       return {answer:'ما منفصّل خزائن مطبخ. التفصيل عنا مخصّص لكباين الحمّام بالفوم.'};
+    }
+    const cabinetOnly=/(?:كابين[هة]|كبين[هة]|خزان[هة]) (?:لحالها|لوحدها)|(?:لوحدها|لحالها) (?:الكابين[هة]|الخزان[هة])/u;
+    const cabinetWidths=[...westernDigits(q).matchAll(/(?:^| )(?:بعرض|عرض(?:ها|ه)?) ([0-9]{2,3})(?: ?(?:سم|سنتيمتر|cm))?(?= |$)/giu)];
+    if(/(?:^| )فوم(?= |$)/u.test(q)&&cabinetOnly.test(q)&&/سعر|كلف[هة]|تكلف[هة]|(?:قديش|اديش|كم|شقد)/u.test(q)&&!kitchen.test(q)&&cabinetWidths.length===1) {
+      const width=Number(cabinetWidths[0][1]);
+      return {answer:'الكابينة الفوم لحالها بعرض '+width+' سم بتطلع $'+(width*2)+'، على أساس $2 لكل سم من العرض. هاد سعر الكابينة وحدها، ما بيشمل الجرن ولا المراية.',links:[basinLink(basinOptions[0])]};
     }
     if(custom.test(q)&&(cabinet.test(q)||decorContext&&/^(?:بتفصلو|بتفصلوا|بتفصلولي|في تفصيل|بتعملو تفصيل)$/u.test(q))) {
       return {answer:'منفصّل كباين فوم بس، مو خشب. تكلفة التفصيل $2 لكل سنتيمتر من عرض الكابينة. الجرن بينباع لحاله.',links:[basinLink(basinOptions[0])]};
