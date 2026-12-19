@@ -412,12 +412,35 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     return null;
   }
 
+  function afterSalesReply(data) {
+    const q=normalized(data.question).toLowerCase().replace(/ة/g,'ه').replace(/ى/g,'ي');
+    const order=/(?:^| )(?:وصلن[يي]|وصلتن[يي]|استلمت(?:ها|ه)?|شريت(?:ها|ه)?|اشتريت(?:ها|ه)?|اخدت(?:ها|ه)?|اخذت(?:ها|ه)?|دفعت|طلبت(?:ها|ه|و)?)(?= |$)|من عندكن|من عندكون|فاتورت[يي]/u.test(q);
+    const wrong=/غير (?:مطابق|اللي طلبت|يلي طلبت|اللون اللي طلبت)|مو (?:مطابق|اللي طلبت|يلي طلبت|نفس (?:الطلب|اللون))|ب(?:لون|مقاس) غلط|قطعه غلط|لون مختلف|بعثتولي شي غلط/u.test(q);
+    const defect=/تغير (?:لونو|لونه|لونها|اللون)|تقشر|خرب(?:ت)?|(?:فيه|فيها|طلع) (?:عيب|تهريب|كسر)|صار (?:ينقط|يسرب)|عطل/u.test(q);
+    const buying=/(?:^| )(?:اشتري|اشتريه|اشتريها|اطلب|قبل الشرا|قبل ما اشتري|لسا ما شريت)(?= |$)/u.test(q);
+    const returning=/(?:^| )(?:ارجع(?:ه|ها|و)?|رجع(?:ه|ها|و)?|ارجاع|استرجاع|استرداد)(?= |$)|(?:ارجع|رجع) (?:الخلاط|القطعه|المنتج)|ترجعولي المصاري/u.test(q);
+    const exchanging=/(?:^| )(?:بدل(?:ه|ها|و)?|بتبدل(?:وه|وها|ولي|وه؟)?|بدلولي|تبديل|استبدال)(?= |$)/u.test(q);
+    const bareExchange=/^(?:طيب )?(?:(?:بدي|فيني|ممكن|فيكن|كيف بدي) )?(?:بدله|بدلها|بدلو|بدل (?:ال)?(?:خلاط|قطعه|منتج)(?: (?:بانيو|مغسله|تواليت|مجلي|دش|شاور))?(?: [a-z-]*[0-9٠-٩]+[a-z0-9-]*)?)$/u.test(q);
+    const terms={name:'سياسة المتجر',url:'https://saad1910.com/store-policy/'};
+    const answer=text=>({answer:text,links:[terms]});
+    if (buying && !order) return null;
+    if (order && wrong) return answer('إذا وصلك المنتج مختلف عن طلبك، فيك تختار تبديل أو إرجاع مع استرداد كامل. تكاليف شحن الإرجاع أو التبديل علينا بعد ما نتأكّد من عدم المطابقة. تواصل معنا من صفحة سياسة المتجر.');
+    if (order && defect) return answer('منراجع تغيّر اللون أو العطل ضمن شروط كفالة سعد. الكفالة 5 سنين للمنتجات المشمولة: تبديل أول سنتين وصيانة التلات سنين التالية، بعد التحقّق من الحالة. تواصل معنا من صفحة سياسة المتجر.');
+    if (order && (returning || exchanging)) return answer('إذا المنتج مو مطابق لطلبك، فيك تختار التبديل أو الإرجاع مع استرداد كامل، والشحن علينا بعد التحقّق. إذا مطابق، ما في استرداد، بس فيك تطلب تبديله خلال 3 أيام من الاستلام بشرط ما يكون تركّب أو انستخدم، وشحن التبديل عليك.');
+    if (bareExchange) return {answer:'قصدك تبدّل قطعة استلمتها منّا، ولا بدّك تشوف موديل أو لون تاني قبل الشراء؟'};
+    return null;
+  }
+
   w.fetch=async (input,init)=>{
     let url;
     try{url=new URL(typeof input==='string'?input:input.url,w.location.href);}catch{return native(input,init);}
     if(url.origin!==w.location.origin||url.pathname!=='/assistant/api/answer'||init?.method!=='POST'||typeof init.body!=='string')return native(input,init);
     let data, cue;
     try{data=JSON.parse(init.body);cue=route(data);}catch{return native(input,init);}
+    if(!init.signal?.aborted) {
+      const afterSales=afterSalesReply(data);
+      if(afterSales)return new w.Response(JSON.stringify(afterSales),{headers:{'Content-Type':'application/json'}});
+    }
     if(!init.signal?.aborted) {
       const prisma=await prismaStatus(data,init.signal);
       if(prisma&&!init.signal?.aborted)return new w.Response(JSON.stringify(prisma),{headers:{'Content-Type':'application/json'}});
