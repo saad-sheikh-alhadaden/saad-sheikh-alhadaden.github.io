@@ -91,6 +91,9 @@ FAMILIES += (
 )
 
 
+FAMILIES += (('dallas', 'دالاس', 'WHITE & ROSE GOLD', 'White & Rose Gold', 'White & Rose Gold', 100, 'China', 'أسطح بيضاء تحيط بها حواف Rose Gold لامعة، من المقبض العريض إلى انحناءة المصبّ. ثلاث قطع متناسقة للبانيو والمغسلة والتواليت.', 'ثلاث قطع متناسقة. سعر كل قطعة $100، وتُضاف إلى السلة بشكل منفصل.', (('bath', 'خلاط بانيو', 'Dallas Bath Mixer', 'خلاط جداري بخطّ أفقي ممتدّ ومصبّ عريض؛ يمرّ Rose Gold على الحواف ويتكرّر عند قواعد التثبيت.', 1), ('basin', 'خلاط مغسلة', 'Dallas Basin Mixer', 'مصبّ ينساب من جسم أبيض بانحناءة ناعمة، يوازيه مقبض مسطّح تحدّه لمعة Rose Gold.', 1), ('bidet', 'خلاط تواليت', 'Dallas Bidet Mixer', 'خلاط جداري بواجهة بيضاء أفقية ومقبض علوي عريض، مع حواف وقواعد تثبيت بتشطيب Rose Gold.', 1))),)
+
+
 # Search snippets only; keep approved storefront names and descriptions intact.
 MARBLE_SEARCH_SNIPPETS = {
     "/mixer-sets/black-marble/": "طقم مرخم Black Marble في متجر سعد: خلاط مجلى شاك، خلاط مغسلة، خلاط تواليت وخلاط بانيو بتصميم أسود بعروق رخامية فاتحة.",
@@ -365,6 +368,7 @@ def install_mixer_sets(out):
         milano = family_key == "milano"
         german = country == "Germany"
         marble = family_key == "black-marble"
+        dallas = family_key == "dallas"
         return_paths[family_key + "-set"] = COLLECTION
         family_products, cards = [], []
         photos = {}
@@ -376,13 +380,13 @@ def install_mixer_sets(out):
             photos[key] = [asset(out, file, (MEDIA / file).read_bytes()) for file in filenames]
         cover = photos["kitchen" if marble else "bath"][0]
         short_finish = finish_label if german else finish_ar
-        count_label = "3 قطع" if milano or german else "4 قطع"
+        count_label = "3 قطع" if milano or german or dallas else "4 قطع"
         card_country = "China" if marble else country
         card_cover = photos["bath"][0] if marble else cover
         origin_label = f'<small class="mixer-set-origin" lang="en" dir="ltr">Made in {card_country}</small>' if card_country else ""
         outer_cards.append(card(family_route, card_cover, family_name, (logo_img if milano else "") +
                                 ((f'<small lang="en" dir="ltr">{short_finish}</small>') if german
-                                 else f'<small><bdi lang="en" dir="ltr">{short_finish}</bdi> · {count_label}</small>' if marble
+                                 else f'<small><bdi lang="en" dir="ltr">{short_finish}</bdi> · {count_label}</small>' if marble or dallas
                                  else f'<small>{short_finish} · {count_label}</small>') + origin_label))
         for i, (key, label, english, description, count) in enumerate(pieces):
             add_on_item = german and key in ADD_ON_PRICES
@@ -399,7 +403,7 @@ def install_mixer_sets(out):
             records[slug] = {
                 "name": title, "listLabel": f"{title} · {english}", "listPath": path,
                 "listOrder": 68 + family_order + i/10,
-                "search": f"{title} {english} {finish_ar} {finish} طقم خلاطات" + (f" {family_name}" if marble else ""),
+                "search": f"{title} {english} {finish_ar} {finish} طقم خلاطات" + (f" {family_name}" if marble or dallas else ""),
                 "category": "mixer-sets", "price": price, "prices": {finish: price}, "defaultColor": finish,
                 "images": {finish: photo}, "favoriteKey": f"saad-{slug}-favorite",
             }
@@ -440,7 +444,7 @@ def install_mixer_sets(out):
             if german and key in ADD_ON_KEYS:
                 updated = replace_once(updated, '<button class="action" data-add-cart',
                                        mixer_accessory_choice(family_key, key, finish) + '<button class="action" disabled data-add-cart')
-            if milano or (german and key != "sprayer"):
+            if milano or dallas or (german and key != "sprayer"):
                 updated = replace_once(updated, '<p class="price-tag">',
                                        f'<span class="velato-origin" lang="en" dir="ltr">Made in {country}</span><p class="price-tag">')
             if milano:
@@ -469,7 +473,7 @@ def install_mixer_sets(out):
                              ((family_name, family_route),), COLLECTION, family_products, cover))
 
     index_page = (COLLECTION, "mixer-sets", "أطقم خلاطات", "من علامات أخرى",
-                  "أطقم خلاطات من علامات أخرى في متجر سعد. تصفّح يورو كيوب وميلانو الإيطالي والطقم الألماني بلونين وطقم مرخم.",
+                  "أطقم خلاطات من علامات أخرى في متجر سعد. تصفّح يورو كيوب وميلانو الإيطالي والطقم الألماني بلونين وطقم مرخم وطقم دالاس.",
                   "", '<div class="mixer-set-grid mixer-set-grid--index">' + "".join(outer_cards) + '</div>',
                   (), "/collections/", [page[0] for page in family_pages], family_pages[0][-1])
     for route, slug, name, subtitle, description, heading_copy, body, crumbs, back, item_paths, cover in (index_page, *family_pages):
