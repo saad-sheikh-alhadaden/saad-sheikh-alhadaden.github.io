@@ -35,6 +35,20 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     }
     // Answer brand-only questions directly, without substituting a product or brand.
     const groheName = '(?:(?:ماركة|شركة|براند|البراند) )?(?:(?:ال)?(?:جروهي|غروهي|كروهي|قروهي)|grohe)';
+    const milanoCompareName = '(?:(?:ماركة|شركة|براند|البراند) )?(?:(?:ال)?ميلانو(?: ايطالي[اةه]?)?|milano(?: italy)?)';
+    const preferenceLead = '(?:(?:ايهما|ايهن|اي واحد|مين|شو) (?:احسن|افضل|الافضل|بتفضل(?:وا)?|بتختار(?:وا)?|بتنصح(?:ني|ونا)?)|بتفضل(?:وا)?|بتنصح(?:ني|ونا)?)';
+    const compareLead = '(?:شو الفرق بين|الفرق بين|قارن(?:لي| لي)? بين|مقارنه? بين|مقارنة بين)';
+    const optionJoin = '(?:ولا|او|ام|مقابل|versus|vs)';
+    const lhs=groheName, rhs=milanoCompareName;
+    const pair = '(?:'+lhs+' '+optionJoin+' '+rhs+'|'+rhs+' '+optionJoin+' '+lhs+')';
+    const betweenPair = '(?:'+lhs+' و ?'+rhs+'|'+rhs+' و ?'+lhs+')';
+    const compareTail = '(?: (?:للحمام|بالحمام|بشكل عام|من ناحية الجودة|من حيث الجودة|بالجودة|لحمام فخم))?';
+    const comparison = new RegExp('^(?:(?:'+preferenceLead+' )?'+pair+'|'+compareLead+' '+betweenPair+'|'+preferenceLead+' بين '+betweenPair+')'+compareTail+'$', 'iu');
+    const compareQuestion = normalized(q).replace(/^(?:مرحبا|اهلا|صباح الخير|مسا الخير|مساء الخير)(?: فيك)? /u,'');
+    const lastCompareTurn = String(body.context||'').split('\n').at(-1)?.toLocaleLowerCase('ar') || '';
+    const followupPreference = new RegExp('^(?:'+preferenceLead+')'+compareTail+'$', 'iu').test(compareQuestion) &&
+      /(?:grohe|جروهي|غروهي|كروهي|قروهي)/iu.test(lastCompareTurn) && /(?:milano|ميلانو)/iu.test(lastCompareTurn);
+    if(comparison.test(compareQuestion)||followupPreference) return {answer:"من ناحية الجودة، جروهي علامة أوروبية معروفة بمستواها العالي. وبنظرنا، ميلانو إيطاليا بتقدّم جودة ما بتقلّ عنها، مع تصاميم أجرأ وخطوط أبعد عن المألوف.\n\nإذا بدّك حمّام فخم إلو شخصية، من تفاصيل الخلاط لشكل الشاور، فاختيارنا إلك ميلانو إيطاليا."};
     const groheTopic = new RegExp(
       '^(?:' + groheName +
       '|(?:شو|ايش|ما) (?:رايك|رايكم|تقييمك|تقييمكم|نصيحتك) (?:ب ?|في |عن |حول |بالنسبة ل ?)?' + groheName +
