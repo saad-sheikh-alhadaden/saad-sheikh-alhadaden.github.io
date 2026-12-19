@@ -221,8 +221,16 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
   async function prismaStatus(data,signal) {
     const q=normalized(data.question);
     const prisma=/(?:^| )(?:بريزما|بريسما|prisma)(?= |$)/iu;
-    if(!prisma.test(q)||/روكيا|روتشيا|roccia|ولا|مقارن[هة]|الفرق بين|صباب|خلاط|بديل/u.test(q)||
-       !(/^(?:بريزما|بريسما|prisma)$/iu.test(q)||/مغسل|برميل|صور|ورجي|فرجي|اعرض|اطلب|اشتري|متوفر|تتوفر|موجود|خلصت|كمية|كميه|بدي/u.test(q))) return null;
+    const qDigits=q.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));
+    const named=prisma.test(q);
+    const barrel=/(?:^| )(?:ال)?برميل(?:يه|ية)?(?= |$)|freestanding/iu.test(q);
+    const clearSize=/(?:^| )(?:بعرض|عرض(?:ها|ه)?|بقطر|قطر(?:ها|ه)?|(?:فتحه|فتحة) (?:عرضها )?|ما (?:تزيد|بتزيد) عن|حدها|حتى) ?36(?: ?(?:سم|سنتيمتر|cm))?(?= |$)/iu.test(qDigits);
+    const needsFit=clearSize&&(barrel||named&&/بديل|متل|مثل|نفس (?:الفكره|الفكرة|الستايل)|(?:بس|شي) متوفر/u.test(q))&&
+      !/روكيا|روتشيا|roccia|ولا|مقارن[هة]|الفرق بين|صباب|خلاط|جرن حط|فوق الرخام|استلمت|وصلني|شريت|اشتريت|كفال|صيان|ارجع|استبدال/u.test(q);
+    const fitReply='لعرض 36 سم ما بقدر أكّد بديل برميل قائم بنفس المقاس من الكتالوج. جرن الحط مو نفس التركيب؛ إذا بيناسبك خيار فوق سطح، فيني فرجيك أجران بهالمقاس.';
+    if(needsFit&&!named)return {answer:fitReply};
+    if(!named||!needsFit&&(/روكيا|روتشيا|roccia|ولا|مقارن[هة]|الفرق بين|صباب|خلاط|بديل/u.test(q)||
+       !(/^(?:بريزما|بريسما|prisma)$/iu.test(q)||/مغسل|برميل|صور|ورجي|فرجي|اعرض|اطلب|اشتري|متوفر|تتوفر|موجود|خلصت|كمية|كميه|بدي/u.test(q)))) return null;
     const url=new URL('/prisma-freestanding-basin/',w.location.origin).href;
     const page={name:'صفحة مغسلة بريزما وصورها',url};
     let answer='هاي صفحة مغسلة بريزما وصورها. فيك تشوف حالة التوفّر فيها.';
@@ -238,7 +246,7 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
         }
       }
     } catch { /* Do not invent inventory when the live listing cannot be verified. */ }
-    return {answer,links:[page]};
+    return {answer:needsFit?answer+' '+fitReply:answer,links:[page]};
   }
   // If the assistant's narrow matching misses a catalog color, show verified
   // individual listings. Never treat these cards as a bundle or fit guarantee.
