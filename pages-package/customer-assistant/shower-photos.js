@@ -19,6 +19,20 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
   const prompt2='تمام، خلاط دوش دفن. السواد (قلب الدفن) مركّب بالحيط، ولا التأسيس جديد؟';
   function route(body) {
     const q=normalized(body.question);
+    // Answer brand-only questions directly, without substituting a product or brand.
+    const groheName = '(?:(?:ماركة|شركة|براند|البراند) )?(?:(?:ال)?(?:جروهي|غروهي|كروهي|قروهي)|grohe)';
+    const groheTopic = new RegExp(
+      '^(?:' + groheName +
+      '|(?:شو|ايش|ما) (?:رايك|رايكم|تقييمك|تقييمكم|نصيحتك) (?:ب ?|في |عن |حول |بالنسبة ل ?)?' + groheName +
+      '|(?:بتنصحني|بتنصحوني|بتنصح) (?:ب ?|في |عن )?' + groheName +
+      '|(?:شو(?: هي)?|مين|ما هي|احكيلي عن|احكي لي عن|خبرني عن|عرفني على|what is|tell me about) ' + groheName +
+      '|' + groheName + ' (?:منيحة|منيح|كويسة|كويس|بتنصحني فيها))$', 'iu');
+    if (groheTopic.test(q)) {
+      return {
+        answer:'GROHE ماركة معروفة بالأدوات الصحية. إذا عم تختار للحمّام، المهم تختار الموديل اللي بيناسب تركيبك. قلّي شو القطعة اللي بدّك ياها وبشفلك شو عنا.',
+        links:[{name:'قسم GROHE بمتجر سعد',url:'https://saad1910.com/grohe/'}]
+      };
+    }
     const turns=String(body.context||'').split('\n').map(normalized);
     const users=turns.filter(l=>l.startsWith('الزبون ')).map(l=>l.slice(7));
     const last=users.at(-1)||'';
