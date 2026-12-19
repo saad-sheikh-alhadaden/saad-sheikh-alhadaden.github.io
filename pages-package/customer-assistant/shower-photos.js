@@ -19,17 +19,22 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
   const prompt2='تمام، خلاط دوش دفن. السواد (قلب الدفن) مركّب بالحيط، ولا التأسيس جديد؟';
   function route(body) {
     const q=normalized(body.question);
+    const customerQ=q.replace(/^(?:مرحبا|اهلا(?: وسهلا)?|صباح الخير|مسا الخير|مساء الخير)(?: فيك)? /u,'');
+    if (/^(?:(?:ممكن |فيك )?(?:بعتلي|ابعثلي|ابعتلي|اعطيني|عطيني|هات) |(?:شو|وين) )?(?:رابط|لينك) (?:موقع(?:كم|كن|كون)?|الموقع|المتجر)(?: (?:الالكتروني|الرسمي|سعد|تبعكن))?$/u.test(customerQ)) {
+      return {answer:'هاد رابط متجر سعد الإلكتروني.',links:[{name:'افتح متجر سعد',url:'https://saad1910.com/'}]};
+    }
     // Store addresses should not depend on conversational inference.
     const placeQuestion = /^(?:(?:و?وين|فين|اين) (?:في|موجود(?:ين|ه|ة)?|صار) |(?:و?وين|فين|اين) |(?:شو|ما(?: هو)?) )?(?:(?:ال)?(?:موقع|عنوان|عناوين|فروع|فرع|معرض|مقر)(?:ات)?(?:كم|كن|كون)?(?: (?:ال)?(?:شرك[ةهت]|متجر|محل|معرض|مقر|فرع|فروع)(?:ت?(?:كم|كن|كون))?)?(?: (?:الرئيسي|بدمشق|في دمشق|سعد|المناخلية|عين ترما))?|(?:ال)?(?:شرك[ةهت]|متجر|محل)(?:ت?(?:كم|كن|كون))?|انتو)$/u;
-    const asksWhere = /^(?:و?وين|فين|اين|شو|ما(?: هو)?)(?: |$)/u.test(q);
+    const asksWhere = /^(?:و?وين|فين|اين|شو|ما(?: هو)?)(?: |$)/u.test(customerQ);
     const branchName = /عين ترما|المناخلي[ةه]/u;
     const branchIntent = /^(?:و?وين|فين|اين|شو|ما(?: هو)?) (?:موقع |عنوان |مكان )?(?:فرع |معرض )?(?:عين ترما|المناخلي[ةه])$/u;
-    if ((asksWhere && placeQuestion.test(q) || branchIntent.test(q) || /^(?:عنوان|موقع) (?:الشركة|المعرض|المقر الرئيسي)$|^عنوان(?:كم|كن|كون)$|^فروع(?:كم|كن|كون)$/u.test(q)) &&
-        !/الكتروني|رابط|اونلاين|ويب|سايت|النت/u.test(q)) {
+    const addressQ=customerQ.replace(/ (?:بالضبط|تماما)$/u,'');
+    if ((asksWhere && placeQuestion.test(addressQ) || branchIntent.test(addressQ) || /^(?:عنوان|موقع) (?:الشركة|المعرض|المقر الرئيسي)$|^عنوان(?:كم|كن|كون)$|^فروع(?:كم|كن|كون)$/u.test(addressQ)) &&
+        !/الكتروني|رابط|اونلاين|ويب|سايت|النت/u.test(addressQ)) {
       const main='المعرض الرئيسي بدمشق: شارع الملك فيصل، مقابل قوس المناخلية.';
       const second='فرع ريف دمشق: عين ترما، دوّار السفينة.';
       return {
-        answer:branchName.test(q)?(/عين ترما/u.test(q)?second:main):main+' '+second,
+        answer:/عين ترما/u.test(addressQ)?second:(branchName.test(addressQ)||/الرئيسي$/u.test(addressQ)?main:main+' '+second),
         links:[{name:'العناوين والخريطة',url:'https://saad1910.com/branches/#contact'}]
       };
     }
@@ -55,9 +60,9 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
       '|(?:بتنصحني|بتنصحوني|بتنصح) (?:ب ?|في |عن )?' + groheName +
       '|(?:شو(?: هي)?|مين|ما هي|احكيلي عن|احكي لي عن|خبرني عن|عرفني على|what is|tell me about) ' + groheName +
       '|' + groheName + ' (?:منيحة|منيح|كويسة|كويس|بتنصحني فيها))$', 'iu');
-    if (groheTopic.test(q)) {
+    if (groheTopic.test(customerQ.replace(/ (?:للحمام|بالحمام|بشكل عام)$/u,''))) {
       return {
-        answer:'GROHE ماركة معروفة بالأدوات الصحية. إذا عم تختار للحمّام، المهم تختار الموديل اللي بيناسب تركيبك. قلّي شو القطعة اللي بدّك ياها وبشفلك شو عنا.',
+        answer:'جروهي ماركة معروفة بالأدوات الصحية. إذا عم تختار للحمّام، المهم تختار الموديل اللي بيناسب تركيبك. قلّي شو القطعة اللي بدّك ياها وبشفلك شو عنا.',
         links:[{name:'قسم GROHE بمتجر سعد',url:'https://saad1910.com/grohe/'}]
       };
     }
@@ -83,8 +88,13 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const commercial = /سعر|اسعار|تكلف|كلف[هة]|كفال|ضمان|warranty|price|تركيب|مخرج|مخارج|موديل|خلاط|كاتالوج|كتالوج|catalog|صور[هة]|وثيق[هة]|شهاد[هة]|certificate/iu.test(q);
     const agencyReply = 'شركة سعد شيخ الحدادين هي الوكيل والموزّع الحصري المعتمد لـ Milano Italy للأدوات الصحية في سوريا.';
     const milanoRange = 'عنا من Milano Italy خلاطات للمطبخ والحمّام، أطقم خلاطات، شاورات وكراسي تواليت، بالإضافة لخلاطات الدفن.';
-    if (brandIdentity.test(q) || milanoOverview.test(q)) {
-      return {answer:'Milano Italy علامة إيطالية للأدوات الصحية. ' + milanoRange + ' ' + agencyReply};
+    const productBrandQ=customerQ.replace(/ (?:بشكل عام|عموما)$/u,'');
+    const justAskedMilano=milanoOverview.test(last.replace(/^(?:مرحبا|اهلا(?: وسهلا)?|صباح الخير|مسا الخير|مساء الخير) /u,'').replace(/ (?:بشكل عام|عموما)$/u,''));
+    const contextualAgency=justAskedMilano&&/(?:ميلانو|milano)/iu.test(lastBot)&&
+      /^(?:و?مين|من) (?:وكلا(?:[ءؤئ])?ها|وكيلها|الوكيل|وكيل(?:كن|كم|ها)?|موزعها) (?:بسوريا|في سوريا|بالسوريا)$/u.test(customerQ);
+    if(contextualAgency) return {answer:agencyReply};
+    if (brandIdentity.test(productBrandQ) || milanoOverview.test(productBrandQ)) {
+      return {answer:'ميلانو إيطاليا علامة إيطالية للأدوات الصحية. ' + milanoRange + ' ' + agencyReply};
     }
     if (!commercial) {
       const storyReply = 'اخترنا Milano Italy لتصاميمها العصرية، وجرأة خطوطها، وأناقة تفاصيلها.';
@@ -177,6 +187,28 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
   // Keep the worker's own rendered conversation, choices, prices, and cart.
   // Normalise only the public conversation request; decorate only its accessory response.
   const native=w.fetch.bind(w);
+  async function prismaStatus(data,signal) {
+    const q=normalized(data.question);
+    const prisma=/(?:^| )(?:بريزما|بريسما|prisma)(?= |$)/iu;
+    if(!prisma.test(q)||/روكيا|روتشيا|roccia|ولا|مقارن[هة]|الفرق بين|صباب|خلاط|بديل/u.test(q)||
+       !(/^(?:بريزما|بريسما|prisma)$/iu.test(q)||/مغسل|برميل|صور|ورجي|فرجي|اعرض|اطلب|اشتري|متوفر|تتوفر|موجود|خلصت|كمية|كميه|بدي/u.test(q))) return null;
+    const url=new URL('/prisma-freestanding-basin/',w.location.origin).href;
+    const page={name:'صفحة مغسلة بريزما وصورها',url};
+    let answer='هاي صفحة مغسلة بريزما وصورها. فيك تشوف حالة التوفّر فيها.';
+    try {
+      const r=await native(url,{signal,cache:'no-store'});
+      if(r.ok) {
+        const doc=new w.DOMParser().parseFromString(await r.text(),'text/html');
+        const offers=[...doc.querySelectorAll('script[type="application/ld+json"]')].flatMap(s=>{
+          try{const item=JSON.parse(s.textContent);return item['@type']==='Product'?[item.offers].flat():[];}catch{return [];}
+        });
+        if(offers.length&&offers.every(o=>o?.url===url&&/^https?:\/\/schema\.org\/OutOfStock$/u.test(o.availability))) {
+          answer='مغسلة بريزما نفدت كميتها حالياً، فما فيك تطلبها هلّق. صورها ومواصفاتها بعدها موجودة بصفحتها.';
+        }
+      }
+    } catch { /* Do not invent inventory when the live listing cannot be verified. */ }
+    return {answer,links:[page]};
+  }
   // If the assistant's narrow matching misses a catalog color, show verified
   // individual listings. Never treat these cards as a bundle or fit guarantee.
   const colorPages={
@@ -386,6 +418,10 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     if(url.origin!==w.location.origin||url.pathname!=='/assistant/api/answer'||init?.method!=='POST'||typeof init.body!=='string')return native(input,init);
     let data, cue;
     try{data=JSON.parse(init.body);cue=route(data);}catch{return native(input,init);}
+    if(!init.signal?.aborted) {
+      const prisma=await prismaStatus(data,init.signal);
+      if(prisma&&!init.signal?.aborted)return new w.Response(JSON.stringify(prisma),{headers:{'Content-Type':'application/json'}});
+    }
     const basinPick=guidedBasinChoice(data);
     if(basinPick&&!init.signal?.aborted) {
       // Only porcelain has an equivalent guided checkout-independent type on the responder.
