@@ -19,6 +19,20 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
   const prompt2='تمام، خلاط دوش دفن. السواد (قلب الدفن) مركّب بالحيط، ولا التأسيس جديد؟';
   function route(body) {
     const q=normalized(body.question);
+    // Store addresses should not depend on conversational inference.
+    const placeQuestion = /^(?:(?:و?وين|فين|اين) (?:في|موجود(?:ين|ه|ة)?|صار) |(?:و?وين|فين|اين) |(?:شو|ما(?: هو)?) )?(?:(?:ال)?(?:موقع|عنوان|عناوين|فروع|فرع|معرض|مقر)(?:ات)?(?:كم|كن|كون)?(?: (?:ال)?(?:شرك[ةهت]|متجر|محل|معرض|مقر|فرع|فروع)(?:ت?(?:كم|كن|كون))?)?(?: (?:الرئيسي|بدمشق|في دمشق|سعد|المناخلية|عين ترما))?|(?:ال)?(?:شرك[ةهت]|متجر|محل)(?:ت?(?:كم|كن|كون))?|انتو)$/u;
+    const asksWhere = /^(?:و?وين|فين|اين|شو|ما(?: هو)?)(?: |$)/u.test(q);
+    const branchName = /عين ترما|المناخلي[ةه]/u;
+    const branchIntent = /^(?:و?وين|فين|اين|شو|ما(?: هو)?) (?:موقع |عنوان |مكان )?(?:فرع |معرض )?(?:عين ترما|المناخلي[ةه])$/u;
+    if ((asksWhere && placeQuestion.test(q) || branchIntent.test(q) || /^(?:عنوان|موقع) (?:الشركة|المعرض|المقر الرئيسي)$|^عنوان(?:كم|كن|كون)$|^فروع(?:كم|كن|كون)$/u.test(q)) &&
+        !/الكتروني|رابط|اونلاين|ويب|سايت|النت/u.test(q)) {
+      const main='المعرض الرئيسي بدمشق: شارع الملك فيصل، مقابل قوس المناخلية.';
+      const second='فرع ريف دمشق: عين ترما، دوّار السفينة.';
+      return {
+        answer:branchName.test(q)?(/عين ترما/u.test(q)?second:main):main+' '+second,
+        links:[{name:'العناوين والخريطة',url:'https://saad1910.com/branches/#contact'}]
+      };
+    }
     // Answer brand-only questions directly, without substituting a product or brand.
     const groheName = '(?:(?:ماركة|شركة|براند|البراند) )?(?:(?:ال)?(?:جروهي|غروهي|كروهي|قروهي)|grohe)';
     const groheTopic = new RegExp(
