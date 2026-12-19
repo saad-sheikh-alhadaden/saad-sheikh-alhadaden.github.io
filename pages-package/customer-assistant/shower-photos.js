@@ -275,12 +275,43 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     return modelIndexRequest;
   }
 
+  // Keep the guided basin question synced with the four public catalog families.
+  const basinOptions = [
+    {label:'مغاسل فوم',aliases:['فوم','مغسلة فوم'],path:'/cabinet-luxury/',text:'مغاسل الفوم مع خزانة بتتفصّل حسب المقاس. شوف التصاميم بالقسم، وإذا عجبك موديل قلّي اسمه والعرض المتاح عندك.'},
+    {label:'مغاسل غرانيت',aliases:['غرانيت','مغسلة غرانيت'],path:'/granite-basins/',text:'هاي مغاسل الغرانيت. بتلاقي المقاسات بصفحة كل موديل. إذا عجبك موديل، قلّي اسمه حتى ننسّق الخلاط معه.'},
+    {label:'مغاسل بورسلان قطعة واحدة معلّقة',aliases:['بورسلان','بورسلان قطعة واحدة معلقة'],path:'/porcelain/',legacy:'بورسلان لحالها'},
+    {label:'أجران ديكور فوق الرخام',aliases:['أجران ديكور','أجران حوض ديكور','أجران حوط ديكور'],path:'/decorative-vessel-basins/',text:'هاي أجران الديكور اللي بتركب فوق الرخام. إذا عجبك جرن، قلّي اسمه حتى نختار خلاط بيناسب ارتفاعه.'}
+  ];
+  const basinKey = text => normalized(text).replace(/جرانيت/g,'غرانيت').replace(/ة/g,'ه').replace(/ى/g,'ي');
+  const basinPrompt = 'شو نوع المغسلة اللي بدك ياها؟';
+  const basinLink = option => ({name:option.label+' بالمتجر',url:new URL(option.path,w.location.origin).href});
+  function guidedBasinChoice(data) {
+    const lastBot = String(data.context||'').split('\n').reverse().find(line=>/^المساعد\s*:/u.test(line));
+    if (!lastBot || basinKey(lastBot.replace(/^المساعد\s*:\s*/u,''))!==basinKey(basinPrompt)) return null;
+    const q=basinKey(data.question);
+    return basinOptions.find(option=>[option.label,...option.aliases].some(label=>basinKey(label)===q)) || null;
+  }
+  function updateBasinMenu(result) {
+    if (basinKey(result?.answer)!==basinKey(basinPrompt) || !Array.isArray(result.choices) ||
+        !['بورسلان لحالها','مغسلة مع خزانة'].every(label=>result.choices.includes(label))) return null;
+    return {...result, choices:basinOptions.map(option=>option.label)};
+  }
+
   w.fetch=async (input,init)=>{
     let url;
     try{url=new URL(typeof input==='string'?input:input.url,w.location.href);}catch{return native(input,init);}
     if(url.origin!==w.location.origin||url.pathname!=='/assistant/api/answer'||init?.method!=='POST'||typeof init.body!=='string')return native(input,init);
     let data, cue;
     try{data=JSON.parse(init.body);cue=route(data);}catch{return native(input,init);}
+    const basinPick=guidedBasinChoice(data);
+    if(basinPick&&!init.signal?.aborted) {
+      // Only porcelain has an equivalent guided checkout-independent type on the responder.
+      // Other families get a catalog-specific answer, never misclassified as porcelain or vanity.
+      if(!basinPick.legacy) return new w.Response(JSON.stringify({
+        answer:basinPick.text,links:[basinLink(basinPick)],flow15:{active:false,done:true}
+      }),{headers:{'Content-Type':'application/json'}});
+      cue={question:basinPick.legacy};
+    }
     if (!init.signal?.aborted && !cue?.answer && String(data.question||'').trim() &&
         !(data.flow15?.active && !data.flow15?.done)) {
       try {
@@ -328,7 +359,13 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const response=await native(input,cue?.question?{...init,body:JSON.stringify({...data,question:cue.question})}:init);
     if (response.ok && !init.signal?.aborted) {
       try {
-        const repaired=await repairColorReply(data,await response.clone().json(),init.signal);
+        const result=await response.clone().json();
+        const menu=updateBasinMenu(result);
+        if(menu)return new w.Response(JSON.stringify(menu),{headers:{'Content-Type':'application/json'}});
+        if(basinPick?.legacy&&result.flow15?.basin==='porcelain')return new w.Response(JSON.stringify({
+          ...result,links:[...(Array.isArray(result.links)?result.links:[]),basinLink(basinPick)]
+        }),{headers:{'Content-Type':'application/json'}});
+        const repaired=await repairColorReply(data,result,init.signal);
         if(repaired)return new w.Response(JSON.stringify(repaired),{headers:{'Content-Type':'application/json'}});
       } catch { /* Leave the original reply alone if catalog verification fails. */ }
     }
