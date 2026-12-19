@@ -426,9 +426,55 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     if (buying && !order) return null;
     if (order && wrong) return answer('إذا وصلك المنتج مختلف عن طلبك، فيك تختار تبديل أو إرجاع مع استرداد كامل. تكاليف شحن الإرجاع أو التبديل علينا بعد ما نتأكّد من عدم المطابقة. تواصل معنا من صفحة سياسة المتجر.');
     if (order && defect) return answer('منراجع تغيّر اللون أو العطل ضمن شروط كفالة سعد. الكفالة 5 سنين للمنتجات المشمولة: تبديل أول سنتين وصيانة التلات سنين التالية، بعد التحقّق من الحالة. تواصل معنا من صفحة سياسة المتجر.');
-    if (order && (returning || exchanging)) return answer('إذا المنتج مو مطابق لطلبك، فيك تختار التبديل أو الإرجاع مع استرداد كامل، والشحن علينا بعد التحقّق. إذا مطابق، ما في استرداد، بس فيك تطلب تبديله خلال 3 أيام من الاستلام بشرط ما يكون تركّب أو انستخدم، وشحن التبديل عليك.');
+    if (returning && /(?:^| )(?:بدي|فيني|ممكن|كيف) (?:ارجع|رجع|استرجع)|(?:^| )(?:ارجاع|استرجاع|استرداد)(?= |$)/u.test(q) || order && (returning || exchanging)) return answer('إذا المنتج مو مطابق لطلبك، فيك تختار التبديل أو الإرجاع مع استرداد كامل، والشحن علينا بعد التحقّق. إذا مطابق، ما في استرداد، بس فيك تطلب تبديله خلال 3 أيام من الاستلام بشرط ما يكون تركّب أو انستخدم، وشحن التبديل عليك.');
     if (bareExchange) return {answer:'قصدك تبدّل قطعة استلمتها منّا، ولا بدّك تشوف موديل أو لون تاني قبل الشراء؟'};
     return null;
+  }
+
+  async function namedMixerSet(data,signal) {
+    const q=normalized(data.question).normalize('NFKC').toLowerCase().replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ـ-]/gu,' ');
+    const dallas=/(?:^| )(?:دالاس|دلاس|dallas)(?= |$)/u.test(q);
+    const marble=/(?:^| )(?:(?:ب|بال|ال)?طقم (?:ال)?مرخم|بلاك ماربل|black marble)(?= |$)/u.test(q);
+    if(!dallas&&!marble || /فرق بين|قارن|مقارن[هة]|تركيب|كيف بركب|توافق|متوافق|كفال|ضمان|صيان|تصليح|بديل|مصبوب|دفن/u.test(q))return null;
+    const link=(key,name)=>({name,url:new URL('/mixer-sets/'+key+'/',w.location.origin).href});
+    if(dallas&&marble)return {answer:'هدول طقم دالاس وطقم مرخم. قلّي أي واحد بدك شوف أو أي قطعة بتهمّك.',links:[link('dallas','طقم دالاس'),link('black-marble','طقم مرخم')]};
+    const key=dallas?'dallas':'black-marble', name=dallas?'طقم دالاس':'طقم مرخم';
+    const collection=link(key,'صفحة '+name+' وصوره');
+    const parts=[
+      ['kitchen','خلاط مجلى شاك',/(?:^| )(?:ال)?(?:مجلي|مطبخ|kitchen)(?= |$)/u],
+      ['basin','خلاط مغسلة',/(?:^| )(?:ال)?(?:مغسله|basin)(?= |$)/u],
+      ['bath','خلاط بانيو',/(?:^| )(?:ال)?(?:بانيو|bath|bathtub)(?= |$)/u],
+      ['bidet','خلاط تواليت',/(?:^| )(?:ال)?(?:تواليت|بيديه|bidet|toilet)(?= |$)/u],
+    ];
+    const picked=parts.filter(p=>p[2].test(q));
+    const pieces=dallas?'بانيو، مغسلة وتواليت':'مجلى شاك، مغسلة، بانيو وتواليت';
+    if(dallas&&picked.some(p=>p[0]==='kitchen')) {
+      return {answer:'طقم دالاس ما فيه خلاط مجلى. قطعه هي خلاطات البانيو والمغسلة والتواليت.',links:[collection]};
+    }
+    if(picked.length!==1)return {answer:'هاد '+name+'. بيضمّ خلاطات '+pieces+'. فيك تشوف صور القطع وتفاصيلها بصفحة الطقم.',links:[collection]};
+    const [type,title]=picked[0], sku=key+'-'+type+'-mixer', url=new URL('/'+sku+'/',w.location.origin).href;
+    const page={name:'صفحة '+title+' وصوره',url};
+    let answer='هاد '+title+' من '+name+'. فيك تشوف صوره وتفاصيله بصفحة القطعة.';
+    try{
+      const response=await native(url,{signal,cache:'no-store'});
+      if(response.ok && (!response.url || response.url===url)) {
+        const doc=new w.DOMParser().parseFromString(await response.text(),'text/html');
+        const p=JSON.parse(doc.querySelector('script#store-product-schema[type="application/ld+json"]')?.textContent||'null');
+        const offer=p?.offers;
+        if(p?.['@type']==='Product' && p.url===url && p.sku===sku && offer?.url===url) {
+          if(/^https?:\/\/schema\.org\/OutOfStock$/u.test(offer.availability||'')) {
+            return {answer:'هاد '+title+' من '+name+'، بس الكمية نافدة حالياً. صوره وتفاصيله موجودة بصفحته.',links:[page,collection]};
+          }
+          const image=Array.isArray(p.image)&&owned(p.image[0],'image');
+          const cents=Number(offer.price)*100;
+          const variant=dallas?'White & Rose Gold':'Black Marble';
+          if(image && offer.priceCurrency==='USD' && Number.isSafeInteger(cents) && cents>0) {
+            return {answer,cards:[{sku,name:title+' · '+name,variant,catalogVariant:variant,cents,image,url}],links:[page,collection]};
+          }
+        }
+      }
+    }catch{ /* Product links still work when live catalog details cannot be read. */ }
+    return {answer,links:[page,collection]};
   }
 
   w.fetch=async (input,init)=>{
@@ -444,6 +490,10 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     if(!init.signal?.aborted) {
       const prisma=await prismaStatus(data,init.signal);
       if(prisma&&!init.signal?.aborted)return new w.Response(JSON.stringify(prisma),{headers:{'Content-Type':'application/json'}});
+    }
+    if(!cue?.answer&&!init.signal?.aborted) {
+      const namedSet=await namedMixerSet(data,init.signal);
+      if(namedSet&&!init.signal?.aborted)return new w.Response(JSON.stringify(namedSet),{headers:{'Content-Type':'application/json'}});
     }
     const basinPick=guidedBasinChoice(data);
     if(basinPick&&!init.signal?.aborted) {
