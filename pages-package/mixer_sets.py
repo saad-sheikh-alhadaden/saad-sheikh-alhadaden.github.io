@@ -377,8 +377,10 @@ def install_mixer_sets(out):
         cover = photos["kitchen" if marble else "bath"][0]
         short_finish = finish_label if german else finish_ar
         count_label = "3 قطع" if milano or german else "4 قطع"
-        origin_label = f'<small class="mixer-set-origin" lang="en" dir="ltr">Made in {country}</small>' if country else ""
-        outer_cards.append(card(family_route, cover, family_name, (logo_img if milano else "") +
+        card_country = "China" if marble else country
+        card_cover = photos["bath"][0] if marble else cover
+        origin_label = f'<small class="mixer-set-origin" lang="en" dir="ltr">Made in {card_country}</small>' if card_country else ""
+        outer_cards.append(card(family_route, card_cover, family_name, (logo_img if milano else "") +
                                 ((f'<small lang="en" dir="ltr">{short_finish}</small>') if german
                                  else f'<small><bdi lang="en" dir="ltr">{short_finish}</bdi> · {count_label}</small>' if marble
                                  else f'<small>{short_finish} · {count_label}</small>') + origin_label))
