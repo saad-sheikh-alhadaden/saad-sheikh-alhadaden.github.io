@@ -235,6 +235,49 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const found=[...stockColor(value).matchAll(colorToken)].map(m=>colorLabels.get(m[1].toLowerCase()));
     return found.length===1 ? found[0] : '';
   }
+  // Lunaire's name also matches the complete set. Keep explicit basin requests
+  // on the basin and keep short continuation turns tied to that same piece.
+  function lunaireBasinReply(data,index) {
+    if(!index)return null;
+    const sku='lunaire-digital-blus-concealed-basin';
+    const explicitBasin=q=>{
+      const s=normalized(q).replace(/ة/g,'ه');
+      return /\blunaire digital blus\b/iu.test(s)&&/(?:^| )(?:ال)?خلاط (?:ال)?مغسله(?: |$)/u.test(s)&&
+        !/طقم|(?:شاور|دوش|دش|بانيو)|(?:^| )(?:مو|مش|غير)(?: |$)/u.test(s);
+    };
+    const closeFollowup=q=>/^(?:و)?(?:ورجيني|فرجيني|اعرضلي|هات)(?: (?:صورتها|صورته|الصور|الصوره|الصورة))?$/u.test(normalized(q));
+    const q=data.question;
+    const onlyColor=catalogColor(q);
+    let anchor=q, finish=inSentenceColor(q);
+    if(!explicitBasin(q)){
+      if(!onlyColor&&!closeFollowup(q))return null;
+      const turns=String(data.context||'').split('\n').filter(l=>/^الزبون\s*:/u.test(l)).reverse();
+      anchor='';
+      finish=onlyColor;
+      for(const line of turns) {
+        const previous=line.replace(/^الزبون\s*:\s*/u,'');
+        const prevColor=catalogColor(previous);
+        if(explicitBasin(previous)){
+          anchor=previous;
+          finish=finish||inSentenceColor(previous);
+          break;
+        }
+        if(!prevColor&&!closeFollowup(previous))break;
+        finish=finish||prevColor;
+      }
+    }
+    if(!anchor)return null;
+    const rows=index.filter(p=>p.sku===sku);
+    const match=resolveSaadCatalogModel(anchor,rows,()=>finish,catalogColor);
+    if(!match)return null;
+    if(finish&&(SAAD_COLOR_FALLBACK_STOCK[sku]||[]).some(c=>catalogColor(c)===finish)) {
+      return {...match,cards:[],answer:'لون '+finish+' من خلاط مغسلة دفن لونير نفدت كميته حالياً. فيك تختار لون تاني من الموجود أو تشوف صور القطعة بصفحتها.'};
+    }
+    if(finish&&match.cards?.length) {
+      return {...match,answer:'هاد خلاط مغسلة دفن لونير باللون '+finish+'، وهاي صورته من كتالوج سعد.'};
+    }
+    return match;
+  }
   function catalogRows(role, finish) {
     return (SAAD_MATCHING_CATALOG[role]||[]).flatMap(card=>{
       if(finish&&catalogColor(card.variant)!==finish)return [];
@@ -512,7 +555,7 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
         !(data.flow15?.active && !data.flow15?.done)) {
       try {
         const index=await getModelIndex();
-        let match=index&&resolveSaadCatalogModel(data.question,index,inSentenceColor,catalogColor);
+        let match=lunaireBasinReply(data,index)||(index&&resolveSaadCatalogModel(data.question,index,inSentenceColor,catalogColor));
         const onlyColor=catalogColor(data.question);
         const shortMount=normalized(data.question).replace(/ة/g,'ه').replace(/ى/g,'ي');
         const mountPick = /^(?:ال)?(?:جداريه?|حائطيه?|عالحيط|ع الحيط|على الحيط|علي الحيط|عالجدار)(?: بس)?$/u.test(shortMount) ? 'جدارية SR' :
