@@ -38,7 +38,16 @@ def install_discover_home(output):
     paths = {f.stem: asset(output, f"discover-{f.name}", f.read_bytes())
              for f in (SOURCE / "jewels-cover.webp", SOURCE / "java-relief.webp",
                        SOURCE / "concealed-art.svg", SOURCE / "cards.css")}
-    def redesign(match):
+    sets_tile = (
+        f'<a class="discover-tile discover-sets" href="/mixer-sets/">{SETS}'
+        '<strong>أطقم<br>خلاطات</strong><small>من علامات أخرى</small></a>'
+    )
+    basin_tile = (
+        f'<a class="discover-tile discover-basin" href="/basin-mixers/">{BASIN}'
+        '<strong>خلاطات<br>المغسلة</strong><small><bdi dir="ltr" lang="en">MINI</bdi> و<bdi dir="ltr" lang="en">TOP</bdi></small></a>'
+    )
+
+    def redesign(match, *, standalone):
         cards = tuple(ANCHOR.finditer(match[2]))
         if tuple(card[1] for card in cards[:5]) != PRIMARY:
             raise ValueError("Unexpected Discover SAAD category links; no redesign applied")
@@ -53,10 +62,7 @@ def install_discover_home(output):
             '<span class="discover-java-copy"><strong lang="en" dir="ltr">JAVA MIX</strong>'
             '<small>أطقم خلاطات للبيت كامل</small><small><bdi dir="ltr">5</bdi> قطع بكل موديل</small></span>'
             f'<img src="{paths["java-relief"]}" alt="" width="110" height="98" loading="lazy" decoding="async"></a>'
-            f'<a class="discover-tile discover-sets" href="/mixer-sets/">{SETS}'
-            '<strong>أطقم<br>خلاطات</strong><small>من علامات أخرى</small></a>'
-            f'<a class="discover-tile discover-basin" href="/basin-mixers/">{BASIN}'
-            '<strong>خلاطات<br>المغسلة</strong><small><bdi dir="ltr" lang="en">MINI</bdi> و<bdi dir="ltr" lang="en">TOP</bdi></small></a>'
+            + (basin_tile + sets_tile if standalone else sets_tile + basin_tile) +
             '</nav>\n'
             '<a class="collection-wide collection-wide--concealed discover-concealed" href="/encastre/">'
             f'<img class="discover-valve" src="{paths["concealed-art"]}" alt="" width="293" height="153" loading="lazy" decoding="async">'
@@ -71,6 +77,11 @@ def install_discover_home(output):
     index_css = css.replace("#home .block > ", "#collections ").replace("#home ", "#collections ")
     index_css = index_css.replace(" > a:not(.discover-concealed) {margin-block-start:0;}",
                                   " > a:not(.discover-concealed,.antique-collection-strip) {margin-block-start:0;}")
+    # The standalone Collections index shows the basin tile first in RTL order.
+    old_order = '"jewel jewel sets basin"'
+    if index_css.count(old_order) != 1:
+        raise ValueError("Unexpected Discover SAAD tile layout")
+    index_css = index_css.replace(old_order, '"jewel jewel basin sets"', 1)
     index_css += """
 /* Approved wider Encastre card, standalone Collections only. */
 #collections .collection-groups > a.discover-concealed {
@@ -98,7 +109,9 @@ def install_discover_home(output):
         (output / "collections" / "index.html", GRID, collections_style),
     ):
         document = page.read_text(encoding="utf-8")
-        document, count = pattern.subn(redesign, document, count=1)
+        document, count = pattern.subn(
+            lambda match: redesign(match, standalone=pattern is GRID), document, count=1
+        )
         if count != 1:
             raise ValueError(f"Expected exactly one Discover SAAD grid in {page.relative_to(output)}")
         if pattern is GRID:
