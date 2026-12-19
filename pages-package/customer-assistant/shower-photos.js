@@ -41,7 +41,7 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const brandName = '(?:(?:(?:شركة|علامة|ماركة|براند|البراند) )?(?:(?:ال)?ميلانو(?: (?:ايطالي[اةه]?|italy))?|milano(?: italy)?))';
     const brandIntro = '(?:(?:و?مين|من|شو|ما)(?: (?:هي|هو|هني|هنن|بتكون|بيكون|يعني|معناها|قصة))?|عرفني على|عرفونا على|احكيلي عن|احكي لي عن|خبرني عن|who is|what is|tell me about)';
     const brandIdentity = new RegExp('^(?:' + brandIntro + ' ' + brandName + '|' + brandName + ' (?:مين|شو (?:هي|يعني)))$', 'iu');
-    const agency = /وكال[هة]|وكيل|موزع|حصري|exclusive|distribut(?:or|ion)|agent/iu.test(q);
+    const agency = /وكال[هة]|وكيل|وكلا(?:[ءؤئ])?|موزع|حصري|exclusive|distribut(?:or|ion)|agent/iu.test(q);
     const why = /(?:^|\s)(?:و?ليش|لماذا|ليه|شو سبب|ما سبب|why)(?=$|\s)/iu.test(q);
     const choice = /اخت(?:رت|رنا|يار)|اعتمد|اخدت|تعامل|cho(?:ose|se)|select/iu.test(q);
     const afterAgency = /الوكيل والموزع الحصري المعتمد.*milano italy/iu.test(lastBot);
