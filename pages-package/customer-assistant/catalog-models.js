@@ -45,11 +45,19 @@ const resolveSaadCatalogModel = (question, index, extractFinish, normalizeFinish
     ['cup-washer', /(?:غسال[هة]|غاسل[هة]?|شطاف|رشاش|شاطف|شطف) (?:لل)?(?:ال)?(?:اكواب|كووس|كاسات|كاس[هة]?|فناجين)|(?:cup|glass) (?:washer|rinser)/u],
     ['kitchen-cutting-board', /(?:لوح|لوحه|تخت[هة]|طبل[يه]ه|بورد) (?:ل)?(?:ال)?تقطيع|(?:لوح|تخت[هة]) (?:الخضار|الخضر[هة])|cutting board/u],
   ];
+  // Negating "sensor" describes the manual dispenser, not the sink around it.
+  const soapIntent=tables.find(([slug])=>slug==='deck-mount-soap-dispenser')[1].test(local);
+  const soapWithoutNegatedSensor=local.replace(/(?:^| )(?:مو|مش|ماني بدي|ما بدي|بدون|بلا) (?:ال)?(?:بحساس|حساس|اتوماتيك|اوتوماتيك)(?: (?:او |و ?)?(?:حساس|اتوماتيك|اوتوماتيك))?(?= |$)/gu,' ');
+  const soapSensor=soapIntent&&/(?:حساس|(?:ا|او)توماتيك|بدون لمس|بلا لمس|touchless|sensor)/iu.test(soapWithoutNegatedSensor);
+  if(soapSensor) return {
+    answer:'ما عندي بالكتالوج موزّع صابون حسّاس للرخام أقدر أكد لك توفّره أو لونه. الموزّع الموجود بالكتالوج يدوي بالضغط، مو أوتوماتيك.',
+    ...(bySlug('deck-mount-soap-dispenser')?{links:[{name:'صفحة الموزّع اليدوي للمقارنة',url:'https://saad1910.com'+bySlug('deck-mount-soap-dispenser').url}]}:{})
+  };
   let picked, kitchenFamily = false;
   const localMatches = tables.filter(([slug,re])=>bySlug(slug)&&re.test(local)
     && !(slug==='foldable-sink-drying-rack' && mention(/غسال[هة] صحون|جلاي[هة]|تنشيف ملابس|منشر غسيل/u))
     && !(slug==='sink-fruit-vegetable-basket' && mention(/سل[هة] تقديم|سل[هة] للطاول[هة]/u))
-    && !(slug==='deck-mount-soap-dispenser' && mention(/اتوماتيك|حساس|بدون لمس/u)))
+    )
     .map(([slug])=>slug);
   if (exactGro) picked=[bySlug('gro-cube-kitchen-faucet')].filter(Boolean);
   else if (exactJava) picked=[bySlug('java-mix-cube-kitchen-mixer')].filter(Boolean);
