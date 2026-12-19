@@ -297,12 +297,18 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     {label:'أجران ديكور فوق الرخام',aliases:['أجران ديكور','أجران حوض ديكور','أجران حوط ديكور'],path:'/decorative-vessel-basins/',text:'جرن الديكور يُباع لحاله، من دون سطح أو كابينة. بتقدر تركّبه فوق سطح رخام، أو فوق كابينة خشب أو فوم مجهّزة لتركيبه.'}
   ];
   const basinKey = text => normalized(text).replace(/جرانيت/g,'غرانيت').replace(/ة/g,'ه').replace(/ى/g,'ي');
+  const westernDigits = text => text.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));
   const basinPrompt = 'شو نوع المغسلة اللي بدك ياها؟';
   const basinLink = option => ({name:option.label+' بالمتجر',url:new URL(option.path,w.location.origin).href});
   function guidedBasinChoice(data) {
     const lastBot = String(data.context||'').split('\n').reverse().find(line=>/^المساعد\s*:/u.test(line));
     if (!lastBot || basinKey(lastBot.replace(/^المساعد\s*:\s*/u,''))!==basinKey(basinPrompt)) return null;
     const q=basinKey(data.question);
+    const foamWithWidth=/^(?:بدي |بدي شوف |بدنا |بدي اختار |بختار )?(?:(?:ال)?مغسله |(?:ال)?مغاسل )?فوم (?:بعرض|عرض|عرضها|عرضه) ([0-9٠-٩۰-۹]{2,3}) ?(?:سم|سنتيمتر|cm)$/iu.exec(q);
+    if(foamWithWidth) {
+      const width=westernDigits(foamWithWidth[1]);
+      if(Number(width)>0) return {...basinOptions[0],text:'تمام، مغسلة فوم بعرض '+Number(width)+' سم. شوف التصاميم بالقسم، وقلّي أي موديل عجبك لنتأكّد من تفاصيل التفصيل.'};
+    }
     return basinOptions.find(option=>[option.label,...option.aliases].some(label=>basinKey(label)===q)) || null;
   }
   function updateBasinMenu(result) {
@@ -341,17 +347,28 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     if(custom.test(q)&&(cabinet.test(q)||decorContext&&/^(?:بتفصلو|بتفصلوا|بتفصلولي|في تفصيل|بتعملو تفصيل)$/u.test(q))) {
       return {answer:'منفصّل كباين فوم بس، مو خشب. تكلفة التفصيل $2 لكل سنتيمتر من عرض الكابينة. الجرن بينباع لحاله.',links:[basinLink(basinOptions[0])]};
     }
+    const narrowLimit = /(?:ما (?:تزيد|بتزيد|يتجاوز|تتجاوز) عن|بحد اقصى|كحد اقصى|حدها|ما تكون اعرض من) ([0-9]{2,3})(?: ?(?:سم|سنتيمتر|cm))?(?= |$)/iu.exec(westernDigits(q));
+    const maxWidth = mirror.test(q)&&narrowLimit&&!/سعر|تركيب بالعرض|افقيه?|ارتفاع|طول/u.test(q)&&
+      /(?:عرض|اعرض|كابين|مغسل|سم|cm)/iu.test(q) ? Number(narrowLimit[1]) : 0;
+    const narrow = maxWidth>0&&maxWidth<60;
     const showMirrors = simpleMirror.test(q) ||
       (mirror.test(q)&&!/[0-9٠-٩۰-۹]|سعر|تركيب|كفال|ضمان/u.test(q)&&/ورجي|فرجي|اعرض|عندكن|خيارات|بدي شوف/u.test(q)) ||
       (lastReply.includes('مرايه')&&lastReply.includes('لتكمل')&&/^(?:اي|ايوه|ورجيني|فرجيني|هات الخيارات|شو الخيارات|ورجيني الخيارات|فرجيني الخيارات)$/u.test(q));
-    if(showMirrors) {
+    if(showMirrors||narrow) {
       const index=await getModelIndex();
       const cards=[];
-      if(Array.isArray(index)) for(const [sku,name] of mirrorModels) {
+      // Only the two oval listings are verified at 45 cm wide in portrait.
+      const models = !narrow ? mirrorModels : maxWidth>=45
+        ? mirrorModels.filter(([sku])=>/^led-mirror-oval-(?:80|90)x45$/u.test(sku)) : [];
+      if(Array.isArray(index)) for(const [sku,name] of models) {
         const item=index.find(p=>p.sku===sku&&p.url==='/'+sku+'/');
         const finish=item?.finishes?.find(f=>Array.isArray(f)&&typeof f[0]==='string'&&Number.isInteger(f[1])&&owned(f[2],'image'));
         if(finish)cards.push({sku,name,variant:finish[0]==='STANDARD'?'':finish[0],cents:finish[1],image:owned(finish[2],'image'),url:new URL(item.url,w.location.origin).href});
       }
+      if(narrow) return {answer:cards.length
+        ? 'هالخيارات البيضاوية عرضها 45 سم إذا تركّبت بالطول متل الصورة. تأكّد من عرض الحيط الصافي ومكان التثبيت قبل الاختيار.'
+        : 'ما عندي خيار بعرض '+maxWidth+' سم أو أقل متأكّد منه حالياً. فيك تشوف المقاسات بقسم المرايا.',
+        cards,links:[mirrorSection]};
       return {answer:cards.length?'هي خيارات من قسم المرايا. شوف الشكل والمقاس اللي بيناسب مغسلتك.':'هي خيارات المرايا ومقاساتها بقسم المرايا بالمتجر.',cards,links:[mirrorSection]};
     }
     if ((decorContext||/مغسل[هة]/u.test(q))&&/(?:شو|ايش|شو اللي) (?:بضل|بيضل|ناقص|بيلزم|لازم|بحتاج)|(?:كمل|كمّل|تكمل|تكمله) (?:ال)?مغسله/u.test(q)) {
