@@ -280,7 +280,7 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     {label:'مغاسل فوم',aliases:['فوم','مغسلة فوم'],path:'/cabinet-luxury/',text:'مغاسل الفوم مع خزانة بتتفصّل حسب المقاس. شوف التصاميم بالقسم، وإذا عجبك موديل قلّي اسمه والعرض المتاح عندك.'},
     {label:'مغاسل غرانيت',aliases:['غرانيت','مغسلة غرانيت'],path:'/granite-basins/',text:'هاي مغاسل الغرانيت. بتلاقي المقاسات بصفحة كل موديل. إذا عجبك موديل، قلّي اسمه حتى ننسّق الخلاط معه.'},
     {label:'مغاسل بورسلان قطعة واحدة معلّقة',aliases:['بورسلان','بورسلان قطعة واحدة معلقة'],path:'/porcelain/',legacy:'بورسلان لحالها'},
-    {label:'أجران ديكور فوق الرخام',aliases:['أجران ديكور','أجران حوض ديكور','أجران حوط ديكور'],path:'/decorative-vessel-basins/',text:'هاي أجران الديكور اللي بتركب فوق الرخام. إذا عجبك جرن، قلّي اسمه حتى نختار خلاط بيناسب ارتفاعه.'}
+    {label:'أجران ديكور فوق الرخام',aliases:['أجران ديكور','أجران حوض ديكور','أجران حوط ديكور'],path:'/decorative-vessel-basins/',text:'جرن الديكور يُباع لحاله، من دون سطح أو كابينة. بتقدر تركّبه فوق سطح رخام، أو فوق كابينة خشب أو فوم مجهّزة لتركيبه.'}
   ];
   const basinKey = text => normalized(text).replace(/جرانيت/g,'غرانيت').replace(/ة/g,'ه').replace(/ى/g,'ي');
   const basinPrompt = 'شو نوع المغسلة اللي بدك ياها؟';
@@ -297,6 +297,52 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     return {...result, choices:basinOptions.map(option=>option.label)};
   }
 
+  const mirrorSection = {name:'قسم المرايا بالمتجر',url:'https://saad1910.com/bathroom-mirrors/'};
+  const mirrorModels = [
+    ['led-mirror-round-70','مرآة دائرية LED · قطر 70 سم'],
+    ['led-mirror-arched-80x60','مرآة مقوّسة LED · 80×60 سم'],
+    ['led-mirror-rectangular-80x60','مرآة مستطيلة LED · 80×60 سم'],
+    ['led-mirror-oval-80x45','مرآة بيضاوية LED · 80×45 سم'],
+    ['led-mirror-oval-90x45','مرآة بيضاوية LED · 90×45 سم']
+  ];
+  async function decorBasinDetails(data) {
+    const clean = text=>basinKey(text).replace(/،/g,' ').replace(/\s+/gu,' ').trim();
+    const q=clean(data.question);
+    const turns=String(data.context||'').split('\n');
+    const users=turns.filter(l=>/^الزبون\s*:/u.test(l)).slice(-5).map(l=>clean(l.replace(/^الزبون\s*:\s*/u,'')));
+    const replies=turns.filter(l=>/^المساعد\s*:/u.test(l));
+    const lastReply=clean(replies.at(-1)||'');
+    const decor = /(?:جرن|اجران)(?: (?:حوض|حوط))? ديكور|اجران فوق الرخام/u;
+    const decorContext=users.some(t=>decor.test(t)) && !/(?:مغاسل? فوم|مغاسل? غرانيت|مغاسل? بورسلان)/u.test(users.at(-1)||'');
+    const cabinet = /(?:كابين[هة]|كباين|كبين[هة]|خزان[هة]|خزاين|خزائن)/u;
+    const custom = /تفصيل|تفصل|منفصل|بتعمل|تصنيع|بتصنع|بتسو/u;
+    const mirror = /مراي[هة]|مرايا|مراه|مرايه|mirror/iu;
+    const simpleMirror = /^(?:(?:بدي|بدي شوف|ورجيني|فرجيني|عرضلي|اعرضلي|هات|شو عندكن من|شو في|عندكن) )?(?:(?:ال)?مرايا|(?:ال)?مرايه|(?:ال)?مراه|mirrors?)(?: (?:للحمام|خيارات|خياراتها|صورها))?$/iu;
+    if(custom.test(q)&&(cabinet.test(q)||decorContext&&/^(?:بتفصلو|بتفصلوا|بتفصلولي|في تفصيل|بتعملو تفصيل)$/u.test(q))) {
+      return {answer:'منفصّل كباين فوم بس، مو خشب. تكلفة التفصيل $2 لكل سنتيمتر من عرض الكابينة. الجرن بينباع لحاله.',links:[basinLink(basinOptions[0])]};
+    }
+    const showMirrors = simpleMirror.test(q) ||
+      (mirror.test(q)&&!/[0-9٠-٩۰-۹]|سعر|تركيب|كفال|ضمان/u.test(q)&&/ورجي|فرجي|اعرض|عندكن|خيارات|بدي شوف/u.test(q)) ||
+      (lastReply.includes('مرايه')&&lastReply.includes('لتكمل')&&/^(?:اي|ايوه|ورجيني|فرجيني|هات الخيارات|شو الخيارات|ورجيني الخيارات|فرجيني الخيارات)$/u.test(q));
+    if(showMirrors) {
+      const index=await getModelIndex();
+      const cards=[];
+      if(Array.isArray(index)) for(const [sku,name] of mirrorModels) {
+        const item=index.find(p=>p.sku===sku&&p.url==='/'+sku+'/');
+        const finish=item?.finishes?.find(f=>Array.isArray(f)&&typeof f[0]==='string'&&Number.isInteger(f[1])&&owned(f[2],'image'));
+        if(finish)cards.push({sku,name,variant:finish[0]==='STANDARD'?'':finish[0],cents:finish[1],image:owned(finish[2],'image'),url:new URL(item.url,w.location.origin).href});
+      }
+      return {answer:cards.length?'هي خيارات من قسم المرايا. شوف الشكل والمقاس اللي بيناسب مغسلتك.':'هي خيارات المرايا ومقاساتها بقسم المرايا بالمتجر.',cards,links:[mirrorSection]};
+    }
+    if ((decorContext||/مغسل[هة]/u.test(q))&&/(?:شو|ايش|شو اللي) (?:بضل|بيضل|ناقص|بيلزم|لازم|بحتاج)|(?:كمل|كمّل|تكمل|تكمله) (?:ال)?مغسله/u.test(q)) {
+      return {answer:'لتكمّل المغسلة، بتضلّ المراية. إذا بتحب، بفرجيك الخيارات من قسم المرايا.'};
+    }
+    if(decor.test(q)&&/لحال|لحالو|شو بيجي|شو بيركب|على شو|عشو|بدي|ورجيني|فقط/u.test(q)&&!/سعر|كم|\d/u.test(q)) {
+      return {answer:basinOptions[3].text,links:[basinLink(basinOptions[3])]};
+    }
+    return null;
+  }
+
   w.fetch=async (input,init)=>{
     let url;
     try{url=new URL(typeof input==='string'?input:input.url,w.location.href);}catch{return native(input,init);}
@@ -311,6 +357,10 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
         answer:basinPick.text,links:[basinLink(basinPick)],flow15:{active:false,done:true}
       }),{headers:{'Content-Type':'application/json'}});
       cue={question:basinPick.legacy};
+    }
+    if(!basinPick&&!init.signal?.aborted) {
+      const details=await decorBasinDetails(data);
+      if(details&&!init.signal?.aborted)return new w.Response(JSON.stringify(details),{headers:{'Content-Type':'application/json'}});
     }
     if (!init.signal?.aborted && !cue?.answer && String(data.question||'').trim() &&
         !(data.flow15?.active && !data.flow15?.done)) {
