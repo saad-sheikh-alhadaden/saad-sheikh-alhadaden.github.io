@@ -398,7 +398,8 @@ def install_mixer_sets(out):
             full_desc = description
             records[slug] = {
                 "name": title, "listLabel": f"{title} · {english}", "listPath": path,
-                "listOrder": 68 + family_order + i/10, "search": f"{title} {english} {finish_ar} {finish} طقم خلاطات",
+                "listOrder": 68 + family_order + i/10,
+                "search": f"{title} {english} {finish_ar} {finish} طقم خلاطات" + (f" {family_name}" if marble else ""),
                 "category": "mixer-sets", "price": price, "prices": {finish: price}, "defaultColor": finish,
                 "images": {finish: photo}, "favoriteKey": f"saad-{slug}-favorite",
             }
