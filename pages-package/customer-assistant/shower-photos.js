@@ -41,24 +41,30 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const brandName = '(?:(?:(?:شركة|علامة|ماركة|براند|البراند) )?(?:(?:ال)?ميلانو(?: (?:ايطالي[اةه]?|italy))?|milano(?: italy)?))';
     const brandIntro = '(?:(?:و?مين|من|شو|ما)(?: (?:هي|هو|هني|هنن|بتكون|بيكون|يعني|معناها|قصة))?|عرفني على|عرفونا على|احكيلي عن|احكي لي عن|خبرني عن|who is|what is|tell me about)';
     const brandIdentity = new RegExp('^(?:' + brandIntro + ' ' + brandName + '|' + brandName + ' (?:مين|شو (?:هي|يعني)))$', 'iu');
-    const agency = /وكال[هة]|وكيل|وكلا(?:[ءؤئ])?|موزع|حصري|exclusive|distribut(?:or|ion)|agent/iu.test(q);
+    const milanoOverview = new RegExp(
+      '^(?:' + brandName + '|(?:شو|ايش|ما) (?:رايك|رايكم|تقييمك|تقييمكم) (?:ب ?|في |عن )?' + brandName +
+      '|(?:شو|ايش) (?:عندك|عندكن|عندكم|متوفر|في عندك|في عندكن|في عندكم) من ' + brandName +
+      '|(?:شو|ايش|ما هي) (?:ال)?(?:بضايع|منتجات|اصناف|تشكيلة) ' + brandName +
+      '|(?:بضايع|منتجات|اصناف|تشكيلة) ' + brandName + ')$', 'iu');
+    const agency = /وكال[هة]|وكيل|(?:^|\s)وكلا(?:[ءؤئ])?(?:ها|هن|هم|نا|كن|كم)?(?=$|\s)|موزع|حصري|exclusive|distribut(?:or|ion)|agent/iu.test(q);
     const why = /(?:^|\s)(?:و?ليش|لماذا|ليه|شو سبب|ما سبب|why)(?=$|\s)/iu.test(q);
     const choice = /اخت(?:رت|رنا|يار)|اعتمد|اخدت|تعامل|cho(?:ose|se)|select/iu.test(q);
     const afterAgency = /الوكيل والموزع الحصري المعتمد.*milano italy/iu.test(lastBot);
     const related = /الوكال[هة]|اختيارها|اختارتها|اختروها|اختياركم|اخترتوها|اخترتوهن|اخترتو|اخترتا/iu.test(q);
     const shortWhy = /^(?:ليش(?: هي| هيك)?|وليش|ليه|لماذا|why)$/iu.test(q);
     const commercial = /سعر|اسعار|تكلف|كلف[هة]|كفال|ضمان|warranty|price|تركيب|مخرج|مخارج|موديل|خلاط|كاتالوج|كتالوج|catalog|صور[هة]|وثيق[هة]|شهاد[هة]|certificate/iu.test(q);
-    if (milano && brandIdentity.test(q)) {
-      return {answer:'Milano Italy علامة إيطالية للأدوات الصحية، اخترناها لتصاميمها العصرية وأناقة تفاصيلها. وشركة سعد شيخ الحدادين هي وكيلها وموزّعها الحصري المعتمد بسوريا.'};
+    const agencyReply = 'شركة سعد شيخ الحدادين هي الوكيل والموزّع الحصري المعتمد لـ Milano Italy للأدوات الصحية في سوريا.';
+    const milanoRange = 'عنا من Milano Italy خلاطات للمطبخ والحمّام، أطقم خلاطات، شاورات وكراسي تواليت، بالإضافة لخلاطات الدفن.';
+    if (brandIdentity.test(q) || milanoOverview.test(q)) {
+      return {answer:'Milano Italy علامة إيطالية للأدوات الصحية. ' + milanoRange + ' ' + agencyReply};
     }
     if (!commercial) {
-      const agencyReply = 'شركة سعد شيخ الحدادين هي الوكيل والموزّع الحصري المعتمد لـ Milano Italy للأدوات الصحية في سوريا.';
       const storyReply = 'اخترنا Milano Italy لتصاميمها العصرية، وجرأة خطوطها، وأناقة تفاصيلها.';
       if (why && (milano || afterAgency && (related || shortWhy)) &&
         (choice || agency || related || shortWhy || /^(?:ليش|لماذا|ليه|why)\s+(?:ال)?(?:ميلانو|milano)(?:\s+(?:ايطاليا|italy))?$/iu.test(q))) {
         return {answer:milano && agency ? agencyReply + ' ' + storyReply : storyReply};
       }
-      if (milano && agency) return {answer:agencyReply};
+      if (milano && agency) return {answer:agencyReply + ' ' + milanoRange};
     }
     const recent=users.slice(-3).join(' ');
     const isBath=users.slice(-3).some(l=>l.match(phrase)?.[2]==='بانيو');
