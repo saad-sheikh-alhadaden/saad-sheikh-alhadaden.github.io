@@ -104,6 +104,25 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
       }
       if (milano && agency) return {answer:agencyReply + ' ' + milanoRange};
     }
+    // Do not mistake a compatibility question about an existing core for a new installation.
+    const technical=q.replace(/ة/g,'ه').replace(/ى/g,'ي');
+    const exactGrohe=/(?:^| )(?:ال)?(?:جروهي|غروهي|كروهي|قروهي|grohe)(?= |$)/iu.test(technical);
+    const concealedCore=/(?:^| )(?:ال)?(?:قلب|سواد)(?= |$)/u.test(technical);
+    const exterior=/(?:^| )(?:ال)?(?:وجه|بياض|واجهه|غطا|غطاء)(?= |$)/u.test(technical);
+    const fit=/يركب|تركب|بيفوت|بيناسب|يمشي|متوافق|توافق|بدل|تبديل|بلا تكسير|بدون تكسير/u.test(technical);
+    const noCore=/(?:ما عندي|ما عندنا|ما في|ما فيه|لسه ما|لسا ما|مو مركب|مش مركب|بدون) (?:ال)?(?:قلب|سواد)|(?:قلب|سواد)(?: [\p{L}\d-]+){0,4} (?:مو مركب|مش مركب|مو راكب|مش راكب)/u.test(technical);
+    const serviceIntent=/كفال|ضمان|رجع|رد المصاري|استرجاع|وصلني غلط/u.test(technical);
+    if(exactGrohe&&concealedCore&&exterior&&fit&&!noCore&&!serviceIntent){
+      const crossBrand=/(?:^| )(?:ال)?(?:ميلانو|milano|شميتد|شميت|schmidt)(?= |$)/iu.test(technical);
+      const old=/قديم|من زمان|\b(?:33964000|33964001|33963000|33961000)\b/u.test(technical);
+      return {
+        answer:(crossBrand?'ما فينا نأكد إنّ وجه ماركة تانية بيركب على قلب غروهي المركّب. أغلب خيارات ميلانو وشميتد بتجي قلب ووجه مع بعض. ':
+          old?'قلب غروهي القديم إله وجوه بتوافق جيله، ومو كل وجه جديد بيركب عليه. ':
+          'توافق وجه غروهي بيعتمد على موديل القلب وجيله وعدد المخارج. ')+
+          'قبل الشراء، ورجينا صورة الوجه القديم وصورة القلب إذا ظاهر، وقلّي عدد المخارج. هيك فينا نتأكد إذا في وجه مطابق بيركب على القلب الحالي من دون تكسير.',
+        links:[{name:'قسم خلاطات وملحقات غروهي',url:'https://saad1910.com/grohe/'}]
+      };
+    }
     const recent=users.slice(-3).join(' ');
     const isBath=users.slice(-3).some(l=>l.match(phrase)?.[2]==='بانيو');
     const entryMode=mode(q), previousMode=mode(recent);
