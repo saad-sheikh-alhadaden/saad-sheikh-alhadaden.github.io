@@ -150,7 +150,8 @@ def install_basin_batch(out):
             schema["countryOfOrigin"]={"@type":"Country","name":origin}
         if brand:
             schema["brand"]={"@type":"Brand","name":brand}
-        if len(prices)>1:
+        # The Ottoman basin has one selling price; its finishes are not separate merchant offers.
+        if len(prices)>1 and not (slug == "ottoman-hammam-basin" and len(set(prices.values())) == 1):
             schema["offers"]={"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":min(prices.values()),
                               "highPrice":max(prices.values()),"offerCount":len(prices)}
         document = personalize_head(replace_once(template,template_panel,panel),route,f"{ar} | {TEAM}",
