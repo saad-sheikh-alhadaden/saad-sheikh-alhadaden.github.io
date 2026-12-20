@@ -707,7 +707,11 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
         const mountPick = /^(?:ال)?(?:جداريه?|حائطيه?|عالحيط|ع الحيط|على الحيط|علي الحيط|عالجدار)(?: بس)?$/u.test(shortMount) ? 'جدارية SR' :
           /^(?:ال)?(?:شك|عالمجلي|عالرخامه|فوق المجلي|علي السطح)(?: بس)?$/u.test(shortMount) ? 'شك SR' : '';
         const asksPhoto = /^(?:ورجيني|فرجيني|اعرضلي|هات)(?: (?:صورتها|صورته|الصوره|الصور))?$/u.test(shortMount);
-        if (!match && index && (onlyColor || mountPick || asksPhoto) && !data.state?.type) {
+        const srTurnFinish=inSentenceColor(data.question);
+        const srTurnShape=srTurnFinish?stockColor(shortMount).replace(colorToken,' ').replace(/\s+/g,' ').trim():'';
+        const srTurnMount=/^(?:بدي |باخد |خليها |خليه )?(?:ال)?(?:جداريه?|حائطيه?|عالحيط|ع الحيط|على الحيط|علي الحيط|عالجدار)(?: (?:و?اذا|في|و?باللون|لون|ورجيني|و?فرجيني|و?اعرضلي|صورتها|صورته|الصور|الصوره|بس))*$/u.test(srTurnShape)?'جدارية SR':
+          /^(?:بدي |باخد |خليها |خليه )?(?:ال)?(?:شك|عالمجلي|عالرخامه|فوق المجلي|علي السطح)(?: (?:و?اذا|في|و?باللون|لون|ورجيني|و?فرجيني|و?اعرضلي|صورتها|صورته|الصور|الصوره|بس))*$/u.test(srTurnShape)?'شك SR':'';
+        if (!match && index && (onlyColor || mountPick || asksPhoto || srTurnMount) && !data.state?.type) {
           const last=String(data.context||'').split('\n').reverse()
             .find(l=>/^الزبون\s*:/u.test(l))?.replace(/^الزبون\s*:\s*/u,'') || '';
           const previous=last&&resolveSaadCatalogModel(last,index,inSentenceColor,catalogColor);
@@ -715,9 +719,9 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
           const srChoice=previous?.choices?.length===2 &&
             previous.choices.some(c=>c.includes('مجلى شك SR')) &&
             previous.choices.some(c=>c.includes('مجلى جدارية SR'));
-          if (srChoice && (mountPick || onlyColor)) {
-            const followup=mountPick||last;
-            match=resolveSaadCatalogModel(followup,index,()=>onlyColor||inSentenceColor(last),catalogColor);
+          if (srChoice && (mountPick || onlyColor || srTurnMount)) {
+            const followup=srTurnMount||mountPick||last;
+            match=resolveSaadCatalogModel(followup,index,()=>srTurnMount?srTurnFinish:onlyColor||inSentenceColor(last),catalogColor);
           } else if(product&&previous.cards.every(c=>c.sku===product)) {
             const followup=index.filter(p=>p.sku===product);
             match=resolveSaadCatalogModel(last,followup,()=>onlyColor||inSentenceColor(last),catalogColor);
