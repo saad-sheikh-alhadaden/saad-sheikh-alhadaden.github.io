@@ -25,6 +25,9 @@ COLLECTION_URLS = frozenset(HOST + route for route in PUBLIC_COLLECTIONS)
 
 # Match how buyers describe these exact products in Syria without changing titles.
 BUYER_DESCRIPTIONS = {
+    "/ottoman-hammam-basin/": (
+        "جرن حمام عثماني دائري من مجموعة آنتيك بمتجر سعد في دمشق. قطر 35 سم وارتفاع 25 سم، بستة ألوان مع صور لكل لون."
+    ),
     "/industrial-stainless-steel-sink-60x45/": (
         "مجلى مطبخ صناعي ستانلس ستيل 60 × 45 سم، بحوض واحد مستطيل. اختار بين ستانلس 201 و304 وشوف الألوان والأسعار بمتجر سعد بدمشق."
     ),
