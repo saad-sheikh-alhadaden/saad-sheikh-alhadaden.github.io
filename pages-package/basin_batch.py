@@ -13,6 +13,12 @@ from home_showcase import asset
 
 MEDIA = Path(__file__).with_name("basin-batch")
 PAINT = {
+    "Warm Ivory":"#ddc9a8",
+    "Pearl White":"#e7e7e5",
+    "White Marble":"linear-gradient(125deg,#edece7 42%,#9a9b9a 47%,#f3f1ec 54%)",
+    "Black Marble":"linear-gradient(125deg,#1d1b19 42%,#d0cdca 47%,#191919 51%)",
+    "Burgundy Ombre":"linear-gradient(155deg,#390a12,#721d29,#80716d)",
+    "Black Speckle":"radial-gradient(circle,#aaa8a1 1px,#242323 2px)",
     "BRUSHED GOLD":"linear-gradient(135deg,#9b7f4b,#ead9a2,#b59a60)",
     "WHITE":"#f7f6f2",
     "CHROME":"linear-gradient(135deg,#70787d,#f2f4f4,#9ba2a8)",

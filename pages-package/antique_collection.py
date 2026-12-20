@@ -29,7 +29,8 @@ REGULAR = (
     "basin-c-037", "antique", "basin-antique-05", "basin-antique-06",
     "basin-antique-07", "basin-antique-01", "basin-antique-02", "basin-antique-03",
     "basin-antique-04", "antique-3in1-kitchen-mixer", "basin-cascade",
-    "pop-up-basin-drain/bronze", "floor-toilet-st-607", "wall-toilet-antique-arabesque", "st-122dg",
+    "pop-up-basin-drain/bronze", "floor-toilet-st-607", "wall-toilet-antique-arabesque",
+    "ottoman-hammam-basin", "st-122dg",
 )
 CLEARANCE = ("clearance-antique-bath-bronze", "clearance-fn-91822h")
 

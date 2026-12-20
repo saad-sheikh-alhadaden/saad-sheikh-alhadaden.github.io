@@ -839,5 +839,42 @@
         "basin-ss-320-black-1.webp"
       ]
     }
+  },
+  {
+    "group": "antique",
+    "slug": "ottoman-hammam-basin",
+    "ar": "جرن حمام عثماني",
+    "en": "Ottoman Hammam Basin",
+    "prices": {
+      "Warm Ivory": 200,
+      "Pearl White": 200,
+      "White Marble": 200,
+      "Black Marble": 200,
+      "Burgundy Ombre": 200,
+      "Black Speckle": 200
+    },
+    "origin": null,
+    "description": "جرن دائري يستعيد هيئة الأجران في الحمّامات العثمانية، بحواف ناعمة وجسم مستدير يبرز تفاصيل كل لون ونقشته. الأبعاد: القطر 35 سم · الارتفاع 25 سم. السعر للجرن فقط.",
+    "search_terms": "جرن حمام عثماني جرن حط مغسلة دائرية قطر 35 ارتفاع 25 آنتيك",
+    "photos": {
+      "Warm Ivory": [
+        "ottoman-warm-ivory.webp"
+      ],
+      "Pearl White": [
+        "ottoman-pearl-white.webp"
+      ],
+      "White Marble": [
+        "ottoman-white-marble.webp"
+      ],
+      "Black Marble": [
+        "ottoman-black-marble.webp"
+      ],
+      "Burgundy Ombre": [
+        "ottoman-burgundy-ombre.webp"
+      ],
+      "Black Speckle": [
+        "ottoman-black-speckle.webp"
+      ]
+    }
   }
 ]
