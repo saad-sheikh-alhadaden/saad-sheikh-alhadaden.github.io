@@ -725,3 +725,7 @@ print(f"Reversed only the concealed shower model grid in {reverse_concealed_show
 from card_only_cover import install_card_only_covers
 _cover_stats = install_card_only_covers(output)
 print(f"Separated exterior covers on {_cover_stats['explicit'] + _cover_stats['variants']} product pages.")
+
+# Owner-approved display name for this card, without changing its detail page or SKU.
+from basin_card_labels import rename_vessel_9491c_card
+print(f"Renamed only the vessel 9491C card in {rename_vessel_9491c_card(output)} storefront templates.")
