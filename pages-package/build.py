@@ -26,6 +26,7 @@ from origini_media import install_origini_album
 from elevate_media import install_elevate_photos
 from sea_shell_media import install_sea_shell_photos
 from seven_media import install_seven_photos
+from dragon_media import install_dragon_photos
 from anello_media import install_anello_photos
 from like_media import install_like_album
 from waterfall_media import install_waterfall_album
@@ -251,6 +252,7 @@ install_origini_album(output)
 install_elevate_photos(output)
 install_sea_shell_photos(output)
 install_seven_photos(output)
+install_dragon_photos(output)
 install_anello_photos(output)
 install_like_album(output)
 install_waterfall_album(output)

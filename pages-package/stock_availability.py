@@ -13,7 +13,7 @@ OUT_OF_STOCK = {
     "prisma-freestanding-basin": None,
     "love": None,
     "seven": ["BRUSHED GOLD"],
-    "dragon": ["GOLD"],
+    "dragon": ["GOLD", "GRAY"],
     "digital-waterfall": ["ROSE GOLD", "BRUSHED GOLD", "BRUSHED ROSE GOLD"],
     "milano-bidet-mixer": None,
     "wall-toilet-milano-1b": None,
@@ -90,7 +90,13 @@ def available_covers(output, records):
         replacement = preferred if preferred in candidates else next(iter(candidates), None)
         if available and sources and not replacement:
             raise ValueError(f"No available cover photo for {key}")
-        result[key] = (available, sources, images.get(replacement), row["name"], replacement)
+        cover = images.get(replacement)
+        # SEVEN's available gray card is deliberately separate from its new gray gallery photo.
+        if key == "seven" and replacement == "GRAY":
+            cover = "/assets/seven-gray.webp"
+            if not (output / cover[1:]).is_file():
+                raise ValueError("Missing unchanged SEVEN exterior image")
+        result[key] = (available, sources, cover, row["name"], replacement)
     return result
 
 
