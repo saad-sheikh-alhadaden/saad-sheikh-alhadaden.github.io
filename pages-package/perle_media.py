@@ -91,7 +91,8 @@ def install_perle_album(output):
         f'data-width="790" data-height="988" aria-label="{escape(alt, quote=True)}" '
         f'aria-pressed="{str(path == cover).lower()}"{" hidden" if finish != DEFAULT else ""}>'
         f'<img src="{path}" width="790" height="988" alt="" loading="lazy" decoding="async"></button>'
-        for finish, path, alt in entries
+        # Start each finish on its own first photo; initial hero and metadata keep the cover.
+        for finish, path, alt in entries[1:4] + entries[:1] + entries[4:]
     ]
     gallery = '<div class="product-gallery" role="group" aria-label="صور المنتج">' + "".join(buttons) + "</div>"
     def panel(m):
