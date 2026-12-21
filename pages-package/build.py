@@ -735,3 +735,7 @@ print(f"Separated exterior covers on {_cover_stats['explicit'] + _cover_stats['v
 # Owner-approved display name for this card, without changing its detail page or SKU.
 from basin_card_labels import rename_vessel_9491c_card
 print(f"Renamed only the vessel 9491C card in {rename_vessel_9491c_card(output)} storefront templates.")
+
+# This editorial cover applies only to SEVEN listing cards, never to its gallery.
+from seven_card_cover import install_seven_card_cover
+print(f"Refreshed SEVEN's exterior cover in {install_seven_card_cover(output)} storefront templates.")
