@@ -31,6 +31,7 @@ from wall_piano_media import install_wall_piano_photos
 from morix_media import install_morix_photos
 from plaiting_media import install_plaiting_photos
 from anello_media import install_anello_photos
+from slim_media import install_slim_photos
 from like_media import install_like_album
 from waterfall_media import install_waterfall_album
 from category_pages import build_category_pages
@@ -260,6 +261,7 @@ install_wall_piano_photos(output)
 install_morix_photos(output)
 install_plaiting_photos(output)
 install_anello_photos(output)
+install_slim_photos(output)
 install_like_album(output)
 install_waterfall_album(output)
 install_avatar_album(output)
