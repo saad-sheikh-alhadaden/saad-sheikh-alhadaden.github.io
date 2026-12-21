@@ -17,6 +17,7 @@ from sea_shell_media import sea_shell_catalog_images
 from seven_media import seven_catalog_images
 from dragon_media import dragon_catalog_images
 from wall_piano_media import wall_piano_catalog_images
+from morix_media import morix_catalog_images
 from like_media import like_catalog_images
 from waterfall_media import waterfall_catalog_images
 from java_search_pages import product_path
@@ -369,6 +370,7 @@ def finalize_storefront(output):
     main = seven_catalog_images(main, output)
     main = dragon_catalog_images(main, output)
     main = wall_piano_catalog_images(main, output)
+    main = morix_catalog_images(main, output)
     main = like_catalog_images(main, output)
     main = waterfall_catalog_images(main, output)
     main = avatar_catalog_images(main, output)
