@@ -180,6 +180,9 @@ def product(out, slug):
 
 def product_card(out, slug, first=False):
     name, model, price, photo = product(out, slug)
+    if slug == "antique":
+        from antique_mixer_media import publish as antique_photo
+        photo = antique_photo(out, "cover")
     unavailable = slug in OUT_OF_STOCK and OUT_OF_STOCK[slug] is None
     status = f'<span class="stock-card-badge">{LABEL}</span>' if unavailable else ""
     classes = "hero mixer-product" + (" stock-card-mark" if unavailable else "")
