@@ -273,6 +273,8 @@ install_love_photos(output)
 install_like_album(output)
 install_waterfall_album(output)
 install_avatar_album(output)
+from ferrari_media import install_ferrari_photos
+install_ferrari_photos(output)
 image_pages, image_count = complete_image_sitemap(output)
 print(f'Added {image_count} sitemap images across {image_pages} products.')
 photo_pages, photo_labels, extra_photos, photo_maps = improve_image_search(output)
