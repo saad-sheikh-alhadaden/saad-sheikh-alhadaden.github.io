@@ -21,6 +21,7 @@ from cobra_plus_media import install_cobra_plus_album
 from cobra_classic_media import install_cobra_classic_album
 from dinosaur_media import install_dinosaur_album
 from pelle_media import install_pelle_album
+from perle_media import install_perle_album
 from like_media import install_like_album
 from waterfall_media import install_waterfall_album
 from category_pages import build_category_pages
@@ -240,6 +241,7 @@ install_cobra_plus_album(output)
 install_cobra_classic_album(output)
 install_dinosaur_album(output)
 install_pelle_album(output)
+install_perle_album(output)
 install_like_album(output)
 install_waterfall_album(output)
 install_avatar_album(output)
