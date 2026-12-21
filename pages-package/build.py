@@ -23,6 +23,7 @@ from dinosaur_media import install_dinosaur_album
 from pelle_media import install_pelle_album
 from perle_media import install_perle_album
 from origini_media import install_origini_album
+from elevate_media import install_elevate_photos
 from like_media import install_like_album
 from waterfall_media import install_waterfall_album
 from category_pages import build_category_pages
@@ -244,6 +245,7 @@ install_dinosaur_album(output)
 install_pelle_album(output)
 install_perle_album(output)
 install_origini_album(output)
+install_elevate_photos(output)
 install_like_album(output)
 install_waterfall_album(output)
 install_avatar_album(output)
