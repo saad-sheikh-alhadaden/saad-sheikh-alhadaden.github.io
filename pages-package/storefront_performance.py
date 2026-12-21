@@ -13,6 +13,7 @@ from pelle_media import pelle_catalog_images
 from perle_media import perle_catalog_images
 from origini_media import origini_catalog_images
 from elevate_media import elevate_catalog_images
+from sea_shell_media import sea_shell_catalog_images
 from like_media import like_catalog_images
 from waterfall_media import waterfall_catalog_images
 from java_search_pages import product_path
@@ -361,6 +362,7 @@ def finalize_storefront(output):
     main = perle_catalog_images(main, output)
     main = origini_catalog_images(main, output)
     main = elevate_catalog_images(main, output)
+    main = sea_shell_catalog_images(main, output)
     main = like_catalog_images(main, output)
     main = waterfall_catalog_images(main, output)
     main = avatar_catalog_images(main, output)
