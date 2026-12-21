@@ -714,3 +714,8 @@ def reverse_concealed_shower_cards(output):
     return count
 
 print(f"Reversed only the concealed shower model grid in {reverse_concealed_shower_cards(output)} storefront templates.")
+
+# Product pages open on an actual finish photo, not the exterior card's cover.
+from card_only_cover import install_card_only_covers
+_cover_stats = install_card_only_covers(output)
+print(f"Separated exterior covers on {_cover_stats['explicit'] + _cover_stats['variants']} product pages.")
