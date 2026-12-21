@@ -21,6 +21,7 @@ from morix_media import morix_catalog_images
 from plaiting_media import plaiting_catalog_images
 from ultra_l_media import ultra_l_catalog_images
 from antique_mixer_media import antique_mixer_catalog_images
+from six_luxury_mixer_media import luxury_six_catalog_images
 from like_media import like_catalog_images
 from waterfall_media import waterfall_catalog_images
 from java_search_pages import product_path
@@ -377,6 +378,7 @@ def finalize_storefront(output):
     main = plaiting_catalog_images(main, output)
     main = ultra_l_catalog_images(main, output)
     main = antique_mixer_catalog_images(main, output)
+    main = luxury_six_catalog_images(main, output)
     main = like_catalog_images(main, output)
     main = waterfall_catalog_images(main, output)
     main = avatar_catalog_images(main, output)

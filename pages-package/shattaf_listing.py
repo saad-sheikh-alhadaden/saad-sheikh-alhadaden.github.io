@@ -160,7 +160,7 @@ def install_luxury_model_rows(out):
         href = LUXURY_ROUTE + "?model=" + quote(model, safe="")
         new_cards.append(
             f'<a class="hero mixer-product" href="{href}" data-luxury-model-card="{escape(model, quote=True)}">'
-            f'<img src="{choices[key]}" width="790" height="790" alt="{escape(label, quote=True)}" '
+            f'<img src="{choices[key]}" width="790" height="988" alt="{escape(label, quote=True)}" '
             'loading="lazy" decoding="async"><div class="mixer-product-copy">'
             f'<strong>خلاط مغسلة <bdi dir="ltr">{escape(model)}</bdi></strong>'
             f'<small><bdi lang="en" dir="ltr">Basin Mixer</bdi></small>'

@@ -53,6 +53,7 @@ from home_clearance import install_home_clearance
 from clearance_store import install_clearance
 from mixer_sets import install_mixer_sets
 from shattaf_listing import install_shattaf_listing
+from six_luxury_mixer_media import install_luxury_six_photos
 from store_back import install_store_back, expose_store_back
 from store_policy import publish_store_policy
 from saad_reviews import install_reviews
@@ -126,6 +127,7 @@ for page in output.rglob("index.html"):
         raise ValueError(f"Missing charset for storefront analytics: {page.relative_to(output)}")
     page.write_text(html.replace(charset, charset + "\n" + tag, 1))
 
+install_luxury_six_photos(output)
 finalize_storefront(output)
 install_catalog_search(output)
 install_catalogue(output, package)
