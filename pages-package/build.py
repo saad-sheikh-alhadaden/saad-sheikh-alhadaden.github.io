@@ -208,6 +208,8 @@ install_curva(output)
 install_search_metadata(output)
 polish_basin(output)
 install_kitchen_new_products(output)
+from kron_shower import install_kron
+install_kron(output)
 
 # Customize only the homepage share card. Keep its browser title, search
 # description, canonical URL, company name and cover image unchanged.
