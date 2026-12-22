@@ -1242,6 +1242,7 @@ function saadMeasureSearch(event) {
 }
 """
     replacements = [
+        ('  if (screen.querySelector("[data-clearance-finishes]")) {\n    choices.find(choice => choice.dataset.color === requestedFinish)?.click();', '  // Existing ProductGroup deep links preselect only an exact declared finish.\n  if (id === initialProductId && initialProductData?.[\'@type\'] === \'ProductGroup\'\n      && requestedFinish && location.pathname === new URL(initialProductData.url, location.origin).pathname\n      && initialProductData.hasVariant?.some(v => {\n        if (typeof v.url !== \'string\') return false;\n        const variantUrl = new URL(v.url, location.origin);\n        return variantUrl.origin === location.origin && variantUrl.pathname === location.pathname\n          && variantUrl.searchParams.get(\'color\') === requestedFinish;\n      }) && Object.hasOwn(product.images || {}, requestedFinish)) {\n    choices.find(choice => choice.dataset.color === requestedFinish)?.click();\n  }\n  if (screen.querySelector("[data-clearance-finishes]")) {\n    choices.find(choice => choice.dataset.color === requestedFinish)?.click();'),
         ('query.addEventListener("input", renderCatalogSearch);',
          'query.addEventListener("input", renderCatalogSearch);\nquery.addEventListener("input", saadMeasureSearch);'),
         ('invoiceRequest = {version, id: crypto.randomUUID()};',
@@ -1284,6 +1285,73 @@ function saadMeasureSearch(event) {
             changed_pages.add(page)
     return len(changed_pages)
 
+# Deduplicate the canonical product JSON-LD used by the catalog runtime, and
+# expose verified simple finish-specific offers without changing visible content.
+def finalize_verified_product_schema(output):
+    import subprocess
+    from html import unescape
+    from urllib.parse import urlsplit, urlencode
+    from stock_availability import OUT_OF_STOCK, stock_key
+    base='https://saad1910.com'
+    catalog_pattern=re.compile(r'(?<=src=")/assets/storefront-catalog-[a-f0-9]+\.js(?=")')
+    catalog_ref,=set(catalog_pattern.findall((output/'index.html').read_text(encoding='utf-8')))
+    records=json.loads(subprocess.check_output(['node',str(package/'private-invitation'/'catalog.cjs'),str(output/catalog_ref.lstrip('/')),'--include-path'],encoding='utf-8'))
+    targets={'pelle','seven','dragon','lunaire-digital-blus-concealed-basin','tissue-holder','wall-towel-rack','cabinet-golf','shower-mcpoloo','piano-five-function-304'}
+    ld=re.compile(r'(<script\b[^>]*\btype="application/ld\+json"[^>]*>)(.*?)(</script>)',re.S)
+    id_count=group_count=variant_count=0
+    for n in ET.parse(output/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc'):
+        url=n.text or ''; slug=urlsplit(url).path.strip('/')
+        if not slug or not url.startswith(base+'/'): continue
+        page=output/slug/'index.html'
+        if not page.is_file(): continue
+        doc=page.read_text(encoding='utf-8'); boundary=doc.find('</head>')
+        if boundary<0: boundary=doc.find('<div class="app"')
+        if boundary<0: continue
+        head,body=doc[:boundary],doc[boundary:]
+        if f'<link rel="canonical" href="{url}">' not in head or not catalog_pattern.search(doc): continue
+        active=re.search(r'<html\b[^>]*\bdata-java-model="([^"]+)"',head) or re.search(r'<html\b[^>]*\bdata-screen="([^"]+)"',head)
+        if not active or active[1] not in records: continue
+        key=active[1]; entry=records[key]
+        section=re.search(r'<section\b[^>]*\bid="'+re.escape(key)+r'"[^>]*>(.*?)</section>',body,re.S)
+        if not section or 'data-add-cart' not in section[1]: continue
+        matches=[]
+        for m in ld.finditer(head):
+            try: value=json.loads(m[2])
+            except (TypeError,ValueError): continue
+            if isinstance(value,dict) and value.get('@type') in ('Product','ProductGroup') and value.get('url')==url: matches.append((m,value))
+        if len(matches)!=1: continue
+        m,product=matches[0]; tag=m[1]; data=m[2]
+        if 'id="store-product-schema"' not in tag:
+            if re.search(r'\bid\s*=',tag) or re.search(r'\bid="store-product-schema"',doc): continue
+            tag=tag.replace('<script','<script id="store-product-schema"',1); id_count+=1
+        if slug in targets and key==slug and product.get('@type')=='Product':
+            prices,images=entry['prices'],entry['images']
+            choices=set(map(unescape,re.findall(r'<button\b[^>]*\bdata-color="([^"]+)"',section[1],re.S)))
+            extra=any(a in section[1] for a in ('data-steel-grade','data-reservoir','data-family-summary','data-internal-bidet','data-arm-mount','data-mixer-finish','data-clearance'))
+            if len(choices)>1 and choices==set(prices)==set(images) and not extra and all(re.fullmatch(r'/assets/[\w.-]+\.(?:webp|jpe?g|png)',images[c],re.I|re.ASCII) and (output/images[c].lstrip('/')).is_file() and not re.search(r'no-photo|placeholder',images[c],re.I) for c in choices):
+                original_offers=product.get('offers')
+                if isinstance(original_offers,list): old={str(o.get('name')):o for o in original_offers if isinstance(o,dict)}
+                elif isinstance(original_offers,dict) and original_offers.get('@type')=='Offer': old={c:original_offers for c in choices}
+                else: old={}
+                if set(old)==choices and all(float(old[c].get('price',-1))==prices[c] for c in choices):
+                    group={k:v for k,v in product.items() if k not in ('@type','sku','offers','color')}; group.update({'@type':'ProductGroup','productGroupID':slug,'variesBy':['https://schema.org/color'],'hasVariant':[]})
+                    for color in prices:
+                        variant_url=url+'?'+urlencode({'color':color}); sku=slug+'-'+re.sub('[^a-z0-9]+','-',color.casefold()).strip('-')
+                        offer={k:v for k,v in old[color].items() if k not in ('name','url','price','priceCurrency')}
+                        offer.update({'@type':'Offer','url':variant_url,'price':prices[color],'priceCurrency':'USD'})
+                        if key in OUT_OF_STOCK:
+                            blocked=OUT_OF_STOCK[key]; unavailable=blocked is None or stock_key(color) in {stock_key(v) for v in blocked}
+                            offer['availability']='https://schema.org/'+('OutOfStock' if unavailable else 'InStock')
+                        variant={'@type':'Product','@id':variant_url+'#product','url':variant_url,'sku':sku,'name':product['name']+' · '+color,'color':color,'image':base+images[color],'offers':offer}
+                        if product.get('description'): variant['description']=product['description']
+                        group['hasVariant'].append(variant)
+                    data=json.dumps(group,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c'); group_count+=1; variant_count+=len(group['hasVariant'])
+        if tag!=m[1] or data!=m[2]:
+            page.write_text(head[:m.start()]+tag+data+m[3]+head[m.end():]+body,encoding='utf-8')
+    return id_count,group_count,variant_count
+
+print('Final verified Product schema:',finalize_verified_product_schema(output))
+
 print(f"Installed catalog engagement telemetry on {install_saad_engagement_measurement(output)} pages (no purchase events).")
 
 # Make the existing public policy more discoverable without changing any terms.
@@ -1293,3 +1361,73 @@ _policy_old = '<meta name="description" content="تعرّفوا على سياس�
 _policy_new = '<meta name="description" content="كفالة سعد للمنتجات المشمولة: 5 سنوات، سنتان استبدال وثلاث سنوات صيانة. تفاصيل الشحن والدفع والاسترجاع والاستبدال في متجر سعد للأدوات الصحية بسوريا.">'
 if _policy_old in _policy_doc and 'الاستبدال خلال أول سنتين، والصيانة خلال السنوات الثلاث التالية' in _policy_doc:
     _policy_page.write_text(_policy_doc.replace(_policy_old,_policy_new,1), encoding='utf-8')
+
+# Public IndexNow domain ownership key and content-change manifest. No visible UI.
+_indexnow_key = 'd38c386527b14818837b7bcc57650a4e'
+(output / f'{_indexnow_key}.txt').write_text(_indexnow_key, encoding='utf-8')
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
+
+class _IndexNowFingerprint(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.screen = None
+        self.depth = 0
+        self.active = []
+        self.meta = []
+        self.special = None
+    def _emit(self, data):
+        if self.depth:
+            self.active.append(data)
+        if self.special:
+            self.meta.append(data)
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == 'html':
+            self.screen = attributes.get('data-screen')
+        if tag == 'section' and (self.depth or (self.screen and attributes.get('id') == self.screen)):
+            self.depth += 1
+        raw = self.get_starttag_text()
+        if tag == 'title' or (tag == 'script' and attributes.get('type') == 'application/ld+json'):
+            self.special = tag
+        if tag == 'meta' and (attributes.get('name') in {'description','robots'} or (attributes.get('property') or '').startswith('og:')):
+            self.meta.append(raw)
+        if tag == 'link' and attributes.get('rel') == 'canonical':
+            self.meta.append(raw)
+        self._emit(raw)
+    def handle_endtag(self, tag):
+        self._emit(f'</{tag}>')
+        if tag == self.special:
+            self.special = None
+        if tag == 'section' and self.depth:
+            self.depth -= 1
+    def handle_data(self, data):
+        self._emit(data)
+    def handle_entityref(self, name):
+        self._emit(f'&{name};')
+    def handle_charref(self, name):
+        self._emit(f'&#{name};')
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag,attrs)
+        self.handle_endtag(tag)
+    def fingerprint(self, markup):
+        self.feed(markup)
+        relevant = '\n'.join(self.meta + self.active) if self.active else markup
+        relevant = re.sub(r'(/assets/[^"\s<>?]+)-[a-f0-9]{12}(\.(?:css|js))',r'\1\2',relevant)
+        return sha256(relevant.encode('utf-8')).hexdigest()
+
+_indexnow_fingerprints = {}
+for _loc in ET.parse(output/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc'):
+    _url = (_loc.text or '').strip()
+    _parsed = urlsplit(_url)
+    if _parsed.scheme!='https' or _parsed.netloc!='saad1910.com' or _parsed.query or _parsed.fragment:
+        continue
+    _rel = unquote(_parsed.path).lstrip('/')
+    if '..' in _rel.split('/'):
+        continue
+    _html = output / (_rel+'index.html' if _parsed.path.endswith('/') else _rel)
+    if _html.suffix.lower() != '.html' or not _html.is_file():
+        continue
+    _indexnow_fingerprints[_url] = _IndexNowFingerprint().fingerprint(_html.read_text(encoding='utf-8'))
+(output/'indexnow-manifest.json').write_text(json.dumps(_indexnow_fingerprints,sort_keys=True,separators=(',',':')),encoding='utf-8')
+print(f"Published IndexNow key and fingerprints for {len(_indexnow_fingerprints)} canonical URLs.")
