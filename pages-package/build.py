@@ -1053,3 +1053,243 @@ def enrich_syrian_catalog_descriptions(output):
 
 _saad_search_count, _saad_search_rows = enrich_syrian_catalog_descriptions(output)
 print(f"Refined {_saad_search_count} Syrian product and category descriptions across {len(_saad_search_rows)} canonical pages.")
+
+
+# Reconcile the existing image sitemap after late gallery and ProductGroup updates.
+from image_search_details import (HTML as IMAGE_HTML, ALT as IMAGE_ALT, attr as image_attr,
+    asset_url as valid_image_asset, product_record as image_product_record,
+    section as image_section, PageImages as StorePageImages)
+from catalog_search_copy import FINISHES as IMAGE_FINISHES
+from html import escape as image_escape, unescape as image_unescape
+from urllib.parse import urlsplit as image_split, unquote as image_unquote
+
+def enrich_verified_gallery_alts(output):
+    ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+    host = 'https://saad1910.com'
+    normal = lambda s: ' '.join(s.casefold().split())
+    changed_pages = changed_alts = 0
+    for node in ET.parse(output/'sitemap.xml').iter(ns+'loc'):
+        canonical = node.text or ''
+        u = image_split(canonical)
+        path = image_unquote(u.path)
+        if f'{u.scheme}://{u.netloc}' != host or not path.endswith('/') or '..' in path.split('/') or u.query or u.fragment:
+            continue
+        f = output/path.lstrip('/')/'index.html'
+        if not f.is_file():
+            continue
+        doc = f.read_text(encoding='utf-8')
+        head = doc.split('</head>',1)[0]
+        if f'<link rel="canonical" href="{canonical}">' not in head:
+            continue
+        product = image_product_record(head, canonical)
+        h = IMAGE_HTML.search(doc)
+        key = (image_attr(h[0],'data-java-model') or image_attr(h[0],'data-screen')) if h else ''
+        bounds = image_section(doc,key) if key else None
+        if not product or not bounds:
+            continue
+        start,end = bounds
+        markup = doc[start:end]
+        controls = {normal(image_attr(m[0],'data-color')) for m in re.finditer(r'<button\b[^>]*>',markup,re.I) if image_attr(m[0],'data-color')}
+        if not controls:
+            continue
+        heading = re.search(r'<h1\b[^>]*>(.*?)</h1>',markup,re.S|re.I)
+        generic = {normal(product['name'])}
+        if heading:
+            generic.add(normal(image_unescape(re.sub(r'<[^>]+>','',heading[1]))))
+        generic.discard('')
+        parser = StorePageImages(markup,key,None,None)
+        replacements = []
+        for pos,raw,attrs,parents,hidden in parser.images:
+            if not any('product-gallery' in p.attrs.get('class','').split() for p in parents):
+                continue
+            button = next((p for p in reversed(parents) if p.tag=='button'),None)
+            if not button:
+                continue
+            c = button.attrs.get('data-gallery-color','')
+            full = valid_image_asset(button.attrs.get('data-gallery-src'),output)
+            thumbnail = valid_image_asset(attrs.get('src'),output)
+            if not c or normal(c) not in controls or not full or not thumbnail or 'no-photo' in full:
+                continue
+            old = (attrs.get('alt') or '').strip()
+            if old and normal(old) not in generic:
+                continue
+            color = IMAGE_FINISHES.get(normal(c),c)
+            name = old or product['name']
+            if normal(color) in normal(name) or normal(c) in normal(name):
+                continue
+            label = name+' · '+color
+            parts = [x.strip() for x in button.attrs.get('aria-label','').split(' · ')]
+            if len(parts)>=3 and normal(parts[0]) in generic and normal(parts[1]) in {normal(c),normal(color)} and parts[2]:
+                label+=' · '+' · '.join(parts[2:])
+            new_alt='alt="'+image_escape(label,quote=True)+'"'
+            if IMAGE_ALT.search(raw):
+                new=IMAGE_ALT.sub(lambda _:new_alt,raw,count=1)
+            else:
+                offset=raw.rfind('/>') if raw.endswith('/>') else raw.rfind('>')
+                new=raw[:offset]+' '+new_alt+raw[offset:]
+            if new!=raw:
+                replacements.append((pos,raw,new))
+        for pos,raw,new in reversed(replacements):
+            assert markup[pos:pos+len(raw)] == raw
+            markup=markup[:pos]+new+markup[pos+len(raw):]
+        if replacements:
+            f.write_text(doc[:start]+markup+doc[end:],encoding='utf-8')
+            changed_pages+=1
+            changed_alts+=len(replacements)
+    return changed_pages,changed_alts
+
+late_image_pages,late_image_count=complete_image_sitemap(output)
+late_photo_pages,late_photo_labels,late_extra,late_maps=improve_image_search(output)
+verified_gallery_pages,verified_gallery_alts=enrich_verified_gallery_alts(output)
+print(f'Final image SEO: {late_image_count+late_extra} new verified sitemap links; {late_photo_labels+verified_gallery_alts} ALT labels, {verified_gallery_pages} exact-color gallery pages.')
+
+# Invisible GA4 storefront engagement instrumentation. Only the generated hashed
+# catalog JS references change; all page bodies, product copy, prices and images
+# remain the same. Never infer a purchase from the invoice or WhatsApp flow.
+def install_saad_engagement_measurement(output):
+    catalog_refs = {}
+    pattern = re.compile(r'(?<=src=")/assets/storefront-catalog-[0-9a-f]{12}\.js(?=")')
+    for page in output.rglob("*.html"):
+        source = page.read_text(encoding="utf-8")
+        for ref in set(pattern.findall(source)):
+            catalog_refs.setdefault(ref, []).append(page)
+    if not catalog_refs:
+        raise ValueError("No current storefront catalog script found for measurement")
+    helpers = r"""
+// SAAD aggregate catalog measurement. No form values, message contents, invoice
+// identifiers, personal data or raw search text are included in these events.
+function saadMeasureEvent(name, params) {
+  try {
+    if (location.hostname !== 'saad1910.com' || !Array.isArray(window.dataLayer)) return;
+    (function () { window.dataLayer.push(arguments); })('event', name, {...params,page_location:location.origin+location.pathname});
+  } catch {} // Measurement must never interrupt a customer action.
+}
+function saadMeasureItem(id, finish, quantity) {
+  const product = products[id];
+  if (!product || !Number.isSafeInteger(quantity) || quantity <= 0) return null;
+  const item = {item_id:id, item_name:product.name, quantity};
+  if (typeof product.category === 'string') item.item_category = product.category;
+  if (typeof finish === 'string' && Object.hasOwn(product.prices || {}, finish)) {
+    item.item_variant = finish;
+    const price = unitPrice(product, finish);
+    if (typeof price === 'number' && Number.isFinite(price) && price >= 0) item.price = price;
+  }
+  return item;
+}
+function saadMeasureItems(name, items) {
+  try {
+    items = items.filter(Boolean);
+    if (!items.length) return;
+    const params = {currency:'USD', items};
+    if (items.every(i => typeof i.price === 'number')) {
+      params.value = Math.round(items.reduce((sum,i) => sum + i.price * i.quantity,0)*100)/100;
+    }
+    saadMeasureEvent(name, params);
+  } catch {}
+}
+function saadMeasureCart(name) {
+  try {
+    saadMeasureItems(name, cart.map(i => saadMeasureItem(itemProduct(i),i.color,i.qty)));
+  } catch {}
+}
+function saadMeasureAdded(id,finish,quantity) {
+  try { saadMeasureItems('add_to_cart',[saadMeasureItem(id,finish,quantity)]); } catch {}
+}
+function saadMeasureProductView() {
+  try {
+    const route = document.documentElement.dataset.screen;
+    const id = Object.hasOwn(products, route) ? route :
+      Object.keys(products).find(i => products[i].listPath === location.pathname);
+    if (!id || !products[id] || !document.getElementById(id)?.querySelector('[data-add-cart]')) return;
+    // The title and model ID are trusted catalog fields; no query parameters.
+    const item = saadMeasureItem(id,null,1);
+    saadMeasureItems('view_item',[item]);
+  } catch {}
+}
+const saadMeasureSearchVocabulary = [
+  'خلاط','خلاطات','حنفية','حنفيات','حنفيه','حنفيت','مغسلة','مغاسل','مغسله','تواليت','مرحاض','كرسي','مجلى','مجلي','مجالي','شاور','شوار','دش','دوش','سيستم','سستم','نظام','نظان','بانيو','حمام','مطبخ','حوض','احواض','جرن','دفن','جداري','مرتفع','طويل','توب','قصير','معلق','ارضي','افقي','كلاسيك','مودرن','فخم','ديكور','سمارت','ذكي','بيانو','صباب','مصفاية','مصفايه','مصفاة','مصافي','صفاية','شطاف','شطافة','شطافه','محبس','زاوية','زوايا','اكسسوار','اكسسوارات','ملحقات','مراة','مرايا','رف','صابون','موزع','تنشيف','جاكوزي','كابينة','غرفة','شاك','شك','سحب','بار','طاسة','سماعة','كفالة','سعر','اسعار','المانى','الماني','المانية','ايطالي','ايطالية','المانيا','ايطاليا','كروم','اسود','اسود','ابيض','ذهبي','ذهبية','روز','غولد','جولد','براش','مفرش','رمادي','نحاسي','برونزي','ساتان','لامع','مات','ستانلس','بيج','فضي','مخفي','خفيف','ضغط','مياه','ماء','سوريا','دمشق','سعر','قطعة','قطع','chrome','black','white','gold','rose','gray','grey','brushed','satin','nickel','bronze','matte','shower','basin','mixer','sink','kitchen','toilet','bathroom','piano','smart','milano','grohe','java','mix','saad','kron','cube','aura','nova','ferrari','morix','plaiting','304','201'
+];
+const saadMeasureSearchMap = new Map(saadMeasureSearchVocabulary.map(v=>[normalizeCatalogSearch(v),v]));
+let saadMeasureSearchTimer = null;
+let saadMeasureLastSearch = null;
+function saadMeasureSearch(event) {
+  try {
+    // Programmatic restoration of a previous search is not a new customer search.
+    if (!event.isTrusted) return;
+    clearTimeout(saadMeasureSearchTimer);
+    const value = normalizeCatalogSearch(query.value);
+    if (!value) { saadMeasureLastSearch = null; return; }
+    saadMeasureSearchTimer = setTimeout(() => {
+      try {
+        if (normalizeCatalogSearch(query.value) !== value) return;
+        const tokens = value.split(' ');
+        // All transmitted words come from the controlled vocabulary (never raw
+        // text), or a known public catalog model ID; unmatched terms are grouped.
+        let safe = null;
+        if (tokens.length <= 8 && tokens.every(t => saadMeasureSearchMap.has(t))) {
+          safe = tokens.map(t=>saadMeasureSearchMap.get(t)).join(' ');
+        } else if (Object.hasOwn(products,value)) {
+          safe = 'model:' + Object.keys(products).find(id=>id===value);
+        }
+        const term = safe || 'other_catalog_search';
+        if (value === saadMeasureLastSearch) return;
+        saadMeasureLastSearch = value;
+        const count = result.querySelectorAll('a[data-search-product]').length;
+        saadMeasureEvent('view_search_results', {search_term:term, catalog_results:count});
+      } catch {}
+    },900);
+  } catch {}
+}
+"""
+    replacements = [
+        ('query.addEventListener("input", renderCatalogSearch);',
+         'query.addEventListener("input", renderCatalogSearch);\nquery.addEventListener("input", saadMeasureSearch);'),
+        ('invoiceRequest = {version, id: crypto.randomUUID()};',
+         'invoiceRequest = {version, id: crypto.randomUUID()};\n    saadMeasureCart("begin_checkout");'),
+        ('state.whatsAppUrl = invoiceWhatsAppUrl(preparedInvoice,url);',
+         'state.whatsAppUrl = invoiceWhatsAppUrl(preparedInvoice,url);\n    if (!state.saadMeasuredReady) {\n      state.saadMeasuredReady = true;\n      saadMeasureCart("saad_invoice_ready");\n    }'),
+        ('window.open(draftUrl,"_blank","noopener,noreferrer");',
+         'if (!invoiceLinkState.saadMeasuredHandoff) {\n    invoiceLinkState.saadMeasuredHandoff = true;\n    saadMeasureCart("saad_whatsapp_order_handoff");\n  }\n  window.open(draftUrl,"_blank","noopener,noreferrer");'),
+        ('return {product: products[id], color, quantity: existing.qty, alreadyPresent: previous === existing.qty};',
+         'if (existing.qty > previous) saadMeasureAdded(id,color,existing.qty-previous);\n      return {product: products[id], color, quantity: existing.qty, alreadyPresent: previous === existing.qty};'),
+        ('return {product: products[id], color, quantity, alreadyPresent: false};',
+         'saadMeasureAdded(id,color,quantity);\n    return {product: products[id], color, quantity, alreadyPresent: false};'),
+        ('else cart.push({product: vesselCartIds[id] ?? id, color, qty: quantity});\n  persistCart();\n  renderCart();',
+         'else cart.push({product: vesselCartIds[id] ?? id, color, qty: quantity});\n  persistCart();\n  renderCart();\n  saadMeasureAdded(id,color,quantity);'),
+    ]
+    changed_pages = set()
+    for ref, pages in catalog_refs.items():
+        current = (output / ref.lstrip("/")).read_text(encoding="utf-8")
+        if "function saadMeasureEvent(" in current:
+            raise ValueError("Catalog engagement instrumentation already applied")
+        for before, after in replacements:
+            if current.count(before) != 1:
+                raise ValueError(f"Storefront measurement hook drift: {before[:80]}")
+            current = current.replace(before, after, 1)
+        # Helpers must initialize before an initial render/register operation.
+        # The catalog begins with static function declarations, but a top-level
+        # vocabulary initializer would depend on normalizeCatalogSearch being defined
+        # as a function declaration (hoisted). Flag this carefully if source changes.
+        current = helpers + "\n" + current
+        current += "\nif (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',saadMeasureProductView,{once:true}); else setTimeout(saadMeasureProductView,0);\n"
+        new_ref = asset(output, "storefront-catalog.js", current.encode("utf-8"))
+        if new_ref == ref:
+            raise ValueError("Expected new content-hashed catalog JS")
+        for page in pages:
+            html = page.read_text(encoding="utf-8")
+            old = f'src="{ref}"'
+            if old not in html:
+                raise ValueError("Catalog reference drift")
+            page.write_text(html.replace(old, f'src="{new_ref}"'),encoding="utf-8")
+            changed_pages.add(page)
+    return len(changed_pages)
+
+print(f"Installed catalog engagement telemetry on {install_saad_engagement_measurement(output)} pages (no purchase events).")
+
+# Make the existing public policy more discoverable without changing any terms.
+_policy_page = output/'store-policy'/'index.html'
+_policy_doc = _policy_page.read_text(encoding='utf-8')
+_policy_old = '<meta name="description" content="تعرّفوا على سياسة متجر SAAD للشحن والدفع والاسترجاع والاستبدال والكفالة وخصوصية الطلب.">'
+_policy_new = '<meta name="description" content="كفالة سعد للمنتجات المشمولة: 5 سنوات، سنتان استبدال وثلاث سنوات صيانة. تفاصيل الشحن والدفع والاسترجاع والاستبدال في متجر سعد للأدوات الصحية بسوريا.">'
+if _policy_old in _policy_doc and 'الاستبدال خلال أول سنتين، والصيانة خلال السنوات الثلاث التالية' in _policy_doc:
+    _policy_page.write_text(_policy_doc.replace(_policy_old,_policy_new,1), encoding='utf-8')
