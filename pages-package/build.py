@@ -757,3 +757,37 @@ print(f"Renamed only the vessel 9491C card in {rename_vessel_9491c_card(output)}
 # This editorial cover applies only to SEVEN listing cards, never to its gallery.
 from seven_card_cover import install_seven_card_cover
 print(f"Refreshed SEVEN's exterior cover in {install_seven_card_cover(output)} storefront templates.")
+
+# Owner-approved presentation: on each Smart Shower model keep the color selector
+# immediately beneath the title (and any origin badge), before the description.
+def move_smart_shower_colors(output):
+    section = lambda key: re.compile(r'<section\b[^>]*\bid="' + re.escape(key) + r'"[^>]*>.*?</section>', re.S)
+    category = (output / "smart-showers/index.html").read_text(encoding="utf-8")
+    grid, = section('showers').finditer(category)
+    slugs = re.findall(r'<a class="hero mixer-product" href="/([a-z0-9-]+)/"[^>]*>', grid[0])
+    if len(slugs) != len(set(slugs)) or not {'shower-ferrari','shower-kron','shower-midas'} <= set(slugs):
+        raise ValueError('Unexpected Smart Shower grid')
+    title = re.compile(r'<div class="product-title-row"[^>]*>.*?</div>(?:\s*<span class="velato-origin"[^>]*>.*?</span>)?', re.S)
+    color = re.compile(r'<p[^>]*>اختر اللون</p>\s*<div class="options"[^>]*>.*?</div>', re.S)
+    moved = 0
+    for slug in slugs:
+        page = output / slug / 'index.html'
+        doc = page.read_text(encoding='utf-8')
+        panel, = section(slug).finditer(doc)
+        head, = title.finditer(panel[0])
+        options, = color.finditer(panel[0])
+        if 'data-color=' not in options[0] or head.end() > options.start():
+            raise ValueError(f'Unexpected Smart Shower color picker for {slug}')
+        summary = panel[0].find('<div class="product-summary">')
+        if not (head.end() <= summary < options.start()):
+            # Already correctly positioned: retain it, but reject other layouts.
+            if head.end() <= options.start() < summary:
+                continue
+            raise ValueError(f'Unexpected Smart Shower product description for {slug}')
+        body = panel[0][:head.end()] + '\n        ' + options[0] + panel[0][head.end():options.start()] + panel[0][options.end():]
+        updated = doc[:panel.start()] + body + doc[panel.end():]
+        page.write_text(updated, encoding='utf-8')
+        moved += 1
+    return moved
+
+print(f'Moved finish pickers under title on {move_smart_shower_colors(output)} Smart Shower models.')
