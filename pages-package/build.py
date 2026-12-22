@@ -1169,7 +1169,7 @@ function saadMeasureItem(id, finish, quantity) {
   if (!product || !Number.isSafeInteger(quantity) || quantity <= 0) return null;
   const item = {item_id:id, item_name:product.name, quantity};
   if (typeof product.category === 'string') item.item_category = product.category;
-  if (typeof finish === 'string' && Object.hasOwn(product.prices || {}, finish)) {
+  if (typeof finish === 'string' && (Object.hasOwn(product.prices || {}, finish) || Object.hasOwn(product.images || {}, finish) || finish === product.defaultColor)) {
     item.item_variant = finish;
     const price = unitPrice(product, finish);
     if (typeof price === 'number' && Number.isFinite(price) && price >= 0) item.price = price;
