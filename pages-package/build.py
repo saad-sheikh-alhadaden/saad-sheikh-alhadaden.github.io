@@ -1362,6 +1362,139 @@ _policy_new = '<meta name="description" content="كفالة سعد للمنتج�
 if _policy_old in _policy_doc and 'الاستبدال خلال أول سنتين، والصيانة خلال السنوات الثلاث التالية' in _policy_doc:
     _policy_page.write_text(_policy_doc.replace(_policy_old,_policy_new,1), encoding='utf-8')
 
+# Publish two stand-alone, useful buyer guides, without editing existing pages.
+def publish_practical_buyer_guides(output):
+    from html import escape, unescape
+    from urllib.parse import urlsplit
+    base = "https://saad1910.com"
+    sitemap = output / "sitemap.xml"
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    raw = sitemap.read_text(encoding="utf-8")
+    existing = {n.text for n in ET.fromstring(raw).iter(ns + "loc")}
+    template = (output / "bathroom-fixtures-damascus/index.html").read_text(encoding="utf-8")
+    styles = [c for c in re.findall(r"<style\b[^>]*>(.*?)</style>", template, re.S)
+              if "--bg:#171512" in c and ".grid" in c and ".cardbody" in c]
+    if len(styles) != 1:
+        raise ValueError("Existing guide style changed")
+    style = styles[0] + ".guide-list{max-width:49rem;color:var(--muted);padding-inline-start:1.6rem}.guide-list li{margin-block:.65rem}.guide-list strong{color:var(--ink)}"
+    analytics = re.search(r'<script defer src="/assets/store-analytics-[a-f0-9]+\.js" data-measurement-id="[^"]+"></script>', template)
+    header = '<header><div class="wrap bar"><a class="brand" href="/"><img width="40" height="40" src="/assets/saad-gold-mark.webp" alt="" decoding="async">شركة سعد شيخ الحدادين</a><a href="/collections/" aria-label="العودة للمجموعات">رجوع</a></div></header>'
+    footer = '<footer><div class="wrap"><a href="/branches/">عناوين الفروع وأرقام التواصل</a> · <a href="/store-policy/">سياسة المتجر والكفالة</a> · <a href="/">العودة إلى متجر سعد</a></div></footer>'
+    warranty = '<div class="more"><h2>الكفالة والتوصيل</h2><p>كفالة سعد الذهبية على المنتجات المشمولة لمدة 5 سنوات: سنتان للاستبدال، ثم ثلاث سنوات للصيانة. نوصل الطلبات إلى جميع المحافظات السورية مجاناً وفق <a href="/store-policy/">سياسة متجر سعد</a>، التي توضّح شروط الكفالة والاستبدال والدفع. يمكنك معاينة الموديلات في فرع المناخلية بدمشق أو فرع عين ترما بريف دمشق؛ <a href="/branches/">العناوين والتواصل</a>.</p></div>'
+    guides = {
+      "how-to-choose-shower": {
+        "title":"كيف تختار سيستم شاور مناسب لضغط المياه؟",
+        "description":"دليل اختيار نظام الدوش في سوريا: ضغط المياه، سيستم شاور بمقابض دوارة أو بيانو، مخارج المياه، الدفن أو التركيب الظاهر، وكفالة سعد.",
+        "intro":"اختيار الشاور مو بس قصة لون أو شكل. الأهم إن نظام الدوش ينسجم مع ضغط المياه والتمديدات الموجودة بالبيت. هاد الدليل بيساعدك تختار قبل ما تشتري أو تبلّش بإكساء الحمّام.",
+        "sections":[
+          ("إذا ضخ المياه ضعيف، شو لازم تعرف؟",
+           """<p>قبل اختيار شاور بيانو أو شاور ذكي، اطلب من الفني قياس الضغط وتدفق المياه عند نقطة التركيب أثناء التشغيل، وليس فقط عند الخزان أو المضخة. قارن النتيجة بمتطلبات الموديل المحدد.</p><p>إذا بتفضل مقابض دوارة بدل مفاتيح البيانو، فيك تختار نظاماً ميكانيكياً مثل KRON. المقبض الدوار لحاله لا يرفع ضغط المياه؛ أداء أي شاور بيتعلق بالتغذية الفعلية ومتطلبات الجهاز. وإذا كان الشاور فيه شاشة أو إضاءة بتعتمد على حركة المياه، لازم تتأكد من الحد الأدنى اللازم لتشغيلها.</p>"""),
+          ("ظاهر ولا دفن؟ وكم مخرج مياه؟",
+           """<ul class="guide-list"><li><strong>النظام الظاهر:</strong> تأكد من مكان مخارج الماء الحار والبارد، وموقع المصب، والمساحة المتاحة للطاسة والسماعة.</li><li><strong>نظام الدفن:</strong> اختَر جسم الخلاط والواجهة المتوافقين قبل إغلاق الحائط، وحدد عدد المخارج المطلوبة. إذا عندك جسم دفن قديم، ابعت صورة وموديله قبل اختيار واجهة بديلة.</li><li><strong>المخارج:</strong> الطاسة العلوية والسماعة اليدوية والمصب السفلي احتياجات مختلفة؛ عدد المخارج لا يعني بالضرورة أنها تعمل معاً في الوقت نفسه. تحقق من طريقة التحويل بالموديل.</li></ul><p>شوف <a href="/concealed-shower-mixer/">خلاطات الشاور الدفن</a> إذا كنت لسا بمرحلة التمديدات.</p>"""),
+          ("شو المعلومات اللي لازم تجهزها قبل الطلب؟",
+           """<ol class="guide-list"><li>صورة التمديدات الحالية والمساحة والارتفاع المتاح.</li><li>نتيجة قياس ضغط وتدفق المياه من الفني.</li><li>عدد المخارج وطريقة التحكم المرغوبة: مقبض دوار أو مفاتيح بيانو.</li><li>لون القطع الثانية بالحمّام، لحتى تختار تشطيب متناسق: كروم، روز غولد، ذهبي، أسود أو رمادي بحسب خيارات الموديل.</li></ol>"""),
+        ],
+        "examples":[("shower-kron","سيستم شاور كرون","KRON","مقابض دوارة وثلاثة مخارج؛ روز غولد، ذهبي ورمادي"),("shower-midas","شاور بيانو ميداس","MIDAS","خيار للمقارنة إذا بتفضل مفاتيح البيانو")],
+        "example_title":"قارن بين أسلوبي التحكم",
+        "related":[("/smart-showers/","كل الشاورات الذكية"),("/concealed-sets/","أطقم الدفن"),("/bathroom-fixtures-damascus/","دليل تجهيز الحمّام"),("/how-to-choose-kitchen-sink/","دليل اختيار مجلى المطبخ")],
+      },
+      "how-to-choose-kitchen-sink": {
+        "title":"كيف تختار مجلى المطبخ: المقاس والستانلس والبيانو",
+        "description":"دليل شراء أحواض المجلى في سوريا: مواصفات ستانلس 201 و304، مقاس المجلى، حوض صناعي أو بيانو، وملحقاته مع كفالة سعد.",
+        "intro":"قبل شراء مجلى مطبخ جديد، قارن أربع شغلات: مقاس فتحة الرخامة، نوع الستانلس ستيل، طريقة الاستخدام، والتمديدات. هيك بتعرف إذا الأنسب حوض صناعي بسيط أو مجلى بيانو مزود بوظائف إضافية.",
+        "sections":[
+          ("أول خطوة: قِس الفتحة مو بس المجلى",
+           """<ul class="guide-list"><li>قِس المساحة الخارجية المتاحة على الرخامة وعرض الخزانة من الداخل، وانتبه لمكان الأنبوب والسيفون.</li><li>لا تعتمد على مقاس الحوض الخارجي وحده عند القص؛ لازم تتأكد من قالب فتحة التركيب الخاص بالموديل وطريقة تثبيته.</li><li>إذا بتغسل أواني كبيرة، قارن عمق الحوض ومساحة الحركة ومكان المصب. وإذا فيك تركب رف أو سلة، تأكد من المقاس والتوافق.</li></ul>"""),
+          ("ستانلس 201 أو 304؟",
+           """<p>الرقم المكتوب على مواصفات الستانلس هو درجة السبيكة، مو مقياس لحجم الحوض أو سماكته. متجر سعد يعرض موديلات بدرجتي 201 و304 بحسب المنتج. ما فيك تحدد الدرجة من اللمعة أو اللون وحده؛ لازم تكون مذكورة بمواصفات القطعة.</p><p>قارن الدرجة المعلنة والسماكة والتشطيب وتعليمات التنظيف لكل نموذج، مو سعره وحده. ولا تعتبر أي نوع من الستانلس حصانة مطلقة ضد التأثر بالمواد الكيميائية أو سوء الاستخدام.</p>"""),
+          ("مجلى صناعي أو بيانو؟",
+           """<p>إذا أولويتك حوض واسع وطريقة استخدام بسيطة، قارن أحواض المجلى الصناعية. أما إذا بتحتاج وظائف متعددة، شوف موديلات البيانو وعدد المفاتيح والمخارج والملحقات الموجودة فعلاً. مثلاً، مجلى البيانو 304 بخمسة مفاتيح بمقاس 80 × 50 سم يوفّر شلالين بحسب صفحة الموديل.</p><p>لاختيارات البيانو المزودة بشاشة أو إضاءة، تأكد من متطلبات التشغيل وضغط المياه قبل الشراء. ولأي مجلى، راجع مساحة فتح المقبض وخلفية الرخامة وتوافق خلاط المطبخ مع فتحة التركيب.</p>"""),
+          ("قائمة قبل الطلب",
+           """<ol class="guide-list"><li>المقاس الخارجي المطلوب وقياسات فتحة الرخامة والخزانة.</li><li>درجة الستانلس المطلوبة، 201 أو 304، بحسب مواصفات الموديل.</li><li>هل بدك حوضاً بسيطاً أو بيانو؟ حدّد الوظائف اللي رح تستخدمها.</li><li>اختَر التشطيب واللون من الخيارات المعروضة، وتأكد من الملحقات المرفقة أو المطلوبة بشكل منفصل.</li></ol>"""),
+        ],
+        "examples":[("industrial-stainless-steel-sink-80x50","مجلى صناعي","80 × 50","قارن الدرجة والتشطيب المناسبين بمواصفات الموديل"),("piano-five-function-304","مجلى بيانو بخمسة مفاتيح","304 · 80 × 50","خمسة مفاتيح وشلالان"),("smart-seven-key-sink-304","مجلى سمارت بسبعة مفاتيح","304","قارن طريقة التحكم والملحقات")],
+        "example_title":"أمثلة للمقارنة من متجر سعد",
+        "related":[("/kitchen-sinks/","كل أحواض المجلى"),("/kitchen-mixers/","خلاطات المطبخ"),("/kitchen-accessories/","إكسسوارات المجلى"),("/kitchen-mixers-damascus/","دليل اختيار خلاط المطبخ"),("/how-to-choose-shower/","دليل اختيار نظام الدوش")],
+      },
+    }
+    urls = {base + "/" + slug + "/" for slug in guides}
+    if existing & urls or any((output / slug).exists() for slug in guides):
+        raise ValueError("Buyer guide path collision")
+    if raw.count("</urlset>") != 1:
+        raise ValueError("Unexpected sitemap root markup")
+
+    def require_link(url):
+        if not url.startswith("/") or url.startswith("//") or urlsplit(url).query:
+            raise ValueError(f"Nonlocal buyer-guide link: {url}")
+        if not (output / url.lstrip("/") / "index.html").is_file() and base + url not in urls:
+            raise ValueError(f"Missing buyer-guide destination: {url}")
+
+    def card(product, label, model, detail):
+        path = "/" + product + "/"
+        require_link(path)
+        doc = (output / product / "index.html").read_text(encoding="utf-8")
+        if f'<link rel="canonical" href="{base}{path}">' not in doc:
+            raise ValueError(f"Buyer-guide example not canonical: {path}")
+        image = re.search(r'<meta property="og:image" content="([^"]+)">', doc)
+        if not image:
+            raise ValueError(f"Missing example photo: {path}")
+        photo = unescape(image[1])
+        parsed = urlsplit(photo)
+        if parsed.scheme != "https" or parsed.netloc != "saad1910.com" or not parsed.path.startswith("/assets/") or parsed.query or parsed.fragment or not (output / parsed.path.lstrip("/")).is_file():
+            raise ValueError(f"Buyer-guide example photo absent or not local: {path}")
+        return (f'<a class="card" href="{path}"><img width="400" height="500" src="{escape(parsed.path,quote=True)}" '
+                f'alt="{escape(label+" "+model,quote=True)}" decoding="async" loading="lazy">'
+                f'<div class="cardbody"><h3>{escape(label)}</h3><span class="model"><bdi>{escape(model)}</bdi></span>'
+                f'<span>{escape(detail)}</span></div></a>')
+
+    pages = {}
+    for slug, g in guides.items():
+        url = f"{base}/{slug}/"
+        full_title = g["title"] + " | شركة سعد شيخ الحدادين"
+        data = {"@context":"https://schema.org","@type":"WebPage","url":url,"name":g["title"],
+                "description":g["description"],"inLanguage":"ar-SY",
+                "publisher":{"@type":"Organization","name":"شركة سعد شيخ الحدادين","url":base+"/"}}
+        schema = json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")
+        sections = "".join(f'<div class="group"><h2>{escape(h)}</h2>{body}</div>' for h,body in g["sections"])
+        cards = "".join(card(*ex) for ex in g["examples"])
+        related = "".join(f'<a href="{escape(path,quote=True)}">{escape(label)}</a>' for path,label in g["related"])
+        page = f"""<!doctype html>
+<html lang="ar-SY" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(full_title)}</title>
+<meta name="description" content="{escape(g['description'],quote=True)}">
+<link rel="canonical" href="{url}">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SY">
+<meta property="og:url" content="{url}">
+<meta property="og:title" content="{escape(full_title,quote=True)}">
+<meta property="og:description" content="{escape(g['description'],quote=True)}">
+<script type="application/ld+json">{schema}</script>
+{analytics[0] if analytics else ''}
+<style>{style}</style></head>
+<body>{header}<main class="wrap"><article><div class="intro"><h1>{escape(g['title'])}</h1><p>{escape(g['intro'])}</p></div>
+{sections}
+<div class="group"><h2>{escape(g['example_title'])}</h2><div class="grid{' pair' if len(g['examples'])==2 else ''}">{cards}</div>
+<p>اضغط على الموديل للاطّلاع على صوره وأسعاره وخياراته الحالية بحسب التوفر.</p></div>
+{warranty}<div class="more"><h2>تصفّح أيضاً</h2><div class="related">{related}</div></div></article></main>
+{footer}</body></html>"""
+        for path in re.findall(r'<a\b[^>]*\bhref="([^"]+)"',page):
+            require_link(unescape(path))
+        pages[slug] = page
+    for slug, page in pages.items():
+        folder = output / slug
+        folder.mkdir(parents=True,exist_ok=False)
+        (folder / "index.html").write_text(page,encoding="utf-8")
+    entries = "".join(f"<url><loc>{url}</loc></url>" for url in sorted(urls))
+    revised = raw.replace("</urlset>", entries + "</urlset>", 1)
+    if {n.text for n in ET.fromstring(revised).iter(ns+"loc")} != existing | urls:
+        raise ValueError("Buyer-guide sitemap validation failed")
+    sitemap.write_text(revised,encoding="utf-8")
+    return len(pages)
+
+print(f"Published {publish_practical_buyer_guides(output)} independent practical buyer guides.")
+
 # Public IndexNow domain ownership key and content-change manifest. No visible UI.
 _indexnow_key = 'd38c386527b14818837b7bcc57650a4e'
 (output / f'{_indexnow_key}.txt').write_text(_indexnow_key, encoding='utf-8')
