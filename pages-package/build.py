@@ -791,3 +791,265 @@ def move_smart_shower_colors(output):
     return moved
 
 print(f'Moved finish pickers under title on {move_smart_shower_colors(output)} Smart Shower models.')
+
+
+# Syrian buyer-language descriptions, scoped to canonical storefront pages.
+# Only name=description is modified; product names, titles, artwork, layout,
+# structured offers, stock, price, URL and the body remain byte-for-byte unchanged.
+def enrich_syrian_catalog_descriptions(output):
+    import unicodedata
+    from html import unescape, escape
+    from urllib.parse import urlsplit
+    from catalog_search_copy import FINISHES
+    from search_integrity import GERMAN_SEARCH_SNIPPETS
+
+    host = 'https://saad1910.com'
+    ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+    meta = re.compile(r'(<meta\s+name="description"\s+content=")([^"]*)(")',re.I)
+    ld = re.compile(r'<script\b[^>]*type="application/ld\+json"[^>]*>(.*?)</script>',re.S)
+    def norm(text):
+        s=unicodedata.normalize('NFKD',str(text)).casefold()
+        s=''.join(c for c in s if not unicodedata.combining(c))
+        s=s.replace('ى','ي').replace('ـ','').replace('دهبي','ذهبي').replace('روز جولد','روز غولد')
+        s=' '.join(''.join(c if c.isalnum() else ' ' for c in s).split())
+        return re.sub(r'\bاسود مت\b','اسود مطفي',s)
+    def clean(markup):
+        return ' '.join(unescape(re.sub(r'<[^>]+>',' ',str(markup))).split())
+    def alias_for(slug,name,description):
+        n=norm(name); key=slug.lower(); text=norm(description)
+        has=lambda word: (' '+norm(word)+' ') in (' '+n+' ')
+        if has('قلب دفن') or has('قلب خلاط') or 'concealed-body' in key:return 'جسم خلاط دفن'
+        if 'pop-up' in key or has('صباب تصريف'):return 'صباب مغسلة كبس' if 'pop-up' in key or 'كبس' in n else 'صباب تصريف'
+        if 'basin-mixer' in key or has('خلاط مغسلة') or has('حنفية مغسلة') or 'basin mixer' in n or 'tall mixer' in n:
+            if has('دفن') or 'concealed' in key or 'concealed' in n: return 'حنفية مغسلة دفن'
+            if has('جداري') or 'wall' in key: return 'حنفية مغسلة جدارية'
+            if has('أرضي') or 'freestanding' in n: return 'حنفية مغسلة أرضية'
+            if has('سقفي'):return 'خلاط مغسلة سقفي'
+            if has('توب') or has('طويل') or 'tall' in key or 'tall mixer' in n: return 'حنفية مغسلة مرتفعة'
+            return 'حنفية حوض المغسلة'
+        if 'kitchen-mixer' in key or 'kitchen-faucet' in key or has('خلاط مجلى') or has('حنفية مجلى'):
+            if 'drinking' in n or key.startswith('sr-'): return 'حنفية فلتر مياه للمجلى'
+            if has('جداري') or 'wall' in key:return 'حنفية مجلى جدارية'
+            if has('سحب') or 'pull out' in n:return 'حنفية مجلى سحب'
+            if has('شك') or 'deck' in key:return 'حنفية مجلى شك'
+            return 'حنفية مجلى مطبخ'
+        if has('خلاط بانيو') or 'bath-mixer' in key:return 'خلاط حمام أرضي' if has('أرضي') else 'خلاط حمام'
+        if has('خلاط تواليت') or 'toilet-mixer' in key:return 'خلاط شطاف دفن' if has('دفن') else 'خلاط شطاف'
+        if has('خلاط بيديه') or 'bidet-mixer' in key:return 'حنفية بيديه'
+        if has('خلاط شطاف'):return 'خلاط تواليت'
+        if has('خلاط برم'):return 'حنفية برم'
+        if has('خلاط جداري') or 'wall-mixer' in key:return 'خلاط حائط'
+        if has('خلاط'):return ''
+        if 'industrial-stainless-steel-sink' in key or 'piano-five-function' in key or 'smart-seven-key-sink' in key or has('حوض مجلى') or has('مجلى مطبخ'):
+            return 'مجلى مطبخ ستانلس' if any(w in text or w in n for w in ('ستانلس','stainless','ستانليس')) else 'حوض مجلى مطبخ'
+        if has('رأس دش') or has('طاسة دش') or 'head-shower' in key:return 'طاسة شاور'
+        if has('سماعة دش') or 'hand-shower' in key:return 'سماعة دوش'
+        if has('بار دوش') or has('بار شاور') or 'shower-bar' in key:return 'بار شاور للحمام'
+        if has('غرفة شاور') or 'shower-cabin' in key or 'shower-enclosure' in key:return 'بكادوش حمام'
+        if has('أرضية شاور') or 'shower-tray' in key:return 'قاعدة بكادوش'
+        if has('قلب دفن') or has('قلب خلاط') or 'concealed-body' in key:return 'جسم خلاط دفن'
+        if has('بياض كروهي'):return 'واجهة تحكم خلاط دفن'
+        if has('مخرج دش') or has('مخرج دفن'):return 'مخرج مياه شاور'
+        if has('مصب بانيو'):return 'فوهة بانيو'
+        if has('مصب دوش'):return 'مصب شاور'
+        if has('جيت شاور') or has('بخاخ مساج'):return 'رشاش مساج شاور'
+        if has('ساعد شاور'):return 'ذراع طاسة الشاور'
+        if has('شاور دفن') or has('طقم شاور') or has('طقم دش'):return 'نظام دوش دفن' if 'دفن' in n or 'concealed' in key else 'طقم دوش حمام'
+        if key.startswith('shower-') or has('سيستم شاور') or has('شاور سمارت') or has('شاور بيانو') or has('شاور ميلانو'):return 'نظام دوش حمام'
+        if has('جاكوزي'):return 'حوض استحمام جاكوزي'
+        if has('بانيو'):return 'حوض استحمام'
+        if has('كرسي تواليت') or key.startswith(('wall-toilet-','floor-toilet-')):
+            if 'wall-toilet-' in key or has('معلق'):return 'كرسي حمام معلق'
+            if 'floor-toilet-' in key or has('أرضي'):return 'كرسي حمام أرضي'
+            return 'كرسي حمام'
+        if has('جرن مغسلة') or has('جرن حمام') or 'decorative-vessel-basin' in key:return 'حوض مغسلة ديكور' if 'ديكور' in n or 'decorative' in key else 'جرن مغسلة حمام'
+        if has('مغسلة برميل') or 'freestanding-basin' in key:return 'مغسلة حمام أرضية'
+        if has('مغسلة وضوء'):return 'حوض وضوء'
+        if 'cabinet-' in key or 'خزانة' in n:return 'خزانة حمام مع مغسلة'
+        if has('مغسلة غرانيت'):return 'مغسلة جرانيت حمام'
+        if has('مغسلة بورسلان'):return 'مغسلة حمام بورسلان'
+        if has('مغسلة معلقة'):return 'مغسلة حمام جدارية'
+        if has('مغسلة'):return 'حوض مغسلة حمام'
+        if has('مرآة') or 'mirror' in key:return 'مراية حمام'
+        if 'pop-up' in key or has('صباب تصريف'):return 'صباب مغسلة كبس' if 'pop-up' in key or 'كبس' in n else 'صباب تصريف'
+        if has('صفاية') or has('مصفاة') or 'drain' in key:return 'مصفاية حمام خطية' if 'linear' in key or has('خطية') else 'مصفاية أرضية حمام'
+        if has('غطاء ريكار'):return 'غطاء تصريف أرضية الحمام'
+        if has('محبس زاوية'):return 'سكورة زاوية'
+        if has('محبس'):return 'محبس مياه'
+        if has('شطاف') or has('شطافة') or 'sprayer' in key:return 'شطافة حمام'
+        if has('رف شامبو'):return 'رف حمام للشامبو'
+        if has('حامل مناشف') or has('رف مناشف'):return 'حامل فوط حمام'
+        if has('حامل برنص'):return 'علاقة برنص الحمام'
+        if has('موزع صابون'):return 'موزع صابون سائل للمجلى والمغسلة' if 'deck-mount' in key else 'موزع صابون سائل للحمام'
+        if has('فرشاية تواليت'):return 'فرشاة تنظيف كرسي الحمام'
+        if has('قاعدة فراشي'):return 'حامل فراشي الأسنان'
+        if has('وراقة محارم'):return 'حامل محارم حمام'
+        if has('كبسة'):return 'زر خزان دفن'
+        if has('خزان دفن'):return 'خزان كرسي تواليت معلق'
+        if has('طقم إكسسوارات'):return 'إكسسوارات حمام'
+        if has('طقم دفن'):return 'طقم خلاطات دفن للحمام'
+        if has('رف تجفيف'):return 'رف تنشيف فوق المجلى'
+        if has('لوح تقطيع'):return 'لوح تقطيع للمجلى'
+        if has('سلة فواكه'):return 'مصفاية خضار وفواكه للمجلى'
+        if has('غسالة أكواب') or 'cup-washer' in key:return 'غسالة كاسات للمجلى'
+        if has('حنفية غاز') or 'pot-filler' in key:return 'حنفية تعبئة الطناجر فوق الغاز'
+        if has('حنفية جرن'):return 'حنفية مغسلة'
+        return ''
+    def get_colors(product):
+        raw=product.get('color',[])
+        values=raw if isinstance(raw,list) else [raw]
+        if not values and isinstance(product.get('hasVariant'),list):values=[v.get('color') for v in product['hasVariant'] if isinstance(v,dict)]
+        result=[]
+        for v in values:
+            if not isinstance(v,str):continue
+            for value in re.split(r'\s*/\s*',v):
+                value=value.strip()
+                if not value or value.casefold() in ('standard','default','unknown','one size') or re.search(r'\d',value):continue
+                # Preserve actual two-tone finishes; never split them into separately orderable colors.
+                parts=[p.strip() for p in re.split(r'\s*&\s*',value)]
+                translated=[]
+                for part in parts:
+                    label=FINISHES.get(part.casefold())
+                    if not label and not re.search(r'[\u0600-\u06ff]',part):break
+                    translated.append(label or part)
+                if len(translated)!=len(parts):continue
+                ar=' و'.join(translated)
+                if not any(norm(ar)==norm(a) for a,b in result):result.append((ar,value))
+        return result
+    def get_size(product):
+        raw=product.get('size',[]);values=raw if isinstance(raw,list) else [raw]
+        sizes=[]
+        for value in values:
+            if not isinstance(value,str):continue
+            for s in re.findall(r'\d+(?:[.,]\d+)?\s*[xX×]\s*\d+(?:[.,]\d+)?(?:\s*[xX×]\s*\d+(?:[.,]\d+)?)?\s*(?:cm|سم)',value,re.I):
+                s=re.sub(r'\s*[xX×]\s*','×',s).replace('cm','سم');sizes.append(s)
+        return list(dict.fromkeys(sizes))
+    def actual_origin(product, own):
+        origin=product.get('countryOfOrigin');country=origin.get('name') if isinstance(origin,dict) else origin
+        # Some owner-labelled Italian products have an actual origin badge but
+        # old Product JSON-LD does not yet include countryOfOrigin. Use only a
+        # real badge from the active product section; never a brand/logo or a
+        # country name elsewhere on the page.
+        badges = re.findall(r'<(?:span|p|small)\b[^>]*\bclass=\"[^\"]*\borigin\b[^\"]*\"[^>]*>(.*?)</(?:span|p|small)>',own,re.S)
+        badge_text=' '.join(norm(clean(b)) for b in badges)
+        badge = 'Italy' if ('made in italy' in badge_text or 'صنع في ايطاليا' in badge_text) else 'Germany' if ('made in germany' in badge_text or 'صنع في المانيا' in badge_text) else None
+        if country is None and badge:country=badge
+        if country not in ('Germany','Italy') or (badge and badge!=country): return '',country
+        visible=norm(clean(own))
+        words=('made in germany','صنع في المانيا','صناعة المانية','الماني') if country=='Germany' else ('made in italy','صنع في ايطاليا','صناعة ايطالية','ايطالي')
+        return (('ألماني' if country=='Germany' else 'إيطالي') if any(norm(w) in visible for w in words) else ''),country
+    def female(alias):
+        return alias.startswith(('حنفية','مغسلة','مراية','مصفاية','شطافة','قاعدة','فرشاة','علاقة','سلة','غسالة','واجهة','فوهة','طاسة','سماعة','سكورة','خزانة'))
+    def remove_other_origin(text, country):
+        if country in ('Italy','Germany'):return text
+        # No new search targeting of third-country origins. Keep all existing product data/body.
+        original=text
+        text=re.sub(r'(?:[،.؛]\s*)?\bMade in (?:China|Turkey|Türkiye|Spain|India|Taiwan|Vietnam|France|Japan|Korea)\b','',text,flags=re.I)
+        text=re.sub(r'(?:[،.؛]\s*)?(?:صُنع|صنع|صناعة)\s+(?:في\s+)?(?:الصين|تركيا|إسبانيا|اسبانيا|الهند|تايوان|فيتنام|فرنسا|اليابان|كوريا)(?=[\s،.؛]|$)','',text)
+        return text.strip(' ،؛.') if text!=original else original
+    # These explicitly crafted German descriptions have already been checked and should remain intact.
+    skip=set(GERMAN_SEARCH_SNIPPETS)
+    rows=[];changed=0
+    for url_node in ET.parse(output/'sitemap.xml').iter(ns+'loc'):
+        url=url_node.text or ''; route=urlsplit(url).path; slug=route.strip('/')
+        if not slug or not url.startswith(host+'/'):continue
+        page=output/slug/'index.html'
+        if not page.is_file():continue
+        doc=page.read_text(encoding='utf-8');boundary=doc.find('</head>')
+        if boundary<0:boundary=doc.find('<div class="app"')
+        if boundary<0:continue
+        head,body=doc[:boundary],doc[boundary:]
+        if f'<link rel="canonical" href="{url}">' not in head:continue
+        products=[]
+        for raw in ld.findall(head):
+            try:value=json.loads(raw)
+            except (ValueError,TypeError):continue
+            if isinstance(value,dict) and value.get('@type') in ('Product','ProductGroup') and value.get('url')==url:products.append(value)
+        if len(products)!=1:continue
+        product=products[0];name=clean(product.get('name',''));m=meta.search(head)
+        if not name or not m or not m[2]:continue
+        # Look only at the page's actual product section, not any shared hidden product panels.
+        screen=re.search(r'<html\b[^>]*\bdata-screen="([^"]+)"',head);key=screen[1] if screen else slug
+        own=re.search(r'<section\b[^>]*\bid="'+re.escape(key)+r'"[^>]*>.*?</section>',body,re.S)
+        if not own:continue
+        ad,country=actual_origin(product,own[0]);old=clean(m[2]);alias=alias_for(slug,name,old)
+        colors=get_colors(product);sizes=get_size(product)
+        if slug in skip:
+            rows.append((url,name,alias,ad,[x[0] for x in colors],sizes,'existing-target'));continue
+        new=remove_other_origin(old,country)
+        have_origin=any(w in norm(new) for w in ((norm('ألماني'),norm('ألمانيا')) if ad=='ألماني' else (norm('إيطالي'),norm('إيطاليا')))) if ad else True
+        missing_alias=bool(alias and norm(alias) not in norm(new))
+        # Keep the existing unique model description intact. If it does not
+        # identify its model at all, put the existing product name first. Add
+        # just one locally used synonym, not a list of misspellings.
+        model=clean(product.get('model',''))
+        # The final model word/code is enough to recognize ordinary short forms.
+        model_token=norm(model).split()[-1] if model and norm(model).split() else ''
+        name_missing=bool(name and norm(name) not in norm(new) and (model_token and model_token not in norm(new).split()))
+        if not model_token and name and len(name)<75 and norm(name) not in norm(new):
+            # Avoid inserting a generic type where the existing description already has it.
+            # Only add a distinct alphanumeric model code/name present in structured product name.
+            tokens=[v for v in re.findall(r'[A-Za-z0-9][A-Za-z0-9.-]+',name) if v.lower() not in ('chrome','black','gold','rose','gray','grey','white','basin','mixer','system','shower','tall')]
+            name_missing=bool(tokens and not any(norm(t) in norm(new) for t in tokens))
+            if not tokens:
+                last=norm(name).split()[-1] if norm(name).split() else ''
+                generic={'مغسلة','حمام','مجلي','مطبخ','توب','ميني','شك','دفن','جداري','جدارية','طويل','قصير','معلق','ارضى','ارضي','ارضية','مربع','مربعة','دائري','دائرية','ابيض','اسود','دهبي','ذهبي','رمادي','كروم','مطفي','ناعم','كبس','صابون','مناشف','محارم','فراشي','ريكار','ستيل','ذكي','سمارت','مزدوج','مفرد','ستانلس','فواكه','الزاوية','دبل','الحمام','المغسلة','المجلي','الشاور','بورسلان','غرانيت','جرانيت','ديكور'}
+                if last not in generic and len(last)>3 and last not in norm(new).split():name_missing=True
+        if missing_alias:
+            phrase=alias
+            if ad and not have_origin:phrase+=' '+ad+('ة' if female(alias) else '')
+            new=phrase+'، '+new.lstrip(' ،؛')
+        elif ad and not have_origin:
+            new=new.rstrip(' .،؛')+'. صنع في '+('ألمانيا' if ad=='ألماني' else 'إيطاليا')+'.'
+        if name_missing:new=name+'، '+new
+        present=norm(new)
+        missing_colors=[ar for ar,raw in colors if norm(ar) not in present and norm(raw) not in present]
+        if missing_colors:
+            label='التشطيب' if len(missing_colors)==1 else 'التشطيبات'
+            new=new.rstrip(' .،؛')+'. '+label+': '+'، '.join(missing_colors)+'.'
+        if sizes:
+            dimnorm=lambda x:re.sub(r'\s+','',norm(x))
+            absent=[v for v in sizes if dimnorm(v) not in dimnorm(new)]
+            if absent:new=new.rstrip(' .،؛')+'. المقاس: '+' أو '.join(absent)+'.'
+        if new and new!=old:
+            head=head[:m.start(2)]+escape(new,quote=True)+head[m.end(2):]
+            page.write_text(head+body,encoding='utf-8');changed+=1
+            status='updated'
+        else:status='kept'
+        rows.append((url,name,alias,ad,[x[0] for x in colors],sizes,status))
+    # Category snippets answer broad shopping queries; product pages retain
+    # their distinct model-specific descriptions.
+    hubs = {
+        'mixers':'خلاطات حمام ومغاسل من متجر سعد بدمشق: حنفيات مغسلة توب وميني، خلاطات جدارية وشلال. قارن الموديلات والألوان والأسعار.',
+        'basin-mixers':'خلاطات مغسلة حمام من متجر سعد في سوريا: اختَر حنفية مغسلة توب طويلة للجرن فوق الرخام أو خلاط ميني قصير للمغسلة المدمجة، وقارن الألوان والأسعار.',
+        'basin-mixers/tall':'خلاطات مغسلة توب طويلة، حنفيات مغسلة مرتفعة تناسب الجرون فوق الرخام. شوف الموديلات والألوان والأسعار بمتجر سعد بدمشق.',
+        'basin-mixers/short':'خلاطات مغسلة ميني قصيرة من متجر سعد؛ حنفيات للمغاسل المدمجة. قارن الموديلات والتشطيبات والأسعار في سوريا.',
+        'kitchen-mixers':'خلاطات وحنفيات مجلى المطبخ من متجر سعد بدمشق: خلاط مجلى شكّ، جداري أو سحب. شوف صور الموديلات والألوان والأسعار، مع شحن داخل سوريا.',
+        'kitchen-sinks':'مجالي مطبخ وأحواض مجلى بيانو وسمارت، ومجالي ستانلس صناعي 201 و304 بمقاسات وألوان متعددة. قارن الموديلات بمتجر سعد في سوريا.',
+        'bathroom-accessories':'إكسسوارات وملحقات حمام من متجر سعد: علاقات وحوامل فوط، موزع صابون، حامل فراشي الأسنان وأطقم حمام من ست قطع. اختَر اللون والتنسيق.',
+        'bathroom-fittings':'ملحقات الحمام: شطاف، محبس زاوية، مصافي وصفايات شاور، بارات دوش، صبابات مغاسل وتجهيزات خزان دفن. قارن الموديلات والألوان بمتجر سعد.',
+        'smart-showers':'أنظمة دوش وسيستم شاور للحمام من متجر سعد في سوريا، منها موديلات ألمانية وإيطالية. اختر مفاتيح بيانو أو مقابض دوّارة وقارن الألوان والأسعار.',
+        'concealed-shower-mixer':'خلاطات شاور دفن وأنظمة دش مخفية بواجهات تحكّم جدارية. قارن عدد المخارج والتشطيبات والمكوّنات والأسعار بمتجر سعد في دمشق.',
+        'wall-toilets':'كراسي حمام معلّقة وتواليت جداري بخزان دفن. قارن الأشكال الدائرية والمربّعة والمقاسات والألوان والأسعار بمتجر سعد.',
+        'stand-toilets':'كراسي تواليت أرضية للحمام، موديلات بيضاء وملوّنة وكراسي ذكية. قارن مقاس الكرسي والسعر والصورة بمتجر سعد في سوريا.',
+        'washbasins':'مغاسل وأحواض حمام: مغسلة معلّقة أو أرضية، أجران ديكور فوق الرخام، ومغاسل مع خزانة. اختَر المقاس والتصميم واللون بمتجر سعد.',
+        'decorative-vessel-basins':'أجران وأحواض مغاسل ديكور فوق الرخام، تصاميم دائرية وبيضاوية ومستطيلة، بلور ونقشات رخامية. قارن المقاس واللون بمتجر سعد.',
+        'jacuzzis-bathtubs':'جاكوزي وحوض استحمام وبانيو، بكادوش وغرف شاور من متجر سعد بدمشق. قارن المقاسات والمواصفات والأسعار والشحن لكل سوريا.',
+    }
+    for slug,snippet in hubs.items():
+        page=output/slug/'index.html'
+        if not page.is_file():continue
+        doc=page.read_text(encoding='utf-8');boundary=doc.find('</head>')
+        if boundary<0:boundary=doc.find('<div class="app"')
+        if boundary<0:continue
+        head,body=doc[:boundary],doc[boundary:];url=host+'/'+slug+'/'
+        if f'<link rel="canonical" href="{url}">' not in head:continue
+        m=meta.search(head)
+        if not m:continue
+        if unescape(m[2])!=snippet:
+            page.write_text(head[:m.start(2)]+escape(snippet,quote=True)+head[m.end(2):]+body,encoding='utf-8');changed+=1
+        rows.append((url,slug,'category','',[],[],'category'))
+    return changed,rows
+
+_saad_search_count, _saad_search_rows = enrich_syrian_catalog_descriptions(output)
+print(f"Refined {_saad_search_count} Syrian product and category descriptions across {len(_saad_search_rows)} canonical pages.")
