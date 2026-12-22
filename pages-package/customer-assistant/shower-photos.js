@@ -620,6 +620,75 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     return null;
   }
 
+  // The Ottoman basin has complete, named finishes that must not be reduced
+  // to generic Black/White or mistaken for the separate Black Marble mixer set.
+  async function ottomanBasinReply(data) {
+    const clean = value=>normalized(value).normalize('NFKC').toLowerCase()
+      .replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ـ_-]/gu,' ').replace(/\s+/gu,' ').trim();
+    const named = /(?:^| )(?:(?:ال)?جرن(?: (?:ال)?حمام)? (?:ال)?عثماني|ottoman hammam basin)(?= |$)/u;
+    const aliases = [
+      ['Warm Ivory', ['warm ivory','وورم ايفوري','وارم ايفوري','عاجي دافئ','عاجي','العاجي']],
+      ['Pearl White', ['pearl white','بيرل وايت','ابيض لؤلؤي','الابيض اللؤلؤي','لؤلؤي']],
+      ['White Marble', ['white marble','وايت ماربل','رخامي ابيض','ابيض مرخم','ابيض رخامي']],
+      ['Black Marble', ['black marble','بلاك ماربل','رخامي اسود','اسود مرخم','اسود رخامي']],
+      ['Burgundy Ombre', ['burgundy ombre','بورغندي اومبري','بورغندي','خمري متدرج','عنابي متدرج']],
+      ['Black Speckle', ['black speckle','بلاك سبيكل','بلاك سبكل','اسود منقط','اسود منمش']],
+    ];
+    const finishOf = value => {
+      const phrase=' '+clean(value)+' ';
+      const hits=aliases.filter(([,labels])=>labels.some(label=>phrase.includes(' '+clean(label)+' ')));
+      return hits.length===1 ? hits[0][0] : '';
+    };
+    const after = /كفال|ضمان|صيان|تصليح|استلمت|وصلني|شريت|اشتريت|تسريب|استرجاع|استرداد|فرق بين|قارن|توافق|متوافق|كيف ركب|كيف بركب/u;
+    const q=clean(data.question);
+    if(!q||after.test(q))return null;
+    const explicit=named.test(q);
+    const short = value => {
+      const s=clean(value);
+      if(!finishOf(s)) return /^(?:و)?(?:ورجيني|فرجيني|اعرضلي|هات)(?: (?:صورتو|صورته|صورتها|الصور|الصوره))?$/u.test(s);
+      // A color-only continuation can be a choice button or a natural request.
+      return aliases.some(([,labels])=>labels.some(label=>{
+        const color=clean(label);
+        return new RegExp('^(?:(?:و)?(?:طيب |ورجيني |فرجيني |اعرضلي |بدي شوف |بدي |باللون |اللون |لون |و ))?'+color+'(?: بس)?$','u').test(s);
+      }));
+    };
+    let finish=finishOf(q);
+    if(!explicit) {
+      if(!short(q)) return null;
+      const turns=String(data.context||'').split('\n').filter(l=>/^الزبون\s*:/u.test(l)).reverse();
+      let anchor=false;
+      for(const line of turns) {
+        const previous=clean(line.replace(/^الزبون\s*:\s*/u,''));
+        if(after.test(previous))break;
+        if(named.test(previous)) { anchor=true; finish=finish||finishOf(previous); break; }
+        if(!short(previous))break;
+        finish=finish||finishOf(previous);
+      }
+      if(!anchor)return null;
+    }
+    const canonical='https://saad1910.com/ottoman-hammam-basin/';
+    const page={name:'صفحة جرن الحمام العثماني وصوره',url:canonical};
+    if(explicit&&/(?:حنفي|خلاط|صنبور)/u.test(q)&&/(?:مع|بيجي|بيشمل|شامل|ضمن|لحالو|لوحده|السعر)/u.test(q)) {
+      return {answer:'السعر بصفحة جرن الحمّام العثماني للجرن وحده، ما بيشمل الحنفيتين أو أي خلاط. مقاس الجرن قطر 35 سم وارتفاع 25 سم. قلّي تفاصيل التأسيس لنقدر نتأكد من اختيار الحنفيات بشكل منفصل.',links:[page]};
+    }
+    const index=await getModelIndex();
+    const product=Array.isArray(index)&&index.find(p=>p.sku==='ottoman-hammam-basin'&&p.url==='/ottoman-hammam-basin/');
+    if(!product) return {answer:'هاد جرن الحمّام العثماني. فيك تشوف الألوان والسعر والتوفّر بصفحته.',links:[page]};
+    const rows=product.finishes.filter(([v,cents,img])=>aliases.some(([label])=>clean(label)===clean(v))&&Number.isInteger(cents)&&cents>0&&owned(img,'image'));
+    const genericFinish=!finish&&/(?:^| )(?:ابيض|الابيض|اسود|الاسود|ازرق|رمادي|اخضر|ذهبي|دهبي|white|black|blue|gray|grey|green|gold)(?= |$)/u.test(q);
+    const picked=finish?rows.filter(([v])=>clean(v)===clean(finish)):genericFinish?[]:rows;
+    const cards=picked.map(([v,cents,img])=>({
+      sku:product.sku,name:product.name,variant:v,catalogVariant:v,cents,image:owned(img,'image'),
+      url:canonical+'?color='+encodeURIComponent(v)
+    }));
+    const choices=finish&&cards.length?[]:rows.map(([v])=>'جرن حمام عثماني '+v);
+    return {
+      answer:cards.length?(finish?'هاد جرن الحمّام العثماني بلون '+finish+'، وهاي صورته.':'إي عنا جرن الحمّام العثماني، قطره 35 سم وارتفاعه 25 سم. هاي الألوان الموجودة، والسعر للجرن فقط.')
+        :genericFinish?'قلّي أي لون من الخيارات المحددة بدك ياه، حتى فرجيك صورته الصحيحة.':'اللون المطلوب مو ظاهر ضمن الألوان المتاحة للطلب حالياً. شوف خياراته بصفحة الجرن.',
+      cards,choices,links:[page]
+    };
+  }
+
   async function namedMixerSet(data,signal) {
     const q=normalized(data.question).normalize('NFKC').toLowerCase().replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ـ-]/gu,' ');
     const dallas=/(?:^| )(?:دالاس|دلاس|dallas)(?= |$)/u.test(q);
@@ -679,6 +748,10 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     if(!init.signal?.aborted) {
       const prisma=await prismaStatus(data,init.signal);
       if(prisma&&!init.signal?.aborted)return new w.Response(JSON.stringify(prisma),{headers:{'Content-Type':'application/json'}});
+    }
+    if(!cue?.answer&&!init.signal?.aborted) {
+      const ottoman=await ottomanBasinReply(data);
+      if(ottoman&&!init.signal?.aborted)return new w.Response(JSON.stringify(ottoman),{headers:{'Content-Type':'application/json'}});
     }
     if(!cue?.answer&&!init.signal?.aborted) {
       const namedSet=await namedMixerSet(data,init.signal);
