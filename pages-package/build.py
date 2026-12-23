@@ -1589,6 +1589,130 @@ def publish_kron_finish_gallery(output):
 
 publish_kron_finish_gallery(output)
 
+def publish_toilet_buyer_language(output):
+    """Refine toilet search descriptions and the independent buyer guide only."""
+    from html import escape
+    import re
+    from xml.etree import ElementTree as LocalET
+    base = "https://saad1910.com/"
+    descriptions = {
+        "toilets": "كراسي حمام إفرنجية وتواليتات (WC) في دمشق. قارن المرحاض الأرضي والمعلّق والتواليت الذكي، وشوف الموديلات والألوان والأسعار بمتجر سعد.",
+        "stand-toilets": "تواليت أرضي أو كرسي حمام إفرنجي: قارن المراحيض الأرضية بتصاميم كيندر وكنباية وسمارت، بالأبيض والألوان الفاخرة وأسعارها في متجر سعد بسوريا.",
+        "wall-toilets": "مرحاض معلّق (Wall-hung WC)، كرسي تواليت جداري بخزان دفن. قارن كراسي الحمام المعلّقة بالأشكال الدائرية والمربّعة والمقاسات والألوان بمتجر سعد.",
+        "floor-toilet-sofa": "كرسي أرضي كيندر أبيض (Kinder White) بتصميم كنباية، تواليت إفرنجي بنظام دفع 2027 بدون كهرباء وحوض Rimless. المقاس 65×47 سم، متجر سعد بدمشق.",
+        "floor-toilet-kinder-black": "كرسي تواليت أرضي كيندر أسود (Kinder Black) بتشطيب أسود لامع وذهبي، مرحاض فاخر 2027 بنظام دفع دون كهرباء وحوض Rimless. متجر سعد بدمشق.",
+        "floor-toilet-smart": "كرسي تواليت سمارت (Smart WC)، مرحاض أرضي ذكي أبيض بتشغيل دون لمس ومقعد مدفّأ وغسل وتجفيف. المقاس 60×37 سم، متجر سعد بدمشق.",
+        "bathroom-fixtures-damascus": "دليل تجهيز الحمّام في دمشق: اختيار كرسي التواليت الأرضي أو المرحاض المعلّق وسمارت WC، ومقارنة المغاسل والخلاطات والشاورات عند سعد.",
+        'floor-toilet-black': 'كرسي حمام أرضي أسود – 73×39 سم. تصميم أسود بخطوط بسيطة وخزان مستقيم ومقعد ذي مقدمة منحنية. متجر سعد في سوريا.',
+        'floor-toilet-gray': 'مرحاض أرضي رمادي – 73×39 سم. خزان مستقيم ومقدمة مستديرة وغطاء من نفس اللون. متجر سعد في سوريا.',
+        'floor-toilet-jewel-gold': 'كرسي إفرنجي أرضي جوهرة دهبي Jewel Gold – 69×37 سم. أوجه هندسية وغطاء مستطيل بلون ذهبي لامع. متجر سعد في سوريا.',
+        'floor-toilet-sofa-black-gold': 'كرسي حمام إفرنجي أرضي كنباية أسود وذهبي، تصميم 2027 ونظام دفع بدون كهرباء وحوض Rimless. المقاس 65×47 سم، متجر سعد بسوريا.',
+        'floor-toilet-sofa-gray-gold': 'مرحاض أرضي كنباية رمادي وذهبي (Sofa Gray and Gold)، تصميم فاخر 2027 بنظام دفع دون كهرباء وحوض Rimless. متجر سعد بدمشق.',
+        'floor-toilet-st-501': 'كرسي إفرنجي أرضي زهري S.T 501 – 70×38 سم. مساحات بيضاء بعروق رمادية على الخزان والقاعدة وغطاء أبيض. متجر سعد في سوريا.',
+        'floor-toilet-st-601-w': 'كرسي حمام أرضي أسطواني S.T 601 W – أبيض – 73×39 سم. خزان مستقيم وغطاء يتبع استدارة المقعد. متجر سعد في سوريا.',
+        'floor-toilet-st-605': 'مرحاض أرضي بريتون S.T 605 – ذهبي – 73×39 سم. خطوط بيضاء أفقية حول الخزان والقاعدة مع غطاء دهبي لامع. متجر سعد في سوريا.',
+        'floor-toilet-st-606': 'كرسي إفرنجي أرضي آوجي S.T 606 – ذهبي – 73×39 سم. زخرفة شبكية دهبية مع غطاء لامع. متجر سعد في سوريا.',
+        'floor-toilet-st-607': 'كرسي حمام أرضي أرابيسك S.T 607 – ذهبي – 73×39 سم. زخارف نباتية داكنة ودهبية مع غطاء لامع. متجر سعد في سوريا.',
+        'floor-toilet-st-701-w': 'مرحاض أرضي كيوب S.T 701 W – أبيض – 69×36 سم. هيكل مربع الحواف وزوايا مدوّرة بخفة وغطاء مستطيل. متجر سعد في سوريا.',
+        'floor-toilet-st-801-w': 'كرسي إفرنجي أرضي جوهرة S.T 801 W – أبيض – 69×37 سم. تصميم هندسي متعدد الأوجه وغطاء مستطيل. متجر سعد في سوريا.',
+        'floor-toilet-versace-gold': 'كرسي حمام أرضي فيرزاتشي دهبي Versace Gold – 73×39 سم. سطح ذهبي لامع مع شريط هندسي على الخزان والتواليت. متجر سعد في سوريا.',
+        'wall-toilet-3002': 'مرحاض معلق نفخ 3002 – ذهبي – 52×38 سم. واجهة منحنية بتشطيب دهبي وغطاء أبيض. متجر سعد في سوريا.',
+        'wall-toilet-antique-arabesque': 'كرسي حمام معلق أرابيسك آنتيك Antique Arabesque – أسود لامع وذهبي – 49×36 سم. زخرفة دهبية بارزة أسفل الغطاء. متجر سعد في سوريا.',
+        'wall-toilet-blue': 'كرسي إفرنجي معلق إيطالي أزرق – 49×36 سم. غطاء بنفس اللون. متجر سعد في سوريا.',
+        'wall-toilet-bubbles-g01-01': 'كرسي تواليت جداري بابلز أبيض Bubbles G01-01 – 53×38 سم. أوجه مثلثية بارزة وغطاء أبيض. متجر سعد في سوريا.',
+        'wall-toilet-bubbles-g01-02': 'مرحاض معلق بابلز أسود Bubbles G01-02 – 53×38 سم. أوجه مثلثية بارزة وغطاء أسود. متجر سعد في سوريا.',
+        'wall-toilet-bubbles-g01-32': 'كرسي حمام معلق بابلز دهبي Bubbles G01-32 – 53×38 سم. أوجه مثلثية بارزة وغطاء ذهبي. متجر سعد في سوريا.',
+        'wall-toilet-bubbles-g01-33': 'كرسي إفرنجي معلق بابلز روز جولد Bubbles G01-33 – 53×38 سم. أوجه مثلثية بارزة وغطاء روز غولد. متجر سعد في سوريا.',
+        'wall-toilet-bubbles-g01-38': 'كرسي تواليت جداري بابلز كروم Bubbles G01-38 – 53×38 سم. أوجه مثلثية بارزة وغطاء أبيض. متجر سعد في سوريا.',
+        'wall-toilet-cube': 'مرحاض معلق مربع Cube – أبيض – 52×36 سم. زوايا مستديرة وغطاء مسطّح. متجر سعد في سوريا.',
+        'wall-toilet-cube-glossy-black': 'كرسي حمام معلق مربع أسود لامع Cube – 52×36 سم. حواف مستديرة وتصميم كيوب جداري. متجر سعد في سوريا.',
+        'wall-toilet-cube-gray': 'كرسي إفرنجي معلق مربع رمادي Cube – 52×36 سم. حواف مستديرة وتصميم كيوب جداري. متجر سعد في سوريا.',
+        'wall-toilet-cube-matt-black': 'كرسي تواليت جداري مربع أسود مطفي Cube – 52×36 سم. حواف مستديرة وتشطيب أسود مت. متجر سعد في سوريا.',
+        'wall-toilet-honeycomb': 'مرحاض معلق بنقشة هندسية لشبكة النحل Honeycomb – ذهبي وأسود لامع – 51×36 سم. متجر سعد في سوريا.',
+        'wall-toilet-leopard': 'كرسي حمام معلق بنقشة النمر Leopard – ذهبي وأسود لامع – 51×36 سم. متجر سعد في سوريا.',
+        'wall-toilet-marble': 'كرسي إفرنجي معلق ماربل Marble – 49×36 سم. تشطيب غرانيت لامع بعروق رمادية مائلة للأزرق وخطوط دهبية. متجر سعد في سوريا.',
+        'wall-toilet-milano-1b': 'كرسي تواليت جداري ميلانو أسود Milano 1B – أسود لامع – 52×37 سم. تصميم إيطالي متعدد الأوجه. متجر سعد في سوريا.',
+        'wall-toilet-milano-1w': 'مرحاض معلق ميلانو أبيض Milano 1W – 52×37 سم. تصميم إيطالي متعدد الأوجه وتشطيب أبيض. متجر سعد في سوريا.',
+        'wall-toilet-nero-7': 'كرسي حمام معلق نيرو 7 Nero 7 – أسود لامع وذهبي – 52×36 سم. خط دهبي حول الغطاء وزوايا مستديرة. متجر سعد في سوريا.',
+        'wall-toilet-nero-9': 'كرسي إفرنجي معلق نيرو 9 Nero 9 – أسود لامع وذهبي – 55×37 سم. واجهة منحنية وخط دهبي أسفل الغطاء. متجر سعد في سوريا.',
+        'wall-toilet-nero-marquina': 'كرسي تواليت جداري أسود مرخم Nero Marquina – 49×36 سم. عروق فاتحة على الواجهة والغطاء. متجر سعد في سوريا.',
+        'wall-toilet-red': 'مرحاض معلق إيطالي أحمر – 49×36 سم. غطاء بنفس اللون. متجر سعد في سوريا.',
+        'wall-toilet-round': 'كرسي حمام معلق مدور Round – أبيض – 49×36 سم. واجهة مستديرة وغطاء يتبع انحناءة الحوض. متجر سعد في سوريا.',
+        'wall-toilet-round-gray': 'كرسي إفرنجي معلق رمادي مدور Round – 49×36 سم. واجهة مستديرة وغطاء يتبع انحناءة الحوض. متجر سعد في سوريا.',
+        'wall-toilet-round-ivore': 'كرسي تواليت جداري بيج مدور Round – عاجي – 49×36 سم. تشطيب بيج عاجي وواجهة مستديرة. متجر سعد في سوريا.',
+        'wall-toilet-round-matt-black': 'مرحاض معلق دائري أسود مطفي Round – 49×36 سم. واجهة مستديرة وتشطيب أسود مت. متجر سعد في سوريا.',
+        'wall-toilet-st-b02': 'كرسي حمام معلق موزاييك كروم S.T B02 – 51×36 سم. زخرفة موزاييك وغطاء أسود لامع. متجر سعد في سوريا.',
+        'wall-toilet-st-b03': 'كرسي إفرنجي معلق كارويات أسود ودهبي S.T B03 – 51×36 سم. خطوط كارويات ولوحة ذهبية على الواجهة. متجر سعد في سوريا.',
+        'wall-toilet-st-b05': 'كرسي تواليت جداري دهبي بخط أسود S.T B05 – 51×36 سم. جسم ذهبي لامع وغطاء أسود. متجر سعد في سوريا.',
+        'wall-toilet-st-b06': 'مرحاض معلق أسود بزخرفة هندسية نجمية S.T B06 – أسود وذهبي – 51×36 سم. غطاء دهبي. متجر سعد في سوريا.',
+        'wall-toilet-st-b07': 'كرسي حمام معلق أسود بخط دهبي S.T B07 – 51×36 سم. سطح أسود لامع وخط ذهبي على الواجهة. متجر سعد في سوريا.',
+        'wall-toilet-st-b09': 'كرسي إفرنجي معلق أسود بخط براش غولد S.T B09 – 51×36 سم. خط ذهبي مفرّش على الجانب والواجهة. متجر سعد في سوريا.',
+        'wall-toilet-st-w08': 'كرسي تواليت جداري أبيض بخط دهبي S.T W08 – 51×36 سم. خط ذهبي لامع وغطاء أبيض. متجر سعد في سوريا.',
+        'wall-toilet-st-w10': 'مرحاض معلق أبيض بخط براش غولد S.T W10 – 51×36 سم. خط ذهبي مفرّش ينحني على الواجهة. متجر سعد في سوريا.',
+        'wall-toilet-st-w12': 'كرسي حمام معلق كارويات أبيض ودهبي S.T W12 – 51×36 سم. واجهة ذهبية وغطاء أبيض. متجر سعد في سوريا.',
+        'wall-toilet-st-w13': 'كرسي إفرنجي معلق كروم S.T W13 – 51×36 سم. واجهة كروم عاكسة وغطاء أبيض. متجر سعد في سوريا.',
+        'wall-toilet-statuario': 'كرسي تواليت جداري أبيض مرخم Statuario – 49×36 سم. عروق رمادية ولمسات دافئة على الواجهة والغطاء. متجر سعد في سوريا.',
+        'wall-toilet-stone-veneer-gold': 'مرحاض معلق محجر دهبي Stone veneer – 54×37 سم. سطح محجّر بنقشة بارزة وتشطيب ذهبي وغطاء أسود. متجر سعد في سوريا.',
+        'wall-toilet-stone-veneer-rose-gold': 'كرسي حمام معلق محجر روز جولد Stone veneer – 54×37 سم. سطح محجّر بتشطيب روز غولد وغطاء أسود. متجر سعد في سوريا.',
+        'wall-toilet-yellow': 'كرسي إفرنجي معلق إيطالي أصفر – 49×36 سم. غطاء بنفس اللون. متجر سعد في سوريا.',
+    }
+    meta = re.compile(r'(<meta\s+name="description"\s+content=")([^"]*)(")', re.I)
+    marker = '<div class="more"><h2>تصفّح أيضاً</h2>'
+    guide_slug = "bathroom-fixtures-damascus"
+    guide_section = '''
+<div class="group" id="toilet-buying-guide">
+  <h2>اختيار كرسي التواليت أو المرحاض (WC)</h2>
+  <p>منسمّيه بسوريا كرسي حمام أو كرسي إفرنجي، وبكتالوجات الأدوات الصحية بلبنان بتلاقيه باسم تواليت أو مرحاض أو WC. وإذا عم تسأل عن حجر تواليت، حدّد إذا المطلوب الكرسي الكامل أو الحوض أو الغطاء وحده لتختار القطعة الصح.</p>
+  <h3>تواليت أرضي أم كرسي معلق؟</h3>
+  <p><a href="/stand-toilets/">المرحاض الأرضي (Floor-standing WC)</a> بيتثبت على الأرض. قارن طول الكرسي وعرضه وموقع الصرف ومكان فتح الباب. أما <a href="/wall-toilets/">التواليت المعلق أو الجداري (Wall-hung WC)</a>، اللي منسميه كمان كرسي دفن أو تواليت دفن، فبيحتاج خزان دفن ودعامة مناسبة؛ تأكد من التمديدات قبل اختيار الموديل.</p>
+  <h3>كرسي كنباية أم تواليت سمارت؟</h3>
+  <p>تصميم كيندر بشكل الكنباية متوفر باللون <a href="/floor-toilet-sofa/">الأبيض</a> و<a href="/floor-toilet-kinder-black/">الأسود اللامع بخط ذهبي</a>؛ كلاهما بنظام دفع بدون كهرباء وحوض Rimless بدون حافة داخلية. أما <a href="/floor-toilet-smart/">المرحاض الذكي أو تواليت سمارت (Smart WC)</a> فبيجمع بين التشغيل بدون لمس، المقعد المدفأ، الغسل والتجفيف. قارن الصور والمواصفات والأسعار الحالية لكل موديل قبل الشراء.</p>
+  <p><a href="/toilets/">تصفّح جميع كراسي التواليت الأرضية والمعلّقة</a> في متجر سعد، مع خدمة الشحن داخل سوريا.</p>
+</div>'''
+    changed = []
+    docs = {}
+    for slug, description in descriptions.items():
+        page = output / slug / "index.html"
+        if not page.is_file():
+            print(f"Toilet search note: missing optional page {slug}")
+            continue
+        doc = page.read_text(encoding="utf-8")
+        boundary = doc.find("</head>")
+        if boundary < 0:
+            boundary = doc.find('<div class="app"')
+        head = doc[:boundary] if boundary >= 0 else ""
+        if f'<link rel="canonical" href="{base}{slug}/">' not in head or len(meta.findall(head)) != 1:
+            print(f"Toilet search note: skipped unexpected canonical/head for {slug}")
+            continue
+        docs[slug] = (page, doc, boundary)
+    for slug, (page, doc, boundary) in docs.items():
+        head, body = doc[:boundary], doc[boundary:]
+        if slug == guide_slug:
+            required = {"toilets", "stand-toilets", "wall-toilets", "floor-toilet-sofa", "floor-toilet-kinder-black", "floor-toilet-smart"}
+            if not required.issubset(docs) or marker not in body or body.count(marker) != 1:
+                print("Toilet search note: guide section skipped; check destinations or guide marker")
+                continue
+            if 'id="toilet-buying-guide"' not in body:
+                body = body.replace(marker, guide_section + marker, 1)
+        revised = meta.sub(lambda m: m[1] + escape(descriptions[slug], quote=True) + m[3], head, count=1) + body
+        if revised != doc:
+            page.write_text(revised, encoding="utf-8")
+            changed.append(slug)
+    if guide_slug in changed:
+        sitemap = output / "sitemap.xml"
+        if sitemap.is_file():
+            raw = sitemap.read_text(encoding="utf-8")
+            target = re.compile(r'(<url>\s*<loc>' + re.escape(base + guide_slug + "/") + r'</loc>)\s*(?:<lastmod>[^<]+</lastmod>\s*)?(</url>)')
+            revised, matches = target.subn(r'\g<1><lastmod>2026-12-23</lastmod>\g<2>', raw)
+            if matches == 1 and set(n.text for n in LocalET.fromstring(raw).iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')) == set(n.text for n in LocalET.fromstring(revised).iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')):
+                sitemap.write_text(revised, encoding="utf-8")
+            else:
+                print("Toilet search note: existing guide sitemap unchanged")
+    print(f"Refined {len(changed)} exact toilet and independent guide pages.")
+    return changed
+
+publish_toilet_buyer_language(output)
+
 # Public IndexNow domain ownership key and content-change manifest. No visible UI.
 _indexnow_key = 'd38c386527b14818837b7bcc57650a4e'
 (output / f'{_indexnow_key}.txt').write_text(_indexnow_key, encoding='utf-8')
