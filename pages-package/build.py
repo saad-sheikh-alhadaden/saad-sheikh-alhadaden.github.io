@@ -1495,6 +1495,100 @@ def publish_practical_buyer_guides(output):
 
 print(f"Published {publish_practical_buyer_guides(output)} independent practical buyer guides.")
 
+# Show actual product finishes on the independent buyer guide without changing
+# any storefront page, product title, cover, gallery, or selected default.
+def publish_kron_finish_gallery(output):
+    from html import escape, unescape
+    from urllib.parse import urlsplit, parse_qs
+    from xml.etree import ElementTree as GalleryET
+    base = "https://saad1910.com"
+    product = "/shower-kron/"
+    guide = "/how-to-choose-shower/"
+    source = (output / product.strip("/") / "index.html").read_text(encoding="utf-8")
+    schemas = []
+    for value in re.findall(r'<script\b[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', source, re.S):
+        doc = json.loads(value)
+        if isinstance(doc, dict) and doc.get("@type") == "ProductGroup" and doc.get("url") == base + product:
+            schemas.append(doc)
+    if len(schemas) != 1 or schemas[0].get("countryOfOrigin", {}).get("name") != "Germany":
+        raise ValueError("KRON origin or product group changed")
+    names = {"ROSE GOLD": ("روز جولد (Rose Gold)", "لمسة وردية دافئة"),
+             "GOLD": ("ذهبي (Gold)", "طابع ذهبي واضح"),
+             "GRAY": ("رمادي (Gray)", "تشطيب رمادي هادئ")}
+    cards, images = {}, {}
+    for variant in schemas[0].get("hasVariant", []):
+        u = urlsplit(variant["url"])
+        fields = parse_qs(u.query)
+        if u.scheme != "https" or u.netloc != "saad1910.com" or u.path != product or u.fragment or set(fields) != {"color"} or len(fields["color"]) != 1:
+            raise ValueError("Unexpected KRON variant link")
+        color = fields["color"][0]
+        if color not in names or color in cards or variant.get("countryOfOrigin", {}).get("name") != "Germany":
+            raise ValueError("Unexpected KRON finish")
+        photo = urlsplit(variant["image"])
+        if photo.scheme != "https" or photo.netloc != "saad1910.com" or not photo.path.startswith("/assets/") or photo.query or photo.fragment or not (output / photo.path.lstrip("/")).is_file():
+            raise ValueError("Missing KRON finish photo")
+        if not any(f'data-gallery-src="{photo.path}"' in tag and f'data-gallery-color="{color}"' in tag
+                   for tag in re.findall(r'<button\b[^>]*>', source, re.I)):
+            raise ValueError("KRON variant photo does not match product gallery")
+        label, detail = names[color]
+        caption = f"سيستم شاور كرون الألماني بلون {label}"
+        href = product + "?" + u.query
+        cards[color] = (f'<a class="card" href="{escape(href, quote=True)}">'
+                        f'<img width="790" height="988" src="{escape(photo.path, quote=True)}" alt="{escape(caption, quote=True)}" decoding="async" loading="lazy">'
+                        f'<div class="cardbody"><h3>{escape(label)}</h3><span>{escape(detail)}</span>'
+                        f'<span class="model">KRON · Made in Germany</span></div></a>')
+        images[color] = base + photo.path
+    if set(cards) != set(names) or len(set(images.values())) != 3:
+        raise ValueError("KRON finish gallery incomplete")
+    section = ('<div class="group" id="kron-finishes"><h2>ألوان سيستم شاور كرون الألماني</h2>'
+               '<p>اللون جزء من تنسيق الحمّام. قارن التشطيبات الثلاثة لنفس نظام الدوش KRON، واضغط على اللون لتفتح صور الموديل وخياراته مباشرة. '
+               'اختَر درجة اللون حسب تشطيبات الخلاطات والملحقات، ولاحظ أن الإضاءة قد تؤثر في مظهر اللون.</p>'
+               '<div class="grid">' + "".join(cards[color] for color in names) + '</div></div>')
+    page_path = output / guide.strip("/") / "index.html"
+    body = page_path.read_text(encoding="utf-8")
+    marker = '<div class="more"><h2>الكفالة والتوصيل</h2>'
+    if body.count(marker) != 1 or 'id="kron-finishes"' in body:
+        raise ValueError("Buyer guide gallery placement changed")
+    old_meta = 'دليل اختيار نظام الدوش في سوريا: ضغط المياه، سيستم شاور بمقابض دوارة أو بيانو، مخارج المياه، الدفن أو التركيب الظاهر، وكفالة سعد.'
+    new_meta = 'دليل اختيار نظام الدوش في سوريا: ضغط المياه، مقابض دوارة أو بيانو، وصور ألوان سيستم شاور كرون الألماني: روز جولد، ذهبي ورمادي، وكفالة سعد.'
+    if body.count(old_meta) != 3:
+        raise ValueError("Guide description changed")
+    body = body.replace(old_meta, new_meta).replace(marker, section + "\n" + marker, 1)
+    og = f'<meta property="og:image" content="{images["ROSE GOLD"]}">\n<meta property="og:image:alt" content="سيستم شاور كرون الألماني بلون روز جولد">\n'
+    if body.count('</head>') != 1 or 'property="og:image"' in body:
+        raise ValueError("Guide image metadata changed")
+    body = body.replace('</head>', og + '</head>', 1)
+    # Register the visible full-size photos against this informative landing
+    # page as well as their original product page, preserving image URL identity.
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    ins = "{http://www.google.com/schemas/sitemap-image/1.1}"
+    image_map = output / "product-images.xml"
+    raw = image_map.read_text(encoding="utf-8")
+    root = GalleryET.fromstring(raw)
+    if raw.count("</urlset>") != 1 or 'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"' not in raw or any(n.findtext(ns+"loc") == base+guide for n in root.findall(ns+"url")):
+        raise ValueError("Guide image sitemap collision")
+    product_entry = [n for n in root.findall(ns+"url") if n.findtext(ns+"loc") == base+product]
+    if len(product_entry) != 1 or not set(images.values()) <= {n.text for n in product_entry[0].iter(ins+"loc")}:
+        raise ValueError("KRON product sitemap images missing")
+    addition = '<url><loc>' + base + guide + '</loc>' + ''.join('<image:image><image:loc>' + escape(images[c]) + '</image:loc></image:image>' for c in names) + '</url>'
+    revised = raw.replace("</urlset>", addition + "</urlset>", 1)
+    if len(GalleryET.fromstring(revised).findall(ns+"url")) != len(root.findall(ns+"url")) + 1:
+        raise ValueError("Guide image sitemap not valid")
+    sitemap = output / "sitemap.xml"
+    sitemap_raw = sitemap.read_text(encoding="utf-8")
+    target = '<url><loc>' + base + guide + '</loc></url>'
+    if sitemap_raw.count(target) != 1:
+        raise ValueError("Original buyer guide sitemap entry not found")
+    sitemap_revised = sitemap_raw.replace(target, '<url><loc>' + base + guide + '</loc><lastmod>2026-12-23</lastmod></url>', 1)
+    if {n.text for n in GalleryET.fromstring(sitemap_revised).iter(ns+"loc")} != {n.text for n in GalleryET.fromstring(sitemap_raw).iter(ns+"loc")}:
+        raise ValueError("Unexpected sitemap URL change")
+    page_path.write_text(body, encoding="utf-8")
+    image_map.write_text(revised, encoding="utf-8")
+    sitemap.write_text(sitemap_revised, encoding="utf-8")
+    print("Published a three-finish KRON visual comparison on the independent buyer guide.")
+
+publish_kron_finish_gallery(output)
+
 # Public IndexNow domain ownership key and content-change manifest. No visible UI.
 _indexnow_key = 'd38c386527b14818837b7bcc57650a4e'
 (output / f'{_indexnow_key}.txt').write_text(_indexnow_key, encoding='utf-8')
