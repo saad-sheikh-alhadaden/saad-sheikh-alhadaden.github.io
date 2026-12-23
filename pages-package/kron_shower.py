@@ -17,6 +17,7 @@ EN = 'System Shower Kron'
 TITLE = f'{AR} | {TEAM}'
 PRICE = 400
 COLORS = {'ROSE GOLD': 'روز غولد', 'GOLD': 'ذهبي', 'GRAY': 'رمادي'}
+IMAGE_COLORS = {'ROSE GOLD': 'روز جولد (Rose Gold)', 'GOLD': 'ذهبي', 'GRAY': 'رمادي'}
 DEFAULT = 'GOLD'
 DESCRIPTION = ('اخترنا KRON لمن يفضّلون التحكّم بالمقابض الدوّارة بدلاً من مفاتيح البيانو، '
     'وللحمّامات ذات ضغط المياه المحدود التي تبحث عن نظام دش ميكانيكي بتصميم راقٍ. '
@@ -45,14 +46,14 @@ def install_kron(output):
         f'<button type="button" data-gallery-src="{photo}" data-gallery-color="{color}" data-width="790" data-height="988" '
         f'aria-label="{AR} · {label} · {COLORS[color]}" aria-pressed="{str(color == DEFAULT and n == 1).lower()}"'
         f'{" hidden" if color != DEFAULT else ""}><img width="64" height="64" style="height:100%;object-fit:cover" '
-        f'src="{photo}" alt="{AR} · {label} · {COLORS[color]}" loading="lazy" decoding="async"></button>'
+        f'src="{photo}" alt="{AR} الألماني بلون {IMAGE_COLORS[color]} · {label}" loading="lazy" decoding="async"></button>'
         for color, paths in photos.items() for n, photo in enumerate(paths, 1)
         for label in ('النظام كاملاً' if n == 1 else 'تفاصيل مقابض التحكّم ومصب المياه',))
     options = ''.join(f'<button type="button" class="option" data-color="{c}" '
                       f'data-photo-label="{AR} · {label}" aria-pressed="{str(c == DEFAULT).lower()}">{c}</button>'
                       for c, label in COLORS.items())
     panel = f'''<section id="{SLUG}">
-      <div class="product-image"><img width="790" height="988" src="{hero}" alt="{AR} · ذهبي" decoding="async" fetchpriority="high">
+      <div class="product-image"><img width="790" height="988" src="{hero}" alt="{AR} الألماني بلون ذهبي" decoding="async" fetchpriority="high">
         <button class="circle" data-save type="button" aria-label="إضافة {EN} إلى المفضّلة" aria-pressed="false">♡</button></div>
       <div class="product-info"><nav class="catalog-trail" aria-label="مسار التصفح"><a href="/">الرئيسية</a><span aria-hidden="true">‹</span><a href="{PARENT}">الشاورات الذكية</a><span aria-hidden="true">‹</span><bdi aria-current="page">{AR}</bdi></nav>
         <p class="category">الشاورات الذكية</p>
