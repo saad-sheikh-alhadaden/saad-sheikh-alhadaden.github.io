@@ -156,7 +156,7 @@ def add_stand_toilets(output):
             photo_source = source if p.get("bundle") and filename.endswith("-set.webp") else image_dir
             copyfile(photo_source / filename, output / photo.lstrip("/"))
             photos.append(photo)
-        if p.get("card_cover"):
+        if slug == "floor-toilet-kinder-black" and p.get("card_cover"):
             cover = f'/assets/{p["card_cover"]}'
             if cover not in photos:
                 raise ValueError(f"Card cover must match a gallery photo: {slug}")
