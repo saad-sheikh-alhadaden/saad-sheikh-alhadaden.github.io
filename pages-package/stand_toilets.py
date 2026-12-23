@@ -11,8 +11,8 @@ from shutil import copyfile
 from home_showcase import asset
 
 SOFA = "floor-toilet-sofa"
-SOFA_WHITE_AR = "كرسي أرضي كنباية أبيض"
-SOFA_WHITE_EN = "Floor Toilet Sofa White"
+SOFA_WHITE_AR = "كرسي أرضي كيندر أبيض"
+SOFA_WHITE_EN = "Floor Toilet Kinder White"
 SOFA_2027_DESCRIPTION = "تصميم فاخر 2027 بنظام دفع من دون كهرباء. بكبسة زر، تضخّ المضخّة المدمجة المياه من الخزان السفلي إلى الحوض من دون توصيل كهربائي. ويأتي الحوض بنظام Rimless من دون حافة داخلية، ما يسهّل التنظيف ويقلّل أماكن تراكم الأوساخ. الغطاء مصنوع من الميلامين المقاوم للكسر."
 HOST = "https://saad1910.com"
 BATHROOM_ACCESSORIES = "bathroom-accessories"
@@ -156,6 +156,10 @@ def add_stand_toilets(output):
             photo_source = source if p.get("bundle") and filename.endswith("-set.webp") else image_dir
             copyfile(photo_source / filename, output / photo.lstrip("/"))
             photos.append(photo)
+        if p.get("card_cover"):
+            cover = f'/assets/{p["card_cover"]}'
+            if cover not in photos:
+                raise ValueError(f"Card cover must match a gallery photo: {slug}")
         schema_photos = list(finish_images.values()) or photos
         if "cover_finish" in p:
             schema_photos = [cover, *(photo for photo in schema_photos if photo != cover)]
@@ -422,7 +426,7 @@ def add_stand_toilets(output):
         dest = output / slug
         dest.mkdir(exist_ok=True)
         (dest / "index.html").write_text(page)
-        if category in {"wall-toilets", BATHROOM_ACCESSORIES, BATHROOM_FITTINGS, BATHROOM_MIRRORS}:
+        if slug == "floor-toilet-kinder-black" or category in {"wall-toilets", BATHROOM_ACCESSORIES, BATHROOM_FITTINGS, BATHROOM_MIRRORS}:
             card_name = bilingual_card_name(ar, en)
         elif p.get("bundle"):
             card_name = bilingual_card_name(ar, en) + f'<small><bdi lang="en" dir="ltr">{escape(color)}</bdi> · يُباع كطقم</small>'

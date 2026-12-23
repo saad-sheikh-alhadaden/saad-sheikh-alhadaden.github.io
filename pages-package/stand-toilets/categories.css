@@ -478,3 +478,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Only the Smart floor toilet uses a full grid row. */
+#stand-toilets .cabinet-gallery:has(> a[href="/floor-toilet-smart/"]) {
+  grid-auto-rows: auto;
+}
+#stand-toilets .cabinet-gallery > a[href="/floor-toilet-smart/"] {
+  grid-column: 1 / -1;
+}

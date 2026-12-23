@@ -1,5 +1,19 @@
 [
   {
+    "slug": "floor-toilet-kinder-black",
+    "ar": "كرسي أرضي كيندر أسود",
+    "en": "Floor Toilet Kinder Black",
+    "color": "GLOSSY BLACK & GOLD",
+    "price": 400,
+    "description": "تصميم فاخر 2027 بنظام دفع من دون كهرباء. بكبسة زر، تضخّ المضخّة المدمجة المياه من الخزان السفلي إلى الحوض من دون توصيل كهربائي. ويأتي الحوض بنظام Rimless من دون حافة داخلية، ما يسهّل التنظيف ويقلّل أماكن تراكم الأوساخ. الغطاء مصنوع من الميلامين المقاوم للكسر",
+    "card_cover": "floor-toilet-kinder-black-cover.webp",
+    "gallery": [
+      "floor-toilet-kinder-black-02.webp",
+      "floor-toilet-kinder-black-cover.webp",
+      "floor-toilet-kinder-black-04.webp"
+    ]
+  },
+  {
     "slug": "floor-toilet-smart",
     "en": "Floor toilet Smart",
     "ar": "تواليت أرضي سمارت",
