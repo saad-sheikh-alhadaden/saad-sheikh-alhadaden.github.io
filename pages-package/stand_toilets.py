@@ -819,7 +819,7 @@ def add_stand_toilets(output):
     new_nav = "storefront-navigation-" + sha256(nav.encode()).hexdigest()[:12] + ".js"
     (assets / new_nav).write_text(nav)
     card = re.search(r'<a class="hero mixer-product" href="/floor-toilet-sofa/".*?</a>', template)[0]
-    white_card = catalog_card(f"/{SOFA}/", "/assets/floor-toilet-sofa-white-01.webp",
+    white_card = catalog_card(f"/{SOFA}/", "/assets/floor-toilet-sofa-white-03.webp",
                               SOFA_WHITE_AR, bilingual_card_name(SOFA_WHITE_AR, SOFA_WHITE_EN),
                               '<span dir="ltr">$250</span>')
     wall_grid = []
