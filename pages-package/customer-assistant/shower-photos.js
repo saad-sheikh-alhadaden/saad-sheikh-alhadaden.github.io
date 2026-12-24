@@ -216,6 +216,15 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
         links:[{name:'قسم خلاطات وملحقات غروهي',url:'https://saad1910.com/grohe/'}]
       };
     }
+
+    const oldTrimBrand=/(?:^| )(?:ال)?(?:ميلانو|milano|شميتد|شميت|schmidt)(?= |$)/iu;
+    const usersPrev=users.slice(-3).join(' ').replace(/ة/g,'ه').replace(/ى/g,'ي');
+    const oldTrim=(t)=>oldTrimBrand.test(t)&&/(?:^| )(?:ال)?(?:قلب|سواد)(?= |$)/u.test(t)&&/(?:^| )(?:ال)?(?:وجه|بياض|واجهه)(?= |$)/u.test(t)&&/قديم|مركب|بالحيط/u.test(t);
+    const measure=/شو لازم قيس|شو بقيس|كيف قيس|شو القياس|شو لازم اقيس|ما بعرف الكود|ما بعرف الموديل/u.test(technical);
+    if(!serviceIntent&&!noCore&&!exactGrohe&&((oldTrim(technical)&&/لحال|يركب|تركب|تكسير|اكسر|بدل/u.test(technical))||(measure&&oldTrim(usersPrev)&&!/(?:^| )(?:ال)?(?:جروهي|غروهي|كروهي|grohe)(?= |$)/iu.test(usersPrev)))) {
+      return {answer:'فينا نتأكد إذا في بياض متوافق مع السواد المركّب قبل ما نقرر تبديل الطقم. ابعتلنا صورة واضحة للبياض القديم وللسواد إذا ظاهر، وقلّي عدد المخارج. إذا مراكز الخلاط والمحوّل ظاهرة، قيس المسافة من مركز الخلاط لمركز المحوّل (من محور لمحور) من دون فك أو تكسير. ما فينا نضمن التوافق قبل فحص الموديل؛ وإذا ما لقينا وجه مطابق، بيكون تبديل السواد والبياض هو الخيار البديل.'};
+    }
+
     const recent=users.slice(-3).join(' ');
     const isBath=users.slice(-3).some(l=>l.match(phrase)?.[2]==='بانيو');
     const entryMode=mode(q), previousMode=mode(recent);
@@ -329,6 +338,54 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     } catch { /* Do not invent inventory when the live listing cannot be verified. */ }
     return {answer:needsFit?answer+' '+fitReply:answer,links:[page]};
   }
+
+  // Preserve named sold-out models and explicit finishes without returning orderable cards.
+  async function namedStockPhoto(data,signal) {
+    const clean=t=>normalized(t).toLowerCase().replace(/ة/g,'ه').replace(/ى/g,'ي');
+    const q=clean(data.question);
+    const model=t=>/(?:^| )(?:love|لوف|خلاط (?:ال)?قلب)(?= |$)/iu.test(t)?'love':/(?:^| )(?:dragon|دراجون|دراغون|خلاط (?:ال)?تنين)(?= |$)/iu.test(t)?'dragon':'';
+    const intent=t=>/خلاط|مغسل|عندك|عندكن|متوفر|موجود|ورجي|فرجي|صور|نفد|خلص|مخلص|لون|سعر|بدي|اطلب/u.test(t);
+    const service=t=>/كفال|ضمان|صيان|تصليح|تسريب|استرجاع|استبدال|استلمت|وصلني|شريت|اشتريت/u.test(t);
+    if(service(q)||/فرق بين|مقارنه|بديل/u.test(q))return null;
+    const last=String(data.context||'').split('\n').reverse().find(l=>/^الزبون\s*:/u.test(l))?.replace(/^الزبون\s*:\s*/u,'')||'';
+    const photoFollow=/(?:ورجيني|فرجيني|اعرضلي|بدي شوف|هات) (?:صورته|صورتها|الصور)(?: بس)?$/u.test(q);
+    let key=model(q);
+    if(!key&&photoFollow&&intent(clean(last)))key=model(clean(last));
+    if(!key||!intent(q))return null;
+    const url=new URL('/'+key+'/',w.location.origin).href;
+    const title=key==='love'?'خلاط القلب LOVE':'خلاط DRAGON';
+    const links=[{name:'صفحة '+title+' وصوره',url}];
+    const unknown={answer:'هاي صفحة '+title+' وصوره. ما فيني أكّد التوفّر حالياً.',links};
+    try {
+      const response=await native(url,{signal,cache:'no-store'});
+      if(!response.ok||response.url&&response.url!==url)return unknown;
+      const doc=new w.DOMParser().parseFromString(await response.text(),'text/html');
+      const p=JSON.parse(doc.querySelector('script#store-product-schema[type="application/ld+json"]')?.textContent||'null');
+      if(!p||p.url!==url||String(p.model).toLowerCase()!==key)return unknown;
+      const out=o=>/^https?:\/\/schema\.org\/OutOfStock$/u.test(o?.availability||'');
+      const inStock=o=>/^https?:\/\/schema\.org\/InStock$/u.test(o?.availability||'');
+      if(key==='love'&&p['@type']==='Product'&&p.offers?.url===url){
+        if(!out(p.offers))return inStock(p.offers)?null:unknown;
+        const image=owned(Array.isArray(p.image)?p.image[0]:p.image,'image');
+        return {answer:'خلاط القلب LOVE نفدت كميته حالياً، بس فيك تشوف صوره على صفحة القطعة.',links:photoFollow&&image?[{name:'صورة خلاط القلب LOVE',url:image},...links]:links};
+      }
+      if(key==='dragon'&&p['@type']==='ProductGroup'&&Array.isArray(p.hasVariant)){
+        const finish=/\bblue\b|(?:^| )(?:ال)?ازرق(?= |$)/iu.test(q)?'BLUE':/رمادي|\bgr[ae]y\b/iu.test(q)?'GRAY':/ذهبي|دهبي|\bgold\b/iu.test(q)?'GOLD':/اسود|\bblack\b/iu.test(q)?'BLACK':'';
+        if(!finish)return null;
+        const variant=p.hasVariant.find(x=>String(x.color).toUpperCase()===finish);
+        if(!variant)return {answer:'اللون المطلوب مو ضمن ألوان خلاط DRAGON بالكتالوج. فيك تشوف الألوان الفعلية بصفحة القطعة.',links};
+        const exact=new URL(url);exact.searchParams.set('color',finish);
+        if(variant.url!==exact.href||variant.offers?.url!==exact.href)return unknown;
+        if(inStock(variant.offers))return null;
+        if(!out(variant.offers))return unknown;
+        const img=owned(Array.isArray(variant.image)?variant.image[0]:variant.image,'image');
+        const label={GRAY:'الرمادي',GOLD:'الذهبي',BLACK:'الأسود'}[finish]||finish;
+        return {answer:'اللون '+label+' من خلاط DRAGON نفدت كميته حالياً. فيك تشوف صورته، بس مو متاح للطلب.',links:[...(img?[{name:'صورة DRAGON '+label,url:img}]:[]),{name:'صفحة اللون '+label,url:exact.href}]};
+      }
+      return unknown;
+    } catch {return unknown;}
+  }
+
   // If the assistant's narrow matching misses a catalog color, show verified
   // individual listings. Never treat these cards as a bundle or fit guarantee.
   const colorPages={
@@ -748,6 +805,10 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     if(!init.signal?.aborted) {
       const prisma=await prismaStatus(data,init.signal);
       if(prisma&&!init.signal?.aborted)return new w.Response(JSON.stringify(prisma),{headers:{'Content-Type':'application/json'}});
+    }
+    if(!cue?.answer&&!init.signal?.aborted) {
+      const stockPhoto=await namedStockPhoto(data,init.signal);
+      if(stockPhoto&&!init.signal?.aborted)return new w.Response(JSON.stringify(stockPhoto),{headers:{'Content-Type':'application/json'}});
     }
     if(!cue?.answer&&!init.signal?.aborted) {
       const ottoman=await ottomanBasinReply(data);
