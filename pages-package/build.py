@@ -1210,41 +1210,62 @@ const saadMeasureSearchVocabulary = [
   'خلاط','خلاطات','حنفية','حنفيات','حنفيه','حنفيت','مغسلة','مغاسل','مغسله','تواليت','مرحاض','كرسي','مجلى','مجلي','مجالي','شاور','شوار','دش','دوش','سيستم','سستم','نظام','نظان','بانيو','حمام','مطبخ','حوض','احواض','جرن','دفن','جداري','مرتفع','طويل','توب','قصير','معلق','ارضي','افقي','كلاسيك','مودرن','فخم','ديكور','سمارت','ذكي','بيانو','صباب','مصفاية','مصفايه','مصفاة','مصافي','صفاية','شطاف','شطافة','شطافه','محبس','زاوية','زوايا','اكسسوار','اكسسوارات','ملحقات','مراة','مرايا','رف','صابون','موزع','تنشيف','جاكوزي','كابينة','غرفة','شاك','شك','سحب','بار','طاسة','سماعة','كفالة','سعر','اسعار','المانى','الماني','المانية','ايطالي','ايطالية','المانيا','ايطاليا','كروم','اسود','اسود','ابيض','ذهبي','ذهبية','روز','غولد','جولد','براش','مفرش','رمادي','نحاسي','برونزي','ساتان','لامع','مات','ستانلس','بيج','فضي','مخفي','خفيف','ضغط','مياه','ماء','سوريا','دمشق','سعر','قطعة','قطع','chrome','black','white','gold','rose','gray','grey','brushed','satin','nickel','bronze','matte','shower','basin','mixer','sink','kitchen','toilet','bathroom','piano','smart','milano','grohe','java','mix','saad','kron','cube','aura','nova','ferrari','morix','plaiting','304','201'
 ];
 const saadMeasureSearchMap = new Map(saadMeasureSearchVocabulary.map(v=>[normalizeCatalogSearch(v),v]));
+// Fixed, public catalog vocabulary only. Never copy a partial match or raw text.
+for (const [alias, label] of [
+  ['غروهي','grohe'],['غروه','grohe'],['كروهي','grohe'],['كروه','grohe'],['جروهي','grohe'],
+  ['ميلانو','milano'],['كرون','kron'],['خزان','خزان'],['خزانات','خزانات'],['سواد','سواد'],['بياض','بياض'],
+  ['ستانلس','ستانلس'],['ستينلس','ستانلس'],['ستالس','ستانلس'],
+]) saadMeasureSearchMap.set(normalizeCatalogSearch(alias),label);
+// These exact pairs are published kitchen-sink sizes. No standalone/free-form
+// numbers, other category sizes, arbitrary measurements, or unknown pairs.
+const saadMeasureSinkSizes = new Map([['60x45','60x45'],['70x50','70x50'],['75x45','75x45'],['80x50','80x50'],['85x50','85x50']]);
+function saadMeasureSearchLabel(value) {
+  const tokens = value.split(' ');
+  const sink = tokens.some(t=>['مجلى','مجلي','مجالي','sink'].includes(t)) &&
+    !tokens.some(t=>['خلاط','خلاطات','حنفية','حنفيات','حنفيه','حنفيت','mixer'].includes(t));
+  if (tokens.length>8) return 'other_catalog_search';
+  const labels=tokens.map(t=>saadMeasureSearchMap.get(t) ||
+    (sink ? saadMeasureSinkSizes.get(t.replace('×','x')) : undefined));
+  if (labels.every(Boolean)) return labels.join(' ');
+  return Object.hasOwn(products,value) ? 'model:' + Object.keys(products).find(id=>id===value) : 'other_catalog_search';
+}
 let saadMeasureSearchTimer = null;
 let saadMeasureLastSearch = null;
+function saadMeasureSearchNow(value) {
+  try {
+    if (!value || normalizeCatalogSearch(query.value)!==value || value===saadMeasureLastSearch) return;
+    // This is the actual rendered result count, not the vocabulary match.
+    const count = result.querySelectorAll('a[data-search-product]').length;
+    const label = saadMeasureSearchLabel(value);
+    const term = count===0 ? 'no_results:'+label : label;
+    saadMeasureLastSearch = value;
+    saadMeasureEvent('view_search_results', {search_term:term, catalog_results:count});
+  } catch {}
+}
 function saadMeasureSearch(event) {
   try {
     // Programmatic restoration of a previous search is not a new customer search.
     if (!event.isTrusted) return;
     clearTimeout(saadMeasureSearchTimer);
-    const value = normalizeCatalogSearch(query.value);
-    if (!value) { saadMeasureLastSearch = null; return; }
-    saadMeasureSearchTimer = setTimeout(() => {
-      try {
-        if (normalizeCatalogSearch(query.value) !== value) return;
-        const tokens = value.split(' ');
-        // All transmitted words come from the controlled vocabulary (never raw
-        // text), or a known public catalog model ID; unmatched terms are grouped.
-        let safe = null;
-        if (tokens.length <= 8 && tokens.every(t => saadMeasureSearchMap.has(t))) {
-          safe = tokens.map(t=>saadMeasureSearchMap.get(t)).join(' ');
-        } else if (Object.hasOwn(products,value)) {
-          safe = 'model:' + Object.keys(products).find(id=>id===value);
-        }
-        const term = safe || 'other_catalog_search';
-        if (value === saadMeasureLastSearch) return;
-        saadMeasureLastSearch = value;
-        const count = result.querySelectorAll('a[data-search-product]').length;
-        saadMeasureEvent('view_search_results', {search_term:term, catalog_results:count});
-      } catch {}
-    },900);
+    const value=normalizeCatalogSearch(query.value);
+    if (!value) { saadMeasureLastSearch=null; return; }
+    saadMeasureSearchTimer=setTimeout(()=>saadMeasureSearchNow(value),900);
+  } catch {}
+}
+function saadMeasureSearchClick(event) {
+  try {
+    // A genuine click on a rendered result can navigate before the debounce.
+    // The same deduplication prevents a second event if the timer already fired.
+    if (!event.isTrusted || !event.target?.closest || !result.contains(event.target.closest('a[data-search-product]'))) return;
+    clearTimeout(saadMeasureSearchTimer);
+    saadMeasureSearchNow(normalizeCatalogSearch(query.value));
   } catch {}
 }
 """
     replacements = [
         ('  if (screen.querySelector("[data-clearance-finishes]")) {\n    choices.find(choice => choice.dataset.color === requestedFinish)?.click();', '  // Existing ProductGroup deep links preselect only an exact declared finish.\n  if (id === initialProductId && initialProductData?.[\'@type\'] === \'ProductGroup\'\n      && requestedFinish && location.pathname === new URL(initialProductData.url, location.origin).pathname\n      && initialProductData.hasVariant?.some(v => {\n        if (typeof v.url !== \'string\') return false;\n        const variantUrl = new URL(v.url, location.origin);\n        return variantUrl.origin === location.origin && variantUrl.pathname === location.pathname\n          && variantUrl.searchParams.get(\'color\') === requestedFinish;\n      }) && Object.hasOwn(product.images || {}, requestedFinish)) {\n    choices.find(choice => choice.dataset.color === requestedFinish)?.click();\n  }\n  if (screen.querySelector("[data-clearance-finishes]")) {\n    choices.find(choice => choice.dataset.color === requestedFinish)?.click();'),
         ('query.addEventListener("input", renderCatalogSearch);',
-         'query.addEventListener("input", renderCatalogSearch);\nquery.addEventListener("input", saadMeasureSearch);'),
+         'query.addEventListener("input", renderCatalogSearch);\nquery.addEventListener("input", saadMeasureSearch);\nresult.addEventListener("click", saadMeasureSearchClick, true);'),
         ('invoiceRequest = {version, id: crypto.randomUUID()};',
          'invoiceRequest = {version, id: crypto.randomUUID()};\n    saadMeasureCart("begin_checkout");'),
         ('state.whatsAppUrl = invoiceWhatsAppUrl(preparedInvoice,url);',
