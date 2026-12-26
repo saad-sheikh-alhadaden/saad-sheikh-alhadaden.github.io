@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 # None marks the whole model. Variant names match the storefront catalog.
 OUT_OF_STOCK = {
     "pelle": ["WHITE"],
+    "nobili-3in1-kitchen-mixer": None,
     "prisma-freestanding-basin": None,
     "love": None,
     "seven": ["BRUSHED GOLD"],
