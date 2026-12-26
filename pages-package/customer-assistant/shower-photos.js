@@ -349,6 +349,7 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     if(service(q)||/فرق بين|مقارنه|بديل/u.test(q))return null;
     const last=String(data.context||'').split('\n').reverse().find(l=>/^الزبون\s*:/u.test(l))?.replace(/^الزبون\s*:\s*/u,'')||'';
     const photoFollow=/(?:ورجيني|فرجيني|اعرضلي|بدي شوف|هات) (?:صورته|صورتها|الصور)(?: بس)?$/u.test(q);
+    const explicitPhoto=/(?:^| )(?:صوره|صور|الصوره|الصور)(?= |$)/u.test(q);
     let key=model(q);
     if(!key&&photoFollow&&intent(clean(last)))key=model(clean(last));
     if(!key||!intent(q))return null;
@@ -367,10 +368,11 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
       if(key==='love'&&p['@type']==='Product'&&p.offers?.url===url){
         if(!out(p.offers))return inStock(p.offers)?null:unknown;
         const image=owned(Array.isArray(p.image)?p.image[0]:p.image,'image');
-        return {answer:'خلاط القلب LOVE نفدت كميته حالياً، بس فيك تشوف صوره على صفحة القطعة.',links:photoFollow&&image?[{name:'صورة خلاط القلب LOVE',url:image},...links]:links};
+        return {answer:'خلاط القلب LOVE نفدت كميته حالياً، بس فيك تشوف صوره على صفحة القطعة.',links:(photoFollow||explicitPhoto)&&image?[{name:'صورة خلاط القلب LOVE',url:image},...links]:links};
       }
       if(key==='dragon'&&p['@type']==='ProductGroup'&&Array.isArray(p.hasVariant)){
-        const finish=/\bblue\b|(?:^| )(?:ال)?ازرق(?= |$)/iu.test(q)?'BLUE':/رمادي|\bgr[ae]y\b/iu.test(q)?'GRAY':/ذهبي|دهبي|\bgold\b/iu.test(q)?'GOLD':/اسود|\bblack\b/iu.test(q)?'BLACK':'';
+        const finishOf=t=>/\bblue\b|(?:^| )(?:ال)?ازرق(?= |$)/iu.test(t)?'BLUE':/رمادي|\bgr[ae]y\b/iu.test(t)?'GRAY':/ذهبي|دهبي|\bgold\b/iu.test(t)?'GOLD':/اسود|\bblack\b/iu.test(t)?'BLACK':'';
+        const finish=finishOf(q)||(photoFollow&&model(clean(last))==='dragon'?finishOf(clean(last)):'');
         if(!finish)return null;
         const variant=p.hasVariant.find(x=>String(x.color).toUpperCase()===finish);
         if(!variant)return {answer:'اللون المطلوب مو ضمن ألوان خلاط DRAGON بالكتالوج. فيك تشوف الألوان الفعلية بصفحة القطعة.',links};
@@ -384,6 +386,68 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
       }
       return unknown;
     } catch {return unknown;}
+  }
+
+
+  // Exact named customer requests: preserve the requested photo and the
+  // separate drinking-water line. Do not infer water modes or availability.
+  async function exactNamedPhoto(data,signal) {
+    const q=normalized(data.question).toLowerCase().replace(/ة/g,'ه').replace(/ى/g,'ي');
+    if(/كفال|ضمان|صيان|تصليح|تسريب|استرجاع|استبدال|استلمت|وصلني|شريت|اشتريت|فرق بين|مقارنه/u.test(q))return null;
+    const nobili=/(?:^| )(?:نوبيلي|نوبيلى|nobili)(?= |$)/iu.test(q)&&/خلاط|مجلي|صور|ورجي|فرجي|متوفر|عندك/u.test(q);
+    const ferrari=/(?:^| )(?:فيراري|فراري|ferrari)(?= |$)/iu.test(q);
+    const head=ferrari&&/(?:^| )(?:راس|رأس|طاسه) (?:ال)?(?:دش|دوش|شاور)(?= |$)/u.test(q)&&/(?:^| )(?:ال)?كروم(?= |$)|\bchrome\b/iu.test(q);
+    const full=ferrari&&!head&&/(?:شاور|دوش|دش) (?:فيراري|فراري|ferrari)/iu.test(q)&&/كامل/u.test(q)&&/رمادي|\bgr[ae]y\b/iu.test(q)&&/ورجي|فرجي|صور|اعرض/u.test(q)&&!/راس|رأس|طاسه/u.test(q);
+    if(!nobili&&!head&&!full)return null;
+    async function read(slug,expected) {
+      const url=new URL('/'+slug+'/',w.location.origin).href;
+      const response=await native(url,{signal,cache:'no-store'});
+      if(!response.ok||response.url&&response.url!==url)return null;
+      const doc=new w.DOMParser().parseFromString(await response.text(),'text/html');
+      const p=JSON.parse(doc.querySelector('script#store-product-schema[type="application/ld+json"]')?.textContent||'null');
+      if(!p||p['@type']!=='Product'||p.url!==url||!expected.test(String(p.name)))return null;
+      const images=[p.image].flat().map(x=>owned(x,'image')).filter(Boolean);
+      return {p,url,images,button:doc.querySelector('#'+slug+' button[data-add-cart]')};
+    }
+    const out=o=>/^https?:\/\/schema\.org\/OutOfStock$/u.test(o?.availability||'');
+    const exactOffer=(o,item)=>o?.url===item.url&&o.priceCurrency==='USD'&&Number.isFinite(Number(o.price))&&Number(o.price)>0;
+    const dollars=o=>'$'+Number(o.price).toLocaleString('en-US',{maximumFractionDigits:2});
+    const link=(name,url)=>({name,url});
+    if(nobili){
+      const slug='nobili-3in1-kitchen-mixer', page=new URL('/'+slug+'/',w.location.origin).href;
+      const links=[link('صفحة نوبيلي',page)];
+      const unknown={answer:'هاي صفحة نوبيلي. ما فيني أكّد التوفّر من المحادثة هلّق.',links};
+      try{
+        const n=await read(slug,/\bNobili 3in1\b/i);
+        if(!n||!exactOffer(n.p.offers,n))return unknown;
+        if(!out(n.p.offers))return null;
+        const photo=n.images[0];if(photo)links.unshift(link('صورة نوبيلي الكروم',photo));
+        let answer='خلاط مجلى ثلاثي نوبيلي نفدت كميته حالياً، بس صوره بعدها موجودة.';
+        if(/بديل/u.test(q)&&/(?:شرب|خط منفصل)/u.test(q)){
+          const sh=await read('shurity-3in1-kitchen-mixer',/\bShurity 3in1\b/i).catch(()=>null);
+          const o=sh?.p.offers;
+          if(sh&&exactOffer(o,sh)&&!out(o)&&sh.button&&!sh.button.hasAttribute('disabled')&&!sh.button.hasAttribute('data-stock-unavailable')&&/كروم/u.test(sh.p.description||'')&&/مياه الشرب/u.test(sh.p.description||'')&&sh.images[0]){
+            answer+=' كبديل بخط مي شرب منفصل، خلاط شوريتي الثلاثي كروم ظاهر متاح للطلب بالكتالوج بسعر '+dollars(o)+'. من دون ما نفترض إنو الفلتر مرفق.';
+            links.push(link('صورة شوريتي الكروم',sh.images[0]),link('صفحة شوريتي',sh.url));
+          }else answer+=' ما قدرت أكّد بديل متاح بخط مي شرب منفصل هلّق.';
+        }
+        return {answer,links};
+      }catch{return unknown;}
+    }
+    const slug=head?'head-shower-ferrari':'shower-ferrari';
+    const page=new URL('/'+slug+'/',w.location.origin).href;
+    const links=[link(head?'صفحة رأس دش فيراري':'صفحة شاور فيراري الكامل',page)];
+    const unknown={answer:'هاي صفحة الموديل الصحيح. ما قدرت أكّد الصورة أو المواصفات المطلوبة حالياً.',links};
+    try{
+      const item=await read(slug,head?/Head Shower Ferrari/i:/شاور فيراري Shower Ferrari/i);
+      if(!item)return unknown;
+      const offer=head?[item.p.offers].flat().find(o=>String(o?.name).toLowerCase()==='chrome'):item.p.offers;
+      const photo=item.images.find(x=>head?/\/ferrarihead-chrome\.webp$/i.test(new URL(x).pathname):/\/shower-ferrari-refresh-gray-1-[a-z0-9]+\.webp$/i.test(new URL(x).pathname));
+      if(!photo||!exactOffer(offer,item))return unknown;
+      links.unshift(link(head?'صورة رأس دش فيراري كروم':'صورة شاور فيراري الرمادي',photo));
+      const answer=head?'هاد رأس دش فيراري العلوي لحالو، كروم، سعره '+dollars(offer)+'. وصفه بالكتالوج رأس دش دائري، وما بيأكّد وجود شلال؛ منتأكد من المواصفات قبل الطلب. مو نفس الشاور الكامل.':'هاد شاور فيراري الكامل بالرمادي، سعره '+dollars(offer)+'. هاي صورته وصفحته، والتوفّر والتركيب بحاجة تأكيد.';
+      return {answer,links};
+    }catch{return unknown;}
   }
 
   // If the assistant's narrow matching misses a catalog color, show verified
@@ -807,6 +871,8 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
       if(prisma&&!init.signal?.aborted)return new w.Response(JSON.stringify(prisma),{headers:{'Content-Type':'application/json'}});
     }
     if(!cue?.answer&&!init.signal?.aborted) {
+      const exactPhoto=await exactNamedPhoto(data,init.signal);
+      if(exactPhoto&&!init.signal?.aborted)return new w.Response(JSON.stringify(exactPhoto),{headers:{'Content-Type':'application/json'}});
       const stockPhoto=await namedStockPhoto(data,init.signal);
       if(stockPhoto&&!init.signal?.aborted)return new w.Response(JSON.stringify(stockPhoto),{headers:{'Content-Type':'application/json'}});
     }
