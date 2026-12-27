@@ -108,6 +108,8 @@ def add_stand_toilets(output):
                 '<div class="toilet-warranty"><strong>كفالة ثبات اللون</strong><span>خمس سنوات</span></div>')
 
     bidet_extra = 15
+    # Owner approved the two white Round/Cube models only.
+    extra_bidet_models = {"wall-toilet-round", "wall-toilet-cube"}
 
     def size_and_options(size, internal_bidet=False, unit="cm"):
         markup = f'<p class="toilet-size" lang="en" dir="ltr"><strong>Size:</strong> {escape(size)} {unit}</p>'
@@ -128,6 +130,7 @@ def add_stand_toilets(output):
     entries.extend((p, JACUZZI_GROUP, JACUZZI_SOURCE, []) for p in jacuzzis)
     for p, category, image_dir, category_cards in entries:
         slug, ar, en, color, price = (p[key] for key in ("slug", "ar", "en", "color", "price"))
+        internal_bidet = p.get("internal_bidet") or slug in extra_bidet_models
         color_label = ("أسود وأبيض" if category == JACUZZI_GROUP and color == "BLACK AND WHITE"
                        else "قياسي" if color == "STANDARD" else color if p.get("bundle") else COLORS[color])
         title = f"{en} — {ar}"
@@ -345,7 +348,7 @@ def add_stand_toilets(output):
         if category == BATHROOM_MIRRORS:
             specs = size_and_options(p["size"])
         elif category not in {BATHROOM_ACCESSORIES, BATHROOM_FITTINGS}:
-            specs = size_and_options(p["size"], p.get("internal_bidet"), size_unit) if p.get("size") else ""
+            specs = size_and_options(p["size"], internal_bidet, size_unit) if p.get("size") else ""
             if category == JACUZZI_GROUP:
                 specs = specs.replace('class="toilet-size"', 'class="toilet-size jacuzzi-size"', 1)
                 if color != "STANDARD":
@@ -367,7 +370,7 @@ def add_stand_toilets(output):
             elif category == "porcelain":
                 specs += f'<p>اللون <bdi lang="en" dir="ltr">{escape(color)}</bdi></p>'
             else:
-                specs = ('' if p.get("bundle") else features) + specs
+                specs = ('' if p.get("bundle") or category == "wall-toilets" else features) + specs
         if category == JACUZZI_GROUP and p.get("origin") == "China":
             jacuzzi_details += '<p class="jacuzzi-origin" lang="en" dir="ltr">MADE IN CHINA</p>'
         if p.get("bundle"):
@@ -422,6 +425,19 @@ def add_stand_toilets(output):
                     panel, count=1, flags=re.S,
                 )
                 assert count == 1, slug
+        if category == "wall-toilets":
+            # Keep choices and size above ordering; put description and warranty
+            # after the purchase controls, also when the wall basin is paired.
+            summary_pattern = re.compile(r'<div class="product-summary"><p class="product-description"[^>]*>[^<]*</p></div>')
+            summary, = summary_pattern.findall(panel)
+            panel = summary_pattern.sub('', panel, count=1)
+            purchase_end = (r'(<div class="toilet-paired-actions">.*?</a></div>)'
+                            if "matching_product" in p else
+                            r'(<button\b[^>]*\bdata-add-cart[^>]*>.*?</button>)')
+            panel, moved = re.subn(purchase_end, lambda m: m[0] + '\n            ' + summary + features,
+                                   panel, count=1, flags=re.S)
+            if moved != 1:
+                raise ValueError(f"Missing wall toilet purchase action for {slug}")
         page = personalize(head, cover) + '<div class="app">' + section_pattern.sub(lambda _: panel, body, count=1)
         dest = output / slug
         dest.mkdir(exist_ok=True)
@@ -453,7 +469,7 @@ def add_stand_toilets(output):
                        images=finish_images or {color: image}, favoriteKey="saad-saved-" + slug)
         if p.get("bundle"):
             product.update(bundleId=p["bundle"], bundleName=p["bundle_name"])
-        if p.get("internal_bidet"):
+        if internal_bidet:
             option = color + "-BIDET"
             product["prices"] = {option: price + bidet_extra}
             product["images"][option] = image
