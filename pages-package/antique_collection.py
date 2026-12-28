@@ -377,6 +377,9 @@ def publish_antique_collection(out):
     related_css = asset(out, "antique-related.css", RELATED_STYLE.encode())
     return_script = asset(out, "antique-collection-return.js", RETURN_JS.encode())
     for slug in REGULAR + CLEARANCE:
+        # Cross-listed decorative basins retain their existing product pages and terms.
+        if slug in ("w16-decorative-vessel-basin", "w17-decorative-vessel-basin"):
+            continue
         existing = out / slug / "index.html"
         html = existing.read_text(encoding="utf-8")
         hook = re.search(r'<script defer src="/assets/store-back-[a-f0-9]+\.js"></script>', html)
