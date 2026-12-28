@@ -29,7 +29,9 @@ REGULAR = (
     "basin-c-037", "antique", "basin-antique-05", "basin-antique-06",
     "basin-antique-07", "basin-antique-01", "basin-antique-02", "basin-antique-03",
     "basin-antique-04", "antique-3in1-kitchen-mixer", "basin-cascade",
-    "pop-up-basin-drain/bronze", "floor-toilet-st-607", "wall-toilet-antique-arabesque",
+    "pop-up-basin-drain/bronze",
+    "w16-decorative-vessel-basin", "w17-decorative-vessel-basin",
+    "floor-toilet-st-607", "wall-toilet-antique-arabesque",
     "ottoman-hammam-basin", "st-122dg",
 )
 CLEARANCE = ("clearance-antique-bath-bronze", "clearance-fn-91822h")
@@ -41,6 +43,8 @@ POPUP = "pop-up-basin-drain"
 BRONZE_VARIANT = f"{POPUP}/bronze"
 PRODUCT_HEADINGS = {
     BRONZE_VARIANT: ("صبّاب مغسلة", "POP-UP · BRONZE"),
+    "w16-decorative-vessel-basin": ("جرن مغسلة ديكور W16", "Light Emperador"),
+    "w17-decorative-vessel-basin": ("جرن مغسلة ديكور W17", "Chinoiserie"),
     "floor-toilet-st-607": ("تواليت أرضي أرابيسك آنتيك", "Floor Toilet Arabesque · S.T 607"),
     "st-122dg": ("خلاط مغسلة دفن S.T 122FG", "Brushed Gold"),
 }
