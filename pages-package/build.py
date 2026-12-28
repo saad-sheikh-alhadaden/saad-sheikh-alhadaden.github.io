@@ -1437,6 +1437,24 @@ def publish_practical_buyer_guides(output):
         "example_title":"أمثلة للمقارنة من متجر سعد",
         "related":[("/kitchen-sinks/","كل أحواض المجلى"),("/kitchen-mixers/","خلاطات المطبخ"),("/kitchen-accessories/","إكسسوارات المجلى"),("/kitchen-mixers-damascus/","دليل اختيار خلاط المطبخ"),("/how-to-choose-shower/","دليل اختيار نظام الدوش")],
       },
+      "how-to-choose-granite-basin": {
+        "title":"كيف تختار مغسلة غرانيت للحمام: المقاس والإضاءة والحوضين",
+        "description":"دليل مغاسل الغرانيت والجرانيت في دمشق وسوريا: اختَر مقاس 60 أو 80 سم، مغسلة مزدوجة 120 سم، أو مغسلة مضاءة أو للوضوء. أمثلة من متجر سعد.",
+        "intro":"لحمّام صغير أو حمّام عائلي، اختيار مغسلة الغرانيت (الجرانيت) بيبدأ من المساحة وطريقة الاستخدام، مو النقشة وحدها. قارن المقاس والحوض والإضاءة والملحقات قبل ما تحدد الموديل.",
+        "sections":[
+          ("مغسلة مفردة أم مغسلة بحوضين؟",
+           """<p>المغاسل الكلاسيكية بهالمجموعة تُعرض بمقاسي 60 × 50 و80 × 50 سم، وفي منها 120 × 50 سم بحوضين. قِس العرض والعمق المتاحين، واترك مجال لحركة الباب والوقوف أمام المغسلة. إذا بدك حوضين، راجع نقاط تغذية المياه والصرف وتوزيع الخلاطات مع الفني قبل تثبيت المغسلة.</p><p>المقاس الأصغر مناسب للمقارنة عند ضيق المساحة؛ الحوضان خيار للعائلة إذا كانت المساحة والتمديدات تسمح. المقاسات المذكورة أمثلة من <a href="/granite-basins/">مجموعة مغاسل الغرانيت</a> وليست مقاساً موحّداً لكل موديل.</p>"""),
+          ("الإضاءة بالمراية أو بواجهة المغسلة؟",
+           """<p>بعض التصاميم الكلاسيكية مثل الأسود المرخّم بالرمادي معها رف ديكور ومراية بإضاءة محيطية بثلاث درجات لونية تتبدّل باللمس. أما ترافنتينو المضاءة، ففيها إضاءة مدمجة بواجهة المغسلة أيضاً. قارن الصور والمواصفات لتعرف وين الإضاءة وشو الملحقات اللي بتجي مع الموديل.</p><p>قبل التركيب بغرفة رطبة، خلّي فني كهرباء يتأكد من مكان التغذية والحماية المناسبة لمواصفات الجهاز. لا تفترض أن جميع المغاسل المضيئة لها متطلبات توصيل واحدة.</p>"""),
+          ("مغسلة للوضوء وغسل القدمين",
+           """<p>إذا المطلوب مغسلة للوضوء، في موديل بمقاس 60 × 50 سم يجمع حوضاً علوياً وحيّزاً سفلياً لغسل القدمين، ومعه الخلاط والملحقات حسب مواصفاته. اتأكد من سهولة الوصول للحوض السفلي وتوافق نقاط المياه والصرف مع الفني.</p>"""),
+          ("قائمة قبل الشراء والتركيب",
+           """<ol class="guide-list"><li>قِس العرض والعمق والمساحة المتاحة حول المغسلة.</li><li>حدّد حوضاً مفرداً أو مزدوجاً، أو مغسلة مخصصة للوضوء.</li><li>راجع موقع التغذية والصرف ونقاط تثبيت المغسلة مع الفني، وأرسل صورة للتمديدات إذا كانت موجودة مسبقاً.</li><li>قارن النقشة والرف والمراية والإضاءة وما يشمله الموديل من ملحقات؛ راجع السعر والتوفر مباشرة من بطاقة المنتج.</li></ol>"""),
+        ],
+        "examples":[("granite-black-gray-60x50","مغسلة غرانيت كلاسيكية","60 / 80 / 120 cm","أسود مرخّم رمادي؛ 120 سم بحوضين"),("granite-travertino-illuminated","مغسلة غرانيت ترافنتينو مضاءة","60 / 80 cm","إضاءة مدمجة بالواجهة، رف ومراية"),("granite-white-gray-wudu","مغسلة غرانيت للوضوء","60 × 50 cm","حوض علوي وحيّز لغسل القدمين")],
+        "example_title":"ثلاثة تصاميم للمقارنة من متجر سعد",
+        "related":[("/granite-basins/","كل مغاسل الغرانيت"),("/washbasins/","المغاسل والخزائن"),("/bathroom-fixtures-damascus/","دليل تجهيز الحمّام"),("/how-to-choose-shower/","دليل اختيار نظام الدوش")],
+      },
     }
     urls = {base + "/" + slug + "/" for slug in guides}
     if existing & urls or any((output / slug).exists() for slug in guides):
@@ -1733,6 +1751,48 @@ def publish_toilet_buyer_language(output):
     return changed
 
 publish_toilet_buyer_language(output)
+
+# Target the real granite-basin buying query. The only existing store-page
+# change is its search snippet; the guide and its inbound link are separate.
+def publish_granite_buyer_language(output):
+    from html import escape
+    base = "https://saad1910.com/"
+    category = output / "granite-basins/index.html"
+    guide = output / "bathroom-fixtures-damascus/index.html"
+    new_guide = output / "how-to-choose-granite-basin/index.html"
+    if not all(p.is_file() for p in (category, guide, new_guide)):
+        raise ValueError("Missing granite buyer page")
+    original_category = category.read_text(encoding="utf-8")
+    boundary = original_category.find("</head>")
+    if boundary < 0:
+        boundary = original_category.find('<div class="app"')
+    head, body = original_category[:boundary], original_category[boundary:]
+    meta = re.compile(r'(<meta\s+name="description"\s+content=")([^"]*)(")', re.I)
+    if boundary < 0 or len(meta.findall(head)) != 1 or f'<link rel="canonical" href="{base}granite-basins/">' not in head:
+        raise ValueError("Unexpected granite category head")
+    description = "مغاسل غرانيت للحمام في دمشق: قارن مقاسات 60×50 و80×50 و120×50 سم بحوضين، والمغاسل المضاءة ومغاسل الوضوء. الصور والأسعار في متجر سعد."
+    category_text = meta.sub(lambda m: m[1]+escape(description, quote=True)+m[3],head,count=1)+body
+    guide_text = guide.read_text(encoding="utf-8")
+    marker = '<div class="more"><h2>تصفّح أيضاً</h2><div class="related">'
+    if guide_text.count(marker) != 1 or '/how-to-choose-granite-basin/' in guide_text:
+        raise ValueError("Unexpected independent bathroom guide links")
+    guide_text = guide_text.replace(marker, marker+'<a href="/how-to-choose-granite-basin/">دليل اختيار مغسلة الغرانيت</a>',1)
+    sitemap = output / "sitemap.xml"
+    raw = sitemap.read_text(encoding="utf-8")
+    revised = raw
+    for slug in ("granite-basins","bathroom-fixtures-damascus","how-to-choose-granite-basin"):
+        target = re.compile(r'(<url>\s*<loc>' + re.escape(base + slug + "/") + r'</loc>)\s*(?:<lastmod>[^<]+</lastmod>\s*)?(</url>)')
+        revised, matches = target.subn(r'\g<1><lastmod>2026-12-28</lastmod>\g<2>',revised)
+        if matches != 1:
+            raise ValueError("Missing or repeated granite guide sitemap URL: "+slug)
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
+    if [n.text for n in ET.fromstring(raw).iter(ns)] != [n.text for n in ET.fromstring(revised).iter(ns)]:
+        raise ValueError("Granite guide sitemap changed URL set")
+    category.write_text(category_text,encoding="utf-8")
+    guide.write_text(guide_text,encoding="utf-8")
+    sitemap.write_text(revised,encoding="utf-8")
+
+publish_granite_buyer_language(output)
 
 # Public IndexNow domain ownership key and content-change manifest. No visible UI.
 _indexnow_key = 'd38c386527b14818837b7bcc57650a4e'
