@@ -1794,6 +1794,54 @@ def publish_granite_buyer_language(output):
 
 publish_granite_buyer_language(output)
 
+# Two-page preload pilot: move discovery of the already-rendered main image
+# into the head, without changing its source, dimensions, or page body.
+def preload_pilot_product_heroes(output):
+    from html import escape, unescape
+    from urllib.parse import urlsplit
+    changed = []
+    for slug in ("avatar", "anello"):
+        page = output / slug / "index.html"
+        if not page.is_file():
+            continue
+        doc = page.read_text(encoding="utf-8")
+        boundary = doc.find("</head>")
+        if boundary < 0:
+            boundary = doc.find('<div class="app"')
+        if boundary < 0:
+            continue
+        head, body = doc[:boundary], doc[boundary:]
+        if f'<link rel="canonical" href="https://saad1910.com/{slug}/">' not in head:
+            continue
+        if not re.search(r'<html\b[^>]*\bdata-screen="'+re.escape(slug)+r'"', head):
+            continue
+        section = re.search(r'<section\b[^>]*\bid="'+re.escape(slug)+r'"[^>]*>.*?</section>', body, re.S)
+        if not section or re.search(r'<button\b[^>]*\bdata-color=', section[0]):
+            # Unknown or multiple colour selection: avoid preloading the wrong finish.
+            continue
+        hero = re.search(r'<div class="product-image">\s*(<img\b[^>]*>)', section[0])
+        if not hero or 'fetchpriority="high"' not in hero[1] or 'srcset=' in hero[1] or 'loading="lazy"' in hero[1]:
+            continue
+        match = re.search(r'\bsrc="([^"]+)"', hero[1])
+        if not match:
+            continue
+        src = unescape(match[1])
+        parts = urlsplit(src)
+        if not src.startswith("/assets/") or parts.scheme or parts.netloc or parts.query or parts.fragment or ".." in parts.path.split("/") or not (output / parts.path.lstrip("/")).is_file():
+            continue
+        if re.search(r'<link\b[^>]*\brel="preload"[^>]*\bas="image"',head):
+            continue
+        charset = '<meta charset="utf-8">'
+        if head.count(charset) != 1:
+            continue
+        tag = '<link rel="preload" as="image" fetchpriority="high" href="'+escape(src,quote=True)+'" data-hero-preload-pilot>'
+        page.write_text(head.replace(charset, charset+"\n"+tag, 1)+body,encoding="utf-8")
+        changed.append(slug)
+    print("Preloaded existing hero images for pilot:", changed)
+    return changed
+
+preload_pilot_product_heroes(output)
+
 # Public IndexNow domain ownership key and content-change manifest. No visible UI.
 _indexnow_key = 'd38c386527b14818837b7bcc57650a4e'
 (output / f'{_indexnow_key}.txt').write_text(_indexnow_key, encoding='utf-8')
