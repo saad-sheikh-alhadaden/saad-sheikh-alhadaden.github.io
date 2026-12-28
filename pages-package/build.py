@@ -1940,6 +1940,39 @@ def preload_pilot_product_heroes(output):
 
 preload_pilot_product_heroes(output)
 
+def rename_turki_basin_tap(output):
+    """Owner-approved single Arabic product-name correction; preserve model identity."""
+    old, new = 'حنفية جرن توكي', 'حنفية جرن تركي'
+    re_catalog = re.compile(r'(?<=src=")/assets/storefront-catalog-[a-f0-9]+\.js(?=")')
+    home = (output/'index.html').read_text(encoding='utf-8')
+    ref, = set(re_catalog.findall(home))
+    catalog_path = output / ref.lstrip('/')
+    catalog = catalog_path.read_text(encoding='utf-8')
+    entry = re.search(r'(?m)^\s*"toki-basin-tap":\s*\{[^\n]+\}', catalog)
+    if not entry or entry[0].count(old) != 3 or catalog.count(old) != 3:
+        raise ValueError('Unexpected Turkish tap catalog-name source')
+    updated = catalog[:entry.start()] + entry[0].replace(old,new) + catalog[entry.end():]
+    new_ref = asset(output,'storefront-catalog.js',updated.encode('utf-8'))
+    for page in output.rglob('*.html'):
+        if page.relative_to(output).parts[0] in ('admin','order-invoice'):
+            continue
+        doc = page.read_text(encoding='utf-8')
+        changed=doc.replace(old,new).replace('src="'+ref+'"','src="'+new_ref+'"')
+        if changed != doc:
+            page.write_text(changed,encoding='utf-8')
+    for fname in ('product-images.xml',):
+        p=output/fname
+        if p.is_file():
+            doc=p.read_text(encoding='utf-8')
+            if old in doc:p.write_text(doc.replace(old,new),encoding='utf-8')
+    detail=(output/'toki-basin-tap'/'index.html').read_text(encoding='utf-8')
+    card=(output/'antique-collection'/'index.html').read_text(encoding='utf-8')
+    if new not in detail or new not in card or old in detail or old in card:
+        raise ValueError('Turkish tap card/title did not update')
+    return new_ref
+
+print("Corrected Arabic Turkish tap name:", rename_turki_basin_tap(output))
+
 # Public IndexNow domain ownership key and content-change manifest. No visible UI.
 _indexnow_key = 'd38c386527b14818837b7bcc57650a4e'
 (output / f'{_indexnow_key}.txt').write_text(_indexnow_key, encoding='utf-8')
