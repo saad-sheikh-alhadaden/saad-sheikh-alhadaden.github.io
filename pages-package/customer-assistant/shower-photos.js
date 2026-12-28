@@ -46,22 +46,43 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const fitWC=/تواليت|مرحاض|كرسي حمام|كرسي معلق/u;
     const roundLink={name:'مقاس التواليت المعلّق راوند',url:'https://saad1910.com/wall-toilet-round/'};
     if((fitWC.test(fitQ)||fitWC.test(fitPrev))&&
-       /المساحه (?:كلها|الكليه)|العرض (?:كله|الكلي)|عرض (?:الفتحه|المكان)|بين (?:الحيطين|الجدارين)/u.test(fitQ)&&
+       /المساحه (?:كلها|الكليه)|العرض (?:كله|الكلي)|عرض (?:الفتحه|المكان)|(?:محل|مكان) عرضو|بين (?:الحيطين|الجدارين)/u.test(fitQ)&&
        /(?:^| )36 ?(?:سم|سنتيمتر|cm)?(?= |$)/u.test(fitQ)&&
        !/سعر|كفال|استلمت|ارجاع|تسريب/u.test(fitQ)){
       return {answer:'عرض الكرسي مو هو عرض مكان التركيب المطلوب. إذا الفراغ كله 36 سم والكرسي عرضه 36 سم، ما بيضل أي فراغ عالجوانب. قلّي العرض الصافي بين الحيطين بعد التبليط والعمق المتاح، وخلّي الفني يتأكد من مخطط الموديل والمسافات قبل الشراء.'};
     }
-    if(fitWC.test(fitQ)&&/شطاف(?:ه)? (?:ال)?داخلي|شطاف(?:ه)? (?:ال)?مدمج|شطاف (?:جوا|داخل)|شطاف(?:ه)? من جوا/u.test(fitQ)&&
-       !/بدون (?:ال)?شطاف|ما بدي شطاف داخلي|مو (?:ال)?شطاف داخلي|كفال|استلمت|وصلني|شريت|اشتريت|تنظيف|تسريب|تركيب شطاف على/u.test(fitQ)){
-      const round=/راوند|round|مدور/u.test(fitQ);
-      const is36=/(?:^| )36 ?(?:سم|سنتيمتر|cm)?(?= |$)/u.test(fitQ);
-      return {
-        answer:(round||is36?'الراوند المعلّق الأبيض مقاسه 49 × 36 سم (عمق × عرض). ':'')+
-          'الشطاف الداخلي غير الشطاف اليدوي. '+(round||is36
-            ?'صفحة الراوند بتأكد المقاس، بس ما بتأكد خيار الشطاف الداخلي، فمنأكدلك ياه قبل الطلب.'
-            :'قلّي اسم الموديل أو العرض اللي بدك ياه لنتأكد من خيار الشطاف الداخلي قبل الطلب.'),
-        links:round||is36?[roundLink]:[]
-      };
+    // Only the two exact Round/Cube models have the new white internal-bidet choice.
+    const wcRound=/راوند|round|مدور|دايري|دائري/u, wcCube=/كيوب|cube|مربع/u;
+    const wcInternal=/شطاف(?:ه)? (?:ال)?داخلي|شطاف(?:ه)? (?:ال)?مدمج|شطاف (?:جوا|داخل)|شطاف(?:ه)? من جوا/u;
+    const wcGuard=/بدون (?:ال)?شطاف|ما بدي شطاف|مو (?:ال)?شطاف داخلي|كفال|استلمت|وصلني|شريت|اشتريت|تنظيف|تسريب|تركيب شطاف على|صيان|عطل|خلاط|خزان/u;
+    const wcPrev=fitPrev.replace(/ة/g,'ه').replace(/ى/g,'ي');
+    const wcFollow=!fitWC.test(fitQ)&&fitWC.test(wcPrev)&&wcInternal.test(wcPrev)&&
+      /شطاف/u.test(fitQ)&&/رمادي|gray|ابيض|white|مدور|مربع|راوند|كيوب/u.test(fitQ);
+    if((fitWC.test(fitQ)&&wcInternal.test(fitQ)||wcFollow)&&!wcGuard.test(fitQ)){
+      const shape=wcRound.test(fitQ)||wcCube.test(fitQ)?fitQ:wcFollow?wcPrev:fitQ;
+      const round=wcRound.test(shape), cube=wcCube.test(shape);
+      const wall=/معلق/u.test(fitQ)||wcFollow&&/معلق/u.test(wcPrev);
+      const gray=/رمادي|gray/u.test(fitQ);
+      const otherColor=/اسود|black|ذهبي|دهبي|gold|عاجي|بيج|ivor|برونز|bronze|روز|rose/u.test(fitQ);
+      if(wall&&(round||cube)&&!/ارضي|بابلز|bubbles|ميلانو|نيرو|جوهرة|جوهره|ارابيسك|عربي/iu.test(fitQ)&&!otherColor){
+        const models=[...(round?[['wall-toilet-round','المدوّر','49 × 36']]:[]),...(cube?[['wall-toilet-cube','المربّع','52 × 36']]:[])];
+        // Read exact option and prices from the current storefront catalog, not old training numbers.
+        const catalog=typeof products==='object'&&products?products:{};
+        const links=models.map(([key,label])=>({name:'التواليت '+label+(gray?' الرمادي':' الأبيض'),url:'https://saad1910.com/'+key+(gray?'-gray':'')+'/'}));
+        if(gray){
+          const rows=models.map(([key,label])=>[label,catalog[key+'-gray']]);
+          if(rows.every(([,p])=>p?.defaultColor==='GRAY'&&!Object.hasOwn(p.colorLabels||{},'WHITE-BIDET')&&Number.isFinite(p.price))){
+            return {answer:'بالرمادي، '+rows.map(([label,p])=>label+' $'+p.price).join('، ')+'، وما في خيار شطاف داخلي بصفحات هالموديلات الرمادية. الخيار موجود بالأبيض؛ الشطاف اليدوي منفصل.',links};
+          }
+          return {answer:'ما فيني أؤكد خيار الشطاف الداخلي بالرمادي من المحادثة. راجع صفحة الموديل المحدد.',links};
+        }
+        const rows=models.map(([key,label,size])=>[label,size,catalog[key]]);
+        if(rows.every(([, ,p])=>p?.defaultColor==='WHITE'&&Object.hasOwn(p.colorLabels||{},'WHITE-BIDET')&&Number.isFinite(p.price)&&Number.isFinite(p.prices?.['WHITE-BIDET']))){
+          return {answer:rows.map(([label,size,p])=>label+' الأبيض '+size+' سم (عمق × عرض)، $'+p.price+' بدون الشطاف و$'+p.prices['WHITE-BIDET']+' مع الشطاف الداخلي (إضافة $'+(p.prices['WHITE-BIDET']-p.price)+').').join(' ')+' عند الطلب فعّل خيار «إضافة شطّاف داخلي» بصفحة القطعة قبل الإضافة للسلة. الشطاف اليدوي منفصل.',links};
+        }
+        return {answer:'راجع صفحة الموديل للتأكد من خيار الشطاف الداخلي وسعره قبل الطلب.',links};
+      }
+      return {answer:'الشطاف الداخلي غير الشطاف اليدوي. قلّي اسم الموديل أو العرض اللي بدك ياه لنتأكد من خيار الشطاف الداخلي قبل الطلب.'};
     }
     if(fitWC.test(fitQ)&&/معلق/u.test(fitQ)&&/خزان دفن/u.test(fitQ)&&
        /شطاف(?:ه)? يدوي|شطاف (?:ال)?بارد/u.test(fitQ)&&
