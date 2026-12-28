@@ -1973,6 +1973,56 @@ def rename_turki_basin_tap(output):
 
 print("Corrected Arabic Turkish tap name:", rename_turki_basin_tap(output))
 
+# An actual buyer's comparison for the existing independent kitchen guide.
+# Verify the relevant public product facts against the generated detail pages;
+# if a future catalog edit invalidates them, omit rather than publish stale facts.
+def publish_piano_decision_comparison(output):
+    from html import escape, unescape
+    guide = output/'how-to-choose-kitchen-sink'/'index.html'
+    sitemap = output/'sitemap.xml'
+    if not guide.is_file() or not sitemap.is_file():
+        return False
+    base='https://saad1910.com/'
+    checks=(('piano-five-key-sink','حوض مجلى بيانو 5 مفاتيح','75x45','201','5 مفاتيح للتحكم'),
+            ('piano-five-function-304','حوض مجلى بيانو 5 حركات 304','80x50','304','5 وظائف'))
+    for slug,title,size,grade,control in checks:
+        path=output/slug/'index.html'
+        if not path.is_file(): return False
+        text=path.read_text(encoding='utf-8')
+        if f'<link rel="canonical" href="{base}{slug}/">' not in text: return False
+        m=re.search(r'<section\b[^>]*\bid="'+re.escape(slug)+r'"[^>]*>.*?</section>',text,re.S)
+        if not m: return False
+        detail=' '.join(unescape(re.sub(r'<[^>]+>',' ',m[0])).split())
+        if not all(v in detail for v in (title,size,grade,control,'حنفية منفصلة لمياه الشرب','شلّالان','شاشة تعرض درجة حرارة الماء','لوح تقطيع خشبي')):
+            return False
+    doc=guide.read_text(encoding='utf-8')
+    marker='<div class="group"><h2>قائمة قبل الطلب</h2>'
+    if doc.count(marker)!=1 or 'id="piano-model-compare"' in doc:
+        return False
+    compare='''<div class="group" id="piano-model-compare"><h2>مجلى بيانو 201 أو 304 بخمسة مفاتيح: شو الفرق بين الموديلين؟</h2>
+<p>إذا عم تقارن بين مجلى البيانو الصغير والكبير من متجر سعد، فالاختلاف المؤكّد بين هالموديلين هو المقاس الخارجي ودرجة الستانلس المعلنة، وليس فقط طريقة التحكم.</p>
+<div style="overflow-x:auto"><table aria-label="مقارنة مواصفات أحواض البيانو" style="width:100%;border-collapse:collapse;min-width:290px"><thead><tr><th scope="col" style="padding:.65rem;text-align:right;border-bottom:1px solid var(--muted)">المواصفة</th><th scope="col" style="padding:.65rem;text-align:right;border-bottom:1px solid var(--muted)"><a href="/piano-five-key-sink/">بيانو 5 مفاتيح</a></th><th scope="col" style="padding:.65rem;text-align:right;border-bottom:1px solid var(--muted)"><a href="/piano-five-function-304/">بيانو 5 حركات 304</a></th></tr></thead><tbody>
+<tr><th scope="row" style="padding:.65rem;text-align:right">المقاس الخارجي</th><td style="padding:.65rem"><bdi>75 × 45 cm</bdi></td><td style="padding:.65rem"><bdi>80 × 50 cm</bdi></td></tr>
+<tr><th scope="row" style="padding:.65rem;text-align:right">درجة الستانلس</th><td style="padding:.65rem">201</td><td style="padding:.65rem">304</td></tr>
+<tr><th scope="row" style="padding:.65rem;text-align:right">مفاتيح التحكم</th><td style="padding:.65rem">5</td><td style="padding:.65rem">5</td></tr>
+<tr><th scope="row" style="padding:.65rem;text-align:right">الصورة والسعر والتوفر</th><td style="padding:.65rem"><a href="/piano-five-key-sink/">عرض الموديل</a></td><td style="padding:.65rem"><a href="/piano-five-function-304/">عرض الموديل</a></td></tr></tbody></table></div>
+<p><strong>شو المشترك بينهما؟</strong> حسب مواصفات الموديلين: خلاط رئيسي برأس سحب، خط منفصل لمياه الشرب، شلالان، قاعدة لغسل الكاسات، شاشة حرارة تعمل بتدفق المياه، سلتان ولوح تقطيع.</p>
+<p><strong>إذا بدك 304 تحديداً:</strong> المقاس 80 × 50 سم هو خيار البيانو ذي الخمسة مفاتيح في هذه المقارنة. وإذا مساحة الرخامة محدودة، قارن 75 × 45 سم، لكن لا تعتمد هالأرقام كقياس فتحة القص؛ اطلب من الفني قالب تركيب الموديل قبل قص الرخامة.</p>
+<p>لخيارات مختلفة، شوف أيضاً <a href="/piano-sink-2027/">بيانو إصدار 2027 مع قاعدة موبايل</a> و<a href="/smart-seven-key-sink-304/">سمارت 7 مفاتيح 304</a>. راجع كل بطاقة لمعرفة المواصفات والملحقات والتوفر الفعلي قبل الطلب.</p></div>'''
+    for url in set(re.findall(r'href="(/[^"]+)"',compare)):
+        if not (output/url.lstrip('/')/'index.html').is_file(): return False
+    raw=sitemap.read_text(encoding='utf-8')
+    target=re.compile(r'(<url>\s*<loc>'+re.escape(base+'how-to-choose-kitchen-sink/')+r'</loc>)\s*(?:<lastmod>[^<]+</lastmod>\s*)?(</url>)')
+    changed,count=target.subn(r'\g<1><lastmod>2026-12-28</lastmod>\g<2>',raw)
+    if count!=1: return False
+    ns='{http://www.sitemaps.org/schemas/sitemap/0.9}loc'
+    if [n.text for n in ET.fromstring(raw).iter(ns)] != [n.text for n in ET.fromstring(changed).iter(ns)]: return False
+    guide.write_text(doc.replace(marker,compare+marker,1),encoding='utf-8')
+    sitemap.write_text(changed,encoding='utf-8')
+    return True
+
+print('Independent Piano decision comparison:',publish_piano_decision_comparison(output))
+
 # Public IndexNow domain ownership key and content-change manifest. No visible UI.
 _indexnow_key = 'd38c386527b14818837b7bcc57650a4e'
 (output / f'{_indexnow_key}.txt').write_text(_indexnow_key, encoding='utf-8')
