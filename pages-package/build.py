@@ -1308,6 +1308,87 @@ function saadMeasureSearchClick(event) {
 
 # Deduplicate the canonical product JSON-LD used by the catalog runtime, and
 # expose verified simple finish-specific offers without changing visible content.
+def verified_group_availability(group, url, key, entry, section, java_editions, stock_map, stock_key):
+    """Populate missing stock metadata only for exact, purchasable catalog variants."""
+    import re
+    from html import unescape
+    from urllib.parse import urlsplit, parse_qs
+
+    if group.get('@type') != 'ProductGroup' or group.get('url') != url:
+        return 0
+    variants=group.get('hasVariant')
+    if not isinstance(variants,list) or len(variants)<2:
+        return 0
+    base='https://saad1910.com'
+    if entry.get('path') != urlsplit(url).path:
+        return 0
+    prices, images=entry.get('prices',{}), entry.get('images',{})
+    if not prices or set(prices)!=set(images):
+        return 0
+    if any(a in section for a in ('data-steel-grade','data-reservoir','data-family-summary','data-internal-bidet','data-arm-mount')):
+        return 0
+    buttons=re.findall(r'<button\b[^>]*\bdata-add-cart\b[^>]*>',section)
+    if len(buttons)!=1:
+        return 0
+    blocked=stock_map.get(key,())
+    fully_sold_out=blocked is None
+    if bool(re.search(r'\bdisabled\b', buttons[0])) != fully_sold_out:
+        return 0
+    if fully_sold_out and 'data-stock-unavailable' not in buttons[0]:
+        return 0
+    blocked_keys={stock_key(v) for v in blocked or ()}
+    editions=[e for e in java_editions.values() if key in e.get('ids',[])]
+    if len(editions)>1:
+        return 0
+    if editions:
+        # The shipped Java controller translates its URL slugs to catalog finishes.
+        mapping=editions[0].get('finishes',{})
+        if not isinstance(mapping,dict) or set(mapping.values())!=set(prices):
+            return 0
+    else:
+        if 'data-mixer-finish' in section:
+            return 0
+        choices=set(map(unescape,re.findall(r'<button\b[^>]*\bdata-color="([^"]+)"',section,re.S)))
+        if choices!=set(prices):
+            return 0
+        if 'data-clearance' in section and not entry.get('final'):
+            return 0
+        mapping={c:c for c in choices}
+    todo=[];seen=set()
+    for variant in variants:
+        if not isinstance(variant,dict) or variant.get('@type')!='Product':
+            return 0
+        offer=variant.get('offers')
+        if not isinstance(offer,dict) or offer.get('@type')!='Offer':
+            return 0
+        link=offer.get('url')
+        if not isinstance(link,str) or variant.get('url',link)!=link:
+            return 0
+        split=urlsplit(link);query=parse_qs(split.query,keep_blank_values=True)
+        if split.scheme!='https' or split.netloc!='saad1910.com' or split.path!=entry['path'] or split.fragment or set(query)!={'color'} or len(query['color'])!=1:
+            return 0
+        color=mapping.get(query['color'][0])
+        if color not in prices or color in seen:
+            return 0
+        seen.add(color)
+        pic=variant.get('image')
+        if isinstance(pic,list) and len(pic)==1: pic=pic[0]
+        if (pic != base+images[color] or offer.get('price')!=prices[color]
+                or offer.get('priceCurrency')!='USD' or not isinstance(prices[color],(int,float))
+                or prices[color]<=0):
+            return 0
+        expected='https://schema.org/'+('OutOfStock' if fully_sold_out or stock_key(color) in blocked_keys else 'InStock')
+        if 'availability' in offer:
+            if offer['availability']!=expected:
+                return 0
+        else:
+            todo.append((offer,expected))
+    if seen!=set(prices):
+        return 0
+    for offer,expected in todo:
+        offer['availability']=expected
+    return len(todo)
+
 def finalize_verified_product_schema(output):
     import subprocess
     from html import unescape
@@ -1319,7 +1400,19 @@ def finalize_verified_product_schema(output):
     records=json.loads(subprocess.check_output(['node',str(package/'private-invitation'/'catalog.cjs'),str(output/catalog_ref.lstrip('/')),'--include-path'],encoding='utf-8'))
     targets={'pelle','seven','dragon','lunaire-digital-blus-concealed-basin','tissue-holder','wall-towel-rack','cabinet-golf','shower-mcpoloo','piano-five-function-304'}
     ld=re.compile(r'(<script\b[^>]*\btype="application/ld\+json"[^>]*>)(.*?)(</script>)',re.S)
-    id_count=group_count=variant_count=0
+    # Resolve Java finish aliases from the same shipped catalog controller.
+    catalog_source=(output/catalog_ref.lstrip('/')).read_text(encoding='utf-8')
+    java_editions={}
+    try:
+        java_editions=json.loads(re.search(r'const javaEditions = (\{[^\n]+\});',catalog_source)[1])
+        java_editions['__base__']={
+            'ids':json.loads(re.search(r'const javaMixModelIds = new Set\(currentEdition\?\.ids \?\?\s*(\[[^\n]+\])\);',catalog_source)[1]),
+            'finishes':json.loads(re.search(r'const javaMixFinishes = (\{[^\n]+\});',catalog_source)[1])
+        }
+    except (TypeError,ValueError,KeyError):
+        # If the Java mapping changes, those unmatched offers remain untouched.
+        java_editions={}
+    id_count=group_count=variant_count=availability_count=0
     for n in ET.parse(output/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc'):
         url=n.text or ''; slug=urlsplit(url).path.strip('/')
         if not slug or not url.startswith(base+'/'): continue
@@ -1367,9 +1460,14 @@ def finalize_verified_product_schema(output):
                         if product.get('description'): variant['description']=product['description']
                         group['hasVariant'].append(variant)
                     data=json.dumps(group,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c'); group_count+=1; variant_count+=len(group['hasVariant'])
+        final_group=json.loads(data)
+        added=verified_group_availability(final_group,url,key,entry,section[1],java_editions,OUT_OF_STOCK,stock_key)
+        if added:
+            data=json.dumps(final_group,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+            availability_count+=added
         if tag!=m[1] or data!=m[2]:
             page.write_text(head[:m.start()]+tag+data+m[3]+head[m.end():]+body,encoding='utf-8')
-    return id_count,group_count,variant_count
+    return id_count,group_count,variant_count,availability_count
 
 print('Final verified Product schema:',finalize_verified_product_schema(output))
 
