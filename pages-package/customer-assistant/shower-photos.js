@@ -622,8 +622,59 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
   function getModelIndex() {
     if (!modelIndexRequest) modelIndexRequest=native(SAAD_MODEL_INDEX_URL)
       .then(r=>r.ok?r.json():Promise.reject(Error("Catalog index unavailable")))
+      .then(rows=>Array.isArray(rows)?rows.map(p=>p.sku==='toki-basin-tap'&&p.url==='/toki-basin-tap/'?
+        {...p,name:p.name.replace('حنفية جرن توكي','حنفية جرن تركي'),keys:[...new Set([...p.keys,'حنفية جرن تركي'])]}:p):null)
       .catch(()=>{modelIndexRequest=undefined;return null;});
     return modelIndexRequest;
+  }
+
+
+  // Numbered Luxury photos are distinct variants of the same model.
+  // Ottoman basin references must not turn a tap request into a basin sale.
+  async function exactLuxuryOrToki(data,signal) {
+    const clean=t=>normalized(t).toLowerCase().replace(/ة/g,'ه').replace(/ى/g,'ي');
+    const q=clean(data.question);
+    const guard=/كفال|ضمان|صيان|تصليح|تسريب|استرجاع|استبدال|استلمت|وصلني|شريت|اشتريت|فرق بين|قارن|مقارن|تركيب|كيف ركب|توافق|متوافق|بتركب|مو بدي|ما بدي|بدون|(?:^| )(?:مو|مش|غير) (?:ال)?(?:اسود|ذهبي|دهبي|كروم|black|gold|chrome)(?= |$)/u;
+    if(!q||guard.test(q))return null;
+    const lux=t=>/(?:^| )(?:خلاط (?:ال)?مغسله لاكشوري|mixer 3 outlet luxury)(?= |$)/u.test(t);
+    const tap=t=>/(?:^| )(?:حنفيه جرن (?:تركي|توكي)|toki basin tap)(?= |$)/u.test(t);
+    const ottomanTap=/(?:^| )(?:ال)?حنفي[هة](?= |$)/u.test(q)&&/عثماني/u.test(q)&&
+      /جرن (?:حمام )?عثماني/u.test(q)&&/ورجي|فرجي|صور|اعرض|هات/u.test(q);
+    const last=clean(String(data.context||'').split('\n').reverse().find(line=>/^الزبون\s*:/u.test(line))?.replace(/^الزبون\s*:\s*/u,'')||'');
+    const colorPhrase=t=>t.replace(/^(?:و ?|طيب )/u,'').replace(/^(?:اللون|لون) /u,'');
+    const namedColor=t=>{
+      const match=/(?:^| )(?:ال)?(اسود|black|ذهبي|دهبي|gold|كروم|chrome)(?:[- ]([12]))?(?= |$)/iu.exec(t);
+      if(!match)return '';
+      const colors={اسود:'BLACK',black:'BLACK',ذهبي:'GOLD',دهبي:'GOLD',gold:'GOLD',كروم:'CHROME',chrome:'CHROME'};
+      return colors[match[1].toLowerCase()]+(match[2]?'-'+match[2]:'');
+    };
+    const exactFollow=/^(?:ال)?(?:اسود|black|ذهبي|دهبي|gold|كروم|chrome)(?:[- ](?:1|2))?(?: بس)?$/iu.test(colorPhrase(q));
+    const luxury=lux(q)||exactFollow&&lux(last)&&!guard.test(last);
+    // Keep comparisons, requests for other named models, and mixed colors on normal paths.
+    const distinctColors=[...q.matchAll(/(?:^| )(?:ال)?(?:اسود|black|ذهبي|دهبي|gold|كروم|chrome)(?:[- ][12])?(?= |$)/giu)];
+    if(luxury&&(distinctColors.length>1||/روز|rose|براش|brushed|بروش|مع لون|خلاط مجلى|شاور/u.test(q)))return null;
+    if(!luxury&&!tap(q)&&!ottomanTap)return null;
+    if(!luxury&&/خلاط|شاور|مقارنه|بديل/u.test(q))return null;
+    const sku=luxury?'luxury-3-outlet':'toki-basin-tap';
+    const index=await getModelIndex();
+    const p=index?.find(x=>x.sku===sku&&x.url==='/'+sku+'/');
+    const title=luxury?'خلاط مغسلة لاكشوري':'حنفية جرن تركي';
+    const links=[{name:'صفحة '+title,url:'https://saad1910.com/'+sku+'/'}];
+    const unknown={answer:'هاي صفحة '+title+'. ما قدرت أكّد الصورة أو السعر المطلوب حالياً.',links};
+    if(signal?.aborted||!p||!Array.isArray(p.finishes))return unknown;
+    const requested=luxury?namedColor(exactFollow?colorPhrase(q):q):'BRONZE';
+    const otherColor=luxury?(!requested&&/ازرق|blue|ابيض|white|رمادي|gray|grey|برونز|bronze|اخضر|green|وردي|pink/u.test(q)):
+      /اسود|black|كروم|chrome|رمادي|gray|ابيض|white|ذهبي|دهبي|gold|روز|rose|اخضر|green|ازرق|blue/u.test(q);
+    const variants=p.finishes.filter(row=>Array.isArray(row)&&typeof row[0]==='string'&&Number.isSafeInteger(row[1])&&row[1]>0&&typeof row[2]==='string'&&row[2].startsWith('/assets/')&&!row[2].includes('..'));
+    const rows=otherColor?[]:variants.filter(([v])=>luxury
+      ? /^(?:GOLD|BLACK|CHROME)-[12]$/u.test(v)&&(!requested||v===requested||v.startsWith(requested+'-'))
+      : v==='BRONZE');
+    const choices=variants.map(([v])=>title+' '+v).slice(0,6);
+    if(!rows.length)return {...unknown,answer:'اللون المطلوب مو ظاهر ضمن خيارات '+title+' بالكتالوج.',choices};
+    const cards=rows.map(([variant,cents,img])=>({sku,name:luxury?p.name:'حنفية جرن تركي · Toki Basin Tap',variant,catalogVariant:variant,cents,image:'https://saad1910.com'+img,url:links[0].url}));
+    return {answer:luxury?'هاي صور '+title+(requested?' باللون المطلوب':'')+'، كل بطاقة لخيار مختلف من نفس الموديل. السعر ظاهر على كل بطاقة؛ التوفّر بحاجة تأكيد.':
+      'هاي حنفية جرن تركي بالبرونز، قطعة منفصلة عن الجرن. السعر الظاهر على البطاقة للقطعة الواحدة؛ التوافق مع تمديداتك والتوفّر بحاجة تأكيد.',
+      cards,links,choices:rows.length>1?rows.map(([v])=>title+' '+v):[]};
   }
 
   // Keep the guided basin question synced with the four public catalog families.
@@ -755,6 +806,16 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
       const exportWarranty='إذا القطعة انشحنت لبرّا سوريا وثبت إن العطل مشمول بالكفالة، شحن القطعة البديلة بأول سنتين أو قطعة الصيانة خلال السنوات الثلاث التالية بيكون علينا. هاد ما بيشمل شحن الطلب الأصلي. تواصل معنا لنرتّب الحالة ونأكد إذا في داعي ترجع القطعة.';
       const over=warrantyContext&&abroad.test(q)&&shipping.test(q);
       return {answer:[over?exportWarranty:'كفالة سعد للمنتجات المشمولة: تبديل أول سنتين وصيانة التلات سنين التالية، بعد التحقّق من الحالة.',missing?prep:''].filter(Boolean).join('\n\n'),links:[service,terms]};
+    }
+    // Covered domestic warranty freight and paid compatible spares are not ordinary returns.
+    const spare=/(?:قطعه|قطع) (?:تبديل|غيار|صيانه)(?: |$)|(?:قطعه|قطع) (?:ال)?(?:تبديل|غيار|صيانه)/u.test(q);
+    const domestic=/(?:^| )(?:ب|في )?(?:الحسكه|حلب|حماه|حما[هة]|حمص|دمشق|ريف دمشق|ادلب|الرقه|دير الزور|طرطوس|اللاذقيه|درعا|السويداء|القنيطره|سوريا)(?= |$)|محافظ[هة] (?:تاني[هة]|اخر[ىي])/u.test(q);
+    const expired=/بعد (?:انتهاء|خلصت) (?:ال)?كفال|(?:خلصت|انتهت) (?:ال)?كفال|خارج (?:ال)?كفال|من ست سنين|من سته سنين|من (?:[6-9]|[1-9][0-9]) (?:سنين|سنه|سنوات)/u.test(q);
+    if(order&&spare&&expired&&!returning&&!wrong){
+      return {answer:'حتى بعد انتهاء الكفالة، فيك تشتري قطعة تبديل متوافقة لحالها بدل ما تبدّل الخلاط كله. ابعت صورة الخلاط والموديل أو مرجع الشراء لخدمة العملاء، مو هون بالمحادثة، ليحدّدوا القطعة ويأكدوا توفّرها وسعرها.',links:[service,terms]};
+    }
+    if(warrantyContext&&order&&spare&&shipping.test(q)&&domestic&&!abroad.test(q)&&!expired&&!returning&&!wrong){
+      return {answer:'إذا تأكّدنا إن العطل مشمول بكفالة سعد، شحن قطعة التبديل أو الصيانة للمحافظة بيكون على حسابنا. ابعت صورة الموديل ومرجع الشراء لخدمة العملاء، مو هون بالمحادثة، ليأكدوا التغطية ويرتّبوا الشحن.',links:[service,terms]};
     }
     if (order && defect) return answer('منراجع تغيّر اللون أو العطل ضمن شروط كفالة سعد. الكفالة 5 سنين للمنتجات المشمولة: تبديل أول سنتين وصيانة التلات سنين التالية، بعد التحقّق من الحالة. تواصل معنا من صفحة سياسة المتجر.');
     if (returning && /(?:^| )(?:بدي|فيني|ممكن|كيف) (?:ارجع|رجع|استرجع)|(?:^| )(?:ارجاع|استرجاع|استرداد)(?= |$)/u.test(q) || order && (returning || exchanging)) return answer('إذا المنتج مو مطابق لطلبك، فيك تختار التبديل أو الإرجاع مع استرداد كامل، والشحن علينا بعد التحقّق. إذا مطابق، ما في استرداد، بس فيك تطلب تبديله خلال 3 أيام من الاستلام بشرط ما يكون تركّب أو انستخدم، وشحن التبديل عليك.');
@@ -890,6 +951,10 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     if(!init.signal?.aborted) {
       const prisma=await prismaStatus(data,init.signal);
       if(prisma&&!init.signal?.aborted)return new w.Response(JSON.stringify(prisma),{headers:{'Content-Type':'application/json'}});
+    }
+    if(!init.signal?.aborted) {
+      const specific=await exactLuxuryOrToki(data,init.signal);
+      if(specific&&!init.signal?.aborted)return new w.Response(JSON.stringify(specific),{headers:{'Content-Type':'application/json'}});
     }
     if(!cue?.answer&&!init.signal?.aborted) {
       const exactPhoto=await exactNamedPhoto(data,init.signal);
