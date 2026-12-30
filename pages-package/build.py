@@ -972,6 +972,16 @@ def enrich_syrian_catalog_descriptions(output):
         screen=re.search(r'<html\b[^>]*\bdata-screen="([^"]+)"',head);key=screen[1] if screen else slug
         own=re.search(r'<section\b[^>]*\bid="'+re.escape(key)+r'"[^>]*>.*?</section>',body,re.S)
         if not own:continue
+        # The legacy URL contains "drain", but this exact SKU is a sealed access cover.
+        # Keep the owner's distinction from the 15 cm and linear drains in search metadata only.
+        if slug == 'hidden-floor-drain-20cm' and product.get('sku') == slug and name == 'غطاء ريكار أرضي مخفي 20 سم':
+            snippet = 'غطاء ريجار بلاطة أرضي مخفي 20×20 سم قابل للتبليط، مع جوان إحكام يساعد على منع الروائح. غطاء للفتحة الأرضية وليس مصفاة لتصريف المياه. التشطيبات: كروم، ذهبي، أسود.'
+            if unescape(m[2]) != snippet:
+                page.write_text(head[:m.start(2)]+escape(snippet,quote=True)+head[m.end(2):]+body,encoding='utf-8');changed+=1
+                status='updated'
+            else:status='kept'
+            rows.append((url,name,'غطاء ريجار بلاطة','',[x[0] for x in get_colors(product)],get_size(product),status))
+            continue
         ad,country=actual_origin(product,own[0]);old=clean(m[2]);alias=alias_for(slug,name,old)
         colors=get_colors(product);sizes=get_size(product)
         if slug in skip:
