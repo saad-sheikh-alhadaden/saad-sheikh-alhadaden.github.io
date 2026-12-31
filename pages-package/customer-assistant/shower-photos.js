@@ -211,6 +211,13 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
       return {answer:'ميلانو إيطاليا علامة إيطالية للأدوات الصحية. ' + milanoRange + ' ' + agencyReply};
     }
     if (!commercial) {
+      // A shared name does not establish a shared brand or distribution territory.
+      if(milano&&agency){
+        const namesake=/(?:^| )(?:ميلانو|milano) (?:تبع |تبعت |الخاصة ب |فرع )?(?:دبي|dubai|الامارات|uae)(?= |$)/iu.test(q);
+        const abroad=/(?:^| )(?:ب(?:لبنان|العراق|الاردن|الامارات|دبي|السعودية|تركيا|مصر|الكويت|قطر|البحرين|عمان)|(?:في|ب) (?:لبنان|العراق|الاردن|الامارات|دبي|السعودية|تركيا|مصر|الكويت|قطر|البحرين|عمان)|(?:in )?(?:lebanon|iraq|jordan|dubai|uae|saudi arabia|turkey|egypt|kuwait|qatar|bahrain|oman))(?= |$)/iu.test(q);
+        if(namesake)return {answer:'ميلانو دبي أو الإمارات مو بالضرورة نفس علامة Milano Italy. ابعتلنا صورة الشعار أو اسم الموديل لنتأكد من الشركة المقصودة. المعلومة المؤكدة عنا هي وكالتنا لـ Milano Italy في سوريا، مو لعلامة تانية بتتشابه بالاسم.'};
+        if(abroad)return {answer:'المعلومة المؤكدة عنا هي وكالتنا لـ Milano Italy في سوريا. ما عندي معلومات موثّقة عن الوكيل بالبلد التاني، وما فيني أكّد وكالة خارج سوريا.'};
+      }
       const storyReply = 'اخترنا Milano Italy لتصاميمها العصرية، وجرأة خطوطها، وأناقة تفاصيلها.';
       if (why && (milano || afterAgency && (related || shortWhy)) &&
         (choice || agency || related || shortWhy || /^(?:ليش|لماذا|ليه|why)\s+(?:ال)?(?:ميلانو|milano)(?:\s+(?:ايطاليا|italy))?$/iu.test(q))) {
@@ -732,14 +739,34 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     if(custom.test(q)&&cabinet.test(q)&&kitchen.test(q)&&!bathroom.test(q)) {
       return {answer:'ما منفصّل خزائن مطبخ. التفصيل عنا مخصّص لكباين الحمّام بالفوم.'};
     }
-    const cabinetOnly=/(?:كابين[هة]|كبين[هة]|خزان[هة]) (?:لحالها|لوحدها)|(?:لوحدها|لحالها) (?:الكابين[هة]|الخزان[هة])/u;
-    const cabinetWidths=[...westernDigits(q).matchAll(/(?:^| )(?:بعرض|عرض(?:ها|ه)?) ([0-9]{2,3})(?: ?(?:سم|سنتيمتر|cm))?(?= |$)/giu)];
-    if(/(?:^| )فوم(?= |$)/u.test(q)&&cabinetOnly.test(q)&&/سعر|كلف[هة]|تكلف[هة]|(?:قديش|اديش|كم|شقد)/u.test(q)&&!kitchen.test(q)&&cabinetWidths.length===1) {
-      const width=Number(cabinetWidths[0][1]);
-      return {answer:'الكابينة الفوم لحالها بعرض '+width+' سم بتطلع $'+(width*2)+'، على أساس $2 لكل سم من العرض. هاد سعر الكابينة وحدها، ما بيشمل الجرن ولا المراية.',links:[basinLink(basinOptions[0])]};
-    }
-    if(custom.test(q)&&(cabinet.test(q)||decorContext&&/^(?:بتفصلو|بتفصلوا|بتفصلولي|في تفصيل|بتعملو تفصيل)$/u.test(q))) {
-      return {answer:'منفصّل كباين فوم بس، مو خشب. تكلفة التفصيل $2 لكل سنتيمتر من عرض الكابينة. الجرن بينباع لحاله.',links:[basinLink(basinOptions[0])]};
+    const cabinetOnly=/(?:كابين[هة]|كبين[هة]|خزان[هة])(?: (?:فوم|معلق[هة]?|ارضي[هة]?)){0,2} (?:لحالها|لوحدها)|(?:لوحدها|لحالها) (?:الكابين[هة]|الخزان[هة])/u;
+    const foam=/(?:^| )فوم(?= |$)/u.test(q);
+    const priceWords=/سعر|كلف[هة]|تكلف[هة]|قديش|اديش|كم|شقد|حساب/u;
+    const previous=users.at(-1)||'';
+    const priceAsk=priceWords.test(q)||cabinet.test(previous)&&priceWords.test(previous)&&/قصدي|مو موديل جاهز|نفس/u.test(q);
+    const floor=/(?:^| )(?:ارضي[هة]?|عالارض|ع الارض|على الارض)(?= |$)/u.test(q);
+    const hanging=/(?:^| )(?:معلق[هة]?|عالحيط|ع الحيط|على الحيط|جداري[هة]?)(?= |$)/u.test(q);
+    const customCabinet=custom.test(q)&&(cabinet.test(q)||decorContext&&/^(?:بتفصلو|بتفصلوا|بتفصلولي|في تفصيل|بتعملو تفصيل)$/u.test(q));
+    const foamQuote=foam&&cabinet.test(q)&&priceAsk&&(cabinetOnly.test(q)||/جرن من عند|جرن تبع/u.test(q));
+    if((customCabinet||foamQuote)&&!kitchen.test(q)&&!/كفال|صيان|استلمت|وصلني|تسريب|عطل/u.test(q)) {
+      // The service is for SAAD vessels, not for outside basins or furniture.
+      const otherBasin=/(?:جرن|مغسله)(?: [\p{L}]+){0,3} (?:من (?:محل|معرض|شركه) (?:تاني[هه]?|ثاني[هه]?|غيركن|غيركم)|من برا|مو من عندكن|مش من عندكن|من غيركن|من مكان تاني)/u.test(q);
+      if(otherBasin)return {answer:'تفصيل كباين الفوم عنا مخصّص لأجران متجر سعد، مو للأجران اللي من محل تاني. فيك تشوف الأجران الموجودة بالمتجر.',links:[basinLink(basinOptions[3])]};
+      const numbers=westernDigits(q);
+      const marked=[...numbers.matchAll(/(?:^| )(?:بعرض|عرض(?:ها|ه)?) ([0-9]{2,3})(?: ?(?:سم|سنتيمتر|cm))?(?= |$)/giu)];
+      const measured=[...numbers.matchAll(/(?:^| )([0-9]{2,3}) ?(?:سم|سنتيمتر|cm)(?= |$)/giu)];
+      const widths=marked.length?marked:measured;
+      const width=widths.length===1?Number(widths[0][1]):0;
+      const rate='منفصّل كباين فوم لأجران متجر سعد، بسعر $2 لكل سم من عرض الكابينة، وإذا أرضية منضيف $20 ثابتة.';
+      const excluded=' هاد سعر الكابينة وحدها، ما بيشمل الجرن ولا المراية. المقاس والتركيب النهائيين بحاجة تأكيد.';
+      if(width>0&&priceAsk){
+        const base=width*2;
+        const quote=floor&&!hanging?'الكابينة الفوم الأرضية بعرض '+width+' سم بتطلع $'+(base+20)+' ($'+base+' + $20 للأرضية).':
+          hanging&&!floor?'الكابينة الفوم المعلّقة بعرض '+width+' سم بتطلع $'+base+'، على أساس $2 لكل سم من العرض.':
+          'الكابينة الفوم بعرض '+width+' سم: المعلّقة $'+base+'، والأرضية $'+(base+20)+'.';
+        return {answer:quote+excluded+' التفصيل مخصّص لأجران متجر سعد.',links:[basinLink(basinOptions[0])]};
+      }
+      return {answer:rate+' الجرن بينباع لحاله. قلّي عرض الكابينة وهل بدك ياها معلّقة ولا أرضية لنحسبها.',links:[basinLink(basinOptions[0])]};
     }
     const narrowLimit = /(?:ما (?:تزيد|بتزيد|يتجاوز|تتجاوز) عن|بحد اقصى|كحد اقصى|حدها|ما تكون اعرض من) ([0-9]{2,3})(?: ?(?:سم|سنتيمتر|cm))?(?= |$)/iu.exec(westernDigits(q));
     const maxWidth = mirror.test(q)&&narrowLimit&&!/سعر|تركيب بالعرض|افقيه?|ارتفاع|طول/u.test(q)&&
