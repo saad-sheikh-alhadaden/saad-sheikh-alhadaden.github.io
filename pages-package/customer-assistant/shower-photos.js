@@ -56,6 +56,20 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const wcInternal=/شطاف(?:ه)? (?:ال)?داخلي|شطاف(?:ه)? (?:ال)?مدمج|شطاف (?:جوا|داخل)|شطاف(?:ه)? من جوا/u;
     const wcGuard=/بدون (?:ال)?شطاف|ما بدي شطاف|مو (?:ال)?شطاف داخلي|كفال|استلمت|وصلني|شريت|اشتريت|تنظيف|تسريب|تركيب شطاف على|صيان|عطل|خلاط|خزان/u;
     const wcPrev=fitPrev.replace(/ة/g,'ه').replace(/ى/g,'ي');
+    // Jewel has its own verified white-only catalog option; preserve exact follow-up context.
+    const jewelModel=/(?:^| )(?:ال)?(?:جوهره|jewel|s[ .]*t[ .]*801(?: w)?)(?= |$)/iu;
+    const jewelFloor=t=>jewelModel.test(t)&&fitWC.test(t)&&!/معلق|مدور|مربع|كيوب|راوند|مقارنه|الفرق بين/u.test(t);
+    const jewelFollow=/^(?:طيب |و ?|تمام )?(?:مع )?(?:ال)?شطاف(?:ه)? (?:ال)?(?:داخلي|مدمج)(?: (?:كم|قديش|شو|بكم|السعر|بصير|بيصير|سعره|بيطلع|بيكلف|بس))*$/u.test(fitQ)&&jewelFloor(wcPrev)&&!wcGuard.test(wcPrev);
+    if(wcInternal.test(fitQ)&&(jewelFloor(fitQ)||jewelFollow)&&!wcGuard.test(fitQ)&&
+       !/اسود|black|ذهبي|دهبي|gold|عاجي|بيج|رمادي|gray|grey|برونز|bronze|روز|rose|زهري|pink|اخضر|green|ازرق|blue/u.test(fitQ)&&
+       (!jewelFollow||!/اسود|black|رمادي|gray|gold|ذهبي|دهبي|روز|rose|زهري|pink/u.test(wcPrev))){
+      const p=typeof products==='object'&&products?products['floor-toilet-st-801-w']:null;
+      const links=[{name:'تواليت أرضي جوهرة S.T 801 W',url:'https://saad1910.com/floor-toilet-st-801-w/'}];
+      if(p?.defaultColor==='WHITE'&&Object.hasOwn(p.colorLabels||{},'WHITE-BIDET')&&Number.isFinite(p.price)&&Number.isFinite(p.prices?.['WHITE-BIDET'])&&p.prices['WHITE-BIDET']>p.price){
+        return {answer:'جوهرة S.T 801 W الأبيض: $'+p.price+' بدون الشطاف و$'+p.prices['WHITE-BIDET']+' مع الشطاف الداخلي (إضافة $'+(p.prices['WHITE-BIDET']-p.price)+'). فعّل خيار «إضافة شطّاف داخلي» بصفحة القطعة قبل الإضافة للسلة؛ التوفّر بحاجة تأكيد.',links};
+      }
+      return {answer:'راجع صفحة تواليت جوهرة لنتأكد من خيار الشطاف الداخلي وسعره قبل الطلب.',links};
+    }
     const wcFollow=!fitWC.test(fitQ)&&fitWC.test(wcPrev)&&wcInternal.test(wcPrev)&&
       /شطاف/u.test(fitQ)&&/رمادي|gray|ابيض|white|مدور|مربع|راوند|كيوب/u.test(fitQ);
     if((fitWC.test(fitQ)&&wcInternal.test(fitQ)||wcFollow)&&!wcGuard.test(fitQ)){
@@ -642,7 +656,6 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const clean=t=>normalized(t).toLowerCase().replace(/ة/g,'ه').replace(/ى/g,'ي');
     const q=clean(data.question);
     const guard=/كفال|ضمان|صيان|تصليح|تسريب|استرجاع|استبدال|استلمت|وصلني|شريت|اشتريت|فرق بين|قارن|مقارن|تركيب|كيف ركب|توافق|متوافق|بتركب|مو بدي|ما بدي|بدون|(?:^| )(?:مو|مش|غير) (?:ال)?(?:اسود|ذهبي|دهبي|كروم|black|gold|chrome)(?= |$)/u;
-    if(!q||guard.test(q))return null;
     const lux=t=>/(?:^| )(?:خلاط (?:ال)?مغسله لاكشوري|mixer 3 outlet luxury)(?= |$)/u.test(t);
     const tap=t=>/(?:^| )(?:حنفيه جرن (?:تركي|توكي)|toki basin tap)(?= |$)/u.test(t);
     const ottomanTap=/(?:^| )(?:ال)?حنفي[هة](?= |$)/u.test(q)&&/عثماني/u.test(q)&&
@@ -655,11 +668,26 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
       const colors={اسود:'BLACK',black:'BLACK',ذهبي:'GOLD',دهبي:'GOLD',gold:'GOLD',كروم:'CHROME',chrome:'CHROME'};
       return colors[match[1].toLowerCase()]+(match[2]?'-'+match[2]:'');
     };
+    // An explicit rejected finish followed by one positive photo request is not a mixed-color comparison.
+    const compound=t=>{
+      if(!lux(t))return '';
+      const excluded=t.match(/(?:^| )(?:غير|مو|مش|بدون|مختلف عن) (?:ال)?(اسود|black|ذهبي|دهبي|gold|كروم|chrome)(?= |$)/iu);
+      const wanted=t.match(/(?:^| )(?:و?ورجيني|و?فرجيني|و?اعرضلي|و?هات) (?:ال)?(اسود|black|ذهبي|دهبي|gold|كروم|chrome)(?:[- ]([12]))?(?= |$)/iu);
+      if(!excluded||!wanted||wanted.index<=excluded.index)return '';
+      const rest=t.replace(excluded[0],' ').replace(/\s+/g,' ').trim();
+      if(guard.test(rest)||/روز|rose|براش|brushed|بروش|مع لون|خلاط مجلى|شاور|ازرق|blue|ابيض|white|رمادي|gray|grey|برونز|bronze|اخضر|green|وردي|pink/u.test(rest))return '';
+      const choices=[...rest.matchAll(/(?:^| )(?:و)?(?:ال)?(?:اسود|black|ذهبي|دهبي|gold|كروم|chrome)(?:[- ][12])?(?= |$)/giu)];
+      const target=namedColor(wanted[0]);
+      const omit=namedColor(excluded[0]);
+      return choices.length===1&&target&&omit&&target.split('-')[0]!==omit.split('-')[0]?target:'';
+    };
+    const compoundColor=compound(q);
+    if(!q||guard.test(q)&&!compoundColor)return null;
     const exactFollow=/^(?:ال)?(?:اسود|black|ذهبي|دهبي|gold|كروم|chrome)(?:[- ](?:1|2))?(?: بس)?$/iu.test(colorPhrase(q));
-    const luxury=lux(q)||exactFollow&&lux(last)&&!guard.test(last);
+    const luxury=lux(q)||exactFollow&&lux(last)&&(!guard.test(last)||compound(last));
     // Keep comparisons, requests for other named models, and mixed colors on normal paths.
-    const distinctColors=[...q.matchAll(/(?:^| )(?:ال)?(?:اسود|black|ذهبي|دهبي|gold|كروم|chrome)(?:[- ][12])?(?= |$)/giu)];
-    if(luxury&&(distinctColors.length>1||/روز|rose|براش|brushed|بروش|مع لون|خلاط مجلى|شاور/u.test(q)))return null;
+    const distinctColors=[...q.matchAll(/(?:^| )(?:و)?(?:ال)?(?:اسود|black|ذهبي|دهبي|gold|كروم|chrome)(?:[- ][12])?(?= |$)/giu)];
+    if(luxury&&(distinctColors.length>1&&!compoundColor||/روز|rose|براش|brushed|بروش|مع لون|خلاط مجلى|شاور/u.test(q)))return null;
     if(!luxury&&!tap(q)&&!ottomanTap)return null;
     if(!luxury&&/خلاط|شاور|مقارنه|بديل/u.test(q))return null;
     const sku=luxury?'luxury-3-outlet':'toki-basin-tap';
@@ -669,7 +697,7 @@ const installSaadShowerPhotos = (frame, photos, stylesheet) => {
     const links=[{name:'صفحة '+title,url:'https://saad1910.com/'+sku+'/'}];
     const unknown={answer:'هاي صفحة '+title+'. ما قدرت أكّد الصورة أو السعر المطلوب حالياً.',links};
     if(signal?.aborted||!p||!Array.isArray(p.finishes))return unknown;
-    const requested=luxury?namedColor(exactFollow?colorPhrase(q):q):'BRONZE';
+    const requested=luxury?(compoundColor||namedColor(exactFollow?colorPhrase(q):q)):'BRONZE';
     const otherColor=luxury?(!requested&&/ازرق|blue|ابيض|white|رمادي|gray|grey|برونز|bronze|اخضر|green|وردي|pink/u.test(q)):
       /اسود|black|كروم|chrome|رمادي|gray|ابيض|white|ذهبي|دهبي|gold|روز|rose|اخضر|green|ازرق|blue/u.test(q);
     const variants=p.finishes.filter(row=>Array.isArray(row)&&typeof row[0]==='string'&&Number.isSafeInteger(row[1])&&row[1]>0&&typeof row[2]==='string'&&row[2].startsWith('/assets/')&&!row[2].includes('..'));
