@@ -131,6 +131,14 @@ install_luxury_six_photos(output)
 finalize_storefront(output)
 install_catalog_search(output)
 install_catalogue(output, package)
+# Catalogue pages are installed after the storefront analytics pass; tag only the public chooser and reader.
+for catalogue_name in ("index.html", "read.html"):
+    catalogue_page = output / "catalogue" / catalogue_name
+    catalogue_html = catalogue_page.read_bytes()
+    catalogue_charset = b'<meta charset="utf-8">'
+    if catalogue_html.count(catalogue_charset) != 1 or b"store-analytics-" in catalogue_html:
+        raise ValueError(f"Unexpected catalogue analytics state: {catalogue_page.relative_to(output)}")
+    catalogue_page.write_bytes(catalogue_html.replace(catalogue_charset, catalogue_charset + b"\n" + tag.encode("utf-8"), 1))
 optimize_branches(output)
 slim_cube_product_page(output)
 publish_collections(output)
